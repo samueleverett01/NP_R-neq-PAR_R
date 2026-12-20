@@ -78,8 +78,9 @@ theorem permLang_mem_PAR (r : PerRel) (hr : r = .eq ∨ r = .le ∨ r = .ge) :
   have hl := Ryser.lastOf_lt r
   refine ⟨Ryser.family (Ryser.lastOf r), Ryser.describer, Ryser.bLen, fun n => 3 * n + 4,
     Ryser.pBound, Ryser.bLen_poly, Ryser.depth_poly, Ryser.pBound_poly,
-    Ryser.describer_describes hl, fun n => ⟨Ryser.family_length hl n, Ryser.family_ops hl n,
-      Ryser.family_depth hl n, fun w => ?_⟩⟩
+    Ryser.bLen_uniform, Ryser.family_length_uniform _, Ryser.describer_describes hl,
+    fun n => ⟨Ryser.family_length hl n, Ryser.family_ops hl n, Ryser.family_depth hl n,
+      fun w => ?_⟩⟩
   by_cases hv : Ryser.Valid n
   · obtain ⟨vals, hvals, hlast⟩ := Ryser.family_last_real r hr hv (vecReg w)
     refine ⟨vals, hvals, ?_⟩
@@ -92,8 +93,9 @@ theorem permLang_mem_PAR (r : PerRel) (hr : r = .eq ∨ r = .le ∨ r = .ge) :
 theorem cpermLang_mem_PAR : cpermLang ∈ PAR_C := by
   refine ⟨Ryser.familyC, Ryser.describerC, Ryser.bLen, fun n => 3 * n + 4,
     Ryser.pBound, Ryser.bLen_poly, Ryser.depth_poly, Ryser.pBound_poly,
-    Ryser.describerC_describes, fun n => ⟨Ryser.familyC_length n, Ryser.familyC_ops n,
-      Ryser.familyC_depth n, fun w => ?_⟩⟩
+    Ryser.bLen_uniform, Ryser.familyC_length_uniform, Ryser.describerC_describes,
+    fun n => ⟨Ryser.familyC_length n, Ryser.familyC_ops n, Ryser.familyC_depth n,
+      fun w => ?_⟩⟩
   by_cases hv : Ryser.Valid n
   · obtain ⟨vals, hvals, hlast⟩ := Ryser.familyC_last hv (vecRegC w)
     refine ⟨vals, hvals, ?_⟩

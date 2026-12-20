@@ -63,6 +63,33 @@ theorem fin_lt {m last : ℕ} (hl : last < 8) : fin m last < 2 ^ (3 * m + 5) :=
 theorem length_circ (m last : ℕ) : (circ m last).length = fin m last + 1 := by
   simp [circ]
 
+private theorem mOf_uniform : UniformNat mOf :=
+  (UniformNat.input.sub (.const 1)).sqrt
+
+private theorem valid_select {u v : ℕ → ℕ} (hu : UniformNat u) (hv : UniformNat v) :
+    UniformNat (fun n => if Valid n then u n else v n) := by
+  have h := UniformNat.select ((UniformNat.const 1).sub mOf_uniform) (.const 0)
+    (.select .input ((mOf_uniform.mul mOf_uniform).add (.const 1)) hu hv) hv
+  simp only [Nat.sub_eq_zero_iff_le] at h
+  convert h using 1
+  funext n
+  by_cases h₁ : 1 ≤ mOf n <;> simp [Valid, h₁]
+
+/-- The index width is computable from the input length alone. -/
+theorem bLen_uniform : UniformNat bLen :=
+  valid_select (((UniformNat.const 3).mul mOf_uniform).add (.const 5)) (.const 0)
+
+/-- The exact number of gates determines both the valid indices and the output. -/
+theorem family_length_uniform (last : ℕ) : UniformNat (fun n => (family last n).length) := by
+  have hp : PolyBounded mOf :=
+    ⟨1, 1, fun n => by simpa using (mOf_le n).trans (Nat.le_succ n)⟩
+  have h := mOf_uniform.powTwo hp
+  have hf : UniformNat (fun n => fin (mOf n) last) :=
+    .add (.const last) (.mul (.const 8) (.add (.const 0) (h.mul
+      (.add (.const 0) (h.mul (.add (.const 0) (h.mul (.const 2))))))))
+  simp only [family, apply_ite List.length, length_circ, List.length_cons, List.length_nil]
+  exact valid_select (hf.add (.const 1)) (.const 1)
+
 theorem family_length {last : ℕ} (hl : last < 8) (n : ℕ) :
     (family last n).length ≤ 2 ^ bLen n := by
   unfold family bLen
@@ -267,6 +294,9 @@ theorem describerC_describes : describerC.Describes familyC bLen pBound := by
     have hget : (familyC n)[i]'hi = ((family 4 n)[i]'hi').toC := by simp [familyC]
     rw [hget, describe_toC, ← hdesc k hk]
     rfl
+
+theorem familyC_length_uniform : UniformNat (fun n => (familyC n).length) := by
+  simpa only [familyC, List.length_map] using family_length_uniform 4
 
 theorem familyC_length (n : ℕ) : (familyC n).length ≤ 2 ^ bLen n := by
   simpa [familyC] using family_length (last := 4) (by norm_num) n

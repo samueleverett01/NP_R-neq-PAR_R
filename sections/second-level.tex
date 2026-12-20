@@ -22,7 +22,7 @@ w=(y,z')\in\RR^\kappa,\qquad\kappa=1+k',\qquad\varphi(x)=\bigl(f(x),\zeta'(x)\bi
 \]
 
 \begin{lemma}\label{lem:goodz}
-There are $r_0>0$ and a closed ball $K$ about $x_0$, inside the ball $U_3$ of \cref{lem:isolate}, such that $|\varphi(x)-w_0|\le r_0/2$ on $K$ and, for $x\in K$ and $w$ in the closed ball $\bar B$ of radius $r_0$ about $w_0$,
+There are $r_0>0$ and a closed ball $K$ of positive radius about $x_0$, inside the ball $U_3$ of \cref{lem:isolate}, such that $|\varphi(x)-w_0|\le r_0/2$ on $K$ and, for $x\in K$ and $w$ in the closed ball $\bar B$ of radius $r_0$ about $w_0$,
 \[
 \text{some }u\text{ is rejected at }(x,y,(z^\flat,z'))\quad\Longleftrightarrow\quad w\ne\varphi(x).
 \]
@@ -58,12 +58,19 @@ v(x,w)^N\le a\,|w-\varphi(x)|^2\qquad\text{for all }x\in K,\ w\in\bar B .
 
 (a) Off $\Gamma$ a rejecting certificate exists by \cref{lem:goodz}, so $v>0$. On $\Gamma$ there is no rejecting certificate, hence no solution with $s>0$. Since $\varphi(x)$ is an interior point of $\bar B$, there are $w_j\to\varphi(x)$ with $w_j\ne\varphi(x)$, and a limit of solutions at the points $(x,w_j)$ is a solution at $(x,\varphi(x))$, necessarily with $s=0$. So the fiber is nonempty and $v=0$ there.
 
-(c) Let $g(\sigma)$ be the supremum of $v(x,w)$ over $x\in K$ and $w\in\bar B$ with $|w-\varphi(x)|\le\sigma$. It is semialgebraic and nondecreasing. If $g(\sigma)\ge\lambda>0$ for all $\sigma>0$, a limit point of approximate maximizers would lie on $\Gamma$ and have $v\ge\lambda$ by (b), contrary to (a). So $g(\sigma)\to0$ as $\sigma\to0$, and by \ref{S7} there are $L$ and a rational $\gamma>0$, the leading exponent of $g$, with $g(\sigma)\le L\sigma^\gamma$ for small $\sigma$. Since $v\le1$, the bound $v(x,w)\le L'|w-\varphi(x)|^\gamma$ holds on all of $K\times\bar B$ for a larger $L'$. Take $N\ge2/\gamma$ and $a=L'^N(2r_0)^{N\gamma-2}$.
+(c) Let $g(\sigma)$ be the supremum of $v(x,w)$ over $x\in K$ and $w\in\bar B$ with $|w-\varphi(x)|\le\sigma$. It is semialgebraic and nondecreasing. For every $\sigma>0$ there are points off $\Gamma$ within this distance, so $g(\sigma)>0$ by (a). If $g(\sigma)\ge\lambda>0$ for all $\sigma>0$, a limit point of approximate maximizers would lie on $\Gamma$ and have $v\ge\lambda$ by (b), contrary to (a). So $g(\sigma)\to0$ as $\sigma\to0$, and by \ref{S7} there are $L$ and a rational $\gamma>0$, the leading exponent of $g$, with $g(\sigma)\le L\sigma^\gamma$ for small $\sigma$. Since $v\le1$, the bound $v(x,w)\le L'|w-\varphi(x)|^\gamma$ holds on all of $K\times\bar B$ for a larger $L'$. Take $N\ge2/\gamma$ and $a=L'^N(2r_0)^{N\gamma-2}$.
 
-(d) The function $g$ is defined by a first-order formula with a bounded number of quantifier blocks over the tests of the tree: at most $2^{O(t)}$ polynomials of degree $2^{O(t)}$ in $O(n+k+l+t)$ variables. By effective quantifier elimination \cite[Chapter~14]{BPR06} its graph is defined by a quantifier-free formula in which the polynomials are at most $2^{q}$ in number and of degree at most $2^{q}$, with $q$ polynomial in $t,n,k,l$. The graph has empty interior in $\RR^2$, so each of its points is a zero of one of these polynomials, and all but finitely many of its points are zeros of one that has positive degree in the second variable. Let $P$ be the product of the latter. Then $P(\sigma,g(\sigma))=0$ for small $\sigma>0$, and the leading exponent $\gamma$ of the branch $g$ is a slope of the Newton polygon of $P$, a ratio of positive integers not exceeding $\deg P\le2^{2q}$. So $\gamma\ge2^{-2q}$, and $N=\lceil2/\gamma\rceil$ has $\log N\le2q+2$.
+(d) For $\sigma\ge0$, $g(\sigma)$ is the largest $s$ for which
+\[
+\exists x,w,w',\nu\quad (x,w,\nu,s)\in\mathcal Y,\quad w'\in\bar B,\quad
+|w-w'|^2\le\sigma^2,\quad \forall u\ \text{the tree accepts }(x,w',u).
+\]
+Indeed, \cref{lem:goodz} forces $w'=\varphi(x)$, and compactness gives attainment. This describes the graph of $g$ by feasibility at $s$ and the absence of a feasible $s'>s$. In each copy, the disjunction of cell systems uses the same tuple of unknowns for all cells. The universal test uses the complement of the union of rejecting cells. Thus no equation involving $f$ is needed. There are at most $2^t$ paths and at most $2^t$ choices of active tests per path. By \cref{lem:cells} and \eqref{eq:margin} the formula has a bounded number of quantifier blocks, $O(n+k+l+t+1)$ variables and $2^{O(t+1)}$ polynomials of degree at most $2^{O(t+1)}$.
+
+By effective quantifier elimination \cite[Theorem~14.16]{BPR06}, a quantifier-free description uses at most $2^q$ polynomials of degree at most $2^q$, with $q$ polynomial in $t,n,k,l$. Replace tests on identically zero polynomials by their truth values. At each graph point some remaining polynomial vanishes, since otherwise the formula would hold on an open neighborhood. Those depending on $\sigma$ alone have only finitely many roots. The product $P$ of the polynomials of positive degree in the second variable therefore satisfies $P(\sigma,g(\sigma))=0$ for all sufficiently small $\sigma>0$. On substituting $g(\sigma)\sim b\sigma^\gamma$ with $b>0$, at least two distinct monomials $\sigma^i s^j$ must attain the least $i+\gamma j$ for their leading terms to cancel. Thus $\gamma$ is a positive ratio of exponent differences and $\gamma\ge1/\deg P\ge2^{-2q}$. Taking $N=\lceil2/\gamma\rceil$ gives $\log N\le2q+2$.
 \end{proof}
 
-Put $\hat v=v^N$. Below we use only the upper semicontinuity of $v$ and its zero set. The function $v$ may be discontinuous, and its small values may occur far from $\Gamma$.
+Put $\hat v=v^N$. We will use the power bound in \cref{lem:flatten}(c) to identify the zero set of the envelope. The function $v$ may be discontinuous, and its small values may occur far from $\Gamma$.
 
 \subsection{The envelope}
 
@@ -99,17 +106,17 @@ J\le a\,|\bar\omega-\varphi|^2-2a\,|\varphi-\bar\omega|^2\le0 ,
 and $e(x;\varphi)\ge0$ by (b). The last assertion follows from (b), (c) and \cref{lem:flatten}(a).
 \end{proof}
 
-Part (c) uses the power $N$. Without it, $e(x;\varphi(x))$ would be positive, and the minimizers of $e$ could move away from the graph toward the points where $v$ is discontinuous.
+Part (c) uses the power $N$. Without that bound, $e(x;\varphi(x))$ can be positive, and the minimizers of $e$ could move away from the graph toward the points where $v$ is discontinuous.
 
 \begin{lemma}\label{lem:continuity}
-There is a closed ball $K'\subseteq K$ such that $e$ is continuous on $K'\times\bar B$. Consequently, for every $\eta>0$,
+There is a closed ball $K'\subseteq K$ of positive radius such that $e$ is continuous on $K'\times\bar B$. Consequently, for every $\eta>0$ there is $\mu(\eta)>0$ such that
 \[
-\mu(\eta)=\min\{e(x;c):x\in K',\ c\in\bar B,\ |c-\varphi(x)|\ge\eta\}>0 .
+e(x;c)\ge\mu(\eta)\qquad(x\in K',\ c\in\bar B,\ |c-\varphi(x)|\ge\eta).
 \]
 \end{lemma}
 
 \begin{proof}
-The function $e$ is semialgebraic by \ref{S1}. By \ref{S5}, applied on the open set $\interior K\times\interior\bar B$, the set of its points of discontinuity there has dimension at most $n+\kappa-1$. Suppose $e$ is discontinuous at $(x^\circ,c^\circ)$ with $x^\circ\in\interior K$ and $c^\circ\in\bar B$: there are $(x_j,c_j)\to(x^\circ,c^\circ)$ with $|e(x_j;c_j)-e(x^\circ;c^\circ)|\ge\eta$. By the Lipschitz bound of \cref{lem:envelope}(a), which is uniform in $x$, we get $|e(x_j;c)-e(x^\circ;c)|\ge\eta/4$ for all large $j$ and all $c\in\bar B$ within $\eta/(32ar_0)$ of $c^\circ$. So $e$ is discontinuous at $(x^\circ,c)$ for all those $c$, which include an open subset of $\interior\bar B$. If the set of such $x^\circ$ had dimension $n$, the set of points of discontinuity would have dimension $n+\kappa$ by \ref{S4}(c). So it has smaller dimension, and $K'$ can be chosen disjoint from its closure. The minimum is then positive by compactness and \cref{lem:envelope}.
+The function $e$ is semialgebraic by \ref{S1}. By \ref{S5}, applied on the open set $\interior K\times\interior\bar B$, the set of its points of discontinuity there has dimension at most $n+\kappa-1$. Suppose $e$ is discontinuous at $(x^\circ,c^\circ)$ with $x^\circ\in\interior K$ and $c^\circ\in\bar B$: there are $(x_j,c_j)\to(x^\circ,c^\circ)$ with $|e(x_j;c_j)-e(x^\circ;c^\circ)|\ge\eta$. By the Lipschitz bound of \cref{lem:envelope}(a), which is uniform in $x$, we get $|e(x_j;c)-e(x^\circ;c)|\ge\eta/4$ for all large $j$ and all $c\in\bar B$ within $\eta/(32ar_0)$ of $c^\circ$. So $e$ is discontinuous at $(x^\circ,c)$ for all those $c$, which include an open subset of $\interior\bar B$. If the set of such $x^\circ$ had dimension $n$, the set of points of discontinuity would have dimension $n+\kappa$ by \ref{S4}(c). So it has smaller dimension, and $K'$ can be chosen disjoint from its closure. If there are pairs at distance at least $\eta$, take the minimum over them, which is positive by compactness and \cref{lem:envelope}. Otherwise take $\mu(\eta)=1$.
 \end{proof}
 
 \subsection{The envelope is a value function}

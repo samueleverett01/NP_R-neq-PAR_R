@@ -258,7 +258,8 @@ def LangC.compl (L : LangC) : LangC := fun n => (L n)ᶜ
 
 /-- `NP_ℂ`. -/
 def NP_C : Set LangC :=
-  {L | ∃ (M : CMachine) (p q : ℕ → ℕ), PolyBounded p ∧ PolyBounded q ∧ ∀ n (x : Fin n → ℂ),
+  {L | ∃ (M : CMachine) (p q : ℕ → ℕ), PolyBounded p ∧ PolyBounded q ∧ UniformNat q ∧
+    ∀ n (x : Fin n → ℂ),
     (∀ z : Fin (q n) → ℂ,
       ∃ o, M.run (p n) (initConfigC [n, q n] (vecRegC (Fin.append x z))) = some o) ∧
     (x ∈ L n ↔ ∃ z : Fin (q n) → ℂ,
@@ -352,7 +353,8 @@ def CMachine.Describes (U : CMachine) (C : ℕ → CCircuit) (b p : ℕ → ℕ)
 /-- `PAR_ℂ`. -/
 def PAR_C : Set LangC :=
   {L | ∃ (C : ℕ → CCircuit) (U : CMachine) (b d p : ℕ → ℕ),
-    PolyBounded b ∧ PolyBounded d ∧ PolyBounded p ∧ U.Describes C b p ∧
+    PolyBounded b ∧ PolyBounded d ∧ PolyBounded p ∧
+    UniformNat b ∧ UniformNat (fun n => (C n).length) ∧ U.Describes C b p ∧
     ∀ n, (C n).length ≤ 2 ^ b n ∧ (∀ g ∈ C n, g.op₁ < 2 ^ b n ∧ g.op₂ < 2 ^ b n) ∧
       (C n).depth ≤ d n ∧ (C n).Decides (L n)}
 

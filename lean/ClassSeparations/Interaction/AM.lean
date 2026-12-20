@@ -17,12 +17,12 @@ The coin bits are fed to `V` as real inputs `0` or `1`.  Rounds are numbered `0,
 `qᵢ ≥ 2` with `q₁⋯q_c ≤ A^{3^c}`, `A = O(c²(n + cμ)μ(ρc + t))`, such that the sampled values
 `val'` (expectations replaced by averages over `Rᵢ`) satisfy `|val'₁(x) - val₁(x)| ≤ 1/8`.
 
-**Equation (12).**  `val'₁(x) ≥ 1/2` exactly when, for some strategy tree, at least half of
+**Equations (12)–(13).**  `val'₁(x) ≥ 1/2` exactly when, for some strategy tree, at least half of
 the sampled leaves accept; this is decided by a tree `T` of depth `O(P₁ t)` on inputs `(x, z)`
 with at most `2μP₁` certificate coordinates.
 
-**Theorem 7.8.**  A public-coin protocol with `c_m` rounds, real messages and a verifier running
-in time polynomial in `m` that decides `{Y = per_m(X)}` has `c_m ≥ Ω(log log m)` rounds.
+**Theorem 7.8.**  A public-coin protocol with `c_m` rounds, polynomially bounded coins and
+real reply lengths per round, and polynomial verifier depth that decides `{Y = per_m(X)}` has `c_m ≥ Ω(log log m)` rounds.
 -/
 
 noncomputable section
@@ -87,7 +87,7 @@ end AMProtocol
 
 /-! ## Auxiliary constructions
 
-* The tree `T` of equation (12) runs `V` on every sampled leaf in turn and counts the accepting
+* The tree `T` of equation (13) runs `V` on every sampled leaf in turn and counts the accepting
   runs (`AMAux.thr`; a division by zero counts as a rejection, `AMAux.branch`).  Its
   strategy-tree coordinates are laid out round by round (`AMAux.sD`), and `AMAux.cnt_spec`
   proves equation (12) by downward induction on the round.
@@ -1414,7 +1414,7 @@ theorem fixing_coins (hC : CountingBound) :
 
 
 open AMAux in
-/-- **Equation (12)** and the tree `T`: for lists `R` of sizes `qᵢ ≥ 2` with product `P₁`, there is
+/-- **Equations (12)–(13)** and the tree `T`: for lists `R` of sizes `qᵢ ≥ 2` with product `P₁`, there is
 a tree of depth `≤ C₀ P₁ (t + 1)` on inputs `(x, z)` with `2μP₁` certificate coordinates that
 accepts `(x, z)` for some `z` exactly when `val'₁(x) ≥ 1/2`. -/
 theorem strategy_tree :

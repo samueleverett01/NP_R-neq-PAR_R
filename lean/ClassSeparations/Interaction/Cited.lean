@@ -4,7 +4,7 @@ import Mathlib
 # The counting bound (C) of Lemma 7.7
 
 **(C)** For `S₀` polynomials of degree at most `Δ` in `M + K` variables, there is a partition of
-`ℝᴹ` into at most `(S₀Δ)^{O(MK)}` sets such that on each set the truth value of every one-block
+`ℝᴹ` into at most `(S₀Δ + 2)^{O((M+1)(K+1))}` sets such that on each set the truth value of every one-block
 existential statement over these polynomials is constant.
 
 The paper derives (C) from block elimination [BPR06, Algorithm 14.1] and the count of sign

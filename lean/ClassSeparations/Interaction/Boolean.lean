@@ -639,7 +639,7 @@ theorem bip_lower (hLB : PermLowerBound) (hB : BurgisserThm) (t : ℕ → ℕ)
     (hdec : ∀ m, (V m).DecidesOn {w | w none = eval (w ∘ some) (per m)} univ) :
     SuperPolyLB fun m => t m := by
   obtain ⟨C, hC⟩ := hB
-  -- the bound `C m³ (4 t_m + m²)` is at most `5 C (m+1)⁵ (t_m+1)`
+  -- the bound `C m³ (4 t_m + m² + 1)` is at most `5 C (m+1)⁵ (t_m+1)`
   refine superPoly_of_borderLE hLB t (5 * C) 5 1 ?_
   filter_upwards [eventually_ge_atTop 1] with m hm
   obtain ⟨G, hG0, hG⟩ := boundary_test (per m) univ isOpen_univ univ_nonempty univ isOpen_univ
@@ -647,11 +647,11 @@ theorem bip_lower (hLB : PermLowerBound) (hB : BurgisserThm) (t : ℕ → ℕ)
   refine (hC m (4 * t m) (per m) hm (totalDegree_per m) ⟨G, hG0, hG⟩).mono ?_
   rw [Fintype.card_prod, Fintype.card_fin]
   have h1 : m ^ 3 ≤ (m + 1) ^ 3 := Nat.pow_le_pow_left (by omega) 3
-  have h2 : 4 * t m + m * m ≤ 5 * ((m + 1) ^ 2 * (t m + 1)) := by
-    have : m * m ≤ (m + 1) ^ 2 := by nlinarith
+  have h2 : 4 * t m + m * m + 1 ≤ 5 * ((m + 1) ^ 2 * (t m + 1)) := by
+    have hsq : m * m + 1 ≤ (m + 1) ^ 2 := by nlinarith
     have : 1 ≤ (m + 1) ^ 2 := Nat.one_le_pow _ _ (by omega)
     nlinarith
-  calc C * m ^ 3 * (4 * t m + m * m) ≤ C * (m + 1) ^ 3 * (5 * ((m + 1) ^ 2 * (t m + 1))) :=
+  calc C * m ^ 3 * (4 * t m + m * m + 1) ≤ C * (m + 1) ^ 3 * (5 * ((m + 1) ^ 2 * (t m + 1))) :=
         Nat.mul_le_mul (Nat.mul_le_mul_left _ h1) h2
     _ = 5 * C * (m + 1) ^ 5 * (t m + 1) ^ 1 := by ring
 

@@ -293,7 +293,7 @@ theorem am_sub_np (hC : CountingBound) (c : ℕ) (hc : 1 ≤ c) : AM_R c ⊆ NP_
     rw [Tree.depth_rename]; exact hτd n)
   choose R hR2 hRP hRv using hR
   have hR0 : ∀ n i, 0 < (R n i).length := fun n i => by have := hR2 n i; omega
-  -- equation (12): `x ∈ L ↔ ∃ S, P ≤ 2 cnt S`
+  -- equation (13): `x ∈ L ↔ ∃ S, P ≤ 2 cnt S`
   set r₀ : ∀ n, Fin c → Fin (ρ n) → Bool := fun n _ _ => false
   set z₀ : ∀ n, Fin c → Fin (μ n) → ℝ := fun n _ _ => 0
   have hmem : ∀ n (x : Fin n → ℝ), x ∈ L n ↔ ∃ S : Fin (sD (Pr n) (R n) 0) → ℝ,

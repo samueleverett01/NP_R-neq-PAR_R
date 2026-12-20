@@ -455,7 +455,7 @@ theorem cperLang_zero (X : Fin 0 × Fin 0 → ℂ) (Y : ℂ) : cperLang 0 X Y �
 theorem npc_unroll {L : LangC} (hL : L ∈ NP_C) :
     ∃ p q : ℕ → ℕ, PolyBounded p ∧ PolyBounded q ∧ ∀ n, ∃ τ : CTree (Fin (n + q n)),
       τ.depth ≤ p n + 1 ∧ ∀ x : Fin n → ℂ, x ∈ L n ↔ ∃ z, τ.Accepts (Fin.append x z) := by
-  obtain ⟨M, p, q, hp, hq, hM⟩ := hL
+  obtain ⟨M, p, q, hp, hq, -, hM⟩ := hL
   refine ⟨p, q, hp, hq, fun n => ?_⟩
   obtain ⟨τ, hd, hτ⟩ := M.unroll [n, q n] (n + q n) (p n)
   refine ⟨τ, hd, fun x => (hM n x).2.trans (exists_congr fun z => ?_)⟩

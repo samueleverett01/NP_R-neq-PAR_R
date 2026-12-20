@@ -32,6 +32,21 @@ def Lang.compl (L : Lang) : Lang := fun n => (L n)ᶜ
 /-- `p` is bounded by a polynomial. -/
 def PolyBounded (p : ℕ → ℕ) : Prop := ∃ C e : ℕ, ∀ n, p n ≤ C * (n + 1) ^ e
 
+/-- Lengths computable in binary in polynomial time from unary n by a fixed
+expression. Each intermediate value has polynomial bit length. Exponentiation
+requires a polynomial bound on the value of the exponent. This covers polynomial
+padding as well as the exact gate counts in the Ryser construction. -/
+inductive UniformNat : (ℕ → ℕ) → Prop where
+  | input : UniformNat (fun n => n)
+  | const (k : ℕ) : UniformNat (fun _ => k)
+  | add {f g} : UniformNat f → UniformNat g → UniformNat (fun n => f n + g n)
+  | sub {f g} : UniformNat f → UniformNat g → UniformNat (fun n => f n - g n)
+  | mul {f g} : UniformNat f → UniformNat g → UniformNat (fun n => f n * g n)
+  | sqrt {f} : UniformNat f → UniformNat (fun n => Nat.sqrt (f n))
+  | powTwo {f} : UniformNat f → PolyBounded f → UniformNat (fun n => 2 ^ f n)
+  | select {f g u v} : UniformNat f → UniformNat g → UniformNat u → UniformNat v →
+      UniformNat (fun n => if f n = g n then u n else v n)
+
 /-- The machine halts within `T` steps on the input with block sizes `sizes` and contents
 `x`, with outcome `o`. -/
 def Machine.HaltsWith (M : Machine) (T : ℕ) (sizes : List ℕ) {N : ℕ} (x : Fin N → ℝ)
@@ -161,7 +176,8 @@ def Machine.Describes (U : Machine) (C : ℕ → ACircuit) (b p : ℕ → ℕ) :
 polynomial depth (and size at most `2^{b(n)}`, all indices fitting in `b(n)` bits). -/
 def PAR_R : Set Lang :=
   {L | ∃ (C : ℕ → ACircuit) (U : Machine) (b d p : ℕ → ℕ),
-    PolyBounded b ∧ PolyBounded d ∧ PolyBounded p ∧ U.Describes C b p ∧
+    PolyBounded b ∧ PolyBounded d ∧ PolyBounded p ∧
+    UniformNat b ∧ UniformNat (fun n => (C n).length) ∧ U.Describes C b p ∧
     ∀ n, (C n).length ≤ 2 ^ b n ∧ (∀ g ∈ C n, g.op₁ < 2 ^ b n ∧ g.op₂ < 2 ^ b n) ∧
       (C n).depth ≤ d n ∧ (C n).Decides (L n)}
 

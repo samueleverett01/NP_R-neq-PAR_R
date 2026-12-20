@@ -51,7 +51,11 @@ Let $V\subseteq\RR^N$ be open and nonempty, let $W\colon V\times(0,\eps_0)\to\RR
 \end{corollary}
 
 \begin{proof}
-We apply \cref{lem:derivatives} to the coordinates of $W$ one after another, each time restricting to the box found in the previous step. The first derivatives are semialgebraic and converge uniformly to the first derivatives of $\varphi$, which are continuous. We apply the lemma to them, and so on for the higher derivatives. There are finitely many multi-indices of order at most $D$ and finitely many coordinates, so finitely many applications suffice.
+We apply \cref{lem:derivatives} to the coordinates of $W$ one after another, each time restricting to the box found in the previous step. The first derivatives are semialgebraic and converge uniformly to the first derivatives of $\varphi$, which are continuous. We apply the lemma to them, and so on for the higher derivatives. There are finitely many multi-indices of order at most $D$ and finitely many coordinates, so finitely many applications suffice. For order zero, let $a$ and $r$ be the center and radius of the final ball $V^*$ and set $H_\eps=W(\cdot,\eps)-\varphi$. Integrating along the segment from $a$ to each $\xi\in V^*$ gives
+\[
+\sup_{V^*}|H_\eps|\le |H_\eps(a)|+r\sup_{V^*}\|D_\xi H_\eps\|\longrightarrow0
+\]
+by pointwise convergence at $a$ and uniform convergence of the first derivatives.
 \end{proof}
 
 \subsection{From real approximations to approximating circuits}
@@ -93,7 +97,7 @@ since $\partial_wE(\xi_1+\tau\chi,\Omega)\equiv A^{-1}\pmod\tau$. So $\Omega^{(j
 \subsection{The local theorem}
 
 \begin{theorem}[local theorem]\label{thm:local}
-Let $K\subseteq\RR^N$ be a closed ball, let $\bar B\subseteq\RR^\kappa$ be the closed ball of radius $r_0$ about $w_0$, and let $\lambda\in\RR^\kappa$. Let $Q\in\RR[\xi,w]$ be nonnegative on $K\times\bar B$ and computed by a straight-line program with $\ell$ operations. Let $\varphi\colon K\to\RR^\kappa$ be continuous with $|\varphi(\xi)-w_0|\le r_0/2$ on $K$, and suppose that for every $\xi\in K$
+Let $K\subseteq\RR^N$ be a closed ball of positive radius, let $\bar B\subseteq\RR^\kappa$ be the closed ball of radius $r_0>0$ about $w_0$, and let $\lambda\in\RR^\kappa$. Let $Q\in\RR[\xi,w]$ be nonnegative on $K\times\bar B$ and computed by a straight-line program with $\ell$ operations. Let $\varphi\colon K\to\RR^\kappa$ be continuous with $|\varphi(\xi)-w_0|\le r_0/2$ on $K$, and suppose that for every $\xi\in K$
 \begin{equation}\label{eq:unique}
 \varphi(\xi)\ \text{is the unique maximizer of }\langle\lambda,w\rangle\text{ on }\{w\in\bar B:\ Q(\xi,w)=0\}.
 \end{equation}

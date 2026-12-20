@@ -32,11 +32,11 @@ def PermLowerBound : Prop :=
 /-- **Theorem 2.5** (Bürgisser [Bur04, Theorem 1.3 and Remark 1.4]): there is an absolute
 constant `C` such that if `f ∈ ℝ[X₁, …, Xₙ]` has degree at most `d ≥ 1` and some nonzero
 multiple of `Y - f(X)` in `ℝ[X, Y]` has a straight-line program with `ℓ` operations, then the
-border complexity of `f` is at most `C d³ (ℓ + n)`.  The variable `Y` is `none`. -/
+border complexity of `f` is at most `C d³ (ℓ + n + 1)`.  The variable `Y` is `none`. -/
 def BurgisserThm : Prop :=
   ∃ C : ℕ, ∀ {σ : Type} [Fintype σ] (d ℓ : ℕ) (f : MvPolynomial σ ℝ), 1 ≤ d →
     f.totalDegree ≤ d →
     (∃ G : MvPolynomial (Option σ) ℝ, G ≠ 0 ∧ HasSLP ((X none - rename some f) * G) ℓ) →
-    BorderLE f (C * d ^ 3 * (ℓ + Fintype.card σ))
+    BorderLE f (C * d ^ 3 * (ℓ + Fintype.card σ + 1))
 
 end ClassSep

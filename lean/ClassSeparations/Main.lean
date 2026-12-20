@@ -10,7 +10,8 @@ import ClassSeparations.Universal.Separations
 Each theorem is proved from the hypotheses that collect the results the paper cites:
 `SAFacts` ((S2)–(S8)), `PermLowerBound` (Theorem 2.3), `BurgisserThm` (Theorem 2.5),
 `EffectiveQE` ([BPR06], Lemma 6.3 (d)), `CountingBound` ((C), Lemma 7.7) and `ClassFacts`
-(known inclusions between classes).
+(known inclusions between classes). Theorem E also takes the public-coin simulation
+of §7.2 as a separate hypothesis.
 
 The class-level statements follow the same pattern: a machine witnessing a membership unrolls
 into trees of polynomial depth (`ClassSeparations.Machines.Glue`), the tree corollaries give a
@@ -146,10 +147,10 @@ theorem theorem_D (hLB : PermLowerBound) (hB : BurgisserThm) (hF : ClassFacts) :
 (i) `AM_ℝ[c] = NP_ℝ` for every constant `c ≥ 1`, and `AM_ℝ[O(1)] = NP_ℝ ⊊ AM_ℝ[poly] = IP_ℝ`.
 (ii) `PERM ∉ AM_ℝ[O(1)]`.  (The `Ω(log log m)` bound on rounds is `am_rounds`.) -/
 theorem theorem_E (hS : SAFacts) (hLB : PermLowerBound) (hC : CountingBound)
-    (hF : ClassFacts) :
+    (hF : ClassFacts) (hPublic : AM_R_poly = IP_R) :
     (∀ c, 1 ≤ c → AM_R c = NP_R) ∧ AM_R_const = NP_R ∧ NP_R ⊂ AM_R_poly ∧
       AM_R_poly = IP_R ∧ permLang .eq ∉ AM_R_const := by
-  obtain ⟨h₁, h₂, h₃⟩ := am_const_eq_np hC hF
+  obtain ⟨h₁, h₂, h₃⟩ := am_const_eq_np hC hF hPublic
   refine ⟨fun c hc => am_eq_np hC c hc, h₁, h₂, h₃, ?_⟩
   rw [h₁]
   exact ((theorem_A hS hLB hF).1 .eq (Or.inl rfl)).2

@@ -14,7 +14,11 @@ A language $L\subseteq\RR^\infty=\bigsqcup_n\RR^n$ is in $\PR$ if a polynomial-t
 \[
 \PR\subseteq\NPR\subseteq\Sigma_2^{\RR}\subseteq\PHR\subseteq\PARR ,
 \]
-where the last inclusion rests on quantifier elimination in parallel polynomial time for a bounded number of quantifier blocks; see \cite{Ren92,Cuc93,BCSS98}. Among these classes the strict inclusions recorded in the literature are $\PARR\subsetneq\PATR$ \cite{Cuc93,BCSS98}, $\PARR\subsetneq\EXPR$ \cite{Cuc92,MM97}, and $\PARR\subsetneq\IPR$ \cite{BM16}. Over $\CC$ the machines branch only on $v=0$, and $\PC$, $\NPC$, $\coNPC$ and $\PARC$ are defined in the same way.
+where the last inclusion rests on quantifier elimination in parallel polynomial time for a bounded number of quantifier blocks; see \cite{Ren92a,Ren92b,Ren92c,Cuc93,BCSS98}. Among these classes the strict inclusions recorded in the literature are $\PARR\subsetneq\PATR$ \cite{Cuc93,BCSS98}, $\PARR\subsetneq\EXPR$ \cite{Cuc92,MM97}, and $\PARR\subsetneq\IPR$ \cite{BM16}. Over $\CC$ the machines branch only on $v=0$, and $\PC$, $\NPC$, $\coNPC$ and $\PARC$ are defined in the same way.
+
+We use polynomial-time uniformity. From the input length $n$ in unary one can compute the index width and the exact number of gates in binary in polynomial time. The gates form a list with output at its last entry. Given $n$ and a valid index, a single machine over the field describes the gate and its operands in polynomial time. Thus the generator can also recognize invalid indices and locate the output. One may pad to $2^{b(n)}$ gates for a fixed polynomial $b$, inserting unused gates and copying the output to the last position. For the complex model and the inclusion $\NPC\subseteq\PARC$ see \cite{BCSS98,KP07}.
+
+We may pad shorter certificates to a fixed polynomial length whenever the verifier can recover their intended length. Over $\RR$ even a polynomially bounded sequence of lengths can be stored in one real constant \cite[proof of Theorem~9]{Koi94}. Concatenate the unary codes $1^{q(n)}0$ in order of $n$, inserting a zero after each bit to prevent an eventual tail of ones. Doubling and comparing with $1$ recovers the bits through block $n$ in polynomial time. The same convention applies to public-coin message lengths and round counts. Over $\CC$ we require the certificate length to be polynomial-time computable from $n$ and polynomially bounded.
 
 \subsection{Circuits and border complexity}
 
@@ -24,7 +28,7 @@ A \emph{circuit} over a commutative ring $A$ is a finite list of polynomials ove
 A circuit over the field $\Leps$ of formal Laurent series \emph{approximates} $f\in\RR[X]$ if it computes a polynomial $f+\eps g$ in which every coefficient of $g$ lies in $\RR[[\eps]]$. The \emph{border complexity} of $f$ is the least size of a circuit that approximates $f$.
 \end{definition}
 
-All our lower bounds are derived from the following theorem.
+We write $\log=\log_2$ and use $\ln$ for the natural logarithm. Our quantitative lower bounds for the permanent use the following theorem.
 
 \begin{theorem}[{\cite[Theorems~1.4 and~N.5]{Cla26}}]\label{thm:lowerbound}
 There are constants $c>0$ and $m_0$ such that for every $m\ge m_0$ the border complexity of the permanent $\per_m$ of an $m\times m$ matrix of variables is greater than
@@ -40,8 +44,10 @@ If a polynomial has a straight-line program with $\ell$ operations, then the pol
 \end{theorem}
 
 \begin{theorem}[B\"urgisser {\cite[Theorem~1.3 and Remark~1.4]{Bur04}}]\label{thm:burgisser}
-There is an absolute constant $C$ with the following property. Let $f\in\RR[X_1,\dots,X_n]$ have degree at most $d\ge1$, and suppose that some nonzero multiple of $Y-f(X)$ in $\RR[X,Y]$ has a straight-line program with $\ell$ operations. Then the border complexity of $f$ is at most $Cd^3(\ell+n)$.
+There is an absolute constant $C$ with the following property. Let $f\in\RR[X_1,\dots,X_n]$ have degree at most $d\ge1$, and suppose that some nonzero multiple of $Y-f(X)$ in $\RR[X,Y]$ has a straight-line program with $\ell$ operations. Then the border complexity of $f$ is at most $Cd^3(\ell+n+1)$.
 \end{theorem}
+
+To compare cost conventions, the program gives an exclusion complexity of at most $\ell$ for $Y-f$. By \cite[Remark~1.4(1)]{Bur04}, the cost of approximation for a graph equation is bounded by a constant times this exclusion complexity times $M(d^2)$, where $M(s)$ is the cost of univariate multiplication in degree $s$. Since $M(s)=O(s\log(s+1))$ over $\RR$, this gives an approximating program for $Y-f$ with $O(d^3(\ell+1))$ operations. Set $Y=0$ and negate the output. A program with $s$ binary operations uses at most $2s+1$ distinct constants after unused entries are removed. Counting inputs and constants as gates therefore costs $O(s+n+1)$, including the case of a constant output with no operations.
 
 \subsection{Semialgebraic tools}\label{sec:semialgebraic}
 
@@ -51,7 +57,7 @@ We use the following standard facts about semialgebraic sets and maps; see \cite
 \item\label{S1} Sets and maps defined by first-order formulas over $(\RR,+,\times,<)$ are semialgebraic (Tarski--Seidenberg). Dimension is definable in semialgebraic families.
 \item\label{S2} A semialgebraic set $E\subseteq\RR^a\times\RR^b$ has a semialgebraic section over its projection to $\RR^a$ (definable choice).
 \item\label{S3} A semialgebraic subset of $\RR$ is a finite union of points and intervals. A semialgebraic function $(0,\delta)\to\RR$ has a limit in $[-\infty,\infty]$ at $0^+$, and on some interval $(0,\delta')$ it is continuous and either constant or strictly monotone (monotonicity theorem).
-\item\label{S4} \textup{(a)} A semialgebraic subset of $\RR^n$ has dimension $n$ exactly when it has nonempty interior; if its dimension is smaller, so is that of its closure; a finite union has the largest of the dimensions. \textup{(b)} $\dim(\overline A\setminus A)<\dim A$. \textup{(c)} For $A\subseteq\RR^a\times\RR^b$ with fibers $A_c$ over $c\in\RR^b$, $\dim A=\max_e\bigl(e+\dim\{c:\dim A_c=e\}\bigr)$.
+\item\label{S4} \textup{(a)} A semialgebraic subset of $\RR^n$ has dimension $n$ exactly when it has nonempty interior; if its dimension is smaller, so is that of its closure; a finite union has the largest of the dimensions. \textup{(b)} For $A\ne\varnothing$, $\dim(\overline A\setminus A)<\dim A$. \textup{(c)} For $A\subseteq\RR^a\times\RR^b$ with fibers $A_c$ over $c\in\RR^b$, $\dim A=\max_e\bigl(e+\dim\{c:\dim A_c=e\}\bigr)$.
 \item\label{S5} (Cell decomposition.) A semialgebraic set is a finite disjoint union of Nash manifolds. Given semialgebraic functions on an open set and $p\ge1$, the open set is a finite disjoint union of cells such that the functions are of class $C^p$ on each open cell. A semialgebraic function on an open set is continuous on an open dense semialgebraic subset. A semialgebraic set in $\RR^n\times\RR$ with finite nonempty fibers over an open set $V$ is, over some open ball in $V$, a finite union of graphs of continuous semialgebraic functions $\lambda_1<\dots<\lambda_q$.
 \item\label{S6} The critical values of a Nash map between Nash manifolds form a semialgebraic set of dimension smaller than that of the target (Sard).
 \item\label{S7} A semialgebraic function $a\colon(0,\delta)\to\RR$ agrees near $0^+$ with a convergent Puiseux series $\sum_{j\ge j_0}a_j\eta^{j/M}$.

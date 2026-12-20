@@ -1,22 +1,23 @@
 \section{Formal verification in Lean}\label{sec:lean}
 \begingroup\raggedright
 
-The results of this paper are formalized in the proof assistant Lean~4 (version 4.36.0), using the Mathlib library (version 4.36.0). The formalization is in the directory \texttt{lean/} of the source repository; it has about 36\,000 lines. It is built with \texttt{lake build} and contains no \texttt{sorry}. Every theorem below depends only on the three standard axioms of Lean and Mathlib (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), as reported by \texttt{\#print axioms}. All Lean names are in the namespace \texttt{ClassSep}.
+The directory \texttt{lean/} contains the Lean~4 development (Lean and Mathlib 4.36.0). All theorem names below are in the namespace \texttt{ClassSep}. For \texttt{theorem\_A} through \texttt{theorem\_F}, \texttt{\#print axioms} reports \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. This command lists logical axioms. The mathematical hypotheses supplied as arguments appear in the theorem types.
 
 \subsection{What is formalized}
 
-Every numbered lemma, proposition, theorem and corollary of \crefrange{sec:prelim}{sec:interaction} is stated and proved in Lean, as are \cref{thm:A,thm:B,thm:C,thm:D,thm:E,thm:F}, \cref{rem:several}, \cref{rem:complexcoef} and part (a) of \cref{rem:discrete}. The informal part (b) of \cref{rem:discrete}, the example after \cref{prop:value}, the remark after \cref{thm:second} on the length of the existential block, and \cref{sec:open}, including \cref{lem:radpath,prop:radical}, are not formalized.
+The correspondence below lists the formal results and their Lean names. It includes the class statements of \cref{thm:A,thm:B,thm:C,thm:D,thm:E}, the graph cases of \cref{thm:F}, the separate quantitative and threshold results, \cref{rem:several,rem:complexcoef} and part (a) of \cref{rem:discrete}. The public-coin simulation in \cref{sec:interaction}, part (b) of \cref{rem:discrete}, the examples after \cref{prop:value,thm:second}, the linear-round upper bound and \cref{sec:open} are outside the formalization.
 
-\subsection{Cited results as hypotheses}
+\subsection{Explicit hypotheses}
 
-The results that the paper cites from the literature are not proved in Lean. They enter as explicit hypotheses of the theorems that use them, in the form of propositions, and no axiom is added. They are:
+The development takes the following propositions as hypotheses where needed.
 \begin{itemize}[leftmargin=1.6em,itemsep=1pt]
 \item \texttt{SAFacts}: the facts \ref{S2}--\ref{S8} on semialgebraic sets, each in a precise form (file \texttt{SA/Facts.lean});
 \item \texttt{PermLowerBound}: \cref{thm:lowerbound};
 \item \texttt{BurgisserThm}: \cref{thm:burgisser};
 \item \texttt{EffectiveQE}: effective quantifier elimination \cite[Theorem~14.16]{BPR06}, used in \cref{lem:flatten}(d);
 \item \texttt{CountingBound}: the counting bound (C) in the proof of \cref{lem:coins};
-\item \texttt{ClassFacts}: the known relations $\NPR,\coNPR,\Sigma_2^{\RR}\subseteq\PARR$, $\NPC,\coNPC\subseteq\PARC$, $\BIPR\subseteq\PARR$ \cite{IdR99}, $\PARR\subsetneq\IPR$ and $\AMR[\mathrm{poly}]=\IPR$ \cite{BM16}.
+\item \texttt{ClassFacts} collects $\NPR,\coNPR,\Sigma_2^{\RR}\subseteq\PARR$, $\NPC,\coNPC\subseteq\PARC$, $\BIPR\subseteq\PARR$ \cite{IdR99} and $\PARR\subsetneq\IPR$ \cite[Theorem~14]{BM16}.
+\item \texttt{hPublic} supplies $\AMR[\mathrm{poly}]=\IPR$ to \texttt{am\_const\_eq\_np} and \texttt{theorem\_E}. The fixed-round equality \texttt{am\_eq\_np} takes only \texttt{CountingBound}.
 \end{itemize}
 Fact \ref{S1} is not a hypothesis. A set is \emph{defined} to be semialgebraic if it is defined by a first-order formula over $(\RR,+,\times,<)$ with real parameters, so \ref{S1} holds by construction, and each of its applications is a proof that a concrete set has a defining formula. The theorem of Baur and Strassen (\cref{thm:baurstrassen}), Ryser's formula, Hoeffding's inequality (from Mathlib), and the unrolling of machines into trees are proved in Lean. In particular, all lower bounds for the permanent in the formalization are conditional on \texttt{PermLowerBound}, exactly as in the paper.
 
@@ -27,12 +28,13 @@ Fact \ref{S1} is not a hypothesis. A set is \emph{defined} to be semialgebraic i
 \item A tree returns an outcome: the label of the leaf reached, or a division by zero, which rejects. Sets of marked outcomes replace marked leaves, so the convention of \cref{sec:trees} that every rejection happens at a leaf is not needed. Tests may be applied to any operand.
 \item Programs and circuits have numbered slots for their constants. A program or circuit \emph{graph} is the object with slots; this expresses statements such as ``the graph depends only on the graph of the program''.
 \item Taylor polynomials are defined from iterated Fr\'echet derivatives, and \cref{cor:derivatives} is stated with iterated derivatives, whose components are the partial derivatives $\partial^\alpha$.
-\item Machines are real random-access machines whose index registers address the real registers; they simulate the machines of \cite{BCSS98} with polynomial overhead. $\PARR$ and $\PARC$ are defined by uniform families of algebraic circuits of polynomial depth, where a machine computes, in polynomial time, the description of a gate from the binary digits of its index.
+\item Machines use index registers to address field registers. The class definitions for $\PARR$ and $\PARC$ require a polynomial-time gate describer. In both fields the index width and the exact list length satisfy \texttt{UniformNat}, as does the certificate length for $\NPC$. This predicate uses fixed expressions in the input length built from natural constants, addition, truncated subtraction, multiplication, integer square root, equality tests and powers of two with polynomially bounded exponents. By induction every intermediate value has polynomial bit length and is computable in polynomial time in the unary input length. This syntax suffices for the padding convention of \cref{sec:trees}. For the Ryser circuits we prove it for the actual widths and list lengths.
+\item The real certificate and protocol lengths may be arbitrary polynomially bounded functions, using the real-constant encoding of \cref{sec:trees}. Equivalence with the padded conventions is explained there informally.
 \end{itemize}
 
 \subsection{Proofs that differ from the text}
 
-The following proofs in Lean differ from the arguments given in the text; the statements are the same.
+The following arguments use different proof techniques or conventions in Lean.
 \begin{itemize}[leftmargin=1.6em,itemsep=1pt]
 \item \cref{lem:isolate} is proved by induction on the number of certificate coordinates, splitting off one coordinate at a time: the projection to $(x,y)$ either contains a box, and the coordinate is fixed, or has finite fibers over an open set, and \ref{S5} applies. Nash manifolds and tangent spaces are not used.
 \item In \cref{lem:newton}(b), in the proof of \cref{thm:onesided} and in the proof of \cref{thm:second}, the analytic implicit function theorem is replaced by little-$o$ estimates and the uniqueness of polynomial approximations of order $o(|\xi-\xi_1|^D)$.
@@ -73,5 +75,5 @@ For each result we give the Lean name and the file, relative to \texttt{lean/Cla
 \item[Classes] \texttt{P\_R}, \texttt{NP\_R}, \texttt{coNP\_R}, \texttt{Sigma2\_R}, \texttt{PAR\_R} (\texttt{Machines/Classes.lean}); \texttt{NP\_C}, \texttt{coNP\_C}, \texttt{PAR\_C} (\texttt{Machines/Complex.lean}); \texttt{BIP\_R}, \texttt{IP\_R}, \texttt{AM\_R}, \texttt{AM\_R\_const}, \texttt{AM\_R\_poly} (\texttt{Machines/Interactive.lean}).
 \end{description}
 
-The file \texttt{Pinned.lean} restates the main theorems verbatim and checks that the proved theorems have exactly these statements.
+The file \texttt{Pinned.lean} checks the type of the hypothesis in \cref{thm:burgisser} and proves that even the zero polynomial in no variables requires one gate. It checks explicit types for the class conclusions of \cref{thm:A,thm:B,thm:C,thm:D,thm:E} and the three graph implications of \cref{thm:F}. It also checks \cref{lem:cells,thm:graph,thm:onesided,thm:second,cor:np}, the tree bound in \cref{thm:bip}, and \cref{thm:amper}.
 \par\endgroup

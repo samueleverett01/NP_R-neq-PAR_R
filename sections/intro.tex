@@ -15,7 +15,7 @@ These classes form a chain
 \begin{equation}\label{eq:chain}
 \PR\ \subseteq\ \NPR\ \subseteq\ \Sigma_2^{\RR}\ \subseteq\ \PHR\ \subseteq\ \PARR ,
 \end{equation}
-in which the last inclusion follows from quantifier elimination in parallel polynomial time \cite{Ren92,Cuc93,BCSS98}. Over the complex numbers, machines test only $v=0$, and the classes $\PC$, $\NPC$, $\coNPC$ and $\PARC$ are defined in the same way. Hilbert's Nullstellensatz is complete for $\NPC$. Whether $\PC=\NPC$ is the question of Shub and Smale \cite{SS95,BCSS98}.
+in which the last inclusion follows from quantifier elimination in parallel polynomial time \cite{Ren92a,Ren92b,Ren92c,Cuc93,BCSS98}. Over the complex numbers, machines test only $v=0$, and the classes $\PC$, $\NPC$, $\coNPC$ and $\PARC$ are defined in the same way. Hilbert's Nullstellensatz is complete for $\NPC$. Whether $\PC=\NPC$ is the question of Shub and Smale \cite{SS95,BCSS98}.
 
 The following separations are known. Above $\PARR$, the inclusion $\PARR\subseteq\EXPR$ is strict \cite{Cuc92}; see \cite[Proposition~4.13]{MM97}. The inclusion $\PARR\subseteq\PATR$ is also strict, where $\PATR$ is polynomial alternating time \cite{Cuc93,BCSS98}. Baartse and Meer proved $\PARR\subsetneq\IPR$ for interactive proofs with real messages \cite{BM16}. Inside the chain \eqref{eq:chain}, polynomial time is a proper subclass of parallel polynomial time by the results described in the next subsection. The question whether $\NPR=\PARR$ is the real analogue of the classical question whether $\cc{NP}=\cc{PSPACE}$.
 
@@ -30,6 +30,8 @@ of an $m\times m$ matrix of variables, which is complete for the class $\VNP$. A
 \medskip
 \noindent\textbf{Theorem} (\cite{Cla26}; \cref{thm:lowerbound} below)\textbf{.} \emph{There is an absolute constant $c>0$ such that for all large $m$ the border complexity of $\per_m$ over $\RR$ is greater than $2^{c(\log m)^{4/3}}$.}
 \medskip
+
+A stronger bound of $\exp\!\bigl(c(\log m)^2/(\log\log m)^2\bigr)$ for approximation of the degree-$m$ component is stated in \cite[Theorem~1.1]{OAI26}. Our proofs and their formal statements use the bound in \cref{thm:lowerbound}.
 
 A theorem of B\"urgisser \cite{Bur04} connects the two theories. If the graph $\{Y=f(X)\}$ of a real polynomial of degree $d$ is decided by a computation tree of depth $t$, then $f$ has an approximating circuit of size polynomial in $t$ and $d$. B\"urgisser deduced that a superpolynomial lower bound for the border complexity of the permanent implies $\PR\ne\PARR$ \cite[Corollary~4.5]{Bur04}. The hypothesis was formulated in \cite{Bur01}. Together with the theorem above, this gives $\PR\subsetneq\PARR$, a strict inclusion between the two ends of the chain \eqref{eq:chain}.
 
@@ -51,7 +53,7 @@ t_m\ \ge\ 2^{\Omega((\log m)^{4/3})} .
 The same holds for the threshold languages $\{Y\le\per_m(X)\}$ and $\{Y\ge\per_m(X)\}$. Consequently $\NPR\subsetneq\PARR$.
 \end{maintheorem}
 
-By \cref{thm:A}, the value of a real permanent has no short proof. No vector of polynomially many real numbers, whatever its dependence on the matrix, certifies in polynomial time that $Y=\per_m(X)$. The certificate may contain arbitrary real numbers, and the verifier may use arbitrary real constants and may be different for each $m$. The corresponding classical statement, that the permanent has no $\cc{NP}$ certificates, is open. By Toda's theorem \cite{Tod91}, such certificates would collapse the polynomial hierarchy. \Cref{thm:A} is proved as \cref{cor:np}.
+By \cref{thm:A}, the value of a real permanent has no short proof. No vector of polynomially many real numbers, whatever its dependence on the matrix, certifies in polynomial time that $Y=\per_m(X)$. The certificate may contain arbitrary real numbers, and the verifier may use arbitrary real constants and may be different for each $m$. For a $0$--$1$ matrix and a claimed value in binary, whether the permanent graph belongs to $\cc{NP}$ remains open. Such certificates would collapse the classical polynomial hierarchy. Indeed, computing this permanent is $\#\cc{P}$-complete \cite{Val79count}. An $\cc{NP}$ machine could simulate a polynomial-time computation with this oracle by guessing each answer together with its certificate, even for adaptive queries. The value has polynomial bit length and only the correct answer can be certified. Thus $\cc{P}^{\#\cc{P}}\subseteq\cc{NP}$, and Toda's theorem \cite{Tod91} would give $\cc{PH}=\cc{NP}$. \Cref{thm:A} is proved as \cref{cor:np}.
 
 \begin{maintheorem}[universal certificates and the second level]\label{thm:B}
 The graph of the real permanent and its two closed thresholds lie outside both $\coNPR$ and $\Sigma_2^{\RR}$. Let $R_m(X,Y)$ be any one of the relations $Y=\per_m(X)$, $Y\le\per_m(X)$ and $Y\ge\per_m(X)$. A tree of depth $t_m$ that accepts every $z$ exactly when $R_m(X,Y)$ holds has $t_m\ge2^{\Omega((\log m)^{4/3})}$. A tree of depth $t_m$ for which
@@ -61,7 +63,7 @@ R_m(X,Y)\quad\Longleftrightarrow\quad\exists z\ \forall u\ \text{the tree accept
 with $z$ and $u$ real vectors of lengths $k_m$ and $l_m$, has $t_m+k_m+l_m\ge2^{\Omega((\log m)^{4/3})}$. Consequently $\coNPR\subsetneq\PARR$ and $\Sigma_2^{\RR}\subsetneq\PARR$.
 \end{maintheorem}
 
-By the first part of the theorem, wrong values of the permanent have no short refutations either: no tree of polynomial depth rejects some real certificate exactly at the inputs with a wrong value. By the second part, which concerns the second level of the hierarchy, the graph of the permanent cannot be verified in polynomial time with an existential block of real quantifiers followed by a universal block. Whether the graph of the permanent lies outside the whole hierarchy $\PHR$ is open; if it does, then $\PHR\subsetneq\PARR$ (\cref{sec:open}). \Cref{thm:B} is proved as \cref{cor:conp,cor:second}.
+By the first part of the theorem, wrong values of the permanent have no short refutations either: no tree of polynomial depth rejects some real certificate exactly at the inputs with a wrong value. By the second part, which concerns the second level of the hierarchy, the graph of the permanent cannot be verified in polynomial time with an existential block of real quantifiers followed by a universal block. A subsequent preprint \cite{Bar26R} claims exclusion from the entire hierarchy $\PHR$ under a stronger arithmetic lower bound. We discuss its scope in \cref{sec:open}. \Cref{thm:B} is proved as \cref{cor:conp,cor:second}.
 
 \begin{maintheorem}[the complex numbers]\label{thm:C}
 Over $\CC$, the language $\{(X,Y)\in\CC^{m^2}\times\CC:Y=\per_m(X)\}$ is in $\PARC$ and in neither $\NPC$ nor $\coNPC$; the corresponding trees have depth $2^{\Omega((\log m)^{4/3})}$. Consequently $\NPC\subsetneq\PARC$ and $\coNPC\subsetneq\PARC$.
@@ -69,32 +71,32 @@ Over $\CC$, the language $\{(X,Y)\in\CC^{m^2}\times\CC:Y=\per_m(X)\}$ is in $\PA
 
 Over $\CC$ a certificate is a solution of a system of polynomial equations. By \cref{thm:C}, no system of polynomially many equations of polynomial complexity in $(X,Y,z)$ is solvable in $z$ exactly when $Y=\per_m(X)$. The theorem is proved as \cref{cor:conp}.
 
-The next two results concern interactive proofs. In an interactive proof, a polynomial-time verifier flips coins and exchanges messages with a computationally unbounded prover. An input in the language must be accepted with probability at least $2/3$ for a suitable prover, and an input outside the language must be accepted with probability at most $1/3$ for every prover. Over the reals the verifier is a real machine and the coins are discrete. Ivanov and de Rougemont \cite{IdR99} studied the class $\BIPR$, in which all messages are Boolean. They proved that in the additive model this class equals parallel polynomial time, which is a real version of Shamir's theorem \cite{Sha92}, and that $\BIPR\subseteq\PARR$ in the model with multiplication. Baartse and Meer \cite{BM16} studied the class $\IPR$, in which the messages are real numbers, and proved $\PARR\subsetneq\IPR$. In particular, the protocol of Lund, Fortnow, Karloff and Nisan \cite{LFKN92} verifies the real permanent with real messages.
+The next two results concern interactive proofs. In an interactive proof, a polynomial-time verifier flips coins and exchanges messages with a computationally unbounded prover. An input in the language must be accepted with probability at least $2/3$ for a suitable prover, and an input outside the language must be accepted with probability at most $1/3$ for every prover. Over the reals the verifier is a real machine and the coins are discrete. Ivanov and de Rougemont \cite{IdR99} studied the class $\BIPR$, in which all messages are Boolean. They proved that in the additive model this class equals parallel polynomial time, which is a real version of Shamir's theorem \cite{Sha92}, and that $\BIPR\subseteq\PARR$ in the model with multiplication. Baartse and Meer \cite{BM16} studied the class $\IPR$, in which the messages are real numbers, and proved $\PARR\subsetneq\IPR$. The permanent protocol of Lund, Fortnow, Karloff and Nisan \cite{LFKN92} extends to real matrices \cite[\S4]{BM16}.
 
 \begin{maintheorem}[Boolean messages]\label{thm:D}
 Every interactive protocol with a real verifier, discrete coins and Boolean messages that decides $\mathrm{PERM}$ has verifier time $2^{\Omega((\log m)^{4/3})}$, for any number of rounds and with private coins. Consequently $\BIPR\subsetneq\PARR$ in the model with multiplication.
 \end{maintheorem}
 
-By \cref{thm:D}, the inclusion of Ivanov and de Rougemont is strict in the model with multiplication, and a protocol for the permanent with a polynomial-time real verifier must use real messages. If the prover sends only bits, or more generally numbers from a fixed countable set (\cref{rem:discrete}), then no such protocol decides the graph of the permanent. The theorem is proved as \cref{thm:bip}.
+By \cref{thm:D}, the inclusion of Ivanov and de Rougemont is strict in the model with multiplication, and a protocol for the permanent with a polynomial-time real verifier must use real messages. If the verifier sends only bits, even allowing the prover to reply from a fixed countable set does not suffice for the permanent (\cref{rem:discrete}). The theorem is proved as \cref{thm:bip}.
 
-For real messages we consider public-coin protocols. In such a protocol the verifier, Arthur, sends only its coin flips, and the prover, Merlin, answers with real vectors. Let $\AMR[c]$ be the class of languages with such a protocol of $c$ rounds, and let $\AMR[\mathrm{poly}]$ be the class of languages with such a protocol of polynomially many rounds. The latter class equals $\IPR$ by \cite{BM16}.
+For real messages we consider public-coin protocols. In such a protocol the verifier, Arthur, sends only its coin flips, and the prover, Merlin, answers with real vectors. Let $\AMR[c]$ be the class of languages with such a protocol of $c$ rounds, and let $\AMR[\mathrm{poly}]$ be the class of languages with such a protocol of polynomially many rounds. We give a transcript-based proof of the equality with $\IPR$ stated in \cite[Proposition~6]{BM16}.
 
 \begin{maintheorem}[rounds of real interaction]\label{thm:E}
 \begin{enumerate}[label=\textup{(\roman*)}]
-\item For every constant $c$, $\AMR[c]=\NPR$. Hence
+\item For every constant $c\ge1$, $\AMR[c]=\NPR$. Hence
 \[
 \AMR[O(1)]\ =\ \NPR\ \subsetneq\ \AMR[\mathrm{poly}]\ =\ \IPR .
 \]
-\item Every public-coin protocol with real messages and a polynomial-time verifier that decides $\mathrm{PERM}$ has $\Omega(\log\log m)$ rounds. In particular $\mathrm{PERM}\notin\AMR[O(1)]$.
+\item Every public-coin protocol deciding $\mathrm{PERM}$ with polynomial verifier depth, polynomially many coin bits per round and polynomially many real reply coordinates per round has $\Omega(\log\log m)$ rounds. In particular $\mathrm{PERM}\notin\AMR[O(1)]$.
 \end{enumerate}
 \end{maintheorem}
 
-The proof of part (i) uses no lower bound. By part (i), a bounded number of rounds of public coins can be replaced by a single real certificate. The reason is that polynomially many coin strings suffice for all inputs at once, and a real machine can encode them in a real constant. The strict inclusion in (i) is the theorem of Baartse and Meer. In the classical setting, a constant number of rounds can be reduced to two rounds \cite{BM88}. The classical analogues of the reduction to $\cc{NP}$ and of the separation from polynomially many rounds are open. By part (ii), the number of rounds of such a protocol for the permanent cannot be bounded by a constant. \Cref{thm:E} is proved as \cref{thm:am,thm:amper}.
+The proof of part (i) uses no lower bound. By part (i), a bounded number of rounds of public coins can be replaced by a single real certificate. The reason is that polynomially many coin strings suffice for all inputs at once, and a real machine can encode them in a real constant. The strict inclusion in (i) follows from $\NPR\subseteq\PARR\subsetneq\IPR$ \cite[Theorem~14]{BM16} and the public-coin simulation in \cref{sec:interaction}. In the classical setting, a constant number of rounds can be reduced to two rounds \cite{BM88}. The classical analogues of the reduction to $\cc{NP}$ and of the separation from polynomially many rounds are open. By part (ii), the number of rounds of such a protocol for the permanent cannot be bounded by a constant. \Cref{thm:E} is proved as \cref{thm:am,thm:amper}.
 
 \Cref{thm:A,thm:B,thm:C} and the second part of \cref{thm:E} follow from the lower bound for the permanent and the following theorem, which holds for every polynomial and whose proof uses no lower bound.
 
 \begin{maintheorem}[certificates and border complexity]\label{thm:F}
-Let $f\in\RR[X_1,\dots,X_n]$ have degree at most $d$, and let $U\subseteq\RR^n$ be open and nonempty. Suppose that a tree of depth $t$ with arbitrary real constants verifies $y=f(x)$ on $U\times\RR$ by one of the following conditions, with $z\in\RR^k$ and $u\in\RR^l$.
+Let $f\in\RR[X_1,\dots,X_n]$ have degree at most $d\ge1$, and let $U\subseteq\RR^n$ be open and nonempty. Suppose that a tree of depth $t$ with arbitrary real constants verifies $y=f(x)$ on $U\times\RR$ by one of the following conditions, with $z\in\RR^k$ and $u\in\RR^l$.
 \begin{enumerate}[label=\textup{(\roman*)}]
 \item the tree accepts $(x,y,z)$ for some $z$;
 \item the tree accepts $(x,y,z)$ for all $z$;
@@ -137,8 +139,8 @@ Over $\CC$, B\"urgisser conjectures that $\VNP\not\subseteq\overline{\VP}$ impli
 
 \subsection{Formal verification}
 
-The results of \crefrange{sec:prelim}{sec:interaction} are formalized in the proof assistant Lean~4 with the Mathlib library, and the formal proofs are checked by the Lean kernel. The formalization proves every numbered lemma, proposition, theorem and corollary of these sections, together with \cref{thm:A,thm:B,thm:C,thm:D,thm:E,thm:F}. The side result of \cref{sec:open} (\cref{lem:radpath,prop:radical}) is not formalized. The results that we cite from the literature, namely the facts \ref{S2}--\ref{S8} on semialgebraic sets, \cref{thm:lowerbound}, \cref{thm:burgisser}, effective quantifier elimination, the counting bound of \cref{lem:coins} and the known inclusions between complexity classes, enter the formalization as explicit hypotheses and are not proved there. \Cref{sec:lean} describes the formalization and lists, for each result, the corresponding Lean theorem.
+The Lean~4 development proves the main implications of \crefrange{sec:prelim}{sec:interaction} and \cref{thm:A,thm:B,thm:C,thm:D,thm:E,thm:F} under the hypotheses listed in \cref{sec:lean}. In particular, \cref{thm:lowerbound,thm:burgisser} are hypotheses. The public-coin simulation for polynomially many rounds is a separate premise of the formal version of \cref{thm:E}. The proof for fixed $c$ is independent of this premise. The simulation argument and the side results of \cref{sec:open} are outside the formalization.
 
 \subsection{Use of AI}
 
-The proofs in this paper were found through conversation with Claude Fable 5.2, an AI model developed by Anthropic. Claude Fable 5.2 also helped to write the paper.
+The original proofs were found through conversation with Claude Fable 5.2, an AI model developed by Anthropic. Claude Fable 5.2 also helped to write the paper. Codex assisted with a subsequent revision, including the public-coin simulation in \cref{sec:interaction}, citation checks and revisions to the Lean formalization.

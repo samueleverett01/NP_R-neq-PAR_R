@@ -3,7 +3,7 @@
 This section treats interactive proofs in which the verifier is a real machine and the randomness is discrete.
 When the prover's messages are Boolean, a verifier for the graph of the permanent needs time $2^{\Omega((\log m)^{4/3})}$, for any number of rounds.
 This separates the resulting class from $\PARR$.
-When the prover's messages are real and the coins are public, a constant number of rounds gives exactly $\NPR$, and a polynomial-time verifier for the graph of the permanent needs $\Omega(\log\log m)$ rounds.
+When the prover's messages are real and the coins are public, a constant number of rounds gives exactly $\NPR$, and a verifier for the graph of the permanent with polynomial time and communication needs $\Omega(\log\log m)$ rounds.
 
 \subsection{Boolean messages}
 
@@ -130,7 +130,7 @@ By \cref{lem:boolean} it suffices that the protocol decide the language on a nei
 \begin{proof}
 Apply \cref{lem:boolean} with $n=m^2$, $f=\per_m$, $U=\RR^{m^2}$ and $W=\RR^{m^2}\times\RR$.
 Some nonzero multiple of $Y-\per_m(X)$ has a straight-line program with at most $4t_m$ operations.
-The permanent has degree $m\ge1$ in $m^2$ variables, so by \cref{thm:burgisser} its border complexity is at most $Cm^3(4t_m+m^2)$.
+The permanent has degree $m\ge1$ in $m^2$ variables, so by \cref{thm:burgisser} its border complexity is at most $Cm^3(4t_m+m^2+1)$.
 By \cref{thm:lowerbound} its border complexity exceeds $2^{c(\log m)^{4/3}}$ for $m\ge m_0$.
 Since $m^{O(1)}=2^{O(\log m)}$, the two bounds together give $t_m\ge2^{\Omega((\log m)^{4/3})}$.
 A verifier running in time $T$ unrolls into verifier trees of depth $O(T)$, so its running time is $2^{\Omega((\log m)^{4/3})}$ as well.
@@ -158,7 +158,7 @@ But $w_0$ is accepted, and every neighborhood of $w_0$ contains rejected inputs.
 \subsection{Constant-round Arthur--Merlin proofs}
 
 \begin{definition}\label{def:am}
-Let $c,\rho,\mu\ge1$.
+Let $c,\rho,\mu\ge1$. We may pad empty strings or messages with an unused coordinate.
 A \emph{$c$-round public-coin protocol} on inputs $x\in\RR^n$ runs as follows.
 In round $i=1,\dots,c$, Arthur sends a string $r_i\in\{0,1\}^\rho$ of fair coin flips, and Merlin answers with $z_i\in\RR^\mu$.
 Then a tree $V$ of depth $t$, the \emph{verifier}, accepts or rejects $(x,r_1,z_1,\dots,r_c,z_c)$.
@@ -177,7 +177,7 @@ A protocol in which Merlin sends the first message is the case in which $V$ does
 
 A language $L\subseteq\RR^\infty$ is in $\AMR[c]$ if there are a machine running in polynomial time and polynomial bounds on $\rho$ and $\mu$ in terms of the input size $n$ with the following property.
 For every $n$, the $c$-round protocol whose verifier $V$ is the unrolling of the machine on inputs $(x,r_1,z_1,\dots,r_c,z_c)$ with $x\in\RR^n$ decides $L\cap\RR^n$.
-Put $\AMR[O(1)]=\bigcup_c\AMR[c]$, and let $\AMR[\mathrm{poly}]$ be the class defined in the same way with a number of rounds bounded by a polynomial in $n$.
+Put $\AMR[O(1)]=\bigcup_{c\ge1}\AMR[c]$, and let $\AMR[\mathrm{poly}]$ be the class defined in the same way with a number of rounds bounded by a polynomial in $n$.
 We write $\IPR$ for the class of real interactive proofs of Baartse and Meer \cite{BM16}.
 
 \begin{theorem}\label{thm:am}
@@ -191,12 +191,33 @@ Hence
 \]
 \end{theorem}
 
-We prove the equality $\AMR[c]=\NPR$ below by fixing the coins.
-The proof uses no lower bound; in particular it does not use \cref{thm:lowerbound}.
-The strict inclusion and the last equality are due to Baartse and Meer, who build on the work of Ivanov and de~Rougemont \cite{IdR99}.
-By \cite[Theorem~14]{BM16} we have $\PARR\subsetneq\IPR$, so $\NPR\subseteq\PARR\subsetneq\IPR$.
-By \cite[Proposition~6]{BM16} public coins suffice for $\IPR$, so $\AMR[\mathrm{poly}]=\IPR$.
-Thus a constant number of rounds of public coins adds nothing to a real certificate, while polynomially many rounds give languages outside $\PARR$.
+The equality for fixed $c$ follows from \cref{lem:coins} below. For the strict inclusion we use $\NPR\subseteq\PARR\subsetneq\IPR$ \cite[Theorem~14]{BM16} and the public-coin simulation that follows. Neither step uses \cref{thm:lowerbound}.
+
+\paragraph{\textit{Public simulation of private coins.}}
+Baartse and Meer state $\AMR[\mathrm{poly}]=\IPR$ in \cite[Proposition~6]{BM16}. We give the argument here to specify how one reply is enforced on all private tapes with the same visible history, and how to sample using a bounded number of fair bits. We allow a private verifier to send and receive individual reals, with the transcript convention of \cref{def:bip}. The inclusion $\AMR[\mathrm{poly}]\subseteq\IPR$ follows by sending the coin flips to the prover. For each fixed input a deterministic strategy reaches only finitely many histories, one path per tape. Its answers there can also be implemented by a finite table of real constants.
+
+We use a consequence of the constructions in \cite[proofs of Theorems~11 and~14]{BM16}. A predicate in $\PARR$ has a polynomial-round public-coin protocol with error at most $1/100$. Indeed, their deterministic oracle simulation asks for signs of polynomial values. Merlin supplies each claimed value, and the verifier checks it by the polynomial evaluation protocol of their Theorem~11. In that protocol Merlin commits to a univariate polynomial before the next fresh random evaluation point is chosen, as in \cite{Sha92}. The verifier's challenges can be sent as the bits selecting those points. Both parties can reconstruct every query and check from the input and the transcript. Taking points from a sufficiently large power-of-two set makes the sum of the degree bounds divided by the set size at most $1/100$ over all checks. This gives the stated error by a union bound, also for adaptively chosen queries.
+
+Fix an input $x$. Choose a polynomial time bound $b\ge1$ for the private verifier and supply a full tape of $b$ bits, ignoring unused bits. Record $b$ visible events, padding after termination with a fixed end symbol that does not reveal the decision. An event is a real sent by the verifier, a request for a reply, or the end symbol, with distinct tags. Internal computation times and coin flips are hidden. At a request the prover gives one real answer. At other events there is no choice of answer.
+
+After any visible history, encode each possible next event by the lexicographically first full tape consistent with the history that generates this event. Thus each event has a unique $b$-bit code. Consider a tree with the following integer values.
+\begin{enumerate}[leftmargin=2em,itemsep=1pt]
+\item For each successive event, branch on the $b$ bits of its code, taking the \emph{sum} of the two child values at each bit. After a code take the \emph{maximum} over the reply, using a fixed dummy reply for events other than requests. Invalid codes have value zero.
+\item After the events, branch by sums on $b$ further bits specifying the actual private tape. The leaf value is one if this tape produces precisely the encoded events with the given replies, all codes are canonical, and the verifier accepts. It is zero otherwise.
+\end{enumerate}
+Equivalently one can allow arbitrary replies at every maximum and ignore dummy replies. All validity checks can be deferred to the leaf. The tree has polynomial depth $D$. For a fixed strategy, each accepting private tape contributes exactly once, since its events determine all their codes. Conversely, two tapes producing the same visible history reach the same reply node, since every event code is determined by that history. Choices at these nodes therefore give a strategy on visible histories, with arbitrary extensions off the reached histories. The sum nodes combine disjoint sets of tapes, and the maximum nodes select one reply for a whole set. Thus by induction the root value $S$ is the maximum number of accepting tapes of a single strategy. In particular the root acceptance probability of the private protocol is $S/2^b$. The maxima exist since the attainable counts belong to $\{0,\ldots,2^b\}$.
+
+The leaf predicate is in $\coNPR\subseteq\PARR$. Given the input, all codes, replies and actual tape, a polynomial-time machine simulates the actual tape to recover the events and checks acceptance. For each event it also simulates the proposed code tape to check that it reproduces the prefix through that event, using the given replies. A failure of any of these checks is deterministic. Otherwise the only reason for a zero leaf is a smaller tape reproducing some prefix. The event index and the smaller tape, with their binary digits checked, are a polynomial-length certificate of this failure. This proves the inclusion with a fixed polynomial padding of the leaf record.
+
+Arthur now checks a claim $R$ at the root with $3R\ge2\cdot2^b$. All counts are required to be integers in $[0,2^b]$, sent in binary with each bit checked. At a sum node Merlin gives two such claims $R_0,R_1$ with $R_0+R_1=R$. Ideally Arthur chooses child $i$ with probability $R_i/R$ and continues with claim $R_i$. Only positive claims are followed. At a maximum Merlin gives a reply and the claim stays unchanged. At a leaf Arthur requires claim one and tests the leaf predicate.
+
+With exact sampling and an exact leaf test the honest strategy succeeds with certainty on yes inputs. At a node of true value $s$ and positive claim $R$, the chance of success is at most $s/R$, even conditional on the entire preceding public transcript. At a maximum the chosen child's value is at most $s$. At a sum with true child values $s_i$, induction gives an upper bound
+\[
+\sum_{i:R_i>0}\frac{R_i}{R}\frac{s_i}{R_i}\le\frac{s_0+s_1}{R}.
+\]
+The leaf case is immediate. On a no input $S\le2^b/3$, so the ideal bound at the root is $1/2$.
+
+In the actual protocol choose $k$ with $100(D+1)\le2^k<200(D+1)$. After the split is fixed, send $k$ fresh public bits representing a uniform integer $j$ in $[0,2^k)$. Follow child zero if $jR<2^kR_0$ and child one otherwise. This never selects a zero claim. The probability of either branch changes by at most $2^{-k}$. Applying the same induction with child bounds capped at one adds at most $2^{-k}$ per level, since the bound for a child holds for each revealed bit string. Use the public protocol above at the leaf with fresh coins. Thus a no input succeeds with probability at most $1/2+D2^{-k}+1/100\le0.52$, and a yes input succeeds with probability at least $0.99$. Two successive runs with fresh coins, requiring both to accept, give the required gap since $0.52^2<1/3$ and $0.99^2>2/3$. All checks take polynomial time. Dummy challenges and replies and padding to fixed lengths give the format of \cref{def:am}. This proves the simulation.
 
 \begin{lemma}[fixing the coins]\label{lem:coins}
 Let a $c$-round public-coin protocol on inputs in $\RR^n$ be given, with $\rho$ coins per round, messages in $\RR^\mu$ and a verifier tree $V$ of depth $t$.
@@ -260,20 +281,20 @@ So, over all coin prefixes and all $r_i$, the statements involve at most $S_0=2^
 These are polynomials in the $M=n+(i-1)\mu\le n+c\mu$ free reals $(x,z_1,\dots,z_{i-1})$ and the $K$ quantified ones.
 We use the following counting bound.
 \begin{enumerate}[label=\textup{(C)},leftmargin=3em]
-\item For $S_0$ polynomials of degree at most $\Delta$ in $M+K$ variables, there is a partition of $\RR^M$ into at most $(S_0\Delta)^{O(MK)}$ sets such that on each set the truth value of every one-block existential statement over these polynomials is constant.
+\item For $S_0$ polynomials of degree at most $\Delta$ in $M+K$ variables, there is a partition of $\RR^M$ into at most $(2+S_0\Delta)^{O((M+1)(K+1))}$ sets such that on each set the truth value of every one-block existential statement over these polynomials is constant.
 \end{enumerate}
 Here a one-block existential statement over the polynomials is a formula $\exists u\in\RR^K\,\Psi$, where $\Psi$ is a Boolean combination of the conditions that a polynomial is positive, zero or negative at $(y,u)$, with $y\in\RR^M$ free.
 The bound \textup{(C)} follows from block elimination \cite[Algorithm~14.1]{BPR06}.
-Block elimination gives a family of $S_0^{K+1}\Delta^{O(K)}$ polynomials in the $M$ free variables, of degree $\Delta^{O(K)}$, with the following property.
+When $M=0$ there is just one parameter point, and when $S_0\Delta=0$ the realized signs are independent of the parameter. For $K=0$ one can use the original polynomials. Otherwise, padding the number and degree bounds to at least two, block elimination gives a family of $(2+S_0\Delta)^{O(K+1)}$ polynomials in the $M$ free variables, of degree $(2+\Delta)^{O(K+1)}$, with the following property.
 The set of sign conditions realized by the original polynomials on the fiber $\{y\}\times\RR^K$ is constant as $y$ ranges over a connected component of a sign condition of the family.
-By the standard count of sign conditions \cite[Proposition~7.31]{BPR06}, the number of these components is at most $(S_0\Delta)^{O(MK)}$.
+By the standard count of sign conditions \cite[Proposition~7.31]{BPR06}, the number of these components is at most $(2+S_0\Delta)^{O((M+1)(K+1))}$.
 The set of sign conditions realized on the fiber determines the truth value of every one-block existential statement.
 
 The value $g_{x,h}(r_i)$ is the largest $\theta$ for which $g_{x,h}(r_i)\ge\theta$ holds.
 So $g_{x,h}$ is determined by the coin prefix of $h$ and by the set of the partition in \textup{(C)} that contains $(x,z_1,\dots,z_{i-1})$.
-Hence $|\mathfrak F_i|\le2^{\rho c}(S_0\Delta)^{O(MK)}$ and
+Hence $|\mathfrak F_i|\le2^{\rho c}(2+S_0\Delta)^{O((M+1)(K+1))}$ and
 \[
-\ln|\mathfrak F_i|\le O(MK)\,(\rho c+t+\log P_{i+1}).
+\ln|\mathfrak F_i|\le O((M+1)(K+1))\,(\rho c+t+\log P_{i+1}).
 \]
 Since $q_i\le32c^2\ln(2|\mathfrak F_i|)+1$, $K\le2\mu P_{i+1}$ and $M\le n+c\mu$, this gives $q_i\le A\,P_{i+1}(1+\ln P_{i+1})\le A\,P_{i+1}^2$ for a suitable $A=O\bigl(c^2(n+c\mu)\mu(\rho c+t)\bigr)$.
 Then $P_i=q_iP_{i+1}\le A\,P_{i+1}^3$, so $P_i\le A^{(3^{c+1-i}-1)/2}$ by downward induction, and $q_1\cdots q_c=P_1\le A^{3^c}$.
@@ -294,7 +315,7 @@ Let $T$ be the following tree on inputs $(x,z)$, where $z$ is a strategy tree.
 It runs $V$ on every sampled leaf in turn, with the coin bits of the leaf as constants.
 It counts the accepting runs, and it accepts when their number is at least $P_1/2$.
 Before each division in a simulated run it tests the divisor, and it counts that leaf as rejecting if the divisor is zero.
-By the convention of \cref{sec:trees}, these tests are already present in $V$.
+As in \cref{sec:trees}, these extra tests at most double the depth of a simulated run.
 The depth of $T$ is $O(P_1t)$.
 If the protocol decides $L$, then by \cref{lem:coins} we have $\val'_1\ge2/3-1/8>1/2$ on $L$ and $\val'_1\le1/3+1/8<1/2$ off $L$, so
 \begin{equation}\label{eq:amcert}
@@ -306,15 +327,15 @@ Let $L\in\AMR[c]$ with $c$ constant.
 The numbers $\rho$ and $\mu$ and the depth $t$ of the verifier tree are polynomial in the input size $n$.
 So $A$ is polynomial in $n$, and so is $P_1\le A^{3^c}$.
 The multisets of \cref{lem:coins} for all input sizes form Boolean advice of polynomial length.
-A machine can store all of it in one real constant and read the bits by doubling and comparing, as in the proof that randomized polynomial time over the reals equals $\PR$ \cite{CKKLW95}. The same coding of advice is used for additive machines in \cite{Koi94}.
+A machine can store all of it in one real constant and read the bits by doubling and comparing, as in the proof that randomized polynomial time over the reals equals $\PR$ \cite{CKKLW95}. Include the list lengths and insert zeros as in \cref{sec:trees} to make the binary expansion unambiguous \cite[proof of Theorem~9]{Koi94}.
 Consider the machine that reads the multisets for the size of its input, takes a strategy tree $z$ of at most $2\mu P_1$ reals as its certificate, and runs $T$ on $(x,z)$.
 This machine runs in polynomial time, so $L\in\NPR$ by \eqref{eq:amcert}.
 Conversely, every language in $\NPR$ is in $\AMR[c]$: Merlin sends a certificate in the first round, and the verifier does not use the coins or the messages of the other rounds.
 \end{proof}
 
 \begin{theorem}\label{thm:amper}
-For every $m$ let a public-coin protocol with $c_m$ rounds, real messages from Merlin and a verifier running in time polynomial in $m$ decide $\{Y=\per_m(X)\}$ on $\RR^{m^2}\times\RR$.
-Then $c_m\ge\Omega(\log\log m)$.
+For each $m$ let a public-coin protocol as in \cref{def:am} with $c_m\ge1$ rounds, $\rho_m$ coins and $\mu_m$ real reply coordinates per round, and verifier depth $t_m$, decide $\{Y=\per_m(X)\}$ on $\RR^{m^2}\times\RR$.
+If $\rho_m+\mu_m+t_m\le(m+1)^{O(1)}$, then $c_m=\Omega(\log\log m)$.
 In particular $\{Y=\per_m(X)\}$ is not in $\AMR[O(1)]$.
 \end{theorem}
 
@@ -332,7 +353,7 @@ Since the input size is $m^2+1$ and $c$, $\rho$, $\mu$ and $t$ are polynomial in
 From $P_1\le A^{3^c}$ we get $3^c\ge\Omega((\log m)^{1/3})$, and so $c\ge\Omega(\log\log m)$.
 \end{proof}
 
-The protocol of Lund, Fortnow, Karloff and Nisan \cite{LFKN92} verifies the real permanent with public coins, real messages and $m$ rounds.
+For comparison, Babai's linear-round variant of the protocol of Lund, Fortnow, Karloff and Nisan \cite{LFKN92} gives $m$ rounds over $\RR$ (see also \cite[\S4]{BM16} for the real extension). At dimension $r\ge2$, interpolate the $r$ first-row minors of the current matrix $X$ entrywise by a matrix $B(T)$ of degree at most $r-1$ taking those values at $1,\ldots,r$. Merlin sends the coefficients of a polynomial $p$ of degree at most $(r-1)^2$, claiming $p(T)=\per_{r-1}(B(T))$. Arthur checks $Y=\sum_{j=1}^r X_{1j}p(j)$, draws a fresh uniform point $a$ from a fixed power-of-two set of size greater than $3m^3$, and continues with $(B(a),p(a))$. At dimension one Arthur checks equality directly. If a false claim passes the expansion check, $p$ differs from the true polynomial, so the chance that the next claim is true is at most $(r-1)^2/(3m^3)$. The total error is at most $\sum_{r=2}^m(r-1)^2/(3m^3)<1/3$, and completeness is perfect. An initial dummy challenge and a final dummy reply give $m$ rounds in \cref{def:am}.
 The lower bound of \cref{thm:amper} is doubly logarithmic because the sample sizes in \cref{lem:coins} grow by a fixed power at each round.
 \Cref{thm:am,thm:amper} concern public coins.
 For Boolean messages, \cref{thm:bip} excludes protocols with private coins and any number of rounds.

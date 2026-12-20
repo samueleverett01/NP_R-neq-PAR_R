@@ -3,9 +3,8 @@ import ClassSeparations.Main
 /-!
 # Pinned statements
 
-This file restates, verbatim and independently of the files where they are proved, the
-statements of the main results, and checks that the proved theorems have exactly these types.
-It guards against accidental changes of statements during the formalization.
+These type checks cover the class conclusions of A–E, the graph cases of F and selected
+supporting results. The check for Theorem 2.5 pins the type of an external hypothesis.
 -/
 
 noncomputable section
@@ -15,6 +14,24 @@ open MvPolynomial Set Filter Topology
 namespace ClassSep.Pinned
 
 open ClassSep
+
+/-- Even the zero polynomial in no variables needs one gate. -/
+example : ¬ BorderLE (0 : MvPolynomial Empty ℝ) 0 ∧ BorderLE (0 : MvPolynomial Empty ℝ) 1 := by
+  constructor
+  · rintro ⟨Γ, c, hΓ, P, hP, _⟩
+    have : Γ = [] := List.length_eq_zero_iff.mp (Nat.eq_zero_of_le_zero hΓ)
+    simp [this, Shape.Computes, Shape.values] at hP
+  · refine ⟨[.const 0], fun _ => 0, le_rfl, 0, ?_, ?_⟩
+    · simp [Shape.Computes, Shape.values, Gate.eval]
+    · simp [IsApprox]
+
+/-- Theorem 2.5 is a premise. Its cost must allow a gate even when ℓ = n = 0. -/
+example (hB : BurgisserThm) :
+    ∃ C : ℕ, ∀ {σ : Type} [Fintype σ] (d ℓ : ℕ) (f : MvPolynomial σ ℝ), 1 ≤ d →
+      f.totalDegree ≤ d →
+      (∃ G : MvPolynomial (Option σ) ℝ, G ≠ 0 ∧ HasSLP ((X none - rename some f) * G) ℓ) →
+      BorderLE f (C * d ^ 3 * (ℓ + Fintype.card σ + 1)) :=
+  hB
 
 /-- Lemma 2.6. -/
 example : ∀ {ι : Type} (T : Tree ι) (t : ℕ) (_ : T.depth ≤ t) (S : Set (Option Bool)),
@@ -103,9 +120,25 @@ example (hLB : PermLowerBound) (hB : BurgisserThm) (hF : ClassFacts) :
   theorem_D hLB hB hF
 
 /-- Theorem E. -/
-example (hS : SAFacts) (hLB : PermLowerBound) (hC : CountingBound) (hF : ClassFacts) :
+example (hS : SAFacts) (hLB : PermLowerBound) (hC : CountingBound) (hF : ClassFacts)
+    (hPublic : AM_R_poly = IP_R) :
     (∀ c, 1 ≤ c → AM_R c = NP_R) ∧ AM_R_const = NP_R ∧ NP_R ⊂ AM_R_poly ∧
       AM_R_poly = IP_R ∧ permLang .eq ∉ AM_R_const :=
-  theorem_E hS hLB hC hF
+  theorem_E hS hLB hC hF hPublic
+
+/-- Theorem F (graph cases). -/
+example (hS : SAFacts) (hQE : EffectiveQE) :
+    ∃ C e : ℕ, ∀ {σ : Type} [Fintype σ] [DecidableEq σ] (d t k l : ℕ) (f : MvPolynomial σ ℝ),
+      1 ≤ d → f.totalDegree ≤ d → ∀ U : Set (σ → ℝ), IsOpen U → U.Nonempty →
+      (∀ T : Tree (σ ⊕ Unit ⊕ Fin k), T.depth ≤ t →
+        (∀ x ∈ U, ∀ y : ℝ, (∃ z, T.Accepts (inp3 x y z)) ↔ y = eval x f) →
+        BorderLE f (C * (t + d + Fintype.card σ + 1) ^ e)) ∧
+      (∀ T : Tree (σ ⊕ Unit ⊕ Fin k), T.depth ≤ t →
+        (∀ x ∈ U, ∀ y : ℝ, (∀ z, T.Accepts (inp3 x y z)) ↔ y = eval x f) →
+        BorderLE f (C * (t + d + Fintype.card σ + 1) ^ e)) ∧
+      (∀ T : Tree (σ ⊕ Unit ⊕ Fin k ⊕ Fin l), T.depth ≤ t →
+        (∀ x ∈ U, ∀ y : ℝ, (∃ z, ∀ u, T.Accepts (inp4 x y z u)) ↔ y = eval x f) →
+        BorderLE f (C * (t + k + l + d + Fintype.card σ + 1) ^ e)) :=
+  theorem_F hS hQE
 
 end ClassSep.Pinned

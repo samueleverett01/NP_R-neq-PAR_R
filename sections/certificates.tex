@@ -104,7 +104,7 @@ By Ryser's formula \cite{Rys63},
 \[
 \per_m(X)=\sum_{S\subseteq[m]}(-1)^{m-|S|}\prod_{i=1}^m\sum_{j\in S}X_{ij}.
 \]
-We use one processor for each of the $2^m$ subsets $S$ and combine the results by a binary tree of additions of depth $m$. This gives circuits with $2^m\mathrm{poly}(m)$ gates and depth $O(m)$, followed by one comparison with $Y$. The description of each gate of these circuits can be computed in polynomial time from its index.
+We use one processor for each of the $2^m$ subsets $S$ and combine the results by a binary tree of additions of depth $m$. This gives circuits with $2^m\mathrm{poly}(m)$ gates and depth $O(m)$, followed by one comparison with $Y$. Give each subset the same polynomial number of gate positions, padding unused positions with zeros, and order the addition gates by level. The gate count and index width are then computable in polynomial time from the input length, as is the description of a gate from its index. For lengths other than $m^2+1$ with $m\ge1$, use a single rejecting gate.
 \end{proof}
 
 \begin{corollary}\label{cor:np}

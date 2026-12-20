@@ -10,17 +10,14 @@ lake exe cache get   # download prebuilt Mathlib
 lake build
 ```
 
-(Inside the Claude Code sandbox the toolchain lives in `lean/.elan`; run `source env.sh` first.)
-
-To see what a theorem depends on, use e.g. `#print axioms ClassSep.theorem_A`: every result
-of the paper depends only on `propext`, `Classical.choice` and `Quot.sound`.
+For Theorems A–F, `#print axioms` reports `propext`, `Classical.choice` and `Quot.sound`.
+Use `#check ClassSep.theorem_E` to see the separate mathematical premises in its type.
 
 ## What is proved, and from what
 
-Every numbered result of the paper (Lemma 2.6 through Theorem 7.8, Remarks 4.3, 5.4, 7.4(a)
-and Theorems A–F) is stated and proved in Lean.  The results that the paper **cites** from the
-literature are not proved; they are explicit hypotheses (arguments of type `Prop`) of the
-theorems that use them — nothing is added as an `axiom`:
+The table below lists the formal results. Theorems 2.3 and 2.5 are hypotheses. Theorem E
+also takes the public-coin simulation proved in §7.2 as a separate hypothesis. The simulation
+argument, the linear-round permanent protocol and §8 are outside the formalization.
 
 | Hypothesis | Paper | File |
 | --- | --- | --- |
@@ -29,7 +26,8 @@ theorems that use them — nothing is added as an `axiom`:
 | `BurgisserThm` | Theorem 2.5 [Bur04] | `Cited.lean` |
 | `EffectiveQE` | effective quantifier elimination [BPR06, Thm 14.16] (Lemma 6.3(d)) | `Second/Cited.lean` |
 | `CountingBound` | the counting bound (C) of Lemma 7.7 [BPR06] | `Interaction/Cited.lean` |
-| `ClassFacts` | known inclusions: `NP_ℝ, coNP_ℝ, Σ₂^ℝ ⊆ PAR_ℝ`, `NP_ℂ, coNP_ℂ ⊆ PAR_ℂ`, `BIP_ℝ ⊆ PAR_ℝ` [IdR99], `PAR_ℝ ⊊ IP_ℝ`, `AM_ℝ[poly] = IP_ℝ` [BM16] | `Machines/Cited.lean` |
+| `ClassFacts` | known inclusions: `NP_ℝ, coNP_ℝ, Σ₂^ℝ ⊆ PAR_ℝ`, `NP_ℂ, coNP_ℂ ⊆ PAR_ℂ`, `BIP_ℝ ⊆ PAR_ℝ` [IdR99], `PAR_ℝ ⊊ IP_ℝ` [BM16, Theorem 14] | `Machines/Cited.lean` |
+| `hPublic` | `AM_ℝ[poly] = IP_ℝ` in `am_const_eq_np` and `theorem_E` | `Machines/AMNP.lean`, `Main.lean` |
 
 Fact (S1) is not a hypothesis: semialgebraic sets are *defined* as the sets definable by
 first-order formulas over `(ℝ, +, ×, <)` (`SA/Formula.lean`), so (S1) holds by construction.
@@ -76,8 +74,9 @@ there from the manuscript [Cla26]).
 | Theorems A–F | `theorem_A` … `theorem_F` | `Main.lean` |
 | §1–2 classes | `P_R`, `NP_R`, `coNP_R`, `Sigma2_R`, `PAR_R`, `NP_C`, `PAR_C`, `BIP_R`, `IP_R`, `AM_R` | `Machines/*.lean` |
 
-`ClassSeparations/Pinned.lean` restates the main statements verbatim and checks them against
-the proved theorems.
+`ClassSeparations/Pinned.lean` checks the class conclusions of A–E, the three graph
+implications of F, and selected supporting results. The threshold results have separate
+proofs, as listed above. The fixed-round theorem `am_eq_np` uses only `CountingBound`.
 
 ## Conventions and deviations
 
@@ -90,9 +89,11 @@ the proved theorems.
   derivatives (whose components are the partial derivatives `∂^α`).
 * Programs and circuits have constant *slots*; a program/circuit *graph* is the object with slots.
 * Machines are real random-access machines (index registers address real registers), which
-  simulate BSS machines with polynomial overhead.  `PAR_ℝ` is defined by P-uniform families of
-  algebraic circuits with sign gates of polynomial depth, uniformity being witnessed by a
-  machine that outputs the description of a gate from the binary digits of its index.
+  simulate BSS machines with polynomial overhead. In both fields a machine describes
+  each gate from its index. `UniformNat` requires fixed arithmetic expressions for the
+  index width and exact gate count, so the valid indices and output gate are determined
+  uniformly. `NP_C` also requires `UniformNat` for its certificate length. §2.1 explains
+  polynomial padding and the use of a real constant to encode block lengths over ℝ.
 * Some proofs differ from the paper's: Lemma 4.1 is proved by induction on the certificate
   coordinates via cell decomposition (no Nash manifolds or tangent spaces); Lemma 3.4(b) and the
   implicit-function steps of §5.5 and §6.6 use little-o estimates instead of the analytic
