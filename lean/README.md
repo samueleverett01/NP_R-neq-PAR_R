@@ -1,6 +1,7 @@
 # Lean formalization of "NP_ℝ ≠ PAR_ℝ, Σ₂^ℝ ≠ PAR_ℝ, and BIP_ℝ ≠ PAR_ℝ"
 
-Lean 4 (v4.36.0) + Mathlib (v4.36.0).  About 36 000 lines in `ClassSeparations/` (67 files).
+Lean 4 (v4.33.1) + Mathlib (commit `0df444a360eaa60ab8c11dca51a86af692955474`), the environment of the
+Prove2Me platform; `main` pins Lean and Mathlib v4.36.0.  About 36 000 lines in `ClassSeparations/` (67 files).
 
 ## Building
 

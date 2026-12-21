@@ -319,8 +319,8 @@ theorem coeff_Pt {D : ℕ} (t : Sfin ι D → ℝ) (m : ι →₀ ℕ) :
   · rw [Fintype.sum_eq_single ⟨m, h⟩]
     · simp
     · intro f hf
-      exact ite_eq_right fun e => hf (Subtype.ext e)
-  · exact Finset.sum_eq_zero fun f _ => ite_eq_right fun (e : f.1 = m) => h (e ▸ f.2)
+      exact if_neg fun e => hf (Subtype.ext e)
+  · exact Finset.sum_eq_zero fun f _ => if_neg fun (e : f.1 = m) => h (e ▸ f.2)
 
 theorem totalDegree_Pt {D : ℕ} (t : Sfin ι D → ℝ) : (Pt t).totalDegree ≤ D := by
   unfold Pt
@@ -390,7 +390,7 @@ theorem isLO_iff {A : Set (ι → ℝ)} (hA : IsOpen A) {v : (ι → ℝ) → �
       exact this
     have hT := taylorPoly_eq_of_isLittleO hcd (totalDegree_Pt t) hlo
     funext f
-    rw [hT, coeff_Pt, dite_eq_left f.2]
+    rw [hT, coeff_Pt, dif_pos f.2]
   · rintro rfl
     intro ε hε
     have hlo := taylorPoly_isLittleO hcd

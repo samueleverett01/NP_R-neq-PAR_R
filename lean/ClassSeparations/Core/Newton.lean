@@ -379,10 +379,10 @@ theorem mulB_spec {D : ℕ} {Γ : Shape σ} {c : ℕ → ℝ} {x y : ℕ → ℕ
   rw [← Finset.sum_subset (Finset.range_subset_range.2 (by omega : j + 1 ≤ D + 1))]
   · refine Finset.sum_congr rfl fun a ha => ?_
     rw [Finset.mem_range] at ha
-    rw [ite_eq_left (by omega)]
+    rw [if_pos (by omega)]
   · intro a _ ha
     rw [Finset.mem_range] at ha
-    rw [ite_eq_right (by omega)]
+    rw [if_neg (by omega)]
 
 end CircuitBasics
 
@@ -401,9 +401,9 @@ theorem homogeneousComponent_mul' {σ : Type*} (s t : MvPolynomial σ ℝ) (j : 
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hx
     have hdeg : x.1.degree + x.2.degree = j := by rw [← map_add, hx, hm]
     rw [Finset.sum_eq_single x.1.degree]
-    · rw [ite_eq_left rfl, ite_eq_left (by omega)]
+    · rw [if_pos rfl, if_pos (by omega)]
     · intro a _ ha
-      rw [ite_eq_right (Ne.symm ha), zero_mul]
+      rw [if_neg (Ne.symm ha), zero_mul]
     · intro h
       exact absurd (Finset.mem_range.2 (by omega)) h
   · symm
@@ -416,8 +416,8 @@ theorem homogeneousComponent_mul' {σ : Type*} (s t : MvPolynomial σ ℝ) (j : 
         apply hm
         rw [← hx, map_add, h1, h2]
         omega
-      · rw [ite_eq_right h2, mul_zero]
-    · rw [ite_eq_right h1, zero_mul]
+      · rw [if_neg h2, mul_zero]
+    · rw [if_neg h1, zero_mul]
 
 /-- The coefficient of `τʲ` of the element `s(τχ)` of `ℝ[χ][τ]/(τ^{D+1})`, i.e. the
 homogeneous component of degree `j` of `s ∈ ℝ[χ]`, written in `ξ = ξ₁ + χ`. -/
@@ -855,7 +855,7 @@ theorem updStep_spec {D : ℕ} {Γb : Shape ι} {c' : ℕ → ℝ} {ξ₁ : ι �
     show Holds (layer Γ1 (fun p : κ × Fin (D + 1) =>
       Gate.add (st.2 p.1 p.2) (lidx st.1.length p))) c'
       (if h : j < D + 1 then lidx Γ1.length (k, (⟨j, h⟩ : Fin (D + 1))) else z) _
-    rw [dite_eq_left (by omega), rep_add, rep_C_mul]
+    rw [dif_pos (by omega), rep_add, rep_C_mul]
     exact this
 
 theorem foldl_induction {α S : Type*} (f : S → α → S) (I : List α → S → Prop) (s : S)
@@ -1245,8 +1245,9 @@ theorem CTo.bind {τ : Type*} {F : β → σ → MvPolynomial τ ℝ} {f : σ �
     (hF : ∀ i, CTo l (fun b => F b i) (f i)) :
     CTo l (fun b => bind₁ (F b) (P b)) (bind₁ f p) := by
   have e1 : (fun b => MvPolynomial.bind₁ (F b) (P b)) = fun b =>
-      ∑ d ∈ S, MvPolynomial.C ((P b).coeff d) * ∏ i ∈ d.support, F b i ^ d i :=
-    funext fun b => bind₁_eq_sum_of_support_subset (F b) (P b) S (hPS b)
+      ∑ d ∈ S, MvPolynomial.C ((P b).coeff d) * ∏ i ∈ d.support, F b i ^ d i := by
+    funext b
+    exact bind₁_eq_sum_of_support_subset (F b) (P b) S (hPS b)
   rw [e1, bind₁_eq_sum_of_support_subset f p S hpS]
   exact CTo.sum S fun d _ => (CTo.const_C (hP d)).mul (CTo.prod _ fun i _ => (hF i).pow _)
 
@@ -1529,7 +1530,7 @@ theorem isBigO_of_highOrd {n : ℕ} {Q : MvPolynomial ι ℝ} (hQ : HighOrd n Q)
   filter_upwards [hball] with χ hχ
   rw [one_mul, norm_prod, norm_pow, norm_norm]
   calc ∏ i, ‖χ i ^ d i‖ ≤ ∏ i, ‖χ‖ ^ d i :=
-        Finset.prod_le_prod₀ (fun i _ => norm_nonneg _) fun i _ => by
+        Finset.prod_le_prod (fun i _ => norm_nonneg _) fun i _ => by
           rw [norm_pow]; exact pow_le_pow_left₀ (norm_nonneg _) (norm_le_pi_norm χ i) _
     _ = ‖χ‖ ^ d.degree := by rw [Finset.prod_pow_eq_pow_sum, Finsupp.degree_eq_sum]
     _ ≤ ‖χ‖ ^ n := pow_le_pow_of_le_one (norm_nonneg _) hχ hdeg
@@ -1538,7 +1539,7 @@ theorem isBigO_of_highOrd {n : ℕ} {Q : MvPolynomial ι ℝ} (hQ : HighOrd n Q)
 theorem highOrd_of_isLittleO {D : ℕ} {P : MvPolynomial ι ℝ}
     (h : (fun χ => eval χ P) =o[𝓝 0] fun χ => ‖χ‖ ^ D) : HighOrd (D + 1) P := by
   have hQ : HighOrd (D + 1) (P - truncDeg D P) := fun m hm => by
-    rw [coeff_sub, coeff_truncDeg, ite_eq_left (by omega), sub_self]
+    rw [coeff_sub, coeff_truncDeg, if_pos (by omega), sub_self]
   have hpow : (fun χ : ι → ℝ => ‖χ‖ ^ (D + 1)) =o[𝓝 0] fun χ => ‖χ‖ ^ D :=
     (Asymptotics.isLittleO_pow_pow (𝕜 := ℝ) (Nat.lt_succ_self D)).comp_tendsto tendsto_norm_zero
   have hQo := (isBigO_of_highOrd hQ).trans_isLittleO hpow
@@ -1547,14 +1548,14 @@ theorem highOrd_of_isLittleO {D : ℕ} {P : MvPolynomial ι ℝ}
     refine (h.sub hQo).congr (fun χ => by simp [map_sub]) (fun χ => by simp)
   intro m hm
   have := congrArg (fun p => p.coeff m) h0
-  rwa [coeff_truncDeg, ite_eq_left (by omega), coeff_zero'] at this
+  rwa [coeff_truncDeg, if_pos (by omega), coeff_zero'] at this
 
 theorem contDiff_eval_poly {σ : Type*} [Fintype σ] (p : MvPolynomial σ ℝ) :
     ContDiff ℝ 1 (fun x : σ → ℝ => eval x p) := by
   induction p using MvPolynomial.induction_on with
   | C a => simpa using contDiff_const
   | add p q hp hq => simpa using hp.add hq
-  | mul_X p i hp => simpa using hp.mul (contDiff_apply ℝ (fun _ : σ => ℝ) i)
+  | mul_X p i hp => simpa using hp.mul (contDiff_apply ℝ ℝ i)
 
 theorem eval_taylorPoly_self (D : ℕ) (g : (ι → ℝ) → ℝ) (ξ₁ : ι → ℝ) :
     eval ξ₁ (taylorPoly D g ξ₁) = g ξ₁ := by

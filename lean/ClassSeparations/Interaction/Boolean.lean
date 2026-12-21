@@ -459,7 +459,7 @@ theorem loc (w₀ : ι → ℝ) (Q : VTree.Transcript → Bool) (r : ℕ → Boo
         b.eval w (valF w fr)) (Eventually.of_forall fun w => by
           simp only [ha, hb, div_div_div_eq]; simp [compF])
       filter_upwards [hk, hy] with w hw hyw
-      rw [hb, hb, ite_eq_right hyw, ite_eq_right hy0]
+      rw [hb, hb, if_neg hyw, if_neg hy0]
       rw [hb, hb] at hw
       exact hw
   | test k v yes no ihy ihn =>
@@ -471,11 +471,11 @@ theorem loc (w₀ : ι → ℝ) (Q : VTree.Transcript → Bool) (r : ℕ → Boo
     by_cases hk : k.holds (eval w₀ (argF fr v).1 / eval w₀ (argF fr v).2)
     · have := ihy fr s j hden fun q hq => htn q (by simp [tnums, hq])
       filter_upwards [hT, this] with w hw hw'
-      rw [ite_eq_left (hw.2 hk), ite_eq_left hk]
+      rw [if_pos (hw.2 hk), if_pos hk]
       exact hw'
     · have := ihn fr s j hden fun q hq => htn q (by simp [tnums, hq])
       filter_upwards [hT, this] with w hw hw'
-      rw [ite_eq_right (fun h => hk (hw.1 h)), ite_eq_right hk]
+      rw [if_neg (fun h => hk (hw.1 h)), if_neg hk]
       exact hw'
   | coin c₀ c₁ ih₀ ih₁ =>
     intro fr s j hden htn

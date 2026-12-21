@@ -265,8 +265,8 @@ theorem runFrom_block (op : TOp) (ar ai br bi : TArg ι') (N : Tree ι') (w : ι
       List.getD_cons_zero, List.getD_cons_succ]
     rw [← Complex.normSq_apply]
     by_cases hy : y = 0
-    · rw [ite_eq_left (by simp [hy]), hQ0 rfl hy]
-    · rw [ite_eq_right (by simpa using hy), ite_eq_right (by simpa using hy)]
+    · rw [if_pos (by simp [hy]), hQ0 rfl hy]
+    · rw [if_neg (by simpa using hy), if_neg (by simpa using hy)]
       refine hQ (fun _ => hy) _ (by simp) ?_ ?_
       · simp [cop, Complex.div_re, add_div]
       · simp [cop, Complex.div_im, sub_div]
@@ -300,7 +300,7 @@ theorem runFrom_toReal {g : ι → TArg ι' × TArg ι'} {w : ι' → ℝ} {cw :
       | mul => rfl
       | div =>
         simp only [CTree.runFrom]
-        rw [ite_eq_right (hne rfl)]
+        rw [if_neg (hne rfl)]
         rfl
   | test v yes no ih₁ ih₂ =>
     intro rv cv h
@@ -312,12 +312,12 @@ theorem runFrom_toReal {g : ι → TArg ι' × TArg ι'} {w : ι' → ℝ} {cw :
       ih₂ rv cv h]
     by_cases h0 : argEval cw cv v = 0
     · simp [h0]
-    · rw [ite_eq_right h0]
+    · rw [if_neg h0]
       by_cases h1 : (argEval cw cv v).re = 0
-      · rw [ite_eq_left h1, ite_eq_right]
+      · rw [if_pos h1, if_neg]
         intro h2
         exact h0 (Complex.ext h1 h2)
-      · rw [ite_eq_right h1]
+      · rw [if_neg h1]
 
 theorem run_toReal {g : ι → TArg ι' × TArg ι'} {w : ι' → ℝ} {cw : ι → ℂ}
     (hg : InpOK g w cw) (T : CTree ι) : (toReal g T 0).run w = T.runFrom cw [] :=

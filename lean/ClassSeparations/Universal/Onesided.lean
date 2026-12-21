@@ -504,6 +504,7 @@ theorem hasDerivAt_eval_line (p : MvPolynomial ι ℝ) (ξ : ι → ℝ) (i : ι
     simp only [map_mul, eval_X, Pi.add_apply, Pi.smul_apply, smul_eq_mul, zero_smul, add_zero,
       zero_mul] at this ⊢
     convert this using 1
+    any_goals rfl
     rw [Derivation.leibniz, pderiv_X]
     simp only [smul_eq_mul, map_add, map_mul, eval_X, Pi.single_apply]
     split_ifs with h
@@ -976,7 +977,7 @@ theorem level_fun (hM : MarginHyp Q f x₀ r₀ e₀) {x₃ : σ → ℝ} {r₃ 
     have hFe : F x δ = h.choose := by
       show (if h' : ∃ y, eval x f < y ∧ y < eval x f + e₂ ∧ vM Q (xy x y) = δ then h'.choose
         else 0) = _
-      rw [dite_eq_left_of_eq_true (eq_true h)]
+      rw [dif_pos h]
     rw [hFe]
     exact h.choose_spec
   have huniq : ∀ x ∈ Metric.ball x₃ r₃, ∀ δ ∈ Ioo 0 δ₀, ∀ y, eval x f < y →

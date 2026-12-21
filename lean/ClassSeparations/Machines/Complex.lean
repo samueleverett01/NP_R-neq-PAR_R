@@ -210,9 +210,9 @@ private theorem cunrollAux_run (M : CMachine) {N : ℕ} (x : Fin N → ℂ) (fue
         simp only [hp] at h
         simp only [cunrollAux, hp, CTree.runFrom, hR]
         split_ifs with hc
-        · rw [ite_eq_left hc] at h
+        · rw [if_pos hc] at h
           exact ih { c with pc := t } R vals o hR hgood h
-        · rw [ite_eq_right hc] at h
+        · rw [if_neg hc] at h
           exact ih { c with pc := c.pc + 1 } R vals o hR hgood h
       | inc k =>
         simp only [hp] at h

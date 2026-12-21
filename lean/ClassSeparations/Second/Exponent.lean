@@ -141,7 +141,7 @@ theorem exists_poly (ψ : Fml (Fin 2)) (hψ : ψ.IsQF) (g : ℝ → ℝ) (σ₀ 
     simp [l, List.mem_filter] at h0
   · refine (totalDegree_list_prod l).trans ?_
     have h1 : (l.map totalDegree).sum ≤ (l.map totalDegree).length • ψ.maxDeg :=
-      List.sum_le_length_nsmul _ _ fun d hd => by
+      List.sum_le_card_nsmul _ _ fun d hd => by
         obtain ⟨p, hp, rfl⟩ := List.mem_map.1 hd
         exact totalDegree_le_of_mem_atoms ψ (List.mem_filter.1 hp).1
     have h2 : (l.map totalDegree).length ≤ ψ.size := by

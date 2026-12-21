@@ -325,17 +325,17 @@ private theorem ivUnroll_run (M : IMachine) {n : ℕ} (x : Fin n → ℝ) (msg :
           simp only [hp, IMachine.baseStep, Machine.step, ivUnroll_baseProg] at h
           simp only [ivUnroll, hp, VTree.runFrom, TestKind.holds, hR]
           split_ifs with hc
-          · rw [ite_eq_left hc] at h
+          · rw [if_pos hc] at h
             exact ih { c with m := { c.m with pc := t } } R vals s o hR hgood htr h
-          · rw [ite_eq_right hc] at h
+          · rw [if_neg hc] at h
             exact ih { c with m := { c.m with pc := c.m.pc + 1 } } R vals s o hR hgood htr h
         | jumpEq a t =>
           simp only [hp, IMachine.baseStep, Machine.step, ivUnroll_baseProg] at h
           simp only [ivUnroll, hp, VTree.runFrom, TestKind.holds, hR]
           split_ifs with hc
-          · rw [ite_eq_left hc] at h
+          · rw [if_pos hc] at h
             exact ih { c with m := { c.m with pc := t } } R vals s o hR hgood htr h
-          · rw [ite_eq_right hc] at h
+          · rw [if_neg hc] at h
             exact ih { c with m := { c.m with pc := c.m.pc + 1 } } R vals s o hR hgood htr h
         | inc k =>
           simp only [hp, IMachine.baseStep, Machine.step, ivUnroll_baseProg] at h

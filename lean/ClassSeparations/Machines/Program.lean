@@ -856,16 +856,16 @@ def fillR (R : ℕ → ℝ) (b n : ℕ) (v : ℝ) : ℕ → ℝ :=
   fun k => if b ≤ k ∧ k < b + n then v else R k
 
 theorem copyR_of_mem {R : ℕ → ℝ} {a b n k : ℕ} (h : b ≤ k ∧ k < b + n) :
-    copyR R a b n k = R (a + (k - b)) := ite_eq_left h
+    copyR R a b n k = R (a + (k - b)) := if_pos h
 
 theorem copyR_of_not_mem {R : ℕ → ℝ} {a b n k : ℕ} (h : k < b ∨ b + n ≤ k) :
-    copyR R a b n k = R k := ite_eq_right (by omega)
+    copyR R a b n k = R k := if_neg (by omega)
 
 theorem fillR_of_mem {R : ℕ → ℝ} {b n k : ℕ} {v : ℝ} (h : b ≤ k ∧ k < b + n) :
-    fillR R b n v k = v := ite_eq_left h
+    fillR R b n v k = v := if_pos h
 
 theorem fillR_of_not_mem {R : ℕ → ℝ} {b n k : ℕ} {v : ℝ} (h : k < b ∨ b + n ≤ k) :
-    fillR R b n v k = R k := ite_eq_right (by omega)
+    fillR R b n v k = R k := if_neg (by omega)
 
 @[simp] theorem copyR_zero (R : ℕ → ℝ) (a b : ℕ) : copyR R a b 0 = R := by
   funext k; simp [copyR]
@@ -932,7 +932,7 @@ theorem copyRange_spec {st : St} {src dst len p q c z : ℕ}
       (Function.update I₀ p (I₀ src) dst)⟩ : St) = ⟨R₀, J 0⟩ := by
     congr 1
     funext k
-    simp only [Function.update_apply, J, ite_eq_right hdst.1]
+    simp only [Function.update_apply, J, if_neg hdst.1]
     split_ifs <;> subst_vars <;> simp_all
   set Rc := copyR R₀ (I₀ src) (I₀ dst) (I₀ len)
   set n := I₀ len
@@ -1185,10 +1185,10 @@ def writeBits (R : ℕ → ℝ) (b w N : ℕ) : ℕ → ℝ :=
   fun k => if b ≤ k ∧ k < b + w then bitR (N.testBit (k - b)) else R k
 
 theorem writeBits_of_mem {R : ℕ → ℝ} {b w N k : ℕ} (h : b ≤ k ∧ k < b + w) :
-    writeBits R b w N k = bitR (N.testBit (k - b)) := ite_eq_left h
+    writeBits R b w N k = bitR (N.testBit (k - b)) := if_pos h
 
 theorem writeBits_of_not_mem {R : ℕ → ℝ} {b w N k : ℕ} (h : k < b ∨ b + w ≤ k) :
-    writeBits R b w N k = R k := ite_eq_right (by omega)
+    writeBits R b w N k = R k := if_neg (by omega)
 
 @[simp] theorem writeBits_writeBits (R : ℕ → ℝ) (b w N N' : ℕ) :
     writeBits (writeBits R b w N) b w N' = writeBits R b w N' := by
@@ -1278,7 +1278,7 @@ theorem binInc_spec {st : St} {base q z w v : ℕ} (hqb : q ≠ base) (hqz : q �
     · congr 1
       funext k
       simp only [Rj]
-      rw [ite_eq_right (by omega)]
+      rw [if_neg (by omega)]
   have s3 : Runs (Stmt.seqs []) ⟨Function.update (Rj t) (B + t) 1,
       Function.update (Function.update I₀ q (B + t)) q 0⟩
       (· = ⟨writeBits R₀ B w (v + 1), I₀⟩) 0 := by
@@ -1287,11 +1287,11 @@ theorem binInc_spec {st : St} {base q z w v : ℕ} (hqb : q ≠ base) (hqz : q �
     · funext k
       simp only [Function.update_apply, Rj, writeBits, testBit_succ_of_trailing ht₁ ht₂]
       by_cases hk : B ≤ k ∧ k < B + w
-      · rw [ite_eq_left hk]
+      · rw [if_pos hk]
         have := hbits (k - B) (by omega)
         rw [show B + (k - B) = k by omega] at this
         split_ifs <;> first | omega | simp_all
-      · rw [ite_eq_right hk]
+      · rw [if_neg hk]
         split_ifs <;> first | omega | rfl
     · simp [← hq]
   have s2 := Spec.seq_eq (clearIdx_spec (st := ⟨Function.update (Rj t) (B + t) 1,

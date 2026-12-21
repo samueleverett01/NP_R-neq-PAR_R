@@ -50,7 +50,7 @@ latexmk -pdf main.tex
 
 ## Lean formalization
 
-The directory `lean/` contains a formalization of the paper in Lean 4 (v4.36.0) with Mathlib (v4.36.0), about 36 000 lines. To check it:
+The directory `lean/` contains a formalization of the paper in Lean 4, about 36 000 lines. This branch pins Lean v4.33.1 and Mathlib commit `0df444a`, the environment of the Prove2Me platform; `main` pins Lean and Mathlib v4.36.0. To check it:
 
 ```bash
 cd lean

@@ -217,16 +217,16 @@ termination_by Pr.c - i
 
 theorem sD_succ (i : ℕ) (h : i < Pr.c) :
     sD Pr R i = (R ⟨i, h⟩).length * (Pr.μ + sD Pr R (i + 1)) := by
-  rw [sD, dite_eq_left h]
+  rw [sD, dif_pos h]
 
 theorem sD_of_le (i : ℕ) (h : Pr.c ≤ i) : sD Pr R i = 0 := by
-  rw [sD, dite_eq_right (by omega)]
+  rw [sD, dif_neg (by omega)]
 
 theorem sP_succ (i : ℕ) (h : i < Pr.c) : sP Pr R i = (R ⟨i, h⟩).length * sP Pr R (i + 1) := by
-  rw [sP, dite_eq_left h]
+  rw [sP, dif_pos h]
 
 theorem sP_of_le (i : ℕ) (h : Pr.c ≤ i) : sP Pr R i = 1 := by
-  rw [sP, dite_eq_right (by omega)]
+  rw [sP, dif_neg (by omega)]
 
 theorem sP_eq_prod (i : ℕ) :
     sP Pr R i = ∏ j ∈ Finset.univ.filter (fun j : Fin Pr.c => i ≤ j.val), (R j).length := by
@@ -314,11 +314,11 @@ theorem LT_succ (i : ℕ) (h : i < Pr.c) (r : Fin Pr.c → Fin Pr.ρ → Bool) :
     LT Pr R i r = (List.finRange (R ⟨i, h⟩).length).flatMap fun a =>
       (LT Pr R (i + 1) (Function.update r ⟨i, h⟩ (R ⟨i, h⟩)[a])).map
         (Tree.rename (stepMap Pr R i h a)) := by
-  rw [LT, dite_eq_left h]
+  rw [LT, dif_pos h]
 
 theorem LT_of_le (i : ℕ) (h : Pr.c ≤ i) (r : Fin Pr.c → Fin Pr.ρ → Bool) :
     LT Pr R i r = [Pr.V.subst (leafArg Pr r) 0] := by
-  rw [LT, dite_eq_right (by omega)]
+  rw [LT, dif_neg (by omega)]
 
 theorem length_LT (i : ℕ) (r : Fin Pr.c → Fin Pr.ρ → Bool) :
     (LT Pr R i r).length = sP Pr R i := by
@@ -434,7 +434,7 @@ theorem cnt_spec (hR : ∀ i, 0 < (R i).length) (x : σ → ℝ) (i : ℕ)
       exact ⟨_, cnt_le Pr R x _ _ _ S, hS⟩
     have hval : (sP Pr R i : ℝ) * Pr.sValFrom R x i r z =
         sP Pr R (i + 1) * ∑ a : Fin (R ⟨i, h⟩).length, ⨆ y, f a y := by
-      rw [AMProtocol.sValFrom, dite_eq_left h, sP_succ Pr R i h, sum_map_eq_sum_fin]
+      rw [AMProtocol.sValFrom, dif_pos h, sP_succ Pr R i h, sum_map_eq_sum_fin]
       push_cast
       field_simp
       rfl
@@ -469,7 +469,7 @@ theorem cnt_spec (hR : ∀ i, 0 < (R i).length) (x : σ → ℝ) (i : ℕ)
   · have hS : ∀ S, (cnt Pr R x i r z S : ℝ) = sP Pr R i * Pr.sValFrom R x i r z := by
       intro S
       rw [cnt, LT_of_le Pr R i (by omega), sP_of_le Pr R i (by omega), AMProtocol.sValFrom,
-        dite_eq_right h, List.countP_singleton, leaf_run]
+        dif_neg h, List.countP_singleton, leaf_run]
       by_cases hV : Pr.V.Accepts (Pr.verInput x r z)
       · have hV' : Pr.V.run (Pr.verInput x r z) = some true := hV
         simp [hV, hV']
@@ -495,15 +495,15 @@ theorem sValFrom_congr (R R' : Fin Pr.c → List (Fin Pr.ρ → Bool)) (x : σ �
     (hRR : ∀ j : Fin Pr.c, i ≤ j.val → R j = R' j) (r : Fin Pr.c → Fin Pr.ρ → Bool)
     (z : Fin Pr.c → Fin Pr.μ → ℝ) : Pr.sValFrom R x i r z = Pr.sValFrom R' x i r z := by
   by_cases h : i < Pr.c
-  · rw [AMProtocol.sValFrom.eq_1 Pr R, dite_eq_left h, AMProtocol.sValFrom.eq_1 Pr R',
-      dite_eq_left h, hRR ⟨i, h⟩ le_rfl]
+  · rw [AMProtocol.sValFrom.eq_1 Pr R, dif_pos h, AMProtocol.sValFrom.eq_1 Pr R',
+      dif_pos h, hRR ⟨i, h⟩ le_rfl]
     congr 2
     refine List.map_congr_left fun b _ => ?_
     congr 1
     funext y
     exact sValFrom_congr R R' x (i + 1) (fun j hj => hRR j (by omega)) _ _
-  · rw [AMProtocol.sValFrom.eq_1 Pr R, dite_eq_right h, AMProtocol.sValFrom.eq_1 Pr R',
-      dite_eq_right h]
+  · rw [AMProtocol.sValFrom.eq_1 Pr R, dif_neg h, AMProtocol.sValFrom.eq_1 Pr R',
+      dif_neg h]
 termination_by Pr.c - i
 
 theorem sP_congr (R R' : Fin Pr.c → List (Fin Pr.ρ → Bool)) (i : ℕ)
@@ -522,7 +522,7 @@ theorem ciSup_mem_Icc {α : Type} [Nonempty α] (f : α → ℝ) (hf : ∀ a, f 
 theorem valFrom_mem (x : σ → ℝ) (i : ℕ) (r : Fin Pr.c → Fin Pr.ρ → Bool)
     (z : Fin Pr.c → Fin Pr.μ → ℝ) : Pr.valFrom x i r z ∈ Icc (0 : ℝ) 1 := by
   by_cases h : i < Pr.c
-  · rw [AMProtocol.valFrom.eq_1, dite_eq_left h]
+  · rw [AMProtocol.valFrom.eq_1, dif_pos h]
     have hg : ∀ b : Fin Pr.ρ → Bool, (⨆ y : Fin Pr.μ → ℝ, Pr.valFrom x (i + 1)
         (Function.update r ⟨i, h⟩ b) (Function.update z ⟨i, h⟩ y)) ∈ Icc (0 : ℝ) 1 :=
       fun b => (ciSup_mem_Icc _ fun y => valFrom_mem x (i + 1) _ _).2
@@ -531,7 +531,7 @@ theorem valFrom_mem (x : σ → ℝ) (i : ℕ) (r : Fin Pr.c → Fin Pr.ρ → B
     · exact mul_nonneg (by positivity) (Finset.sum_nonneg fun b _ => (hg b).1)
     · rw [inv_mul_le_iff₀ (by positivity), mul_one, ← hcard]
       exact Finset.sum_le_sum fun b _ => (hg b).2
-  · rw [AMProtocol.valFrom.eq_1, dite_eq_right h]
+  · rw [AMProtocol.valFrom.eq_1, dif_neg h]
     split_ifs <;> norm_num
 termination_by Pr.c - i
 
@@ -539,7 +539,7 @@ theorem sValFrom_mem (R : Fin Pr.c → List (Fin Pr.ρ → Bool)) (x : σ → �
     (r : Fin Pr.c → Fin Pr.ρ → Bool) (z : Fin Pr.c → Fin Pr.μ → ℝ) :
     Pr.sValFrom R x i r z ∈ Icc (0 : ℝ) 1 := by
   by_cases h : i < Pr.c
-  · rw [AMProtocol.sValFrom.eq_1, dite_eq_left h]
+  · rw [AMProtocol.sValFrom.eq_1, dif_pos h]
     have hg : ∀ b : Fin Pr.ρ → Bool, (⨆ y : Fin Pr.μ → ℝ, Pr.sValFrom R x (i + 1)
         (Function.update r ⟨i, h⟩ b) (Function.update z ⟨i, h⟩ y)) ∈ Icc (0 : ℝ) 1 :=
       fun b => (ciSup_mem_Icc _ fun y => sValFrom_mem R x (i + 1) _ _).2
@@ -551,7 +551,7 @@ theorem sValFrom_mem (R : Fin Pr.c → List (Fin Pr.ρ → Bool)) (x : σ → �
       obtain ⟨b, -, rfl⟩ := List.mem_map.1 hv
       exact (hg b).1)
     have hs1 : (l.map f).sum ≤ l.length := by
-      have := List.sum_le_length_nsmul (l.map f) 1 (by
+      have := List.sum_le_card_nsmul (l.map f) 1 (by
         intro v hv
         obtain ⟨b, -, rfl⟩ := List.mem_map.1 hv
         exact (hg b).2)
@@ -562,7 +562,7 @@ theorem sValFrom_mem (R : Fin Pr.c → List (Fin Pr.ρ → Bool)) (x : σ → �
       refine ⟨mul_nonneg (by positivity) hs0, ?_⟩
       rw [inv_mul_le_iff₀ hl, mul_one]
       exact hs1
-  · rw [AMProtocol.sValFrom.eq_1, dite_eq_right h]
+  · rw [AMProtocol.sValFrom.eq_1, dif_neg h]
     split_ifs <;> norm_num
 termination_by Pr.c - i
 
@@ -597,7 +597,7 @@ theorem error_bound (R : Fin Pr.c → List (Fin Pr.ρ → Bool)) (γ : ℝ)
     (r : Fin Pr.c → Fin Pr.ρ → Bool) (z : Fin Pr.c → Fin Pr.μ → ℝ) :
     |Pr.sValFrom R x i r z - Pr.valFrom x i r z| ≤ (Pr.c - i : ℕ) * γ := by
   by_cases h : i < Pr.c
-  · rw [AMProtocol.sValFrom.eq_1, dite_eq_left h, AMProtocol.valFrom.eq_1, dite_eq_left h]
+  · rw [AMProtocol.sValFrom.eq_1, dif_pos h, AMProtocol.valFrom.eq_1, dif_pos h]
     change |((R ⟨i, h⟩).length : ℝ)⁻¹ * ((R ⟨i, h⟩).map (gFun Pr R x i h r z)).sum - _| ≤ _
     set g' := gFun Pr R x i h r z with hg'
     set g : (Fin Pr.ρ → Bool) → ℝ := fun b => ⨆ y : Fin Pr.μ → ℝ, Pr.valFrom x (i + 1)
@@ -632,7 +632,7 @@ theorem error_bound (R : Fin Pr.c → List (Fin Pr.ρ → Bool)) (γ : ℝ)
           |(2 ^ Pr.ρ : ℝ)⁻¹ * ∑ b, g' b - (2 ^ Pr.ρ : ℝ)⁻¹ * ∑ b, g b| := abs_sub_le _ _ _
       _ ≤ γ + (Pr.c - (i + 1) : ℕ) * γ := add_le_add h1 h2
       _ = (Pr.c - (i + 1) : ℕ) * γ + γ := by ring
-  · rw [AMProtocol.sValFrom.eq_1, dite_eq_right h, AMProtocol.valFrom.eq_1, dite_eq_right h,
+  · rw [AMProtocol.sValFrom.eq_1, dif_neg h, AMProtocol.valFrom.eq_1, dif_neg h,
       sub_self, abs_zero]
     have : Pr.c - i = 0 := by omega
     rw [this]
@@ -676,7 +676,7 @@ theorem hoeffding_lemma_fin {B : Type} [Fintype B] [Nonempty B] (g : B → ℝ)
   have hcard : (0 : ℝ) < Fintype.card B := by exact_mod_cast Fintype.card_pos
   have : IsProbabilityMeasure μ := by
     constructor
-    rw [hμ, smul_apply, Measure.count_univ, smul_eq_mul]
+    rw [hμ, Measure.smul_apply, Measure.count_univ, smul_eq_mul]
     rw [ENat.card_eq_coe_fintype_card]
     simp only [ENat.toENNReal_coe]
     exact ENNReal.inv_mul_cancel (by simp) (by simp)
@@ -981,7 +981,7 @@ theorem cellsOf_spec {ι : Type} (t : ℕ) (T : Tree ι) (h : T.depth ≤ t) :
     (∀ B ∈ cellsOf t T, B.Bounded t T.consts) ∧
       ({w | T.run w ∈ ({some true} : Set (Option Bool))} = ⋃ B ∈ cellsOf t T, B.carrier) ∧
       (cellsOf t T).length ≤ 4 ^ t := by
-  rw [cellsOf, dite_eq_left h]
+  rw [cellsOf, dif_pos h]
   exact Classical.choose_spec (cells_length T t h {some true})
 
 section Count
@@ -1251,7 +1251,7 @@ theorem family_bound (hC : CountingBound) :
       refine ⟨_, ⟨Sum.elim x fun p => z p.1 p.2, rfl⟩, ?_⟩
       have h : ∃ xz, rSigns (polyR Pr R t i hi r) xz =
           rSigns (polyR Pr R t i hi r) (Sum.elim x fun p => z p.1 p.2) := ⟨_, rfl⟩
-      simp only [Φ, dite_eq_left h]
+      simp only [Φ, dif_pos h]
       apply gFun_eq_of_rSigns Pr R t i hi hR ht ht1
       have e : (Sum.elim (Classical.choose h ∘ Sum.inl) fun p =>
           Classical.choose h (Sum.inr (p.1, p.2))) = Classical.choose h := by
@@ -1440,7 +1440,7 @@ theorem strategy_tree :
   · rw [Tree.depth_subst]
     refine (depth_thr _ _).trans ?_
     have hsum : ((LT Pr R 0 r₀).map Tree.depth).sum ≤ P * t := by
-      have := List.sum_le_length_nsmul ((LT Pr R 0 r₀).map Tree.depth) t (by
+      have := List.sum_le_card_nsmul ((LT Pr R 0 r₀).map Tree.depth) t (by
         intro d hd
         obtain ⟨T, hT, rfl⟩ := List.mem_map.1 hd
         rw [depth_LT Pr R 0 r₀ T hT]
@@ -1544,7 +1544,7 @@ theorem init_surjective {α : Type} [Nonempty α] {n : ℕ} :
 theorem sum_init {n : ℕ} (G : (Fin n → Bool) → ℝ) :
     ∑ b : Fin (n + 1) → Bool, G (Fin.init b) = 2 * ∑ b : Fin n → Bool, G b := by
   rw [← (Fin.snocEquiv fun _ => Bool).sum_comp, Fintype.sum_prod_type]
-  simp only [Fin.snocEquiv_apply, Fin.init_snoc, Finset.sum_const, Finset.card_univ,
+  simp only [Fin.snocEquiv, Equiv.coe_fn_mk, Fin.init_snoc, Finset.sum_const, Finset.card_univ,
     Fintype.card_bool, nsmul_eq_mul]
   push_cast
   ring
@@ -1554,8 +1554,8 @@ theorem pad_valFrom (x : σ → ℝ) (i : ℕ) (r : Fin Pr.c → Fin (Pr.ρ + 1)
     (pad Pr).valFrom x i r z =
       Pr.valFrom x i (fun j => Fin.init (r j)) (fun j => Fin.init (z j)) := by
   by_cases h : i < Pr.c
-  · rw [AMProtocol.valFrom.eq_1 (pad Pr), dite_eq_left (show i < (pad Pr).c from h),
-      AMProtocol.valFrom.eq_1 Pr, dite_eq_left h]
+  · rw [AMProtocol.valFrom.eq_1 (pad Pr), dif_pos (show i < (pad Pr).c from h),
+      AMProtocol.valFrom.eq_1 Pr, dif_pos h]
     have hinner : ∀ b : Fin (Pr.ρ + 1) → Bool,
         (⨆ y : Fin ((pad Pr).μ) → ℝ, (pad Pr).valFrom x (i + 1) (Function.update r ⟨i, h⟩ b)
           (Function.update z ⟨i, h⟩ y)) =
@@ -1573,8 +1573,8 @@ theorem pad_valFrom (x : σ → ℝ) (i : ℕ) (r : Fin Pr.c → Fin (Pr.ρ + 1)
         (Function.update (fun j => Fin.init (z j)) ⟨i, h⟩ y))]
     rw [pow_succ]
     field_simp
-  · rw [AMProtocol.valFrom.eq_1 (pad Pr), dite_eq_right (show ¬ i < (pad Pr).c from h),
-      AMProtocol.valFrom.eq_1 Pr, dite_eq_right h]
+  · rw [AMProtocol.valFrom.eq_1 (pad Pr), dif_neg (show ¬ i < (pad Pr).c from h),
+      AMProtocol.valFrom.eq_1 Pr, dif_neg h]
     have hacc := pad_accepts Pr x r z
     split_ifs with h1 h2 h2 <;> first | rfl | exact absurd (hacc.1 h1) h2 | exact absurd (hacc.2 h2) h1
 termination_by Pr.c - i
@@ -1588,8 +1588,8 @@ theorem pad_sValFrom (R : Fin Pr.c → List (Fin (Pr.ρ + 1) → Bool)) (x : σ 
       Pr.sValFrom (fun j => (R j).map Fin.init) x i (fun j => Fin.init (r j))
         (fun j => Fin.init (z j)) := by
   by_cases h : i < Pr.c
-  · rw [AMProtocol.sValFrom.eq_1 (pad Pr), dite_eq_left (show i < (pad Pr).c from h),
-      AMProtocol.sValFrom.eq_1 Pr, dite_eq_left h]
+  · rw [AMProtocol.sValFrom.eq_1 (pad Pr), dif_pos (show i < (pad Pr).c from h),
+      AMProtocol.sValFrom.eq_1 Pr, dif_pos h]
     have hinner : ∀ b : Fin (Pr.ρ + 1) → Bool,
         (⨆ y : Fin ((pad Pr).μ) → ℝ, (pad Pr).sValFrom R x (i + 1)
           (Function.update r ⟨i, h⟩ b) (Function.update z ⟨i, h⟩ y)) =
@@ -1603,8 +1603,8 @@ theorem pad_sValFrom (R : Fin Pr.c → List (Fin (Pr.ρ + 1) → Bool)) (x : σ 
           (Function.update (fun j => Fin.init (z j)) ⟨i, h⟩ y))
     simp only [hinner, List.length_map, List.map_map]
     rfl
-  · rw [AMProtocol.sValFrom.eq_1 (pad Pr), dite_eq_right (show ¬ i < (pad Pr).c from h),
-      AMProtocol.sValFrom.eq_1 Pr, dite_eq_right h]
+  · rw [AMProtocol.sValFrom.eq_1 (pad Pr), dif_neg (show ¬ i < (pad Pr).c from h),
+      AMProtocol.sValFrom.eq_1 Pr, dif_neg h]
     have hacc := pad_accepts Pr x r z
     split_ifs with h1 h2 h2 <;> first | rfl | exact absurd (hacc.1 h1) h2 | exact absurd (hacc.2 h2) h1
 termination_by Pr.c - i
@@ -1727,8 +1727,8 @@ theorem am_rounds (hS : SAFacts) (hLB : PermLowerBound) (hC : CountingBound)
         exact Nat.one_le_iff_ne_zero.2 (by positivity)
       · have hsv : (Pr m).sVal (fun i => isEmptyElim i) x = (Pr m).val x := by
           unfold AMProtocol.sVal AMProtocol.val
-          rw [AMProtocol.sValFrom.eq_1, AMProtocol.valFrom.eq_1, dite_eq_right (by omega),
-            dite_eq_right (by omega)]
+          rw [AMProtocol.sValFrom.eq_1, AMProtocol.valFrom.eq_1, dif_neg (by omega),
+            dif_neg (by omega)]
         rw [hsv, sub_self, abs_zero]
         norm_num
     · obtain ⟨R, h1, h2, h3⟩ := hC₀ (Pr m) (t m) hc (ht m)

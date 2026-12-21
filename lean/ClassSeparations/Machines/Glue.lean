@@ -234,11 +234,11 @@ theorem zeroTree_accepts {ι : Type} (y : ι) (bn bz bp : Bool) (Q : ℝ → Pro
   simp only [Tree.Accepts, Tree.run, zeroTree, Tree.runFrom, TArg.eval, List.nil_append,
     List.getD_cons_zero, TestKind.holds]
   rcases lt_trichotomy (w y) 1 with h | h | h
-  · rw [ite_eq_right (sub_ne_zero.2 h.ne), ite_eq_right (not_le.2 (by linarith)), Option.some_inj]
+  · rw [if_neg (sub_ne_zero.2 h.ne), if_neg (not_le.2 (by linarith)), Option.some_inj]
     exact hn _ h
-  · rw [ite_eq_left (sub_eq_zero.2 h), Option.some_inj, h]
+  · rw [if_pos (sub_eq_zero.2 h), Option.some_inj, h]
     exact hz
-  · rw [ite_eq_right (sub_ne_zero.2 h.ne'), ite_eq_left (by linarith), Option.some_inj]
+  · rw [if_neg (sub_ne_zero.2 h.ne'), if_pos (by linarith), Option.some_inj]
     exact hp _ h
 
 /-- Small trees for a slice at `m = 0` that depends on the sign of `Y - 1` only. -/
@@ -625,9 +625,9 @@ theorem bip_perm_family (h : permLang .eq ∈ BIP_R) :
     · refine ⟨vzeroTree, by rw [vzeroTree_depth]; omega,
         fun w _ => ⟨fun hw => ?_, fun hw P => ?_⟩⟩
       · have h1 : w none = 1 := hw.trans (eval_per_zero _)
-        exact ⟨fun _ _ => true, by rw [vzeroTree_accProb, ite_eq_left h1]; norm_num⟩
+        exact ⟨fun _ _ => true, by rw [vzeroTree_accProb, if_pos h1]; norm_num⟩
       · have h1 : w none ≠ 1 := fun h1 => hw (h1.trans (eval_per_zero _).symm)
-        rw [vzeroTree_accProb, ite_eq_right h1]
+        rw [vzeroTree_accProb, if_neg h1]
         norm_num
     · obtain ⟨V₀, hd, hV₀⟩ := M.unroll_bool (m * m + 1) (p (m * m + 1))
       refine ⟨V₀.rename (bipMap m), by rw [VTree.depth_rename]; omega, fun w _ => ?_⟩

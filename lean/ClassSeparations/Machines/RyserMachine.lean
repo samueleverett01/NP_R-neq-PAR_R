@@ -215,12 +215,12 @@ theorem setup_spec (n m : ℕ) (R : ℕ → ℝ) :
 def R2 (m i : ℕ) : ℕ → ℝ :=
   fun k => if 6 * m + 12 ≤ k ∧ k < 9 * m + 17 then bitR (i.testBit (k - (6 * m + 12))) else 0
 
-theorem R2_lo {m i k : ℕ} (h : k < 6 * m + 12) : R2 m i k = 0 := ite_eq_right (by omega)
+theorem R2_lo {m i k : ℕ} (h : k < 6 * m + 12) : R2 m i k = 0 := if_neg (by omega)
 
 theorem R2_src {m i k : ℕ} (h : 6 * m + 12 ≤ k ∧ k < 9 * m + 17) :
-    R2 m i k = bitR (i.testBit (k - (6 * m + 12))) := ite_eq_left h
+    R2 m i k = bitR (i.testBit (k - (6 * m + 12))) := if_pos h
 
-theorem R2_hi {m i k : ℕ} (h : 9 * m + 17 ≤ k) : R2 m i k = 0 := ite_eq_right (by omega)
+theorem R2_hi {m i k : ℕ} (h : 9 * m + 17 ≤ k) : R2 m i k = 0 := if_neg (by omega)
 
 theorem update_of_eq' {f : ℕ → ℝ} {a x : ℕ} {v : ℝ} (h : x = a) : Function.update f a v x = v := by
   subst h; simp
@@ -264,20 +264,20 @@ theorem descOK_of {b : ℕ} {g : AGate} {R : ℕ → ℝ} (h0 : R 0 = g.code)
   intro k hk
   unfold AGate.describe
   by_cases ha : k = 0
-  · rw [ite_eq_left ha]; subst ha; exact h0
-  rw [ite_eq_right ha]
+  · rw [if_pos ha]; subst ha; exact h0
+  rw [if_neg ha]
   by_cases hb : k ≤ b
-  · rw [ite_eq_left hb]
+  · rw [if_pos hb]
     have := h1 (k - 1) (by omega)
     rw [show 1 + (k - 1) = k by omega] at this
     exact this
-  rw [ite_eq_right hb]
+  rw [if_neg hb]
   by_cases hc : k ≤ 2 * b
-  · rw [ite_eq_left hc]
+  · rw [if_pos hc]
     have := h2 (k - 1 - b) (by omega)
     rw [show b + 1 + (k - 1 - b) = k by omega] at this
     exact this
-  · rw [ite_eq_right hc, show k = 2 * b + 1 by omega]; exact h3
+  · rw [if_neg hc, show k = 2 * b + 1 by omega]; exact h3
 
 /-- The bits of a gate index, field by field. -/
 theorem bits_idx {R : ℕ → ℝ} {base m t F I J k : ℕ} (hk : k < 8) (hJ : J < 2 ^ m)
@@ -334,7 +334,7 @@ theorem testBit_two_mul_mod_add_one {m : ℕ} (hm : 1 ≤ m) (J q : ℕ) :
   rw [h, Nat.testBit_two_pow_mul_add _ (by norm_num)]
   rcases Nat.eq_zero_or_pos q with rfl | hq
   · simp; omega
-  · rw [ite_eq_right (by omega), Nat.testBit_mod_two_pow,
+  · rw [if_neg (by omega), Nat.testBit_mod_two_pow,
       show decide (q - 1 < m - 1) = decide (q < m) from decide_eq_decide.mpr (by omega)]
     simp [show q ≠ 0 by omega]
 

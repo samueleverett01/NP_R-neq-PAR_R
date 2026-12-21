@@ -528,10 +528,10 @@ theorem gen_correct (S : Set (Option Bool)) (T : Tree ι) : ∀ st : PState ι,
       · rcases List.mem_append.1 hB with hB | hB
         · exact ((hdiv w).1 (hsub B hB w hw)).1
         · by_cases hN : none ∈ S
-          · rw [ite_eq_left hN, List.mem_singleton] at hB
+          · rw [if_pos hN, List.mem_singleton] at hB
             subst hB
             exact ((hzero w).1 (mem_carrier_cell.1 hw)).1
-          · rw [ite_eq_right hN] at hB
+          · rw [if_neg hN] at hB
             simp at hB
       · obtain ⟨hd2, hy⟩ := arg_inv hinv b
         have hx := arg_inv hinv a
@@ -539,25 +539,25 @@ theorem gen_correct (S : Set (Option Bool)) (T : Tree ι) : ∀ st : PState ι,
         rw [exists_mem_append]
         by_cases hz : eval w (st.arg b).1.2 = 0
         · have hy0 : b.eval w vals = 0 := by rw [hy, hz, zero_div]
-          rw [ite_eq_left hy0]
+          rw [if_pos hy0]
           have hno := not_exists_of_sub hsub (w := w) (fun h => by
             have := ((hdiv w).1 h).2
             rw [hz, mul_zero] at this
             exact lt_irrefl _ this)
           by_cases hN : none ∈ S
-          · rw [ite_eq_left hN]
+          · rw [if_pos hN]
             simp only [List.mem_singleton, exists_eq_left, mem_carrier_cell, hzero]
             simp [hN, hs, hz, hno]
-          · rw [ite_eq_right hN]
+          · rw [if_neg hN]
             simp [hN, hno]
         · have hy0 : b.eval w vals ≠ 0 := by rw [hy]; exact div_ne_zero hz hd2
-          rw [ite_eq_right hy0]
+          rw [if_neg hy0]
           rw [hcor _ w (inv_divPush hinv hx ⟨hd2, hy⟩ hz) ((hdiv w).2 ⟨hs, mul_self_pos.2 hz⟩)]
           by_cases hN : none ∈ S
-          · rw [ite_eq_left hN]
+          · rw [if_pos hN]
             simp only [List.mem_singleton, exists_eq_left, mem_carrier_cell, hzero]
             simp [hz]
-          · rw [ite_eq_right hN]
+          · rw [if_neg hN]
             simp
   | test k v yes no ihy ihn =>
     intro st
@@ -602,17 +602,17 @@ theorem gen_correct (S : Set (Option Bool)) (T : Tree ι) : ∀ st : PState ι,
         have n3 := not_exists_of_sub (ihn (st.geNeg v)).1 (w := w)
         rcases lt_trichotomy (eval w (st.arg v).1.2 * eval w (st.arg v).2.2) 0 with
           hlt | heq | hgt
-        · rw [ite_eq_right (by rw [key]; exact not_le.2 hlt)]
+        · rw [if_neg (by rw [key]; exact not_le.2 hlt)]
           rw [(ihn (st.geNeg v)).2 vals w (inv_push_nil hinv) ((hN w).2 ⟨hs, hlt⟩)]
           have h1 := n1 (fun h => by have := ((hZ w).1 h).2; linarith)
           have h2 := n2 (fun h => by have := ((hP w).1 h).2; linarith)
           rw [or_iff_right (not_or.2 ⟨h1, h2⟩)]
-        · rw [ite_eq_left (by rw [key]; exact heq.ge)]
+        · rw [if_pos (by rw [key]; exact heq.ge)]
           rw [(ihy (st.geZero v)).2 vals w (inv_push_nil hinv) ((hZ w).2 ⟨hs, heq⟩)]
           have h2 := n2 (fun h => by have := ((hP w).1 h).2; linarith)
           have h3 := n3 (fun h => by have := ((hN w).1 h).2; linarith)
           rw [or_iff_left h3, or_iff_left h2]
-        · rw [ite_eq_left (by rw [key]; exact hgt.le)]
+        · rw [if_pos (by rw [key]; exact hgt.le)]
           rw [(ihy (st.gePos v)).2 vals w (inv_push_nil hinv) ((hP w).2 ⟨hs, hgt⟩)]
           have h1 := n1 (fun h => by have := ((hZ w).1 h).2; linarith)
           have h3 := n3 (fun h => by have := ((hN w).1 h).2; linarith)
@@ -641,14 +641,14 @@ theorem gen_correct (S : Set (Option Bool)) (T : Tree ι) : ∀ st : PState ι,
           rw [hv, div_eq_zero_iff]
           simp [hd]
         by_cases hp : eval w (st.arg v).1.2 = 0
-        · rw [ite_eq_left (key.2 hp)]
+        · rw [if_pos (key.2 hp)]
           rw [(ihy (st.eqYes v)).2 vals w (inv_push_nil hinv) ((hY w).2 ⟨hs, hp⟩)]
           have h2 := not_exists_of_sub (ihn (st.eqNo v)).1 (w := w) (fun h => by
             have := ((hN w).1 h).2
             rw [hp, mul_zero] at this
             exact lt_irrefl _ this)
           rw [or_iff_left h2]
-        · rw [ite_eq_right (fun h => hp (key.1 h))]
+        · rw [if_neg (fun h => hp (key.1 h))]
           rw [(ihn (st.eqNo v)).2 vals w (inv_push_nil hinv) ((hN w).2 ⟨hs, mul_self_pos.2 hp⟩)]
           have h1 := not_exists_of_sub (ihy (st.eqYes v)).1 (w := w) (fun h => hp ((hY w).1 h).2)
           rw [or_iff_right h1]

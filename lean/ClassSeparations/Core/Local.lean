@@ -614,12 +614,14 @@ theorem hasDerivAt_eval_line {σ : Type} [Fintype σ] [DecidableEq σ] (P : MvPo
   | C a => simpa using hasDerivAt_const t a
   | add P Q hP hQ =>
     convert hP.add hQ using 1
+    any_goals rfl
     · funext s; simp
     · simp [mul_add, Finset.sum_add_distrib]
   | mul_X P i hP =>
     have hXi : HasDerivAt (fun s : ℝ => (p + s • v) i) (v i) t := by
       simpa using ((hasDerivAt_id t).mul_const (v i)).const_add (p i)
     convert hP.mul hXi using 1
+    any_goals rfl
     · funext s; simp
     · have hsing : ∀ j, eval (p + t • v) (pderiv j (X i : MvPolynomial σ ℝ)) =
           if j = i then 1 else 0 := by
@@ -842,10 +844,12 @@ theorem hasDerivAt_regG_line (Q : MvPolynomial (ι ⊕ κ) ℝ) (lam c : κ → 
       ring
     rw [this]
     convert ((((hasDerivAt_id (0 : ℝ)).const_mul (2 * (w k - c k))).add
-      ((hasDerivAt_id (0 : ℝ)).pow 2)).const_add (∑ l, (w l - c l) ^ 2)) using 1 <;> simp
+      ((hasDerivAt_id (0 : ℝ)).pow 2)).const_add (∑ l, (w l - c l) ^ 2)) using 1 <;>
+      first | rfl | simp
   have := (hQ'.sub (hlin.const_mul ε)).add (hsq.const_mul (ε ^ 2))
   unfold regG
   convert this using 1
+  any_goals rfl
   ring
 
 /-- At an interior minimizer, the critical point equation (4) holds. -/

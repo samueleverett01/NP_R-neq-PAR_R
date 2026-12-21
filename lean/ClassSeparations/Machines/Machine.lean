@@ -299,17 +299,17 @@ private theorem unrollAux_run (M : Machine) {N : ℕ} (Z : ℕ) (x : Fin N → �
         simp only [hp] at h
         simp only [unrollAux, hp, Tree.runFrom, TestKind.holds, hR]
         split_ifs with hc
-        · rw [ite_eq_left hc] at h
+        · rw [if_pos hc] at h
           exact ih { c with pc := t } R vals o (by omega) hR hgood h
-        · rw [ite_eq_right hc] at h
+        · rw [if_neg hc] at h
           exact ih { c with pc := c.pc + 1 } R vals o (by omega) hR hgood h
       | jumpEq a t =>
         simp only [hp] at h
         simp only [unrollAux, hp, Tree.runFrom, TestKind.holds, hR]
         split_ifs with hc
-        · rw [ite_eq_left hc] at h
+        · rw [if_pos hc] at h
           exact ih { c with pc := t } R vals o (by omega) hR hgood h
-        · rw [ite_eq_right hc] at h
+        · rw [if_neg hc] at h
           exact ih { c with pc := c.pc + 1 } R vals o (by omega) hR hgood h
       | inc k =>
         simp only [hp] at h

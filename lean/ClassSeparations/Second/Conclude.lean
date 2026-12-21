@@ -172,9 +172,7 @@ theorem hasFDerivAt_jet {j : ℕ} (L : ContinuousMultilinearMap ℝ (fun _ : Fin
     ContinuousLinearMap.pi fun _ => ContinuousLinearMap.id ℝ (ι → ℝ) with hA
   have hA' : HasFDerivAt (fun y : ι → ℝ => (fun _ : Fin j => y - ξ₁)) A x := by
     have := (A.hasFDerivAt (x := x)).sub_const (fun _ : Fin j => ξ₁)
-    convert this using 1
-    funext y k
-    simp [hA]
+    convert this using 1 <;> first | rfl | (funext y k; simp [hA])
   exact (L.hasFDerivAt (fun _ => x - ξ₁)).comp x hA'
 
 /-- Symmetry of the iterated derivative of an analytic function, in the form needed to

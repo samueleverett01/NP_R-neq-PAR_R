@@ -72,8 +72,8 @@ theorem sum_superset_neg_one_pow {α R : Type*} [Fintype α] [DecidableEq α] [C
       rw [Finset.mem_powerset, Finset.subset_compl_comm]
     rw [Finset.card_compl, Nat.sub_sub_self (Finset.card_le_univ S)]
     by_cases hS : S ∈ Tᶜ.powerset
-    · rw [ite_eq_left (h.mpr hS), ite_eq_left hS]; push_cast; rfl
-    · rw [ite_eq_right (mt h.mp hS), ite_eq_right hS]
+    · rw [if_pos (h.mpr hS), if_pos hS]; push_cast; rfl
+    · rw [if_neg (mt h.mp hS), if_neg hS]
   simp_rw [h1]
   rw [Finset.sum_ite_mem, Finset.univ_inter, ← Int.cast_sum,
     Finset.sum_powerset_neg_one_pow_card]
@@ -133,8 +133,8 @@ theorem per_negRow (m : ℕ) (i₀ : Fin m) (X : Fin m × Fin m → ℝ) :
   -- exactly one factor of `∏ i, X (i, π i)` lies in row `i₀`
   rw [← Finset.mul_prod_erase _ _ (Finset.mem_univ i₀),
     ← Finset.mul_prod_erase _ _ (Finset.mem_univ i₀),
-    Finset.prod_congr rfl fun i hi => ite_eq_right (Finset.ne_of_mem_erase hi),
-    ite_eq_left rfl, neg_mul]
+    Finset.prod_congr rfl fun i hi => if_neg (Finset.ne_of_mem_erase hi),
+    if_pos rfl, neg_mul]
 
 /-- **Corollary 4.7** (tree part). -/
 theorem cor_np (hS : SAFacts) (hLB : PermLowerBound) (r : PerRel)

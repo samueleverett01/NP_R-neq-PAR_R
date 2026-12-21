@@ -874,6 +874,7 @@ theorem tendstoUniformlyOn_comp_of_uniformContinuousOn {X ι' : Type*} {Φ : ℝ
   filter_upwards [h δ hδ, hG] with n hn hGn x hx
   exact hΦδ _ (hf x hx) _ (hGn x hx) (hn x hx)
 
+set_option maxHeartbeats 1600000 in
 /-- **Lemma 3.1 for one coordinate direction**: the partial derivatives `∂g/∂ξᵢ(·, ε)` converge
 uniformly on some ball to a continuous function. -/
 theorem exists_ball_partial (hS : SAFacts) {U : Set (ι → ℝ)} (hU : IsOpen U)
@@ -1137,13 +1138,13 @@ theorem contDiff_extendVal (ε : ℝ) : ContDiff ℝ ⊤ fun ξ : ι → ℝ => 
   contDiff_pi.2 fun o => by
     cases o with
     | none => exact contDiff_const
-    | some i => exact contDiff_apply ℝ (fun _ : ι => ℝ) i
+    | some i => exact contDiff_apply ℝ ℝ i
 
 theorem contDiff_extendVal₂ : ContDiff ℝ ⊤ fun p : (ι → ℝ) × ℝ => extendVal p.2 p.1 :=
   contDiff_pi.2 fun o => by
     cases o with
     | none => exact contDiff_snd
-    | some i => exact (contDiff_apply ℝ (fun _ : ι => ℝ) i).comp contDiff_fst
+    | some i => exact (contDiff_apply ℝ ℝ i).comp contDiff_fst
 
 /-! ### Higher derivatives (Corollary 3.2) -/
 
