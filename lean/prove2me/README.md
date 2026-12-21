@@ -17,6 +17,10 @@ for intermediate files.
 | `gen.py` | Writes `Definitions/`, `Theorems/`, `Solutions/`, and `migrate/manifest.json`. |
 | `dump_types.lean` | Prints elaborated types of named constants. |
 | `typediff.py`, `typediff_sol.py` | Compare generated statement types with the originals. |
+| `metadata_brief.md` | Instructions used to draft titles, natural-language statements and tags. |
+| `meta.py` | Checks the drafted metadata and compiles it into `migrate/meta/meta.json`. |
+| `upload.py` | Idempotent uploader: definitions, theorem stubs, then solutions leaves-first. |
+| `mission/` | Draft of the mission description. |
 
 Result on this branch: 60 definition bundles, 306 theorem nodes, 306 solutions.
 All build under Lean v4.33.1 / Mathlib `0df444a`, and every generated statement
