@@ -1,0 +1,403 @@
+=== ITEM ClassSep_Machines_NPtoAM
+TITLE: Verifier and time bound for $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{AM}_{\mathbb R}[c]$
+TAGS: interactive-proofs, machine-models, real-computation
+STATEMENT:
+This bundle defines the verifier used to prove $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{AM}_{\mathbb R}[c]$, the easy half of Theorem 7.6 of the paper. In the protocol Merlin sends the certificate in the first round, Arthur flips no coins ($\rho=0$), and the messages of the later rounds are ignored.
+
+Machines are real random-access machines with real registers $R_0,R_1,\dots$ and index registers $I_0,I_1,\dots$. The verifier of a $c$-round protocol without coins, on $x\in\mathbb R^n$ and messages $z_1,\dots,z_c\in\mathbb R^\mu$, starts with $I_0=n$, $I_1=0$, $I_2=c\mu$ and with $(x,z_1,\dots,z_c)$ in $R_0,R_1,\dots$. An $\mathrm{NP}_{\mathbb R}$ machine $M$ expects $I_0=n$, $I_1=\mu$ and $(x,z)$ in its real registers.
+
+**Definitions.**
+
+- `npAMStmt M c` is a structured program (`Prog.Stmt`). Put $b=\mathrm{idxBd}(M)+3$, where `idxBd M` is the sum, over the instructions of $M$, of one plus the numbers of the index registers that the instruction names; it exceeds each of these numbers. The program runs eight steps in sequence:
+  1. $I_{b+4}:=I_2/c$, which is the certificate length $\mu$ (`divIdx`, with counter $I_{b+5}$);
+  2. $I_1:=I_{b+4}$ (`loadIdx`);
+  3. $I_{b+6}:=I_0$ (`loadIdx`);
+  4. $I_{b+6}:=I_{b+6}+I_{b+4}$, which is $n+\mu$ (`addIdx`, scratch $I_{b+7}$);
+  5. set the $I_2$ real registers starting at address $I_{b+6}$ to $0$ (`fillRange`, scratch $I_{b+8}$, $I_{b+9}$); this erases $z_2,\dots,z_c$;
+  6. $I_2:=0$ (`clearIdx`);
+  7. run the interpreter `simStmt M` with program counter $I_{b+1}$, run flag $I_{b+2}$ and acceptance flag $I_{b+3}$; it simulates $M$ until $M$ halts, and then $I_{b+3}=1$ if $M$ accepted and $I_{b+3}=0$ otherwise;
+  8. reject if $I_{b+3}=I_b$, and accept otherwise.
+
+  Register $I_b$ holds $0$ throughout.
+- `npAMTime M c n μ T` is the sum of the time bounds of the eight steps:
+$$(\mu(c+3)+1)+(3\mu+1)+(3n+1)+(7\mu+2)+(6(n+\mu)+11c\mu+4)+(3c\mu+1)+\mathrm{simTime}(M,T)+2 .$$
+  Here `simTime M T` $=T(4P+10)+3P+3$ bounds the time of the interpreter for $T$ steps of $M$, and $P$ (`pcMax M`) is the length of the program of $M$ plus the sum of its jump targets.
+
+The bundle contains no lemma and assumes no cited result.
+
+**Role.** `npAM_spec` shows that the program halts within `npAMTime` steps with the answer of $M$ on $(x,z_1)$. `np_sub_am` takes the compiled program as the verifier of the protocol. With the converse inclusion `am_sub_np` this gives $\mathrm{AM}_{\mathbb R}[c]=\mathrm{NP}_{\mathbb R}$ (Theorem 7.6, `am_eq_np`).
+=== ITEM ClassSep.AMNPAux.vecReg_append
+TITLE: Registers that hold a concatenation of two vectors
+TAGS: machine-models, real-computation
+STATEMENT:
+For a vector $x\in\mathbb R^n$, with coordinates numbered from $0$, let $\operatorname{reg}(x)\colon\mathbb N\to\mathbb R$ be the contents of the real registers of a machine that hold $x$ (`vecReg`):
+$$\operatorname{reg}(x)_i=x_i\ \text{ for } i<n,\qquad \operatorname{reg}(x)_i=0\ \text{ for } i\ge n .$$
+For $u\in\mathbb R^a$ and $v\in\mathbb R^b$ let $(u,v)\in\mathbb R^{a+b}$ be the concatenation (`Fin.append u v`).
+
+**Statement.** For all $a,b\in\mathbb N$, all $u\in\mathbb R^a$ and $v\in\mathbb R^b$, and every $i\in\mathbb N$,
+$$\operatorname{reg}(u,v)_i=\begin{cases}\operatorname{reg}(u)_i, & i<a,\\ \operatorname{reg}(v)_{i-a}, & i\ge a.\end{cases}$$
+
+**Role.** An input of a machine is a concatenation of blocks stored in $R_0,R_1,\dots$. The lemma locates the blocks. It is used for `vecReg_amVec_noCoins`, which describes the registers of the verifier in the proof of $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{AM}_{\mathbb R}[c]$, the easy half of Theorem 7.6.
+=== ITEM ClassSep.AMNPAux.vecReg_amVec_noCoins
+TITLE: Registers of a verifier without coins: the input, then the first message
+TAGS: interactive-proofs, machine-models, real-computation
+STATEMENT:
+For a vector $w\in\mathbb R^N$ let $\operatorname{reg}(w)\colon\mathbb N\to\mathbb R$ be the contents of the real registers that hold $w$ (`vecReg`): $\operatorname{reg}(w)_i=w_i$ for $i<N$ and $\operatorname{reg}(w)_i=0$ for $i\ge N$.
+
+In a $c$-round public-coin protocol with $\rho$ coins per round and messages in $\mathbb R^\mu$, the verifier machine receives the input $x\in\mathbb R^n$, the coin strings $r_1,\dots,r_c\in\{0,1\}^\rho$ and the messages $z_1,\dots,z_c\in\mathbb R^\mu$ as one vector (`amVec x r z`),
+$$(x,\ r_1,\dots,r_c,\ z_1,\dots,z_c)\in\mathbb R^{n+c\rho+c\mu},$$
+with the coins written as the reals $0$ and $1$. Lean numbers the rounds from $0$, so $z_1$ is `z 0`.
+
+**Statement.** Let $n,c,\mu\in\mathbb N$ with $c\ge 1$. Let $x\in\mathbb R^n$ and $z_1,\dots,z_c\in\mathbb R^\mu$, and let $r$ be the family of $c$ empty coin strings ($\rho=0$). Then for every $i<n+\mu$,
+$$\operatorname{reg}(x,r,z)_i=\operatorname{reg}(x,z_1)_i .$$
+That is, the first $n+\mu$ registers of the verifier hold $x$ followed by the first message.
+
+**Role.** This is used in `npAM_spec`. After the verifier `npAMStmt` has set the registers from $n+\mu$ on to $0$, its real registers are those of the input $(x,z_1)$ of the $\mathrm{NP}_{\mathbb R}$ machine. This belongs to the proof of $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{AM}_{\mathbb R}[c]$ (Theorem 7.6).
+=== ITEM ClassSep.AMNPAux.npAM_spec
+TITLE: The verifier `npAMStmt` halts in time `npAMTime` with the answer of the NP machine
+TAGS: interactive-proofs, machine-models, real-computation
+STATEMENT:
+Machines are real random-access machines (`Machine`): a finite program acts on real registers $R_0,R_1,\dots$ and index registers $I_0,I_1,\dots$. On an input with block sizes $[s_0,s_1,\dots]$ and contents $w$, a machine starts with $I_k=s_k$, with $w$ in $R_0,R_1,\dots$, and with $0$ in all other registers. A run ends with an outcome: accept, reject, or division by zero.
+
+Let $M$ be a machine and $c\in\mathbb N$. The structured program `npAMStmt M c` computes $\mu=I_2/c$, sets $I_1:=\mu$ and $I_2:=0$, sets the $c\mu$ real registers from address $n+\mu$ on to $0$, runs an interpreter for $M$, and accepts if $M$ accepted and rejects otherwise. The time bound `npAMTime` is
+$$\mathrm{npAMTime}(M,c,n,\mu,T)=(\mu(c+3)+1)+(3\mu+1)+(3n+1)+(7\mu+2)+(6(n+\mu)+11c\mu+4)+(3c\mu+1)+\mathrm{simTime}(M,T)+2,$$
+where `simTime M T` $=T(4P+10)+3P+3$ and $P$ is the length of the program of $M$ plus the sum of its jump targets.
+
+**Statement.** Let $c\ge 1$ and $n,\mu,T\in\mathbb N$. Let $x\in\mathbb R^n$ and $z_1,\dots,z_c\in\mathbb R^\mu$, and let $r$ be the family of $c$ empty coin strings. Suppose that $M$, on the input with block sizes $[n,\mu]$ and contents $(x,z_1)$, halts within $T$ steps with outcome $o$. Start the program `npAMStmt M c` in the state with $I_0=n$, $I_1=0$, $I_2=c\mu$, all other index registers $0$, and real registers holding $(x,r,z)=(x,z_1,\dots,z_c)$ (`amVec`). Then the program halts (`Prog.Halts`) after at most
+$$\mathrm{npAMTime}(M,c,n,\mu,T)$$
+machine steps, not counting the halting step. It accepts if $o$ is "accept", and it rejects if $o$ is "reject" or "division by zero".
+
+Here "halts" refers to the big-step semantics `Prog.Exec` of structured programs: the execution ends at a halting instruction and does not fall through to the end of the program.
+
+**Role.** By `Halts.run`, the compiled machine `(npAMStmt M c).toMachine` halts within `npAMTime` $+1$ steps with this outcome. `np_sub_am` uses this: the verifier accepts $(x,r,z)$ exactly when $M$ accepts $(x,z_1)$. This is the machine construction in the easy half of Theorem 7.6.
+=== ITEM ClassSep.AMNPAux.amValFrom_first_later
+TITLE: Protocol values after the first round when acceptance depends only on the first message
+TAGS: interactive-proofs, probability, real-computation
+STATEMENT:
+Let $c,\rho,\mu\in\mathbb N$. Rounds are numbered $0,\dots,c-1$, as in Lean. Consider pairs $(r,z)$ of coin strings $r=(r_0,\dots,r_{c-1})$ with $r_j\in\{0,1\}^\rho$ and messages $z=(z_0,\dots,z_{c-1})$ with $z_j\in\mathbb R^\mu$. Let $\mathrm{acc}$ be a predicate on such pairs. The values of the protocol (`amValFrom c ρ μ acc i r z`) are defined by recursion on $c-i$:
+$$V_i(r,z)=\begin{cases}2^{-\rho}\displaystyle\sum_{b\in\{0,1\}^\rho}\ \sup_{y\in\mathbb R^\mu}V_{i+1}\bigl(r[i\mapsto b],\,z[i\mapsto y]\bigr), & i<c,\\ 1\ \text{if }\mathrm{acc}(r,z),\ \text{and } 0 \text{ otherwise}, & i\ge c.\end{cases}$$
+Here $r[i\mapsto b]$ and $z[i\mapsto y]$ replace the entries of round $i$. The number $V_i(r,z)$ is the value $\mathrm{val}_{i+1}$ of equation (10) in Definition 7.5 of the paper, for the history formed by the rounds before $i$.
+
+**Statement.** Let $c\ge 1$. Let $A$ be a predicate on $\mathbb R^\mu$ such that $\mathrm{acc}(r,z)\iff A(z_0)$ for all $(r,z)$. Then for all $m,i\in\mathbb N$ with $c-i=m$ (truncated subtraction) and $i\ge 1$, and for all $(r,z)$,
+$$V_i(r,z)=\begin{cases}1, & A(z_0),\\ 0, & \text{otherwise.}\end{cases}$$
+The number $m$ is the parameter of the induction. Every $i$ has such an $m$, so the equation holds for every $i\ge 1$.
+
+**Role.** Once the first message is fixed, the later coins and messages do not change the value. The lemma is the induction step for `amValFrom_first`, which computes the value of the protocol in the proof of $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{AM}_{\mathbb R}[c]$ (Theorem 7.6).
+=== ITEM ClassSep.AMNPAux.amValFrom_first
+TITLE: The value (10) of a protocol whose acceptance depends only on the first message
+TAGS: interactive-proofs, probability, real-computation
+STATEMENT:
+Let $c,\rho,\mu\in\mathbb N$. Rounds are numbered $0,\dots,c-1$, as in Lean. Consider pairs $(r,z)$ of coin strings $r=(r_0,\dots,r_{c-1})$ with $r_j\in\{0,1\}^\rho$ and messages $z=(z_0,\dots,z_{c-1})$ with $z_j\in\mathbb R^\mu$. Let $\mathrm{acc}$ be a predicate on such pairs. The values of the protocol (`amValFrom c ρ μ acc i r z`) are defined by recursion on $c-i$:
+$$V_i(r,z)=\begin{cases}2^{-\rho}\displaystyle\sum_{b\in\{0,1\}^\rho}\ \sup_{y\in\mathbb R^\mu}V_{i+1}\bigl(r[i\mapsto b],\,z[i\mapsto y]\bigr), & i<c,\\ 1\ \text{if }\mathrm{acc}(r,z),\ \text{and } 0 \text{ otherwise}, & i\ge c.\end{cases}$$
+Here $r[i\mapsto b]$ and $z[i\mapsto y]$ replace the entries of round $i$. The number $V_0(r,z)$ does not depend on $(r,z)$; it is the value $\mathrm{val}_1$ of equation (10) in Definition 7.5 of the paper, the largest acceptance probability over all strategies of Merlin.
+
+**Statement.** Let $c\ge 1$. Let $A$ be a predicate on $\mathbb R^\mu$ such that $\mathrm{acc}(r,z)\iff A(z_0)$ for all $(r,z)$. Then for all $(r,z)$,
+$$V_0(r,z)=\begin{cases}1, & \text{if } A(y) \text{ holds for some } y\in\mathbb R^\mu,\\ 0, & \text{otherwise.}\end{cases}$$
+
+**Role.** In the proof of $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{AM}_{\mathbb R}[c]$ (`np_sub_am`), $A(y)$ says that the $\mathrm{NP}_{\mathbb R}$ machine accepts $(x,y)$. The lemma shows that the value of the protocol is $1$ if $x$ has a certificate and $0$ if it has none, so the bounds $2/3$ and $1/3$ of Definition 7.5 hold. It rests on `amValFrom_first_later`.
+=== ITEM ClassSep.AMNPAux.np_sub_am
+TITLE: $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{AM}_{\mathbb R}[c]$, the easy half of Theorem 7.6
+TAGS: complexity-theory, interactive-proofs, real-computation
+STATEMENT:
+A *language* $L$ is a family of sets $L_n\subseteq\mathbb R^n$, $n\in\mathbb N$ (`Lang`). A function $p\colon\mathbb N\to\mathbb N$ is *polynomially bounded* (`PolyBounded`) if there are $C,e\in\mathbb N$ with $p(n)\le C(n+1)^e$ for all $n$. Machines are real random-access machines (`Machine`); an input consists of blocks, whose sizes are given in the index registers and whose concatenation is stored in the real registers.
+
+- $L\in\mathrm{NP}_{\mathbb R}$ (`NP_R`) if there are a machine $M$ and polynomially bounded $p,q$ such that for all $n$ and all $x\in\mathbb R^n$: for every $z\in\mathbb R^{q(n)}$ the machine $M$ halts within $p(n)$ steps on $(x,z)$, with block sizes $[n,q(n)]$; and $x\in L_n$ if and only if $M$ accepts $(x,z)$ within $p(n)$ steps for some $z\in\mathbb R^{q(n)}$.
+- $L\in\mathrm{AM}_{\mathbb R}[c]$ (`AM_R c`) if there are a machine $M$ and polynomially bounded $\rho,\mu,p$ such that the following holds for all $n$ and all $x\in\mathbb R^n$, with $\rho=\rho(n)$ and $\mu=\mu(n)$. For all coin strings $r_1,\dots,r_c\in\{0,1\}^{\rho}$ and all messages $z_1,\dots,z_c\in\mathbb R^{\mu}$, the machine $M$ halts within $p(n)$ steps on the input $(x,r,z)$ with block sizes $[n,c\rho,c\mu]$ (`amVec`). Put $\mathrm{val}_{c+1}(x,r,z)=1$ if $M$ accepts $(x,r,z)$ within $p(n)$ steps and $0$ otherwise, and
+$$\mathrm{val}_i(x,h)=2^{-\rho}\sum_{r_i\in\{0,1\}^{\rho}}\ \sup_{z_i\in\mathbb R^{\mu}}\ \mathrm{val}_{i+1}(x,h,r_i,z_i)\qquad(i=c,\dots,1)$$
+for a history $h$ of the first $i-1$ rounds (`amValFrom`; equation (10) of Definition 7.5). Then $\mathrm{val}_1(x)\ge 2/3$ if $x\in L_n$, and $\mathrm{val}_1(x)\le 1/3$ if $x\notin L_n$.
+
+**Statement.** For every natural number $c\ge 1$,
+$$\mathrm{NP}_{\mathbb R}\subseteq\mathrm{AM}_{\mathbb R}[c] .$$
+
+**Role.** This is the easy inclusion of Theorem 7.6: Merlin sends the certificate in the first round, and Arthur uses no coins. The proof takes the verifier `npAMStmt` with $\rho=0$ and $\mu=q$, and uses `npAM_spec` and `amValFrom_first`. With `am_sub_np` it gives $\mathrm{AM}_{\mathbb R}[c]=\mathrm{NP}_{\mathbb R}$ (`am_eq_np`), which enters Theorem E.
+=== ITEM ClassSep_Machines_Perm
+TITLE: The permanent languages over $\mathbb R$ and $\mathbb C$ (the languages of Lemma 4.6)
+TAGS: permanent, complexity-theory, real-computation
+STATEMENT:
+This bundle defines the graph and the thresholds of the permanent as languages, that is, as families of subsets of $\mathbb R^n$ (`Lang`) or of $\mathbb C^n$ (`LangC`), $n\in\mathbb N$. Here $\operatorname{per}_m=\sum_{\pi\in S_m}\prod_{i}X_{i,\pi(i)}$ is the permanent of the $m\times m$ matrix of variables (`per m`). Coordinates are numbered from $0$.
+
+**Definitions.**
+
+- `permX m w` and `permY m w`. For $w\in\mathbb R^n$, the matrix $X\in\mathbb R^{m\times m}$ has the entries $X_{ij}=w_{im+j}$ for $0\le i,j<m$; these are the first $m^2$ coordinates of $w$ in row-major order. The number $Y$ is the coordinate $w_{m^2}$. A coordinate with index $\ge n$ is read as $0$.
+- `permLang r`, for a relation $r\in\{=,\le,\ge,<,>\}$ (`PerRel`). An input $w\in\mathbb R^n$ belongs to the language if and only if
+$$\exists\, m\ge 1:\qquad n=m^2+1\quad\text{and}\quad Y\ r\ \operatorname{per}_m(X),$$
+  with $X$ and $Y$ taken from $w$ as above. So an input of length $m^2+1$ is a pair $(X,Y)$, and inputs of all other lengths are rejected. For $r$ the equality this is the language $\mathrm{PERM}=\{(X,Y): Y=\operatorname{per}_m(X),\ m\ge 1\}$; for $\le$ and $\ge$ it is a closed threshold, and for $<$ and $>$ a strict threshold.
+- `permXC`, `permYC` and `cpermLang` are the same over $\mathbb C$, for the graph only: $w\in\mathbb C^n$ belongs to `cpermLang` if and only if $n=m^2+1$ for some $m\ge 1$ and $Y=\operatorname{per}_m(X)$, where $\operatorname{per}_m$ is the image of the real polynomial in $\mathbb C[X]$.
+
+The bundle contains no lemma and assumes no cited result. It imports the bundle of the Ryser circuit families, which the membership proofs use.
+
+**Role.** These are the languages of the class separations. Lemma 4.6 (`permLang_mem_PAR`, `cpermLang_mem_PAR`) places them in $\mathrm{PAR}_{\mathbb R}$ and $\mathrm{PAR}_{\mathbb C}$. Theorems A–E (`theorem_A` to `theorem_E`) show that they lie outside $\mathrm{NP}_{\mathbb R}$, $\mathrm{coNP}_{\mathbb R}$, $\Sigma_2^{\mathbb R}$, $\mathrm{BIP}_{\mathbb R}$, $\mathrm{AM}_{\mathbb R}[O(1)]$, and, over $\mathbb C$, outside $\mathrm{NP}_{\mathbb C}$ and $\mathrm{coNP}_{\mathbb C}$.
+=== ITEM ClassSep.permLang_mem_PAR
+TITLE: Lemma 4.6 over $\mathbb R$: permanent graph and thresholds in $\mathrm{PAR}_{\mathbb R}$
+TAGS: permanent, complexity-theory, arithmetic-circuits, real-computation
+STATEMENT:
+**The languages.** For a relation $r\in\{=,\le,\ge\}$ let $L^r$ be the language `permLang r`: an input $w\in\mathbb R^n$ belongs to $L^r_n$ if and only if $n=m^2+1$ for some $m\ge 1$ and $Y\ r\ \operatorname{per}_m(X)$, where $X$ is the $m\times m$ matrix formed by the first $m^2$ coordinates of $w$ (row-major), $Y$ is the last coordinate, and $\operatorname{per}_m$ is the permanent. (`permLang` is also defined for the strict relations $<$ and $>$; the theorem does not cover them.)
+
+**The class.** A circuit (`ACircuit`) is a list of gates. A gate is an input coordinate, a real constant, an operation $+,-,\times,\div$ on two earlier gates, or a sign gate, which gives $1$ if the value of an earlier gate is $\ge 0$ and $0$ otherwise. A language $L$ is in $\mathrm{PAR}_{\mathbb R}$ (`PAR_R`) if there are circuits $C_n$ ($n\in\mathbb N$), a real random-access machine $U$, and functions $b,d,p\colon\mathbb N\to\mathbb N$ such that:
+
+- $b$, $d$, $p$ are polynomially bounded: each is at most $C(n+1)^e$ for some $C,e\in\mathbb N$;
+- $b$ and $n\mapsto|C_n|$ are given by fixed arithmetic expressions (`UniformNat`): they are built from $n$ and constants by $+$, truncated $-$, $\times$, integer square root, $2^{f}$ for polynomially bounded $f$, and "if $f(n)=g(n)$ then $u(n)$ else $v(n)$";
+- $U$ describes the family (`Machine.Describes`): for every $n$ and every $i<|C_n|$, on the input with block sizes $[n,b(n)]$ whose contents are the $b(n)$ low binary digits of $i$ (as the numbers $0$ and $1$), the machine $U$ accepts within $p(n)$ steps, and then $R_0,\dots,R_{2b(n)+1}$ hold, in this order, the type code of gate $i$, the $b(n)$ binary digits of its first operand, those of its second operand, and its constant;
+- for every $n$: $|C_n|\le 2^{b(n)}$, every operand of every gate is $<2^{b(n)}$, the depth of $C_n$ is at most $d(n)$, and $C_n$ decides $L_n$: on every $x\in\mathbb R^n$ all gates have a value, and the last gate has the value $1$ if $x\in L_n$ and $0$ otherwise.
+
+**Statement.** For each $r\in\{=,\le,\ge\}$,
+$$L^r=\{(X,Y):\ Y\ r\ \operatorname{per}_m(X),\ m\ge 1\}\ \in\ \mathrm{PAR}_{\mathbb R}.$$
+
+**Role.** This is Lemma 4.6 of the paper over $\mathbb R$. The proof evaluates Ryser's formula by circuits of depth at most $3n+4$ and describes their gates by the machine `Ryser.describer`. The result is the membership half of Theorem A, and it gives the strict inclusions in $\mathrm{PAR}_{\mathbb R}$ of Theorems B and D.
+=== ITEM ClassSep.cpermLang_mem_PAR
+TITLE: Lemma 4.6 over $\mathbb C$: the complex permanent graph is in $\mathrm{PAR}_{\mathbb C}$
+TAGS: permanent, complexity-theory, arithmetic-circuits
+STATEMENT:
+**The language.** `cpermLang` is the graph of the complex permanent as a family of sets $L_n\subseteq\mathbb C^n$: an input $w\in\mathbb C^n$ belongs to $L_n$ if and only if $n=m^2+1$ for some $m\ge 1$ and $Y=\operatorname{per}_m(X)$, where $X$ is the $m\times m$ matrix formed by the first $m^2$ coordinates of $w$ (row-major), $Y$ is the last coordinate, and $\operatorname{per}_m$ is the permanent.
+
+**The class.** A complex circuit (`CCircuit`) is a list of gates. A gate is an input coordinate, a complex constant, an operation $+,-,\times,\div$ on two earlier gates, or an equality gate, which gives $1$ if the value of an earlier gate is $0$ and $0$ otherwise. There are no sign gates. A complex machine (`CMachine`) is a random-access machine with complex registers that branches only on $v=0$ and on equality of index registers. A language $L$ over $\mathbb C$ is in $\mathrm{PAR}_{\mathbb C}$ (`PAR_C`) if there are complex circuits $C_n$ ($n\in\mathbb N$), a complex machine $U$, and functions $b,d,p\colon\mathbb N\to\mathbb N$ such that:
+
+- $b$, $d$, $p$ are polynomially bounded: each is at most $C(n+1)^e$ for some $C,e\in\mathbb N$;
+- $b$ and $n\mapsto|C_n|$ are given by fixed arithmetic expressions (`UniformNat`): they are built from $n$ and constants by $+$, truncated $-$, $\times$, integer square root, $2^{f}$ for polynomially bounded $f$, and "if $f(n)=g(n)$ then $u(n)$ else $v(n)$";
+- $U$ describes the family (`CMachine.Describes`): for every $n$ and every $i<|C_n|$, on the input with block sizes $[n,b(n)]$ whose contents are the $b(n)$ low binary digits of $i$ (as the numbers $0$ and $1$), the machine $U$ accepts within $p(n)$ steps, and then $R_0,\dots,R_{2b(n)+1}$ hold, in this order, the type code of gate $i$, the $b(n)$ binary digits of its first operand, those of its second operand, and its constant;
+- for every $n$: $|C_n|\le 2^{b(n)}$, every operand of every gate is $<2^{b(n)}$, the depth of $C_n$ is at most $d(n)$, and $C_n$ decides $L_n$: on every $x\in\mathbb C^n$ all gates have a value, and the last gate has the value $1$ if $x\in L_n$ and $0$ otherwise.
+
+**Statement.**
+$$\{(X,Y)\in\mathbb C^{m^2}\times\mathbb C:\ Y=\operatorname{per}_m(X),\ m\ge 1\}\ \in\ \mathrm{PAR}_{\mathbb C}.$$
+
+**Role.** This is Lemma 4.6 of the paper over $\mathbb C$. The proof takes the Ryser circuits for the graph with each sign gate replaced by an equality gate (`Ryser.familyC`), and the describer machine translated to a complex machine (`Machine.toC`). The result is the membership half of Theorem C, which separates $\mathrm{NP}_{\mathbb C}$ and $\mathrm{coNP}_{\mathbb C}$ from $\mathrm{PAR}_{\mathbb C}$.
+=== ITEM ClassSep_Machines_Program
+TITLE: Structured programs for real machines: compiler, semantics with step counts, subroutines
+TAGS: machine-models, real-computation, logic
+STATEMENT:
+This bundle is a library for writing programs of real random-access machines (`Machine`) and for stating their correctness and running time. A machine has real registers $R_0,R_1,\dots$ and index registers $I_0,I_1,\dots$; a real register is addressed through an index register, written $R[I_a]$.
+
+**Main definitions.**
+
+- `Machine.Reaches M k c c'`: started in the configuration $c$, the machine $M$ is in $c'$ after exactly $k$ steps and has not halted before.
+- `Prog.St`: a state $(R,I)$, the data of a configuration. `St.at st pc` adds a program counter, and `St.init sizes w` is the data of the initial configuration.
+- `BOp`: the basic instructions $R[I_d]:=R[I_a]\circ R[I_b]$ with $\circ\in\{+,-,\times,\div\}$, $R[I_d]:=c$, $R[I_d]:=R[I_a]$, $I_k:=I_k+1$ and $I_k:=I_k-1$ (truncated at $0$). `BOp.exec` is the effect on a state; it is undefined for a division by zero.
+- `Cond`: the conditions $R[I_a]=0$, $R[I_a]\ge 0$ and $I_k=I_l$; `Cond.holds` is their truth in a state.
+- `Stmt`: structured programs, built from `skip`, basic instructions, sequencing, `if c then s else t`, `loop c s` (which means `while ¬c do s`), and `halt b` (accept or reject).
+- `Stmt.compile s p`: the machine code of $s$ placed at address $p$, of length `Stmt.size s`; the compiler computes the jump targets. `Stmt.toMachine s` is the machine with program `s.compile 0`. `Embeds M p code` says that `code` sits at address $p$ of the program of $M$.
+- `Exec s st out t`: the big-step semantics with exact step counts. Started in `st`, the statement $s$ ends after $t$ machine steps with the outcome `out`, which is either `next st'` (the statement falls through to its end in the state `st'`) or `halt st' r` (it halts in `st'` with result $r$; the halting step is not counted). `Out.Sound` states what this means for compiled code.
+- `Spec s st Q H T`: there is an execution from `st` with $t\le T$ steps that falls through in a state satisfying $Q$ or halts in a state `st'` with result $r$ such that $H(\mathrm{st}',r)$. `Runs s st Q T` excludes halting, and `Halts s st H T` excludes falling through.
+- Subroutines: `loadIdx` ($I_k:=I_a$), `clearIdx` ($I_k:=0$), `addConsts`, `copyRange` and `fillRange` on ranges of real registers (effects `copyR`, `fillR`), the scanning loop `forScan` (index registers `scanIdx`), bit fields (`bitR`, `writeBits`) with the binary increment `binInc`, and lists of range operations `FOp` (`FOp.stmt`, `FOp.eval`, `FOp.time`, `FOp.Ok`, `FOp.evalList`, `FOp.prog`). By convention the scratch index registers hold $0$ before and after a subroutine.
+
+Auxiliary definitions are `goto`, `Stmt.seqs`, `Stmt.rep`, `Stmt.ifThen`, `Stmt.unless` and `addAmt`. The embedded lemmas hold by unfolding: the effect of each basic instruction, the truth of each condition, the length of compiled code (`Stmt.length_compile`), and identities such as `copyR_zero` and `writeBits_writeBits`. The bundle assumes no cited result.
+
+**Role.** The paper treats machine constructions informally (§2.1). The formalization needs explicit machines for the uniformity condition of $\mathrm{PAR}_{\mathbb R}$ in Lemma 4.6 (the describer of the Ryser circuits) and for the verifiers and the interpreter in Theorem 7.6. These are written and verified with this library.
+=== ITEM ClassSep.Prog.Exec.sound
+TITLE: Soundness of the compiler: compiled code behaves as the big-step semantics says
+TAGS: machine-models, real-computation, logic
+STATEMENT:
+A state (`Prog.St`) consists of real registers $R\colon\mathbb N\to\mathbb R$ and index registers $I\colon\mathbb N\to\mathbb N$; a configuration of a real random-access machine is a program counter together with a state. A structured program $s$ (`Prog.Stmt`) is built from basic instructions by sequencing, if-then-else, while loops and halting. The compiler turns $s$ into a list of machine instructions `s.compile p` for the address $p$; its length is `s.size`.
+
+The relation `Exec s st out t` is the big-step semantics: started in the state $\mathrm{st}$, the program $s$ ends after $t$ machine steps with outcome `out`. The outcome is `next st'` if $s$ falls through to its end in the state $\mathrm{st}'$, and `halt st' r` if $s$ halts in $\mathrm{st}'$ with result $r$ (accept, reject, or division by zero); the halting step is not counted in $t$.
+
+**Statement.** Suppose `Exec s st out t`. Let $M$ be a machine and $p$ an address such that the compiled code sits at address $p$ of the program of $M$ (`Embeds M p (s.compile p)`): for every $k<\mathrm{size}(s)$, instruction $p+k$ of $M$ is instruction $k$ of `s.compile p`. Then (`Out.Sound`):
+
+- if `out = next st'`, then $M$ goes in exactly $t$ steps, without halting,
+$$\text{from }(p,\ \mathrm{st})\ \text{ to }\ (p+\mathrm{size}(s),\ \mathrm{st}') ;$$
+- if `out = halt st' r`, then there is a program counter $pc$ such that $M$ goes in exactly $t$ steps, without halting, from $(p,\mathrm{st})$ to $(pc,\mathrm{st}')$, and the next step of $M$ in $(pc,\mathrm{st}')$ halts with result $r$.
+
+"Goes in exactly $t$ steps without halting" is `Machine.Reaches`.
+
+**Role.** This connects the semantics of structured programs with the machine model. It gives `Spec.sound`, `Halts.run` and `Halts.runFinal`, which turn a specification of a program into a statement about `Machine.run`, the form used in the definitions of the complexity classes. All machine constructions of the formalization (Lemma 4.6, Theorem 7.6) pass through it.
+=== ITEM ClassSep.Prog.Spec.loop
+TITLE: Hoare rule for while loops with an invariant indexed by the number of iterations
+TAGS: machine-models, real-computation, logic
+STATEMENT:
+A state (`Prog.St`) consists of real registers and index registers of a real random-access machine. For a structured program $s$, a state $\mathrm{st}$, a predicate $Q$ on states, a predicate $H$ on pairs of a state and a result, and $T\in\mathbb N$, the specification `Spec s st Q H T` says: there is an execution of $s$ from $\mathrm{st}$ (in the big-step semantics `Exec`) that takes at most $T$ machine steps and either falls through to the end of $s$ in a state satisfying $Q$, or halts in a state $\mathrm{st}'$ with a result $r$ such that $H(\mathrm{st}',r)$. For a condition $c$ (`Cond`), the program `loop c s` is `while ¬c do s`.
+
+**Statement.** Let $c$ be a condition, $s$ a program, $\mathrm{st}$ a state, $H$ and $T$ as above. Let $\mathrm{Inv}_q$ ($q\in\mathbb N$) be predicates on states and let $n\in\mathbb N$. Assume:
+
+1. $\mathrm{Inv}_0(\mathrm{st})$;
+2. for every $q<n$ and every state $\mathrm{st}'$ with $\mathrm{Inv}_q(\mathrm{st}')$, the condition $c$ fails in $\mathrm{st}'$;
+3. for every state $\mathrm{st}'$ with $\mathrm{Inv}_n(\mathrm{st}')$, the condition $c$ holds in $\mathrm{st}'$;
+4. for every $q<n$ and every state $\mathrm{st}'$ with $\mathrm{Inv}_q(\mathrm{st}')$, `Spec s st' Inv_{q+1} H T` holds for the body.
+
+Then
+$$\mathrm{Spec}\bigl(\texttt{while}\ \neg c\ \texttt{do}\ s,\ \ \mathrm{st},\ \ \mathrm{Inv}_n,\ \ H,\ \ n(T+2)+1\bigr).$$
+So the loop makes $n$ iterations and ends in a state satisfying $\mathrm{Inv}_n$, unless the body halts with a result allowed by $H$. Each iteration costs the body, one test and one jump; the final test costs one step.
+
+**Role.** This is the rule for all loops of the program library: the subroutines `loadIdx`, `clearIdx`, `copyRange`, `fillRange`, `forScan` and `binInc`, the interpreter `simStmt`, the describer of the Ryser circuits (Lemma 4.6), and the machines of Theorem 7.6.
+=== ITEM ClassSep.Prog.Spec.rep
+TITLE: Hoare rule for $n$ repetitions of a statement with an indexed invariant
+TAGS: machine-models, real-computation, logic
+STATEMENT:
+A state (`Prog.St`) consists of real registers and index registers of a real random-access machine. For a structured program $s$, a state $\mathrm{st}$, a predicate $Q$ on states, a predicate $H$ on pairs of a state and a result, and $T\in\mathbb N$, the specification `Spec s st Q H T` says: there is an execution of $s$ from $\mathrm{st}$ (in the big-step semantics `Exec`) that takes at most $T$ machine steps and either falls through to the end of $s$ in a state satisfying $Q$, or halts in a state $\mathrm{st}'$ with a result $r$ such that $H(\mathrm{st}',r)$. The program `s.rep n` consists of $n$ copies of $s$ in sequence.
+
+**Statement.** Let $s$ be a program, $\mathrm{st}$ a state, $H$ and $T$ as above. Let $\mathrm{Inv}_q$ ($q\in\mathbb N$) be predicates on states and let $n\in\mathbb N$. Assume that $\mathrm{Inv}_0(\mathrm{st})$ holds and that for every $q<n$ and every state $\mathrm{st}'$ with $\mathrm{Inv}_q(\mathrm{st}')$, `Spec s st' Inv_{q+1} H T` holds. Then
+$$\mathrm{Spec}\bigl(s^{\,n},\ \ \mathrm{st},\ \ \mathrm{Inv}_n,\ \ H,\ \ nT\bigr),$$
+where $s^{\,n}$ is `s.rep n`.
+
+**Role.** The rule handles straight-line repetition, where the number of copies is fixed in the program text. It is used for `addConsts` (adding a constant to an index register by repeated increments) and in the interpreter of `Machines/Simulate.lean`, which sets its program counter in this way. These serve the machine constructions for Lemma 4.6 and Theorem 7.6.
+=== ITEM ClassSep.Prog.loadIdx_spec
+TITLE: Specification of `loadIdx`: copy one index register into another
+TAGS: machine-models, real-computation
+STATEMENT:
+A state (`Prog.St`) is a pair $(R,I)$ of real registers $R\colon\mathbb N\to\mathbb R$ and index registers $I\colon\mathbb N\to\mathbb N$ of a real random-access machine. For a structured program $s$, `Runs s st Q T` says: executed from the state $\mathrm{st}$, the program $s$ falls through to its end, without halting, after at most $T$ machine steps, in a state satisfying $Q$.
+
+The program `loadIdx k a` is
+$$\texttt{while}\ I_k\ne I_a\ \texttt{do}\ I_k:=I_k+1 .$$
+
+**Statement.** Let $(R,I)$ be a state and let $k\ne a$ be numbers of index registers with $I_k=0$. Then `loadIdx k a` runs
+$$\text{from }(R,\ I)\ \text{ to }\ \bigl(R,\ I[k\mapsto I_a]\bigr)\qquad\text{in at most } 3I_a+1 \text{ steps,}$$
+where $I[k\mapsto v]$ is $I$ with the value of register $k$ replaced by $v$. The final state is exactly this one.
+
+**Role.** Index registers can only be incremented, decremented and compared, so an assignment $I_k:=I_a$ is a loop. The subroutine starts `copyRange`, `fillRange`, `forScan` and `binInc`, and it is used directly in the verifier `npAMStmt` and in the machine of `Machines/Gather.lean` (Theorem 7.6).
+=== ITEM ClassSep.Prog.clearIdx_spec
+TITLE: Specification of `clearIdx`: reset an index register to $0$
+TAGS: machine-models, real-computation
+STATEMENT:
+A state (`Prog.St`) is a pair $(R,I)$ of real registers $R\colon\mathbb N\to\mathbb R$ and index registers $I\colon\mathbb N\to\mathbb N$ of a real random-access machine. For a structured program $s$, `Runs s st Q T` says: executed from the state $\mathrm{st}$, the program $s$ falls through to its end, without halting, after at most $T$ machine steps, in a state satisfying $Q$.
+
+The program `clearIdx k z` is
+$$\texttt{while}\ I_k\ne I_z\ \texttt{do}\ I_k:=I_k-1 .$$
+
+**Statement.** Let $(R,I)$ be a state and let $k\ne z$ be numbers of index registers with $I_z=0$. Then `clearIdx k z` runs
+$$\text{from }(R,\ I)\ \text{ to }\ \bigl(R,\ I[k\mapsto 0]\bigr)\qquad\text{in at most } 3I_k+1 \text{ steps,}$$
+where $I[k\mapsto 0]$ is $I$ with the value of register $k$ replaced by $0$. The final state is exactly this one.
+
+**Role.** The machines have no instruction that sets an index register to $0$; the loop compares with a register $z$ that holds $0$. Every subroutine of the library ends by clearing its scratch registers in this way, so that it leaves the index registers unchanged. The lemma is used throughout the machine constructions for Lemma 4.6 and Theorem 7.6.
+=== ITEM ClassSep.Prog.addConsts_spec
+TITLE: Specification of `addConsts`: add constants to several index registers
+TAGS: machine-models, real-computation
+STATEMENT:
+A state (`Prog.St`) is a pair $(R,I)$ of real registers $R\colon\mathbb N\to\mathbb R$ and index registers $I\colon\mathbb N\to\mathbb N$ of a real random-access machine. For a structured program $s$, `Runs s st Q T` says: executed from the state $\mathrm{st}$, the program $s$ falls through to its end, without halting, after at most $T$ machine steps, in a state satisfying $Q$.
+
+For a list $l=[(k_1,c_1),\dots,(k_r,c_r)]$ of pairs of natural numbers, the program `addConsts l` executes, for $i=1,\dots,r$ in turn, the instruction $I_{k_i}:=I_{k_i}+1$ exactly $c_i$ times. The total amount added to register $k$ is
+$$\mathrm{addAmt}(l,k)=\sum_{i\,:\,k_i=k}c_i$$
+(`addAmt`).
+
+**Statement.** For every list $l$ and every state $(R,I)$, the program `addConsts l` runs
+$$\text{from }(R,\ I)\ \text{ to }\ \bigl(R,\ k\mapsto I_k+\mathrm{addAmt}(l,k)\bigr)\qquad\text{in at most } \sum_{i=1}^{r}c_i \text{ steps.}$$
+The final state is exactly this one. There is no hypothesis on the registers.
+
+**Role.** The describer of the Ryser circuits (`Machines/RyserMachine.lean`) computes the addresses and lengths of its bit fields in index registers by a setup loop of such additions. That machine gives the uniformity of the circuit family in Lemma 4.6.
+=== ITEM ClassSep.Prog.copyRange_spec
+TITLE: Specification of `copyRange`: copy a range of real registers
+TAGS: machine-models, real-computation
+STATEMENT:
+A state (`Prog.St`) is a pair $(R,I)$ of real registers $R\colon\mathbb N\to\mathbb R$ and index registers $I\colon\mathbb N\to\mathbb N$ of a real random-access machine. For a structured program $s$, `Runs s st Q T` says: executed from the state $\mathrm{st}$, the program $s$ falls through to its end, without halting, after at most $T$ machine steps, in a state satisfying $Q$.
+
+The program `copyRange src dst len p q c z` copies the $I_{\mathit{len}}$ real registers starting at address $I_{\mathit{src}}$ to those starting at address $I_{\mathit{dst}}$. It sets $I_p:=I_{\mathit{src}}$ and $I_q:=I_{\mathit{dst}}$, repeats "$R[I_q]:=R[I_p]$; increment $I_p$, $I_q$, $I_c$" until $I_c=I_{\mathit{len}}$, and then resets $I_p$, $I_q$, $I_c$ to $0$ by comparison with $I_z$. Its intended effect is `copyR`: for $a,b,n\in\mathbb N$,
+$$\mathrm{copyR}(R,a,b,n)_k=\begin{cases}R_{a+(k-b)}, & b\le k<b+n,\\ R_k, & \text{otherwise.}\end{cases}$$
+
+**Statement.** Let $(R,I)$ be a state and let $\mathit{src},\mathit{dst},\mathit{len},p,q,c,z$ be numbers of index registers. Assume:
+
+- $p,q,c,z$ are pairwise distinct;
+- none of $\mathit{src}$, $\mathit{dst}$, $\mathit{len}$ equals $p$, $q$ or $c$;
+- $I_p=I_q=I_c=I_z=0$;
+- $I_{\mathit{dst}}\le I_{\mathit{src}}$ or $I_{\mathit{src}}+I_{\mathit{len}}\le I_{\mathit{dst}}$.
+
+Then `copyRange src dst len p q c z` runs
+$$\text{from }(R,\ I)\ \text{ to }\ \bigl(\mathrm{copyR}(R,I_{\mathit{src}},I_{\mathit{dst}},I_{\mathit{len}}),\ I\bigr)\qquad\text{in at most } 6I_{\mathit{src}}+6I_{\mathit{dst}}+15I_{\mathit{len}}+6 \text{ steps.}$$
+The final state is exactly this one. The last hypothesis ensures that no register is overwritten before it is read.
+
+**Role.** This is the block move of the program library. It is the `copy` case of `FOp.prog_spec`, by which the describer of the Ryser circuits writes gate descriptions (Lemma 4.6), and it is used in the machine of `Machines/Gather.lean` for $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ (Theorem 7.6).
+=== ITEM ClassSep.Prog.fillRange_spec
+TITLE: Specification of `fillRange`: fill a range of real registers with a constant
+TAGS: machine-models, real-computation
+STATEMENT:
+A state (`Prog.St`) is a pair $(R,I)$ of real registers $R\colon\mathbb N\to\mathbb R$ and index registers $I\colon\mathbb N\to\mathbb N$ of a real random-access machine. For a structured program $s$, `Runs s st Q T` says: executed from the state $\mathrm{st}$, the program $s$ falls through to its end, without halting, after at most $T$ machine steps, in a state satisfying $Q$.
+
+The program `fillRange dst len v q c z` writes the real constant $v$ into the $I_{\mathit{len}}$ real registers starting at address $I_{\mathit{dst}}$. It sets $I_q:=I_{\mathit{dst}}$, repeats "$R[I_q]:=v$; increment $I_q$, $I_c$" until $I_c=I_{\mathit{len}}$, and then resets $I_q$ and $I_c$ to $0$ by comparison with $I_z$. Its intended effect is `fillR`: for $b,n\in\mathbb N$,
+$$\mathrm{fillR}(R,b,n,v)_k=\begin{cases}v, & b\le k<b+n,\\ R_k, & \text{otherwise.}\end{cases}$$
+
+**Statement.** Let $(R,I)$ be a state, $v\in\mathbb R$, and let $\mathit{dst},\mathit{len},q,c,z$ be numbers of index registers. Assume:
+
+- $q,c,z$ are pairwise distinct;
+- neither $\mathit{dst}$ nor $\mathit{len}$ equals $q$ or $c$;
+- $I_q=I_c=I_z=0$.
+
+Then `fillRange dst len v q c z` runs
+$$\text{from }(R,\ I)\ \text{ to }\ \bigl(\mathrm{fillR}(R,I_{\mathit{dst}},I_{\mathit{len}},v),\ I\bigr)\qquad\text{in at most } 6I_{\mathit{dst}}+11I_{\mathit{len}}+4 \text{ steps.}$$
+The final state is exactly this one.
+
+**Role.** The verifier `npAMStmt` uses this subroutine to erase the messages of the later rounds (`npAM_spec`, Theorem 7.6), and the machine of `Machines/Gather.lean` uses it to clear its work area. It is also the `fill` case of `FOp.prog_spec`, used by the describer of the Ryser circuits (Lemma 4.6).
+=== ITEM ClassSep.Prog.forScan_spec
+TITLE: Specification of the scanning loop `forScan` with an invariant on the real registers
+TAGS: machine-models, real-computation, logic
+STATEMENT:
+A state (`Prog.St`) is a pair $(R,I)$ of real registers $R\colon\mathbb N\to\mathbb R$ and index registers $I\colon\mathbb N\to\mathbb N$ of a real random-access machine. For a structured program $s$, `Runs s st Q T` says: executed from the state $\mathrm{st}$, the program $s$ falls through to its end, without halting, after at most $T$ machine steps, in a state satisfying $Q$.
+
+The program `forScan a b len p q c z body` is a loop "for $j<I_{\mathit{len}}$ do `body`" with two moving pointers. It sets $I_p:=I_a$ and $I_q:=I_b$, repeats "`body`; increment $I_p$, $I_q$, $I_c$" until $I_c=I_{\mathit{len}}$, and then resets $I_p$, $I_q$, $I_c$ to $0$ by comparison with $I_z$. During iteration $j$ the index registers are $I^{(j)}$ (`scanIdx I a b p q c j`):
+$$I^{(j)}_p=I_a+j,\qquad I^{(j)}_q=I_b+j,\qquad I^{(j)}_c=j,\qquad I^{(j)}_k=I_k\ \text{ for } k\notin\{p,q,c\}.$$
+
+**Statement.** Let $(R,I)$ be a state, let $a,b,\mathit{len},p,q,c,z$ be numbers of index registers, let `body` be a program, let $T\in\mathbb N$, and let $\mathrm{Inv}_j$ ($j\in\mathbb N$) be predicates on contents $\mathbb N\to\mathbb R$ of the real registers. Assume:
+
+- $p,q,c,z$ are pairwise distinct;
+- none of $a$, $b$, $\mathit{len}$ equals $p$, $q$ or $c$;
+- $I_p=I_q=I_c=I_z=0$;
+- $\mathrm{Inv}_0(R)$;
+- for every $j<I_{\mathit{len}}$ and every $R'$ with $\mathrm{Inv}_j(R')$, the body runs from $(R',I^{(j)})$, in at most $T$ steps, to a state $(R'',I'')$ with $I''=I^{(j)}$ and $\mathrm{Inv}_{j+1}(R'')$.
+
+Then `forScan a b len p q c z body` runs from $(R,I)$ to a state $(R^\ast,I^\ast)$ with
+$$I^\ast=I\quad\text{and}\quad \mathrm{Inv}_{I_{\mathit{len}}}(R^\ast),\qquad\text{in at most } 6I_a+6I_b+I_{\mathit{len}}(T+14)+6 \text{ steps.}$$
+
+**Role.** The loop scans one or two ranges of real registers in parallel. The describer of the Ryser circuits (`Machines/RyserMachine.lean`) uses it, with this specification, for its loops over bit fields of length $m$. That machine gives the uniformity of the circuits in Lemma 4.6.
+=== ITEM ClassSep.Prog.testBit_succ_of_trailing
+TITLE: The binary digits of $v+1$ in terms of the trailing ones of $v$
+TAGS: combinatorics, machine-models
+STATEMENT:
+For $v,j\in\mathbb N$ let $\operatorname{bit}_j(v)\in\{0,1\}$ be the binary digit of $v$ of weight $2^j$ (`Nat.testBit`).
+
+**Statement.** Let $v,t\in\mathbb N$. Assume that $\operatorname{bit}_j(v)=1$ for all $j<t$ and that $\operatorname{bit}_t(v)=0$; that is, $v$ ends in exactly $t$ ones. Then for every $j\in\mathbb N$,
+$$\operatorname{bit}_j(v+1)=\begin{cases}0, & j<t,\\ 1, & j=t,\\ \operatorname{bit}_j(v), & j>t.\end{cases}$$
+
+**Role.** This is the arithmetic fact behind the binary increment `binInc`, which sets the trailing ones of a bit field to $0$ and the next digit to $1$. It is used in `binInc_spec`. The describer of the Ryser circuits counts in binary with this subroutine (Lemma 4.6).
+=== ITEM ClassSep.Prog.binInc_spec
+TITLE: Specification of `binInc`: binary increment of a bit field in the real registers
+TAGS: machine-models, real-computation, combinatorics
+STATEMENT:
+A state (`Prog.St`) is a pair $(R,I)$ of real registers $R\colon\mathbb N\to\mathbb R$ and index registers $I\colon\mathbb N\to\mathbb N$ of a real random-access machine. For a structured program $s$, `Runs s st Q T` says: executed from the state $\mathrm{st}$, the program $s$ falls through to its end, without halting, after at most $T$ machine steps, in a state satisfying $Q$.
+
+A bit field of width $w$ at address $\beta$ holds a number $N$ if $R_{\beta+j}=\operatorname{bit}_j(N)$ for all $j<w$, where $\operatorname{bit}_j(N)\in\{0,1\}\subseteq\mathbb R$ is the binary digit of weight $2^j$ (`bitR`, least significant digit first). `writeBits R β w N` is $R$ with the registers $\beta,\dots,\beta+w-1$ replaced by the digits of $N$:
+$$\mathrm{writeBits}(R,\beta,w,N)_k=\begin{cases}\operatorname{bit}_{k-\beta}(N), & \beta\le k<\beta+w,\\ R_k, & \text{otherwise.}\end{cases}$$
+The program `binInc base q z` sets $I_q:=I_{\mathit{base}}$, repeats "$R[I_q]:=0$; increment $I_q$" while $R[I_q]\ne 0$, then sets $R[I_q]:=1$, and resets $I_q$ to $0$ by comparison with $I_z$.
+
+**Statement.** Let $(R,I)$ be a state, let $\mathit{base},q,z$ be numbers of index registers, and let $w,v\in\mathbb N$. Assume:
+
+- $q\ne \mathit{base}$ and $q\ne z$;
+- $I_q=0$ and $I_z=0$;
+- $R_{I_{\mathit{base}}+j}=\operatorname{bit}_j(v)$ for all $j<w$;
+- $v+1<2^w$.
+
+Then `binInc base q z` runs
+$$\text{from }(R,\ I)\ \text{ to }\ \bigl(\mathrm{writeBits}(R,I_{\mathit{base}},w,v+1),\ I\bigr)\qquad\text{in at most } 6I_{\mathit{base}}+7w+4 \text{ steps.}$$
+The final state is exactly this one.
+
+**Role.** The describer of the Ryser circuits (`Machines/RyserMachine.lean`) writes operand indices of gates in binary and computes them by repeated increments. The proof uses `testBit_succ_of_trailing`. That machine gives the uniformity of the circuits in Lemma 4.6.
+=== ITEM ClassSep.Prog.FOp.prog_spec
+TITLE: Specification of straight-line programs of range operations (`FOp.prog`)
+TAGS: machine-models, real-computation
+STATEMENT:
+A state (`Prog.St`) is a pair $(R,I)$ of real registers $R\colon\mathbb N\to\mathbb R$ and index registers $I\colon\mathbb N\to\mathbb N$ of a real random-access machine. For a structured program $s$, `Runs s st Q T` says: executed from the state $\mathrm{st}$, the program $s$ falls through to its end, without halting, after at most $T$ machine steps, in a state satisfying $Q$.
+
+A range operation (`FOp`) is one of the following; addresses and lengths are the values of the named index registers. Each has an effect on the real registers (`FOp.eval`), a time bound (`FOp.time`) and a side condition (`FOp.Ok p q c I`), for scratch registers $p,q,c$:
+
+- `copy src dst len`: copy the $I_{\mathit{len}}$ registers from address $I_{\mathit{src}}$ to address $I_{\mathit{dst}}$ (effect `copyR`). Time $6I_{\mathit{src}}+6I_{\mathit{dst}}+15I_{\mathit{len}}+6$. Condition: none of $\mathit{src},\mathit{dst},\mathit{len}$ equals $p$, $q$ or $c$, and $I_{\mathit{dst}}\le I_{\mathit{src}}$ or $I_{\mathit{src}}+I_{\mathit{len}}\le I_{\mathit{dst}}$.
+- `fill dst len v`: set the $I_{\mathit{len}}$ registers from address $I_{\mathit{dst}}$ to $v\in\mathbb R$ (effect `fillR`). Time $6I_{\mathit{dst}}+11I_{\mathit{len}}+4$. Condition: neither $\mathit{dst}$ nor $\mathit{len}$ equals $q$ or $c$.
+- `set dst v`: $R[I_{\mathit{dst}}]:=v$. Time $1$. No condition.
+
+For a list `ops` of operations, `FOp.prog p q c z ops` executes them in order (by `copyRange`, `fillRange` and a constant instruction), and `FOp.evalList I ops R` applies their effects to $R$ in order.
+
+**Statement.** Let $(R,I)$ be a state and let $p,q,c,z$ be pairwise distinct numbers of index registers with $I_p=I_q=I_c=I_z=0$. Let `ops` be a list of range operations, each of which satisfies its side condition `FOp.Ok p q c I`. Then `FOp.prog p q c z ops` runs
+$$\text{from }(R,\ I)\ \text{ to }\ \bigl(\mathrm{evalList}(I,\mathrm{ops},R),\ I\bigr)\qquad\text{in at most } \sum_{o\in\mathrm{ops}}\mathrm{time}(I,o) \text{ steps.}$$
+The final state is exactly this one. The index registers do not change, so the side conditions and the times refer to the initial $I$.
+
+**Role.** The describer of the Ryser circuits (`Machines/RyserMachine.lean`) writes the description of a gate by a fixed list of copies and fills of bit fields. This lemma gives the result and the time of each such list at once. The proof combines `copyRange_spec` and `fillRange_spec`. The describer gives the uniformity of the circuits in Lemma 4.6.
+=== ITEM ClassSep_Machines_ProgramComplex
+TITLE: Translation of real machines without sign tests into machines over $\mathbb C$
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+Machines over $\mathbb C$ (`CMachine`) branch only on $v=0$ and on equality of index registers; they have no sign test. This bundle defines the translation of a real random-access machine (`Machine`) into a complex one, and the condition under which the translation is faithful.
+
+**Definitions.**
+
+- `MInstr.toC` maps an instruction of a real machine to an instruction of a complex machine. A constant instruction $R[I_d]:=c$ with $c\in\mathbb R$ becomes the same instruction with $c$ regarded as a complex number. The sign test `jumpGe a t` (if $R[I_a]\ge 0$ then go to $t$), which has no complex counterpart, is mapped to the zero test `jumpEq a t`. Every other instruction (arithmetic, copy, zero test, increment and decrement of an index register, comparison of index registers, accept, reject) is kept.
+- `Machine.toC M` is the complex machine whose program is the program of $M$ translated instruction by instruction.
+- `MConfig.toC` maps a configuration of a real machine to the complex configuration with the same program counter and index registers, and with the real registers embedded in $\mathbb C$.
+- `Machine.NoGe M` says that the program of $M$ contains no instruction `jumpGe`.
+- `Prog.Cond.noGe` and `Prog.Stmt.noGe` are the corresponding Boolean tests for structured programs: a condition is not the sign test $R[I_a]\ge 0$ (`Cond.nonneg`), and a statement uses no sign test in its if-then-else and loop conditions.
+
+The translation is meant for machines with `NoGe` only. The source module `Machines/ProgramComplex.lean` proves that such a machine and its translation run in lockstep on corresponding configurations (`Machine.toC_run`, `Machine.toC_runFinal`), and that a statement $s$ with `s.noGe = true` compiles to a machine with `NoGe` (`Stmt.toMachine_noGe`). These lemmas are not part of the bundle. The bundle assumes no cited result.
+
+**Role.** The program library of `Machines/Program.lean` can thus be used for complex machines. The describer of the Ryser circuits is a structured program without sign tests; its translation `describerC` describes the complex Ryser circuits. This gives the uniformity needed for $\{Y=\operatorname{per}_m(X)\}\in\mathrm{PAR}_{\mathbb C}$ in Lemma 4.6 (`cpermLang_mem_PAR`), which Theorem C uses.

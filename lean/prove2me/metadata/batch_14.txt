@@ -1,0 +1,293 @@
+=== ITEM ClassSep_Interaction_Cited
+TITLE: The counting bound (C) of Lemma 7.7 on realized sign vectors (cited hypothesis)
+TAGS: semialgebraic-geometry, polynomials, interactive-proofs
+STATEMENT:
+This bundle states the counting bound (C), which the paper uses in the proof of Lemma 7.7 (fixing the coins) and derives from block elimination and the count of sign conditions in Basu, Pollack and Roy [BPR06, Algorithm 14.1 and Proposition 7.31]. The formalization does not prove it. It is a proposition that later theorems take as a hypothesis.
+
+**Definitions.**
+
+- *Realized sign vectors* (`realizedSigns`). Let $p_1,\dots,p_{S_0}$ be real polynomials in the variables $(y,u)$ with $y\in\mathbb R^{M}$ and $u\in\mathbb R^{K}$. For $y\in\mathbb R^{M}$ put
+$$\Sigma_p(y)=\bigl\{\bigl(\operatorname{sign}p_1(y,u),\dots,\operatorname{sign}p_{S_0}(y,u)\bigr)\ :\ u\in\mathbb R^{K}\bigr\}\subseteq\{-1,0,1\}^{S_0},$$
+the set of sign vectors that the polynomials realize on the fiber $\{y\}\times\mathbb R^{K}$.
+- *The counting bound* (`CountingBound`). The proposition that there is a constant $C\in\mathbb N$ such that, for all $M,K,S_0,\Delta\in\mathbb N$ and all polynomials $p_1,\dots,p_{S_0}$ in $M+K$ variables of total degree at most $\Delta$, the map $y\mapsto\Sigma_p(y)$ takes at most
+$$(S_0\Delta+2)^{C\,(M+1)(K+1)}$$
+distinct values as $y$ ranges over $\mathbb R^{M}$.
+
+The paper states (C) as follows: there is a partition of $\mathbb R^{M}$ into at most $(2+S_0\Delta)^{O((M+1)(K+1))}$ sets such that on each set the truth value of every one-block existential statement $\exists u\in\mathbb R^{K}\ \Psi$ over the polynomials is constant, where $\Psi$ is a Boolean combination of sign conditions on the $p_i$ at $(y,u)$. The set $\Sigma_p(y)$ determines the truth value of every such statement at $y$, so the level sets of $y\mapsto\Sigma_p(y)$ form such a partition. The paper's derivation yields (C) in the form stated here.
+
+The bundle contains no lemmas.
+
+**Role.** `CountingBound` is the hypothesis of the bound on the families $\mathfrak F_i$ in the proof of Lemma 7.7 (`AMAux.family_bound`) and so of Lemma 7.7 itself (`fixing_coins`). Through it, it is a hypothesis of Theorem 7.6 (`am_eq_np`, `am_const_eq_np`), of Theorem 7.8 (`am_rounds`) and of Theorem E.
+=== ITEM ClassSep_Interaction_Remark74
+TITLE: Verifier trees with real prover messages from a set $\mathcal M$ (Remark 7.4 (a))
+TAGS: interactive-proofs, real-computation, machine-models
+STATEMENT:
+This bundle defines the protocols of Remark 7.4 (a) of the paper: the verifier sends bits, and the prover answers with real numbers taken from a set $\mathcal M\subseteq\mathbb R$.
+
+**Main definitions.**
+
+- *Verifier tree with real messages* (`MVTree`). A tree on inputs $w\in\mathbb R^{\iota}$ with six kinds of nodes. A leaf accepts or rejects. A computation node applies $+$, $-$, $\times$ or $/$ to two operands (input coordinates, real constants or earlier values) and appends the result to the list of computed values. A test node branches on $v\ge 0$ or on $v=0$. A coin node has two children. A send node is labelled by a bit and has one child. A receive node has one child: the verifier receives a real number and appends it to the list of computed values, so that later operations and tests can use it. The depth (`MVTree.depth`) is the largest number of nodes on a path from the root to a leaf.
+- *Transcripts and provers* (`MTranscript`, `MProver`). A transcript is the list of messages exchanged so far, each marked with its direction: the bits sent, written as $0$ or $1$, and the reals received. A prover is a map $\mathcal P$ that assigns a real number $\mathcal P(w,s)$ to every input $w$ and every transcript $s$.
+- *Runs* (`MVTree.runFrom`). Given $w$, $\mathcal P$ and a coin sequence $r$, the verifier follows a path. At the $j$-th coin node it takes the branch $r_j$. At a receive node with transcript $s$ it receives $\mathcal P(w,s)$. The outcome is the label of the leaf reached, or a division by zero, which counts as a rejection.
+- *Acceptance probability* (`MVTree.accProb`). The fraction of the coin tapes $r\in\{0,1\}^{t}$, with $t$ the depth, for which the run from the root ends at an accepting leaf.
+- *Deciding with messages from $\mathcal M$* (`MVTree.DecidesOn`). The tree decides $L$ on $W$ if for every $w\in W$ the following holds. If $w\in L$, some prover whose replies at $w$ all lie in $\mathcal M$ has acceptance probability at least $2/3$ at $w$. If $w\notin L$, every prover whose replies at $w$ all lie in $\mathcal M$ has acceptance probability at most $1/3$ at $w$.
+- *Tested numerators* (`MBIP.tnums`). Every computed value is represented by a fraction $P/D$ of polynomials in the inputs, as in §2.4 of the paper (`BIP.argF`, `BIP.compF`), and a received message $m$ by the constant fraction $m/1$. Given a list $\mathit{fr}$ of fractions for the values computed so far, $\operatorname{tnums}_{\mathcal M}(T,\mathit{fr})$ is the set of the numerators of the second operands at the computation nodes and of the tested values at the test nodes, over all paths of $T$, all coin outcomes and all received messages $m\in\mathcal M$.
+
+The bundle contains no lemmas and assumes no cited result.
+
+**Role.** These definitions carry the statement and the proof of Remark 7.4 (a), `boundary_test_countable`, the version of the boundary test (Lemma 7.2) for a countable message set. The set `MBIP.tnums` enters through `MBIP.tnums_slp` and `MBIP.loc`.
+=== ITEM ClassSep.MBIP.tnums_slp
+TITLE: Tested numerators of a verifier tree with real messages have short programs
+TAGS: interactive-proofs, arithmetic-circuits, polynomials
+STATEMENT:
+Let $\iota$ be an index set, let $\mathcal M\subseteq\mathbb R$ be any set, and let $T$ be a verifier tree with real messages (`MVTree`) on inputs $w\in\mathbb R^{\iota}$. Such a tree has computation nodes ($+,-,\times,/$), test nodes, coin nodes, send nodes, and receive nodes at which a real message is appended to the list of computed values.
+
+Each computed value is represented by a fraction $(P,D)$ of polynomials in $\mathbb R[X_i : i\in\iota]$, and a received message $m$ by $(m,1)$. For a list $\mathit{fr}$ of fractions that represent the values computed before $T$ is entered, $\operatorname{tnums}_{\mathcal M}(T,\mathit{fr})$ (`MBIP.tnums`) is the set of *tested numerators*: the numerators of the second operands at the computation nodes and of the tested values at the test nodes, over all paths of $T$ and all received messages from $\mathcal M$.
+
+A straight-line program (`SLP`) is a list of instructions, each applying $+$, $-$ or $\times$ to two operands that are input variables, real constants or values of earlier instructions. It *computes* a polynomial $q$ (`SLP.Computes`) if $q$ is an input variable, a constant, or the value of one of its instructions.
+
+**Statement.** Let $\mathit{fr}$ be a list of fractions and let $\Pi$ be a straight-line program that computes the numerator and the denominator of every fraction in $\mathit{fr}$. Then every $q\in\operatorname{tnums}_{\mathcal M}(T,\mathit{fr})$ is computed by a straight-line program with at most
+$$|\Pi|+4\cdot\operatorname{depth}(T)$$
+operations (`HasSLP`), where $|\Pi|$ is the number of instructions of $\Pi$.
+
+**Role.** With the empty list and the empty program, every tested numerator of a tree of depth at most $t$ has a program with at most $4t$ operations. This is the count of at most four operations for each computation node in the proof of Lemma 7.2, in the setting of Remark 7.4 (a), where the programs use the received messages as constants. It is used in `boundary_test_countable`.
+=== ITEM ClassSep.MBIP.loc
+TITLE: Local constancy of the verifier's outcome when no tested numerator vanishes at $w_0$
+TAGS: interactive-proofs, real-computation, polynomials
+STATEMENT:
+Let $\iota$ be an index set, $\mathcal M\subseteq\mathbb R$ a set, and $T$ a verifier tree with real messages (`MVTree`) on inputs $w\in\mathbb R^{\iota}$. Let $w_0\in\mathbb R^{\iota}$, let $r$ be a coin sequence, and let $Q$ be a map from transcripts to $\mathbb R$ with $Q(s)\in\mathcal M$ for every transcript $s$. Regard $Q$ as the prover whose reply depends only on the transcript: $\mathcal P(w,s)=Q(s)$.
+
+For a list $\mathit{vals}$ of real numbers, a transcript $s$ and $j\in\mathbb N$, write $\operatorname{run}_T(w;\mathit{vals},s,j)$ for the outcome of $T$ on the input $w$ with this prover and the coin sequence $r$, started with the list $\mathit{vals}$ of computed values, the transcript $s$ and $j$ coins already used (`MVTree.runFrom`). The outcome is accept, reject, or a division by zero. For a list $\mathit{fr}$ of fractions $(P_k,D_k)$ of polynomials in the inputs, let $\operatorname{val}_w(\mathit{fr})$ be the list of the values $P_k(w)/D_k(w)$ (`BIP.valF`), and let $\operatorname{tnums}_{\mathcal M}(T,\mathit{fr})$ be the set of tested numerators of $T$ over all paths and all messages from $\mathcal M$ (`MBIP.tnums`).
+
+**Statement.** Let $\mathit{fr}$ be a list of fractions, $s$ a transcript and $j\in\mathbb N$. Suppose that
+
+1. $D_k(w_0)\ne 0$ for every fraction $(P_k,D_k)$ in $\mathit{fr}$, and
+2. every $q\in\operatorname{tnums}_{\mathcal M}(T,\mathit{fr})$ is the zero polynomial or satisfies $q(w_0)\ne 0$.
+
+Then there is a neighborhood of $w_0$ in $\mathbb R^{\iota}$ (product topology) such that for every $w$ in it
+$$\operatorname{run}_T\bigl(w;\operatorname{val}_w(\mathit{fr}),s,j\bigr)=\operatorname{run}_T\bigl(w_0;\operatorname{val}_{w_0}(\mathit{fr}),s,j\bigr).$$
+
+**Role.** This is the step of the proof of Lemma 7.2 that shows that the paths are followed on a neighborhood of the generic point $w_0$, in the setting of Remark 7.4 (a). There the prover is fixed to its replies at $w_0$, which lie in $\mathcal M$ and depend only on the transcript. It is used in `boundary_test_countable` with the empty list, the empty transcript and $j=0$, once for each coin tape.
+=== ITEM ClassSep.boundary_test_countable
+TITLE: Remark 7.4 (a): the boundary test for prover messages from a countable set
+TAGS: interactive-proofs, arithmetic-circuits, real-computation
+STATEMENT:
+Let $\sigma$ be a finite index set and let $f\in\mathbb R[X]$ be a polynomial in the variables $X=(X_i)_{i\in\sigma}$. Inputs are pairs $(x,y)\in\mathbb R^{\sigma}\times\mathbb R$, and $Y$ denotes the variable for $y$. (In Lean the variables are indexed by `Option σ`, with $Y$ at `none`.)
+
+Let $\mathcal M\subseteq\mathbb R$ be a countable set. A *verifier tree with messages from $\mathcal M$* (`MVTree`) is a tree with computation nodes, test nodes, coin nodes, send nodes labelled by a bit, and receive nodes at which the verifier receives a real number that later operations and tests can use. A prover assigns a real reply to every input and every transcript. The tree *decides* a language $L$ on a set $W$ with messages from $\mathcal M$ (`MVTree.DecidesOn`) if for every $w\in W\cap L$ some prover whose replies at $w$ lie in $\mathcal M$ has acceptance probability at least $2/3$ at $w$, and for every $w\in W\setminus L$ every prover whose replies at $w$ lie in $\mathcal M$ has acceptance probability at most $1/3$ at $w$. The probability is over uniform coin tapes in $\{0,1\}^{\operatorname{depth}}$.
+
+**Statement.** Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty, and let $W\subseteq\mathbb R^{\sigma}\times\mathbb R$ be an open set that contains $(x,f(x))$ for every $x\in U$. Let $V$ be a verifier tree on inputs $(x,y)$ of depth at most $t$. Suppose that $V$ decides on $W$, with messages from $\mathcal M$, the language $\{(x,y): y=f(x)\}$ or the language $\{(x,y): y\le f(x)\}$. Then there is a polynomial $G\in\mathbb R[X,Y]$ with $G\ne 0$ such that
+$$(Y-f(X))\cdot G$$
+is computed by a straight-line program with at most $4t$ operations (`HasSLP`). The operations are $+$, $-$ and $\times$, and the program may use real constants.
+
+**Role.** This is Remark 7.4 (a): Lemma 7.2 (`boundary_test`) remains true when the prover's messages come from a fixed countable set instead of $\{0,1\}$. The proof takes the generic point with coordinates algebraically independent over the field generated by the constants of $V$, the coefficients of $f$ and the elements of $\mathcal M$, and uses `MBIP.tnums_slp` and `MBIP.loc`. No other result of the formalization depends on it.
+=== ITEM ClassSep.am_eq_np
+TITLE: Theorem 7.6, first part: $\mathrm{AM}_{\mathbb R}[c]=\mathrm{NP}_{\mathbb R}$ for $c\ge 1$
+TAGS: complexity-theory, real-computation, interactive-proofs
+STATEMENT:
+A language is a family $L=(L_n)_{n\in\mathbb N}$ with $L_n\subseteq\mathbb R^{n}$. A function $p:\mathbb N\to\mathbb N$ is polynomially bounded if $p(n)\le C(n+1)^{e}$ for some $C,e\in\mathbb N$. Machines are real random-access machines in the Blum–Shub–Smale model (`Machine`).
+
+- $\mathrm{NP}_{\mathbb R}$ (`NP_R`) consists of the languages $L$ for which there are a machine $M$ and polynomially bounded $p,q$ such that, for all $n$ and $x\in\mathbb R^{n}$, $M$ halts within $p(n)$ steps on $(x,z)$ for every $z\in\mathbb R^{q(n)}$, and $x\in L_n$ exactly when $M$ accepts $(x,z)$ within $p(n)$ steps for some $z\in\mathbb R^{q(n)}$.
+- $\mathrm{AM}_{\mathbb R}[c]$ (`AM_R c`) consists of the languages $L$ for which there are a machine $M$ and polynomially bounded $\rho,\mu,p$ with the following property. Fix $n$ and $x\in\mathbb R^{n}$, and write $\rho=\rho(n)$, $\mu=\mu(n)$. The machine halts within $p(n)$ steps on every input $(x,r_1,\dots,r_c,z_1,\dots,z_c)$ with coin strings $r_i\in\{0,1\}^{\rho}$, given as reals $0$ and $1$, and messages $z_i\in\mathbb R^{\mu}$. Put $\operatorname{val}_{c+1}=1$ if $M$ accepts this input within $p(n)$ steps and $\operatorname{val}_{c+1}=0$ otherwise, and for $i=c,\dots,1$ and a history $h=(r_1,z_1,\dots,r_{i-1},z_{i-1})$
+$$\operatorname{val}_i(x,h)=2^{-\rho}\sum_{r_i\in\{0,1\}^{\rho}}\ \sup_{z_i\in\mathbb R^{\mu}}\ \operatorname{val}_{i+1}(x,h,r_i,z_i).$$
+Then $\operatorname{val}_1(x)\ge 2/3$ if $x\in L_n$ and $\operatorname{val}_1(x)\le 1/3$ if $x\notin L_n$.
+
+**Statement.** Assume the counting bound (C) of Lemma 7.7 (`CountingBound`): there is a constant $C$ such that, for any $S_0$ real polynomials of total degree at most $\Delta$ in the variables $(y,u)\in\mathbb R^{M}\times\mathbb R^{K}$, the number of distinct sets of sign vectors realized on the fibers $\{y\}\times\mathbb R^{K}$, $y\in\mathbb R^{M}$, is at most $(S_0\Delta+2)^{C(M+1)(K+1)}$. Then for every natural number $c\ge 1$
+$$\mathrm{AM}_{\mathbb R}[c]=\mathrm{NP}_{\mathbb R}.$$
+
+**Role.** This is the first assertion of Theorem 7.6. It combines the inclusions `AMNPAux.am_sub_np` and `AMNPAux.np_sub_am`. It takes only `CountingBound` as a hypothesis. It is used in `am_const_eq_np` and in part (i) of Theorem E.
+=== ITEM ClassSep.am_const_eq_np
+TITLE: Theorem 7.6, second part: constant-round AM over $\mathbb R$ is NP, strictly inside IP
+TAGS: complexity-theory, real-computation, interactive-proofs
+STATEMENT:
+The classes are classes of languages $L=(L_n)_n$, $L_n\subseteq\mathbb R^{n}$, over real machines.
+
+- $\mathrm{NP}_{\mathbb R}$ (`NP_R`): $x\in L_n$ exactly when a polynomial-time machine accepts $(x,z)$ for some certificate $z\in\mathbb R^{q(n)}$, with $q$ polynomially bounded.
+- $\mathrm{AM}_{\mathbb R}[c]$ (`AM_R c`): $L$ is decided by a $c$-round public-coin protocol in which Arthur sends $\rho(n)$ fair coins in each round, Merlin answers with a vector in $\mathbb R^{\mu(n)}$, and a polynomial-time machine then accepts or rejects; the value of the protocol is at least $2/3$ on $L$ and at most $1/3$ off $L$, and $\rho,\mu$ are polynomially bounded.
+- $\mathrm{AM}_{\mathbb R}[O(1)]=\bigcup_{c\ge 1}\mathrm{AM}_{\mathbb R}[c]$ (`AM_R_const`).
+- $\mathrm{AM}_{\mathbb R}[\mathrm{poly}]$ (`AM_R_poly`): as $\mathrm{AM}_{\mathbb R}[c]$, with a polynomially bounded number of rounds $c(n)$.
+- $\mathrm{IP}_{\mathbb R}$ (`IP_R`): $L$ is decided by a polynomial-time interactive machine with private coins that exchanges real numbers with a prover; some prover has acceptance probability at least $2/3$ on $L$, and every prover has acceptance probability at most $1/3$ off $L$.
+
+**Statement.** Assume:
+
+1. the counting bound (C) of Lemma 7.7 (`CountingBound`);
+2. the cited relations between classes (`ClassFacts`): $\mathrm{NP}_{\mathbb R},\mathrm{coNP}_{\mathbb R},\Sigma_2^{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}$, $\mathrm{NP}_{\mathbb C},\mathrm{coNP}_{\mathbb C}\subseteq\mathrm{PAR}_{\mathbb C}$, $\mathrm{BIP}_{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}$ and $\mathrm{PAR}_{\mathbb R}\subsetneq\mathrm{IP}_{\mathbb R}$, where $\mathrm{PAR}$ is parallel polynomial time (`PAR_R`, `PAR_C`), the subscript $\mathbb C$ marks the classes over complex machines, and $\mathrm{BIP}_{\mathbb R}$ (`BIP_R`) is the class of interactive proofs with Boolean messages;
+3. the public-coin simulation (`hPublic`): $\mathrm{AM}_{\mathbb R}[\mathrm{poly}]=\mathrm{IP}_{\mathbb R}$.
+
+Then
+$$\mathrm{AM}_{\mathbb R}[O(1)]=\mathrm{NP}_{\mathbb R},\qquad \mathrm{NP}_{\mathbb R}\subsetneq\mathrm{AM}_{\mathbb R}[\mathrm{poly}],\qquad \mathrm{AM}_{\mathbb R}[\mathrm{poly}]=\mathrm{IP}_{\mathbb R}.$$
+The third assertion repeats hypothesis 3.
+
+**Role.** This is the second assertion of Theorem 7.6, $\mathrm{AM}_{\mathbb R}[O(1)]=\mathrm{NP}_{\mathbb R}\subsetneq\mathrm{AM}_{\mathbb R}[\mathrm{poly}]=\mathrm{IP}_{\mathbb R}$. The equality follows from `am_eq_np`. The strict inclusion uses, from `ClassFacts`, only $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}$ and $\mathrm{PAR}_{\mathbb R}\subsetneq\mathrm{IP}_{\mathbb R}$ [BM16, Theorem 14]. The paper proves hypothesis 3 in §7.2; that argument is outside the formalization. The result is used in Theorem E.
+=== ITEM ClassSep_Machines_AMtoNP
+TITLE: Input layout and sampled leaves for the inclusion of $c$-round AM in NP over $\mathbb R$
+TAGS: interactive-proofs, machine-models, real-computation
+STATEMENT:
+This bundle holds the bookkeeping for the proof of $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$, the hard half of Theorem 7.6. The verifier machine of a $c$-round protocol with $\rho$ coins and $\mu$ message coordinates per round reads its input as one vector in $\mathbb R^{n+c\rho+c\mu}$: first $x\in\mathbb R^{n}$, then the coin bits round by round, then the message coordinates round by round.
+
+**Main definitions.**
+
+- `amIdx n c ρ μ j` names the input held by the $j$-th register: $x_j$ for $j<n$, coin $k$ of round $i$ for $j=n+i\rho+k$, and coordinate $k$ of the message of round $i$ for $j=n+c\rho+i\mu+k$.
+- `amPr c ρ μ τ n`. Given, for each $n$, a tree $\tau_n$ on inputs in $\mathbb R^{n+c\rho(n)+c\mu(n)}$ (an unrolling of the machine), this is the tree-level protocol (`AMProtocol`) on inputs $x\in\mathbb R^{n}$ with $c$ rounds, $\rho(n)$ coins and $\mu(n)$ message coordinates per round, whose verifier is $\tau_n$ with its inputs renamed along `amIdx`.
+- `leafD i r`. Let lists $R_0,\dots,R_{c-1}$ of coin strings be given, as in Lemma 7.7. This is the list of the sampled leaves below round $i$, enumerated by the same recursion as the copies of the verifier in `AMAux.LT`. A leaf is a pair: the coin strings of all rounds, those of the rounds from $i$ on taken from the lists, and, for every message coordinate, the place it is read from, which is either a coordinate of the history $z$ or a coordinate of the strategy tree $S\in\mathbb R^{\mathrm{sD}(i)}$ (`AMAux.sD`). `stepMsg` is the relocation for one round: for the $a$-th element of $R_i$, the message of round $i$ moves to its position in the strategy tree and the coordinates of the subtree are shifted. `leafMsg z S m` reads the messages at a leaf from $z$ and $S$.
+- `posOf`, `posList`. For a leaf below round $0$ and a strategy tree of $q$ reals, `posOf` gives the position, in the vector $(x,S,0,1)$, from which the $j$-th input of the verifier is taken: $x_i$ at $i$, strategy coordinate $d$ at $n+d$, a coin bit at $n+q$ or $n+q+1$ according to its value $0$ or $1$, and a message coordinate marked as history at $n+q$, the position of the constant $0$. `posList` is the list of these positions for $j=0,\dots,n+c\rho+c\mu-1$.
+
+The bundle contains no lemmas and assumes no cited result.
+
+**Role.** These definitions are used in `AMNPAux.am_sub_np`. Lemma 7.7 supplies the lists $R_i$, equation (12) of the paper reduces membership to counting accepting sampled leaves over strategy trees, and the machine of `AMNPAux.gather_count` runs the verifier at every leaf on the input gathered from the positions `posList`.
+=== ITEM ClassSep.AMNPAux.am_sub_np
+TITLE: $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ from the counting bound (C)
+TAGS: complexity-theory, real-computation, interactive-proofs
+STATEMENT:
+A language is a family $L=(L_n)_{n}$ with $L_n\subseteq\mathbb R^{n}$, and a function $p:\mathbb N\to\mathbb N$ is polynomially bounded if $p(n)\le C(n+1)^{e}$ for some $C,e$.
+
+- $\mathrm{NP}_{\mathbb R}$ (`NP_R`): there are a real machine $M$ and polynomially bounded $p,q$ such that $M$ halts within $p(n)$ steps on $(x,z)$ for all $x\in\mathbb R^{n}$ and $z\in\mathbb R^{q(n)}$, and $x\in L_n$ exactly when $M$ accepts $(x,z)$ for some $z\in\mathbb R^{q(n)}$.
+- $\mathrm{AM}_{\mathbb R}[c]$ (`AM_R c`): there are a real machine $M$ and polynomially bounded $\rho,\mu,p$ such that, for all $n$ and $x\in\mathbb R^{n}$, $M$ halts within $p(n)$ steps on every input $(x,r_1,\dots,r_c,z_1,\dots,z_c)$ with $r_i\in\{0,1\}^{\rho(n)}$ and $z_i\in\mathbb R^{\mu(n)}$, and the value
+$$\operatorname{val}_1(x)=\mathbb E_{r_1}\sup_{z_1}\cdots\mathbb E_{r_c}\sup_{z_c}\ \bigl[M\text{ accepts }(x,r_1,\dots,r_c,z_1,\dots,z_c)\bigr]$$
+is at least $2/3$ if $x\in L_n$ and at most $1/3$ if $x\notin L_n$. Each $r_i$ is uniform in $\{0,1\}^{\rho(n)}$, and each supremum is over $z_i\in\mathbb R^{\mu(n)}$.
+
+**Statement.** Assume the counting bound (C) of Lemma 7.7 (`CountingBound`): there is a constant $C$ such that, for any $S_0$ real polynomials of total degree at most $\Delta$ in the variables $(y,u)\in\mathbb R^{M}\times\mathbb R^{K}$, the number of distinct sets of sign vectors realized on the fibers $\{y\}\times\mathbb R^{K}$ is at most $(S_0\Delta+2)^{C(M+1)(K+1)}$. Then for every natural number $c\ge 1$
+$$\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}.$$
+
+**Role.** This is the inclusion of Theorem 7.6 that needs Lemma 7.7. The proof unrolls the verifier, fixes polynomially many coin strings for each round by Lemma 7.7, and takes a strategy tree as the certificate. The coin strings for all input sizes are advice stored in one real constant, and the machine of `AMNPAux.gather_count` runs the verifier on every sampled leaf and counts the acceptances. With `AMNPAux.np_sub_am` it gives `am_eq_np`.
+=== ITEM ClassSep_Machines_Advice
+TITLE: Advice in one real constant: bit streams, unary codes and reading by doubling
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+This bundle defines how a real machine stores an infinite sequence of bits in one real constant and reads it bit by bit.
+
+**Main definitions.**
+
+- *Value of a stream* (`tailVal`). For a bit stream $b:\mathbb N\to\{0,1\}$ and $k\in\mathbb N$,
+$$\operatorname{tailVal}(b,k)=\sum_{j\ge 0} b(k+j)\,2^{-(j+1)}\in[0,1].$$
+If $A=\operatorname{tailVal}(b,k)$ and the stream has a zero at or after position $k+1$, then $2A=b(k)+\operatorname{tailVal}(b,k+1)$ with $\operatorname{tailVal}(b,k+1)<1$. So $b(k)=1$ exactly when $2A-1\ge 0$. This is reading by doubling and comparing.
+- *Containment* (`Has b k l`). The stream $b$ contains the finite list $l$ at position $k$: $b(k+i)=l_i$ for all $i<|l|$.
+- *Unary codes* (`encNum`, `encList`). The code of $v\in\mathbb N$ is $1^{v}0$, and the code of a list of numbers is the concatenation of the codes of its entries.
+- *Streams of blocks* (`streamOf`, `blockOff`). For a sequence of finite bit lists $B_0,B_1,\dots$, `streamOf` is the stream $B_0B_1B_2\cdots$; its $k$-th bit is the $k$-th entry of $B_0\cdots B_k$, and $0$ if there is none. `blockOff` is the offset $|B_0|+\dots+|B_{m-1}|$ of block $m$.
+- *Reading a number* (`readNum k flag aP oneP tmpP z`). A structured program (`Prog.Stmt`). The current value $A$ of the stream is in the real register addressed by the index register `aP`, the constant $1$ in the one addressed by `oneP`, and `tmpP` addresses a scratch register. The program repeats: double $A$; compute $A-1$ in the scratch register; if it is nonnegative, replace $A$ by it and increase the index register $k$ by one; otherwise stop. It adds to $k$ the number of ones before the next zero. `ReadOk` lists the conditions on the register numbers: $k$ differs from `flag`, `z`, `aP`, `oneP`, `tmpP`, and `flag` differs from `z`, `aP`, `oneP`, `tmpP`.
+
+Three embedded lemmas record that $1^{v}0$ has length $v+1$ and how `encList` acts on the empty list and on a list with a first entry. The bundle assumes no cited result.
+
+**Role.** In the proof of Theorem 7.6 the multisets of Lemma 7.7 for all input sizes form Boolean advice of polynomial length, which a machine stores in one real constant and reads by doubling and comparing, following [CKKLW95] and [Koi94]. These definitions are used by `readNum_spec` and by the machine of `AMNPAux.gather_count`, and so in `AMNPAux.am_sub_np`.
+=== ITEM ClassSep.AMNPAux.Has.append
+TITLE: A stream contains a concatenation exactly when it contains both parts in order
+TAGS: machine-models, combinatorics
+STATEMENT:
+Let $b:\mathbb N\to\{0,1\}$ be a bit stream. For a finite list of bits $l=(l_0,\dots,l_{|l|-1})$ and a position $k\in\mathbb N$, say that $b$ *contains $l$ at position $k$* (`Has b k l`) if
+$$b(k+i)=l_i\qquad\text{for all } i<|l| .$$
+
+**Statement.** Let $k\in\mathbb N$ and let $l_1,l_2$ be finite lists of bits, with concatenation $l_1l_2$. Then
+$$b\text{ contains }l_1l_2\text{ at position }k\quad\Longleftrightarrow\quad b\text{ contains }l_1\text{ at position }k\ \text{ and }\ b\text{ contains }l_2\text{ at position }k+|l_1| .$$
+
+**Role.** This lemma splits the advice stream into the unary codes of the numbers stored in it. It is used throughout the correctness proof of the machine of `AMNPAux.gather_count`, which reads the block lengths, the header and the positions of the sampled leaves one number at a time. That machine gives the inclusion $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ of Theorem 7.6.
+=== ITEM ClassSep.AMNPAux.streamOf_has
+TITLE: A stream made of nonempty blocks contains block $m$ at its offset
+TAGS: machine-models, combinatorics
+STATEMENT:
+Let $B_0,B_1,B_2,\dots$ be a sequence of finite lists of bits. The stream made of these blocks (`streamOf`) is the bit stream $\beta:\mathbb N\to\{0,1\}$ whose $k$-th bit is the $k$-th entry of the concatenation $B_0B_1\cdots B_k$, and $0$ if that concatenation has no such entry. The offset of block $m$ (`blockOff`) is
+$$\operatorname{off}(m)=|B_0|+|B_1|+\dots+|B_{m-1}| .$$
+A stream $b$ contains a list $l$ at position $k$ (`Has b k l`) if $b(k+i)=l_i$ for all $i<|l|$.
+
+**Statement.** Suppose that every block $B_m$ is nonempty. Then for every $m\in\mathbb N$ the stream $\beta$ contains $B_m$ at position $\operatorname{off}(m)$:
+$$\beta\bigl(\operatorname{off}(m)+i\bigr)=(B_m)_i\qquad\text{for all } i<|B_m| .$$
+
+**Role.** In the proof of $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ (Theorem 7.6) the advice for input size $n$ is block $n$ of a stream stored in one real constant. This lemma locates each block. It is used to show that the stream has infinitely many zeros and, in `AMNPAux.gather_count`, that the machine finds the advice for its input size after skipping the earlier blocks.
+=== ITEM ClassSep.AMNPAux.readNum_spec
+TITLE: Correctness and running time of reading a unary number from a real constant
+TAGS: machine-models, real-computation
+STATEMENT:
+Let $b:\mathbb N\to\{0,1\}$ be a bit stream with infinitely many zeros: for every $k$ there is $j\ge k$ with $b(j)=0$. Put $\operatorname{tailVal}(b,k)=\sum_{j\ge 0}b(k+j)\,2^{-(j+1)}$ (`tailVal`). Let $\mathit{pos},v\in\mathbb N$, and suppose that $b$ contains the unary code $1^{v}0$ of $v$ at position $\mathit{pos}$ (`Has b pos (encNum v)`): $b(\mathit{pos}+i)=1$ for $i<v$ and $b(\mathit{pos}+v)=0$.
+
+A machine state (`Prog.St`) consists of real registers $R$ and index registers $I$, and real registers are addressed through index registers. Let $k$, $\mathit{flag}$, $a$, $o$, $\tau$, $z$ be numbers of index registers (in Lean `k flag aP oneP tmpP z`) such that $k$ differs from $\mathit{flag},z,a,o,\tau$ and $\mathit{flag}$ differs from $z,a,o,\tau$ (`ReadOk`). Let $(R,I)$ be a state such that
+
+- the addresses $I(a)$, $I(o)$, $I(\tau)$ are pairwise distinct,
+- $R[I(o)]=1$ and $R[I(a)]=\operatorname{tailVal}(b,\mathit{pos})$,
+- $I(\mathit{flag})=0$ and $I(z)=0$.
+
+The program `readNum` repeats the following: double $R[I(a)]$; store $R[I(a)]-R[I(o)]$ in $R[I(\tau)]$; if this is nonnegative, copy it to $R[I(a)]$ and increase $I(k)$ by one; otherwise stop.
+
+**Statement.** Started in $(R,I)$, the program `readNum k flag aP oneP tmpP z` reaches its end without halting after at most $8v+10$ machine steps (`Prog.Runs`), in a state $(R',I')$ with
+$$I'(k)=I(k)+v,\qquad I'(l)=I(l)\ \text{ for } l\ne k,$$
+$$R'[I(a)]=\operatorname{tailVal}(b,\mathit{pos}+v+1),\qquad R'[i]=R[i]\ \text{ for } i\notin\{I(a),I(\tau)\} .$$
+
+**Role.** This is the specification of reading advice by doubling and comparing, the method that the proof of Theorem 7.6 takes from [CKKLW95] and [Koi94]. The machine of `AMNPAux.gather_count` calls `readNum` for every number in its advice: block lengths, the header, leaf markers and gather positions. That machine gives $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$.
+=== ITEM ClassSep_Machines_Cited
+TITLE: Cited inclusions between complexity classes over $\mathbb R$ and $\mathbb C$ (hypothesis)
+TAGS: complexity-theory, real-computation, polynomial-hierarchy, interactive-proofs
+STATEMENT:
+This bundle defines one structure of assumptions, `ClassFacts`. It collects the relations between complexity classes that the paper cites from the literature and does not prove. The formalization does not prove them either. Each class is the one defined in the Lean development (`NP_R`, `coNP_R`, `Sigma2_R`, `PAR_R`, `NP_C`, `coNP_C`, `PAR_C`, `BIP_R`, `IP_R`), so the hypothesis asserts the relations for these formal definitions.
+
+`ClassFacts` is the conjunction of the following seven statements.
+
+- $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}$, $\mathrm{coNP}_{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}$ and $\Sigma_2^{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}$. The paper (§2.1) rests these on quantifier elimination in parallel polynomial time for a bounded number of quantifier blocks and cites [Ren92a, Ren92b, Ren92c, Cuc93, BCSS98].
+- $\mathrm{NP}_{\mathbb C}\subseteq\mathrm{PAR}_{\mathbb C}$ and $\mathrm{coNP}_{\mathbb C}\subseteq\mathrm{PAR}_{\mathbb C}$. For the first the paper cites [BCSS98] in the proof of Corollary 5.5 (c) and [BCSS98, KP07] in §2.1. It obtains the second from the first, since $\mathrm{PAR}_{\mathbb C}$ is closed under complements.
+- $\mathrm{BIP}_{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}$, for interactive proofs with Boolean messages in the model with multiplication. The paper (§7.1) cites Ivanov and de Rougemont [IdR99].
+- $\mathrm{PAR}_{\mathbb R}\subsetneq\mathrm{IP}_{\mathbb R}$, a strict inclusion. The paper (§7.2) cites Baartse and Meer [BM16, Theorem 14].
+
+The equality $\mathrm{AM}_{\mathbb R}[\mathrm{poly}]=\mathrm{IP}_{\mathbb R}$, the public-coin simulation of §7.2, is not part of `ClassFacts`. It is the separate hypothesis `hPublic` of `am_const_eq_np` and of Theorem E.
+
+**Role.** `ClassFacts` is a hypothesis of the class-level theorems. Together with the fact that the permanent language lies outside a class and inside $\mathrm{PAR}$, each inclusion gives a strict inclusion: $\mathrm{NP}_{\mathbb R}\subsetneq\mathrm{PAR}_{\mathbb R}$ in Theorem A, $\mathrm{coNP}_{\mathbb R},\Sigma_2^{\mathbb R}\subsetneq\mathrm{PAR}_{\mathbb R}$ in Theorem B, $\mathrm{NP}_{\mathbb C},\mathrm{coNP}_{\mathbb C}\subsetneq\mathrm{PAR}_{\mathbb C}$ in Theorem C, and $\mathrm{BIP}_{\mathbb R}\subsetneq\mathrm{PAR}_{\mathbb R}$ in Theorem D. In `am_const_eq_np` and Theorem E the first and the last statement give $\mathrm{NP}_{\mathbb R}\subsetneq\mathrm{IP}_{\mathbb R}$.
+=== ITEM ClassSep_Machines_Classes
+TITLE: Classes over $\mathbb R$: P, NP, coNP, $\Sigma_2$ and parallel polynomial time (§2.1)
+TAGS: complexity-theory, real-computation, machine-models, polynomial-hierarchy
+STATEMENT:
+This bundle defines the complexity classes of §2.1 of the paper over real random-access machines (`Machine`). A *language* (`Lang`) is a family $L=(L_n)_{n\in\mathbb N}$ with $L_n\subseteq\mathbb R^{n}$, and `Lang.compl` takes the complement in each $\mathbb R^{n}$. A function $p:\mathbb N\to\mathbb N$ is *polynomially bounded* (`PolyBounded`) if $p(n)\le C(n+1)^{e}$ for some $C,e\in\mathbb N$. An input consists of blocks; the machine receives the block sizes in its index registers and the concatenated blocks in its real registers. `Machine.HaltsWith` says that the machine halts within $T$ steps with a given outcome (accept, reject, or a division by zero), and `Machine.HaltsWithin` that it halts within $T$ steps.
+
+**Classes.** In each case $M$ is a machine, $p,q,q_1,q_2$ are polynomially bounded, and the condition holds for all $n$ and $x\in\mathbb R^{n}$.
+
+- `P_R`: $M$ halts within $p(n)$ steps on $x$, and accepts exactly when $x\in L_n$.
+- `NP_R`: $M$ halts within $p(n)$ steps on $(x,z)$ for every $z\in\mathbb R^{q(n)}$, and
+$$x\in L_n\iff\exists z\in\mathbb R^{q(n)}:\ M\text{ accepts }(x,z).$$
+- `coNP_R`: the complement of $L$ is in `NP_R`.
+- `Sigma2_R`: $M$ halts within $p(n)$ steps on all $(x,z,u)$, and
+$$x\in L_n\iff\exists z\in\mathbb R^{q_1(n)}\ \forall u\in\mathbb R^{q_2(n)}:\ M\text{ accepts }(x,z,u).$$
+- `PAR_R`: there are circuits $C_n$, a machine $U$ and polynomially bounded $b,d,p$ such that $b$ and $n\mapsto|C_n|$ satisfy `UniformNat`, $U$ describes the family within time $p$ (`Machine.Describes`), and for every $n$: $|C_n|\le 2^{b(n)}$, every operand index is below $2^{b(n)}$, the depth of $C_n$ is at most $d(n)$, and $C_n$ decides $L_n$.
+
+**Circuits and uniformity.** An algebraic circuit with sign gates (`AGate`, `ACircuit`) is a list of gates: input gates, constant gates, arithmetic gates ($+,-,\times,/$) on two earlier gates, and sign gates, which give $1$ if the value of an earlier gate is $\ge 0$ and $0$ otherwise. `ACircuit.values` evaluates the gates and is undefined on a division by zero or an invalid reference. `ACircuit.depth` is the length of the longest path from an input or constant gate. `ACircuit.Decides` says that on every $x\in\mathbb R^{n}$ all gates are defined and the last gate has the value $1$ if $x\in S$ and $0$ otherwise. `UniformNat` holds for the functions of $n$ given by fixed expressions built from $n$, constants, addition, truncated subtraction, multiplication, integer square root, $2^{f}$ for polynomially bounded $f$, and selection on an equality $f(n)=g(n)$. `Machine.Describes U C b p` says that for every $n$ and every $i<|C_n|$ the machine $U$, given $n$ and the $b(n)$ binary digits of $i$, accepts within $p(n)$ steps with the description of gate $i$ in its registers (`AGate.describe`): the type code, the binary digits of the two operand indices, and the constant. The remaining definitions (`AGate.code`, `AGate.op₁`, `AGate.op₂`, `AGate.cst`, `bitsOf`, `ACircuit.gateDepths`) are the parts of this description.
+
+The bundle contains no lemmas and assumes no cited result.
+
+**Role.** These are the classes in the statements of Theorems A, B, D and E and of `ClassFacts`. Membership of the permanent language in `PAR_R` (Lemma 4.6) is proved against this definition.
+=== ITEM ClassSep_Machines_Complex
+TITLE: Machines, circuits and the classes NP, coNP and PAR over $\mathbb C$
+TAGS: complexity-theory, machine-models, algebraic-complexity
+STATEMENT:
+This bundle repeats over $\mathbb C$ the definitions of machines and classes over $\mathbb R$. Over $\mathbb C$ a machine branches only on $v=0$ (§1.1 and §2.1 of the paper).
+
+**Machines.** A complex random-access machine (`CMachine`) is a finite program with the instructions of `CMInstr`: arithmetic ($+,-,\times,/$) on complex registers addressed through index registers, loading a complex constant, copying, a jump if a complex register is $0$, increment and decrement of an index register, a jump if two index registers are equal, accept and reject. There is no jump on $v\ge 0$. A configuration (`CMConfig`) consists of a program counter, complex registers and index registers. `CMachine.step` performs one step. A division by zero halts the machine with a separate outcome, which counts as a rejection, and leaving the program rejects. `CMachine.run` runs for a bounded number of steps, and `CMachine.runFinal` also returns the halting configuration. `initConfigC` places the block sizes in the index registers and the input (`vecRegC`) in the complex registers.
+
+**Unrolling.** `cunrollAux M N fuel pc R I m` is the complex tree (`CTree`, with tests $v=0$ only) on inputs in $\mathbb C^{N}$ obtained by following $M$ for at most `fuel` steps. The program counter and the index registers are concrete. Each complex register is a symbolic operand: an input coordinate, a constant, or an earlier computed value. An arithmetic instruction gives a computation node, a jump on a complex register gives a test node, and the other instructions change only the symbolic configuration. The tree ends in a rejecting leaf when the fuel runs out or the program counter leaves the program.
+
+**Classes.** A language over $\mathbb C$ (`LangC`) is a family $L=(L_n)$ with $L_n\subseteq\mathbb C^{n}$.
+
+- `NP_C`: there are a complex machine $M$ and polynomially bounded $p,q$, with $q$ satisfying `UniformNat`, such that for all $n$ and $x\in\mathbb C^{n}$ the machine halts within $p(n)$ steps on $(x,z)$ for every $z\in\mathbb C^{q(n)}$, and
+$$x\in L_n\iff\exists z\in\mathbb C^{q(n)}:\ M\text{ accepts }(x,z)\text{ within }p(n)\text{ steps}.$$
+- `coNP_C`: the complement (`LangC.compl`) is in `NP_C`.
+- `PAR_C`: as `PAR_R`. There are circuits $C_n$, a complex machine $U$ that describes them (`CMachine.Describes`), and polynomially bounded $b,d,p$, with $b$ and $n\mapsto|C_n|$ satisfying `UniformNat`, such that $|C_n|\le 2^{b(n)}$, the operand indices are below $2^{b(n)}$, the depth of $C_n$ is at most $d(n)$, and $C_n$ decides $L_n$.
+
+A circuit over $\mathbb C$ (`CGate`, `CCircuit`) has input, constant and arithmetic gates and, in place of sign gates, equality gates that give $1$ if the value of an earlier gate is $0$ and $0$ otherwise. `CCircuit.values`, `CCircuit.depth`, `CCircuit.Decides`, `CGate.describe` and their parts are defined as over $\mathbb R$.
+
+The bundle contains no lemmas and assumes no cited result.
+
+**Role.** These classes appear in Corollary 5.5 (b), (c) and in Theorem C: the graph of the complex permanent is in $\mathrm{PAR}_{\mathbb C}$ and in neither $\mathrm{NP}_{\mathbb C}$ nor $\mathrm{coNP}_{\mathbb C}$. The unrolling connects the machines with the complex trees of Theorem 5.3.
+=== ITEM ClassSep.cunrollAux_run
+TITLE: The symbolic unrolling of a complex machine reproduces its runs
+TAGS: machine-models, complexity-theory, algebraic-complexity
+STATEMENT:
+Let $M$ be a complex random-access machine (`CMachine`): a finite program on complex registers and index registers that branches on a complex register only by the test $v=0$. Let $N\in\mathbb N$ and $x\in\mathbb C^{N}$.
+
+A complex tree (`CTree`) has computation nodes ($+,-,\times,/$), test nodes $v=0$ and leaves. An operand is an input coordinate, a complex constant, or the $j$-th computed value, written $\mathrm{val}\,j$. Given a list $\mathit{vals}$ of complex numbers, it evaluates at $(x,\mathit{vals})$ to $x_i$, to the constant, or to the $j$-th entry of $\mathit{vals}$, read as $0$ if there is none (`CTree.argEval`).
+
+The tree `cunrollAux M N fuel pc R I m` on inputs in $\mathbb C^{N}$ follows $M$ symbolically for at most $\mathit{fuel}$ steps from the program counter $\mathit{pc}$. The index registers $I$ are concrete, a map $R$ assigns an operand to every complex register, and $m$ values have been computed so far. An arithmetic instruction gives a computation node whose result is stored as $\mathrm{val}\,m$, a jump on a complex register gives a test node, and the other instructions change only $\mathit{pc}$, $R$ and $I$.
+
+**Statement.** Let $\mathit{fuel}\in\mathbb N$. Let $c$ be a configuration of $M$ with program counter $c.\mathit{pc}$, complex registers $c.R$ and index registers $c.I$. Let $R$ be a map from register numbers to operands, $\mathit{vals}$ a list of complex numbers, and $o$ an outcome (accept, reject, or a division by zero). Suppose that
+
+1. for every $i$, the operand $R(i)$ evaluates at $(x,\mathit{vals})$ to $c.R(i)$;
+2. whenever $R(i)=\mathrm{val}\,j$, we have $j<|\mathit{vals}|$;
+3. $M$, started in $c$, halts within $\mathit{fuel}$ steps with outcome $o$.
+
+Then the tree
+$$\operatorname{cunrollAux}\ M\ N\ \mathit{fuel}\ (c.\mathit{pc})\ R\ (c.I)\ |\mathit{vals}|,$$
+run on the input $x$ with the list $\mathit{vals}$ of computed values (`CTree.runFrom`), has outcome $o$.
+
+**Role.** This is the induction behind the unrolling of machines over $\mathbb C$ (§2.1, §5.6): a complex machine that runs in time $T$ on inputs of size $N$ unrolls into a complex tree of depth at most $T+1$ with the same outcomes. The unrolling turns membership of the complex permanent language in $\mathrm{NP}_{\mathbb C}$ or $\mathrm{coNP}_{\mathbb C}$ into complex trees of polynomial depth (`npc_perm_family`, `conpc_perm_family`), to which Theorem 5.3 applies. This gives Corollary 5.5 (b) and Theorem C.

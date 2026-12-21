@@ -1,0 +1,101 @@
+=== ITEM ClassSep_Universal_Margin
+TITLE: The margin system (6) and the homogenization of cell programs (§5.3)
+TAGS: real-computation, arithmetic-circuits, polynomials, semialgebraic-geometry
+STATEMENT:
+This bundle formalizes the constructions of §5.3 of the paper. The setting is a cell $B$ (`Cell`) whose variables are indexed by $\pi\oplus\zeta$: parameters $\xi\in\mathbb R^{\pi}$ and certificate coordinates $z\in\mathbb R^{\zeta}$. In §5 the parameters are $(x,y)$; in §6 they are $(x,w)$.
+
+**Main definitions.**
+
+- *Expressions* (`SExpr`). Trees whose leaves are operands of a straight-line program (an input coordinate, a real constant, or the value of an instruction) and whose inner nodes are $+$, $-$, $\times$ or squaring. `SExpr.den` is the polynomial denoted, and `SExpr.compile` turns an expression into instructions, one for each of its `SExpr.nodes` inner nodes.
+- *Substitution of inputs* (`SLP.substIn`, `Cell.substIn`). Each input coordinate $i$ is replaced by an operand $\rho(i)$, in a program and in the polynomials of a cell.
+- *Homogenization* (`homog`). Substitute $z=\tilde u/u_0$ in a program and keep numerators. The new variables are $(\xi,u_0,\tilde u)$, indexed by `π ⊕ Option ζ`. Each value $V$ of the program is represented by a pair of operands (`HPair`) with values $(P,R)$ such that (`Rep`) $R=u_0^{a}$ for some $a\in\mathbb N$ and
+$$P(\xi,u_0,\tilde u)=u_0^{a}\,V(\xi,\tilde u/u_0)\qquad\text{whenever }u_0\ne 0 .$$
+The map $(\xi,u_0,\tilde u)\mapsto(\xi,\tilde u/u_0)$ is `dehom`. By `hOp`, $\xi_p$ and a constant $c$ are represented by $(\xi_p,1)$ and $(c,1)$, and $z_i$ by $(\tilde u_i,u_0)$. By `hExpr`, $(P_1,R_1)\pm(P_2,R_2)=(P_1R_2\pm P_2R_1,\ R_1R_2)$ and $(P_1,R_1)\cdot(P_2,R_2)=(P_1P_2,\ R_1R_2)$. `hStep` treats one instruction with at most four new operations. `HInv` is the invariant of the construction: one pair for each instruction, at most $4L$ operations for a program of length $L$, and each pair represents the corresponding value.
+- *The margin polynomial* (`marginPoly`). For polynomials $p_1^\sharp,\dots,p_r^\sharp$ and $q_1^\sharp,\dots,q_m^\sharp$ in $(\xi,u_0,\tilde u)$,
+$$Q=\Bigl(u_0^2+\sum_{i\in\zeta}\tilde u_i^2-1\Bigr)^2+\sum_{i=1}^{r}\bigl(p_i^\sharp\bigr)^2+\bigl(u_0-s-\sigma_0^2\bigr)^2+\sum_{j=1}^{m}\bigl(q_j^\sharp-s-\sigma_j^2\bigr)^2 ,$$
+a polynomial in the parameters $\xi$ and the unknowns $s$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots,\sigma_m)$. The coordinates of $\nu$ are indexed by `MVar ζ m`, and `hEmb` embeds the variables $(\xi,u_0,\tilde u)$ into those of $Q$. $Q$ is the sum of the squares of the equations of the margin system (6) of the paper.
+- *Homogenized polynomials of a cell* (`IsHomog B pS qS`). For every equation $p_i$ of $B$ there is $a_i\in\mathbb N$ with $p_i^\sharp(\xi,u_0,\tilde u)=u_0^{a_i}p_i(\xi,\tilde u/u_0)$ whenever $u_0\ne0$, and for every positivity condition $q_j$ of $B$ there is $b_j\in\mathbb N$ with $q_j^\sharp(\xi,u_0,\tilde u)=u_0^{b_j}q_j(\xi,\tilde u/u_0)$ whenever $u_0\ne0$.
+- `marginExpr` is the expression for $Q$ built from operands that hold the $p_i^\sharp$ and $q_j^\sharp$.
+
+Auxiliary definitions are the validity predicates `OValid`, `SExpr.Valid` and `NoPrev`, the sum `SExpr.sumE`, the operand substitution `Operand.substIn` with `ρpoly`, and `PairOK`. The two embedded lemmas `eval_input` and `eval_const` give the value of an input operand (the variable) and of a constant operand (the constant polynomial). The bundle assumes no cited result.
+
+**Role.** These definitions carry the statements of Lemma 5.2 and of the bound on the program for $Q$. They are used in the proof of Theorem 5.1 (`onesided`) and again in §6, where the margin system is applied with parameters $(x,w)$ in the proof of Theorem 6.1.
+=== ITEM ClassSep.Margin.margin_bounded
+TITLE: Solutions of the margin system with $s\ge 0$ are bounded over a compact set of parameters
+TAGS: real-analysis, polynomials, real-computation
+STATEMENT:
+Let $\pi$ be an index set and $\zeta$ a finite index set. Let $p_1^\sharp,\dots,p_r^\sharp$ and $q_1^\sharp,\dots,q_m^\sharp$ be real polynomials in the variables $(\xi,u_0,\tilde u)$, where $\xi\in\mathbb R^{\pi}$, $u_0\in\mathbb R$ and $\tilde u\in\mathbb R^{\zeta}$. No further condition is imposed on them. The margin polynomial (`marginPoly`) is
+$$Q(\xi,s,\nu)=\Bigl(u_0^2+\sum_{i\in\zeta}\tilde u_i^2-1\Bigr)^2+\sum_{i=1}^{r}\bigl(p_i^\sharp\bigr)^2+\bigl(u_0-s-\sigma_0^2\bigr)^2+\sum_{j=1}^{m}\bigl(q_j^\sharp-s-\sigma_j^2\bigr)^2 ,$$
+with parameters $\xi$ and unknowns $s\in\mathbb R$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots,\sigma_m)$; the coordinates of $\nu$ are indexed by `MVar ζ m`, and $p_i^\sharp$, $q_j^\sharp$ are evaluated at $(\xi,u_0,\tilde u)$. In Lean the point $(\xi,s,\nu)$ is `Sum.elim ξ (extendVal s ν)`. Since $Q$ is a sum of squares, $Q(\xi,s,\nu)=0$ means that $(s,\nu)$ solves the margin system (6) of the paper at $\xi$:
+$$u_0^2+|\tilde u|^2=1,\qquad p_i^\sharp=0,\qquad u_0-s=\sigma_0^2,\qquad q_j^\sharp-s=\sigma_j^2 .$$
+
+**Statement.** Let $K\subseteq\mathbb R^{\pi}$ be compact. Then there is a real number $R\ge 1$ such that
+$$\forall\,\xi\in K\ \ \forall\,s\ge 0\ \ \forall\,\nu:\qquad Q(\xi,s,\nu)=0\ \Longrightarrow\ |\nu_k|\le R\ \text{ for every coordinate }k\text{ of }\nu .$$
+
+**Role.** This is the boundedness step in the proof of Lemma 5.2 (b) and (c): $(u_0,\tilde u)$ lies on the unit sphere, $\sigma_0^2\le 1$, and $\sigma_j^2\le q_j^\sharp$, which is bounded on the product of $K$ and the unit ball. The result gives `margin_isCompact`, and it is used in §6 for the uniform bound on the fibers of the set of solutions over a compact set of parameters.
+=== ITEM ClassSep.Margin.margin_isCompact
+TITLE: Compactness of the solutions of the margin system with $s\ge s_0\ge 0$
+TAGS: real-analysis, polynomials, real-computation
+STATEMENT:
+Let $\pi$ be an index set and $\zeta$ a finite index set. Let $p_1^\sharp,\dots,p_r^\sharp$ and $q_1^\sharp,\dots,q_m^\sharp$ be real polynomials in the variables $(\xi,u_0,\tilde u)$, where $\xi\in\mathbb R^{\pi}$, $u_0\in\mathbb R$ and $\tilde u\in\mathbb R^{\zeta}$. No further condition is imposed on them. The margin polynomial (`marginPoly`) is
+$$Q(\xi,s,\nu)=\Bigl(u_0^2+\sum_{i\in\zeta}\tilde u_i^2-1\Bigr)^2+\sum_{i=1}^{r}\bigl(p_i^\sharp\bigr)^2+\bigl(u_0-s-\sigma_0^2\bigr)^2+\sum_{j=1}^{m}\bigl(q_j^\sharp-s-\sigma_j^2\bigr)^2 ,$$
+with parameters $\xi$ and unknowns $s\in\mathbb R$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots,\sigma_m)$; the coordinates of $\nu$ are indexed by `MVar ζ m`. In Lean the point $(\xi,s,\nu)$ is `Sum.elim ξ (extendVal s ν)`. The zeros of $Q$ are the solutions of the margin system (6) of the paper,
+$$u_0^2+|\tilde u|^2=1,\qquad p_i^\sharp=0,\qquad u_0-s=\sigma_0^2,\qquad q_j^\sharp-s=\sigma_j^2 .$$
+
+**Statement.** Let $K\subseteq\mathbb R^{\pi}$ be compact and let $s_0\ge 0$. Then the set
+$$\bigl\{(\xi,s,\nu)\ :\ \xi\in K,\ \ s\ge s_0,\ \ Q(\xi,s,\nu)=0\bigr\}$$
+is a compact subset of $\mathbb R^{\pi}\times\mathbb R\times\mathbb R^{\kappa}$, the product of the parameter space, the line of $s$, and the space of the unknowns $\nu$, which has dimension $\kappa=|\zeta|+m+2$.
+
+**Role.** This is the compactness argument in the proof of Lemma 5.2 (b) and (c). The set is closed, every solution has $s\le 1$, and $\nu$ is bounded by `margin_bounded`. With $K=\{\xi\}$ and $s_0=0$ it gives `margin_attains`. Its projection to the parameters shows that the parameters in $K$ with a solution $s\ge s_0$ form a closed set, which is the limit step of Lemma 5.2 (c) in the proof of Theorem 5.1.
+=== ITEM ClassSep.Margin.margin_cert_iff
+TITLE: Lemma 5.2 (a): a certificate exists iff the margin system has a solution with $s>0$
+TAGS: real-computation, semialgebraic-geometry, polynomials
+STATEMENT:
+Let $\pi$ be an index set and $\zeta$ a finite index set. Let $B$ be a cell (`Cell`) in the variables $(\xi,z)$, with parameters $\xi\in\mathbb R^{\pi}$ and certificate coordinates $z\in\mathbb R^{\zeta}$: it has equations $p_1,\dots,p_r$ and positivity conditions $q_1,\dots,q_m$, and its set of points (`Cell.carrier`) is
+$$B=\{(\xi,z)\ :\ p_i(\xi,z)=0\ \text{for all }i,\ \ q_j(\xi,z)>0\ \text{for all }j\}.$$
+The program of the cell plays no part here.
+
+Let $p_1^\sharp,\dots,p_r^\sharp$ and $q_1^\sharp,\dots,q_m^\sharp$ be real polynomials in $(\xi,u_0,\tilde u)$, with $u_0\in\mathbb R$ and $\tilde u\in\mathbb R^{\zeta}$, that homogenize the polynomials of $B$ (`IsHomog`): for every $i$ there is $a_i\in\mathbb N$, and for every $j$ there is $b_j\in\mathbb N$, such that
+$$p_i^\sharp(\xi,u_0,\tilde u)=u_0^{a_i}\,p_i(\xi,\tilde u/u_0),\qquad q_j^\sharp(\xi,u_0,\tilde u)=u_0^{b_j}\,q_j(\xi,\tilde u/u_0)\qquad\text{whenever }u_0\ne 0 .$$
+Let $Q$ be the margin polynomial (`marginPoly`),
+$$Q(\xi,s,\nu)=\Bigl(u_0^2+\sum_{i\in\zeta}\tilde u_i^2-1\Bigr)^2+\sum_{i=1}^{r}\bigl(p_i^\sharp\bigr)^2+\bigl(u_0-s-\sigma_0^2\bigr)^2+\sum_{j=1}^{m}\bigl(q_j^\sharp-s-\sigma_j^2\bigr)^2 ,$$
+in the unknowns $s\in\mathbb R$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots,\sigma_m)$, indexed by `MVar ζ m`. Its zeros at $\xi$ are the solutions of the margin system (6) of the paper: $u_0^2+|\tilde u|^2=1$, $p_i^\sharp=0$, $u_0-s=\sigma_0^2$, $q_j^\sharp-s=\sigma_j^2$.
+
+**Statement.** For every $\xi\in\mathbb R^{\pi}$,
+$$\bigl(\exists\,z\in\mathbb R^{\zeta}:\ (\xi,z)\in B\bigr)\iff\bigl(\exists\,s>0\ \ \exists\,\nu:\ Q(\xi,s,\nu)=0\bigr).$$
+
+**Role.** This is Lemma 5.2 (a) of the paper, stated for an arbitrary cell and arbitrary parameters. In §5 the parameters are $(x,y)$ and the left side says that $(x,y)$ lies in the projection $\Pi_B$ of the cell. The result is used for parts (b) and (c) of Lemma 5.2 in the proof of Theorem 5.1, and in §6 with parameters $(x,w)$ in the proof of Theorem 6.1.
+=== ITEM ClassSep.Margin.margin_attains
+TITLE: Attainment of the margin: $s$ has a maximum $v\in(0,1]$ on the solutions of system (6)
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\pi$ be an index set and $\zeta$ a finite index set. Let $B$ be a cell (`Cell`) in the variables $(\xi,z)$, with parameters $\xi\in\mathbb R^{\pi}$ and certificate coordinates $z\in\mathbb R^{\zeta}$, given by equations $p_1,\dots,p_r$ and positivity conditions $q_1,\dots,q_m$; its set of points (`Cell.carrier`) consists of the $(\xi,z)$ with $p_i(\xi,z)=0$ for all $i$ and $q_j(\xi,z)>0$ for all $j$.
+
+Let $p_i^\sharp$ and $q_j^\sharp$ be real polynomials in $(\xi,u_0,\tilde u)$, with $u_0\in\mathbb R$ and $\tilde u\in\mathbb R^{\zeta}$, that homogenize the polynomials of $B$ (`IsHomog`): there are $a_i,b_j\in\mathbb N$ with $p_i^\sharp(\xi,u_0,\tilde u)=u_0^{a_i}p_i(\xi,\tilde u/u_0)$ and $q_j^\sharp(\xi,u_0,\tilde u)=u_0^{b_j}q_j(\xi,\tilde u/u_0)$ whenever $u_0\ne0$. Let $Q$ be the margin polynomial (`marginPoly`),
+$$Q(\xi,s,\nu)=\Bigl(u_0^2+\sum_{i\in\zeta}\tilde u_i^2-1\Bigr)^2+\sum_{i=1}^{r}\bigl(p_i^\sharp\bigr)^2+\bigl(u_0-s-\sigma_0^2\bigr)^2+\sum_{j=1}^{m}\bigl(q_j^\sharp-s-\sigma_j^2\bigr)^2 ,$$
+in the unknowns $s\in\mathbb R$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots,\sigma_m)$, indexed by `MVar ζ m`. Its zeros at $\xi$ are the solutions of the margin system (6) of the paper.
+
+**Statement.** Let $\xi\in\mathbb R^{\pi}$ have a certificate in the cell: $(\xi,z)\in B$ for some $z\in\mathbb R^{\zeta}$. Then there is a real number $v$ such that
+$$v=\max\bigl\{s\in\mathbb R\ :\ \exists\,\nu,\ Q(\xi,s,\nu)=0\bigr\}\qquad\text{and}\qquad 0 < v\le 1 .$$
+That is, $v$ belongs to this set and is an upper bound of it. The set is taken over all solutions; no sign condition is placed on $s$.
+
+**Role.** This gives Lemma 5.2 (b) of the paper: on the set $A$ of parameters that have a certificate in the chosen cell, the maximum $v(\xi)$ is the margin. Attainment of this maximum is the hypothesis under which Proposition 4.5 on value functions is applied to $Q$ in the proof of Theorem 5.1.
+=== ITEM ClassSep.Margin.exists_margin
+TITLE: A straight-line program for the margin polynomial $Q$: $4L+2|\zeta|+2r+5m+11$ operations
+TAGS: arithmetic-circuits, polynomials, real-computation
+STATEMENT:
+Let $\pi$ be an index set and $\zeta$ a finite index set. Let $B$ be a cell (`Cell`) in the variables $(\xi,z)$, with $\xi\in\mathbb R^{\pi}$ and $z\in\mathbb R^{\zeta}$. It consists of a straight-line program over $\mathbb R$ with $L$ operations, equations $p_1,\dots,p_r$ and positivity conditions $q_1,\dots,q_m$. A straight-line program (`SLP`) is a list of instructions, each applying $+$, $-$ or $\times$ to two operands; an operand is an input coordinate, a real constant, or the value of an instruction. A program computes a polynomial (`SLP.Computes`) if the polynomial is the value of some operand.
+
+Assume that the program of $B$ computes every $p_i$ and every $q_j$.
+
+**Statement.** There are real polynomials $p_1^\sharp,\dots,p_r^\sharp$ and $q_1^\sharp,\dots,q_m^\sharp$ in the variables $(\xi,u_0,\tilde u)$, with $u_0\in\mathbb R$ and $\tilde u\in\mathbb R^{\zeta}$, such that:
+
+1. They homogenize the polynomials of $B$ (`IsHomog`): for every $i$ there is $a_i\in\mathbb N$, and for every $j$ there is $b_j\in\mathbb N$, with
+$$p_i^\sharp(\xi,u_0,\tilde u)=u_0^{a_i}\,p_i(\xi,\tilde u/u_0),\qquad q_j^\sharp(\xi,u_0,\tilde u)=u_0^{b_j}\,q_j(\xi,\tilde u/u_0)\qquad\text{whenever }u_0\ne 0 .$$
+2. The margin polynomial (`marginPoly`)
+$$Q=\Bigl(u_0^2+\sum_{i\in\zeta}\tilde u_i^2-1\Bigr)^2+\sum_{i=1}^{r}\bigl(p_i^\sharp\bigr)^2+\bigl(u_0-s-\sigma_0^2\bigr)^2+\sum_{j=1}^{m}\bigl(q_j^\sharp-s-\sigma_j^2\bigr)^2 ,$$
+a polynomial in $\xi$, $s$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots,\sigma_m)$, is computed by a straight-line program over $\mathbb R$ in these variables with at most
+$$4L+2|\zeta|+2r+5m+11$$
+operations.
+
+**Role.** This is the operation count of §5.3 for the sum of squares $Q$ of the margin system (6): at most $4L$ operations for the homogenized program and $2|\zeta|+2r+5m+11$ for the equations, their squares and their sum. The paper states the second count as $2k+2r+5m+8$, with $k=|\zeta|$; the formal count has the constant $11$. With the bounds $L\le 8t$ and $r,m,|\zeta|\le 2t$ of the cell lemma (Lemma 2.6) the total is linear in the depth $t$ of the tree. The program is the input to Proposition 4.5 in the proof of Theorem 5.1, and it is used again in §6 for Theorem 6.1.

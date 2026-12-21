@@ -1,0 +1,221 @@
+=== ITEM ClassSep_Core_BaurStrassen
+TITLE: Reverse-mode differentiation of program graphs (construction for Theorem 2.4)
+TAGS: arithmetic-circuits, algebraic-complexity, polynomials
+STATEMENT:
+This bundle defines the construction behind Theorem 2.4 (Baur–Strassen): reverse-mode differentiation of a straight-line program. It works with *program graphs*: straight-line programs (`SLP σ ℕ`) over inputs $x_i$, $i\in\sigma$, with operations $+,-,\times$, whose constants are slots $m\in\mathbb N$. An assignment $c:\mathbb N\to\mathbb R$ fills the slots. An operand is an input, a slot, or a reference to the value of an instruction; a reference out of range reads $0$.
+
+**Main definitions.**
+
+- `progOutput prog c o`: the polynomial in $\mathbb R[x_i : i\in\sigma]$ that the operand $o$ denotes when the program graph `prog` runs with constants $c$ (auxiliary: `ev`, `vals`).
+- `St`: a state of the reverse pass. It consists of the program `p` built so far and, for each instruction index $j$ and each input $i$, an operand `adjP j`, `adjI i` that holds the current *adjoint*.
+- `accum S x op y`: append the instruction $\operatorname{adj}(x)\ \mathrm{op}\ y$ and make it the new adjoint of $x$; do nothing if $x$ is a slot.
+- `stepCore g op a b S`: propagate the adjoint $g$ of an instruction $a\ \mathrm{op}\ b$. For $+$: add $g$ to the adjoints of $a$ and $b$. For $-$: add $g$ to the adjoint of $a$ and subtract it from that of $b$. For $\times$: add $g\cdot b$ to the adjoint of $a$ and $g\cdot a$ to that of $b$. At most four instructions are appended.
+- `step k ins S`: apply `stepCore` to instruction number $k$, with $g$ the operand `adjP k` and with operands normalized by `normOp k` (slots shifted by $2$; references to instructions $j\ge k$ replaced by slot $0$). `back k rest S` applies `step` to the instructions of `rest`, numbered $k,k+1,\dots$, the last one first.
+- `cmap c`: the new constants. Slot $0$ holds $0$, slot $1$ holds $1$, slot $m+2$ holds $c(m)$. `fwd prog` is the copy of `prog` with all slots shifted by $2$ (`shiftOp`).
+- `init prog o`: the initial state. Its program is `fwd prog`; every adjoint is slot $0$, except that the adjoint of the output operand $o$ is slot $1$ (`seedP`, `seedI`). `result prog o` is `back 0 prog (init prog o)`.
+- Semantics of a state: `AP c S j` and `AI c S i` are the values of the adjoints in the program `S.p` with constants $c$. `WF S` says that every adjoint refers only to instructions of `S.p` (`Valid`). For an input $i_0$ and polynomials $dv(j)$,
+$$\Phi_k(S)=\sum_{j<k}\mathrm{AP}_j(S)\cdot dv(j)+\mathrm{AI}_{i_0}(S)$$
+(`Φ`) is the quantity of the invariant; `dOp` is the formal derivative of an operand, with $dv(j)$ in place of the derivative of the value of instruction $j$.
+- `graphOf L P`: the program graph of a program $P$ with real constants; each constant is replaced by its index in the list $L$. `allConsts P o` lists the constants of $P$ and of an output operand $o$.
+
+The embedded lemmas `ev_input`, `ev_const`, `ev_prev` are the evaluation rules for the three kinds of operand.
+
+**Role.** These definitions carry the proof of Theorem 2.4 in its uniform form (`ClassSep.baur_strassen`): the new program graph depends only on the old one. The paper uses this in the proofs of Theorem 3.5 and Theorem 6.1.
+
+=== ITEM ClassSep.BaurStrassen.stepCore_spec
+TITLE: Baur–Strassen: one adjoint-propagation step changes the invariant as required
+TAGS: arithmetic-circuits, algebraic-complexity, polynomials
+STATEMENT:
+Let $\sigma$ be an index type with decidable equality and let $c:\mathbb N\to\mathbb R$ assign real values to the constant slots. A *program graph* is a straight-line program over inputs $x_i$, $i\in\sigma$, with operations $+,-,\times$, in which each operand is an input $x_i$, a slot $m\in\mathbb N$, or a reference to the value of instruction $j$. For a list $W$ of polynomials, the value $[o]_W$ of an operand $o$ (`ev`) is $x_i$, $c(m)$, or the $j$-th entry of $W$ ($0$ if out of range). An operand is *valid for* $n$ (`Valid`) if it is not a reference to an instruction $j\ge n$.
+
+A state $S$ (`St`) consists of a program graph $S.p$ and operands $\operatorname{adjP}_j$ ($j\in\mathbb N$) and $\operatorname{adjI}_i$ ($i\in\sigma$). It is well formed (`WF`) if all these operands are valid for the length $|S.p|$. Let $V_S$ be the list of values of $S.p$ with constants $c$. Fix $i_0\in\sigma$, a sequence of polynomials $dv:\mathbb N\to\mathbb R[x]$ and $k\in\mathbb N$, and put
+$$\Phi_k(S)=\sum_{j<k}[\operatorname{adjP}_j]_{V_S}\cdot dv(j)+[\operatorname{adjI}_{i_0}]_{V_S}$$
+(`Φ`). For an operand $o$ let $d(o)$ (`dOp`) be $dv(j)$ if $o$ refers to instruction $j$, $\partial x_i/\partial x_{i_0}$ if $o=x_i$, and $0$ if $o$ is a slot.
+
+For operands $g,a,b$ and an operation $\mathrm{op}\in\{+,-,\times\}$, the state `stepCore g op a b S` extends $S.p$ by the instructions that propagate the adjoint $g$ of $a\ \mathrm{op}\ b$ to the adjoints of $a$ and $b$, and redirects those adjoints.
+
+**Statement.** Let $S$ be well formed. Suppose that $g$ and $a$ are valid for $|S.p|$, that $a$ and $b$ are valid for $k$, and that
+$$d(a)=\frac{\partial}{\partial x_{i_0}}[a]_{V_S},\qquad d(b)=\frac{\partial}{\partial x_{i_0}}[b]_{V_S}.$$
+Let $S'$ be `stepCore g op a b S`. Then $S'$ is well formed, $S.p$ is an initial segment of $S'.p$, and
+$$\Phi_k(S')=\Phi_k(S)+[g]_{V_S}\cdot\frac{\partial}{\partial x_{i_0}}\Bigl([a]_{V_S}\ \mathrm{op}\ [b]_{V_S}\Bigr).$$
+
+**Role.** This is the inductive step in `back_spec`, the correctness of the reverse pass in the proof of Theorem 2.4 (Baur–Strassen).
+
+=== ITEM ClassSep.BaurStrassen.back_spec
+TITLE: Baur–Strassen: the reverse pass preserves the adjoint invariant
+TAGS: arithmetic-circuits, algebraic-complexity, polynomials
+STATEMENT:
+Let $\sigma$ be an index type with decidable equality. A *program graph* is a straight-line program over inputs $x_i$, $i\in\sigma$, with operations $+,-,\times$, whose constants are slots $m\in\mathbb N$; an assignment of reals to the slots turns it into a program over $\mathbb R$.
+
+Let `prog` be a program graph, $c:\mathbb N\to\mathbb R$ an assignment of constants, $i_0\in\sigma$, and $T\in\mathbb R[x]$ a polynomial (`target`). Let $v_j$ be the value of instruction $j$ of `prog` with constants $c$ ($v_j=0$ if $j$ is out of range). Notation:
+
+- `fwd prog` is the copy of `prog` in which every slot $m$ is replaced by $m+2$, and `cmap c` is the assignment with value $0$ at slot $0$, $1$ at slot $1$, and $c(m)$ at slot $m+2$.
+- A state $S$ (`St`) consists of a program graph $S.p$ and operands $\operatorname{adjP}_j$ ($j\in\mathbb N$), $\operatorname{adjI}_i$ ($i\in\sigma$), the adjoints. It is well formed (`WF`) if no adjoint refers to an instruction beyond the end of $S.p$.
+- For $k\in\mathbb N$,
+$$\Phi_k(S)=\sum_{j<k}A_j(S)\cdot\frac{\partial v_j}{\partial x_{i_0}}+B_{i_0}(S),$$
+where $A_j(S)$ and $B_{i_0}(S)$ are the values of $\operatorname{adjP}_j$ and $\operatorname{adjI}_{i_0}$ in the program $S.p$ with constants `cmap c` (`Φ`).
+- `back k rest S` processes the instructions of the list `rest`, numbered $k,k+1,\dots$, from the last to the first. Processing instruction number $k'$ applies `stepCore` with the adjoint $\operatorname{adjP}_{k'}$ to its operation and its two operands, the operands normalized by `normOp k'`.
+
+**Statement.** For all lists `pre`, `rest` with `pre ++ rest = prog` and every state $S$: if $S$ is well formed, `fwd prog` is an initial segment of $S.p$, and
+$$\Phi_{|\mathrm{pre}|+|\mathrm{rest}|}(S)=T,$$
+then the state $S'$ = `back pre.length rest S` is well formed, `fwd prog` is an initial segment of $S'.p$, and
+$$\Phi_{|\mathrm{pre}|}(S')=T.$$
+
+**Role.** With `pre` empty and $T=\partial(\text{output})/\partial x_{i_0}$, this shows that after the full reverse pass the adjoint of the input $x_{i_0}$ equals the partial derivative of the output. It is the main step in the proof of Theorem 2.4 (`ClassSep.baur_strassen`).
+
+=== ITEM ClassSep.baur_strassen
+TITLE: Theorem 2.4 (Baur–Strassen), uniform version for program graphs
+TAGS: arithmetic-circuits, algebraic-complexity, polynomials
+STATEMENT:
+A *program graph* over inputs $x_i$, $i\in\sigma$, is a straight-line program with operations $+,-,\times$ whose constants are slots $m\in\mathbb N$ (`SLP σ ℕ`). An operand is an input $x_i$, a slot, or a reference to the value of an instruction. For a program graph $\Pi$, an assignment $c:\mathbb N\to\mathbb R$ of real values to the slots, and an operand $o$, let
+$$\operatorname{out}(\Pi,c,o)\in\mathbb R[x_i : i\in\sigma]$$
+be the polynomial that $o$ denotes when $\Pi$ runs with constants $c$ (`progOutput`): $x_i$, $c(m)$, or the value of the instruction referred to ($0$ if the reference is out of range).
+
+**Statement.** There is a constant $C\in\mathbb N$ with the following property. Let $\sigma$ be an index type with decidable equality, $\Pi$ a program graph over $\sigma$, and $o$ an operand. Then there are a program graph $\Pi'$, an operand $o_0$, operands $o_i$ for $i\in\sigma$, and a map $\kappa$ from assignments $\mathbb N\to\mathbb R$ to assignments $\mathbb N\to\mathbb R$, such that the length of $\Pi'$ is at most $C\cdot(|\Pi|+1)$, where $|\Pi|$ is the number of instructions of $\Pi$, and for every $c:\mathbb N\to\mathbb R$,
+$$\operatorname{out}(\Pi',\kappa(c),o_0)=\operatorname{out}(\Pi,c,o)\quad\text{and}\quad\operatorname{out}(\Pi',\kappa(c),o_i)=\frac{\partial}{\partial x_i}\operatorname{out}(\Pi,c,o)\ \text{ for all } i\in\sigma .$$
+
+The program graph $\Pi'$, the operands $o_0$, $o_i$ and the map $\kappa$ do not depend on $c$.
+
+**Role.** This is Theorem 2.4 of the paper (Baur and Strassen) in the uniform form that the paper needs: the graph of the new program depends only on the graph of the old one. It is proved in Lean, not assumed. It is used in the proof of the local theorem (Theorem 3.5) and in the proof of Theorem 6.1, where the gradient of a circuit must be computed by a circuit graph of comparable size.
+
+=== ITEM ClassSep.baur_strassen_prime
+TITLE: Theorem 2.4 (Baur–Strassen): a program for $q$ and all its first partial derivatives
+TAGS: arithmetic-circuits, algebraic-complexity, polynomials
+STATEMENT:
+A *straight-line program* over $\mathbb R$ with inputs $x_i$, $i\in\sigma$ (`SLP σ ℝ`), is a list of instructions $a\circ b$ with $\circ\in\{+,-,\times\}$, where each operand is an input $x_i$, a real constant, or the value of an earlier instruction. Its number of operations is its length. The program *computes* a polynomial $q\in\mathbb R[x_i : i\in\sigma]$ (`SLP.Computes`) if $q$ is the value of some operand: an input, a constant, or the value of one of the instructions. The polynomial $q$ *has a straight-line program with at most $\ell$ operations* (`HasSLP q ℓ`) if some program of length at most $\ell$ computes it.
+
+**Statement.** There is a constant $C\in\mathbb N$ such that for every index type $\sigma$ with decidable equality, every polynomial $q\in\mathbb R[x_i : i\in\sigma]$ and every $\ell\in\mathbb N$: if $q$ has a straight-line program with at most $\ell$ operations, then there is a single straight-line program $P$ over $\mathbb R$ with
+$$|P|\le C\cdot(\ell+1)$$
+that computes $q$ and computes $\dfrac{\partial q}{\partial x_i}$ for every $i\in\sigma$.
+
+**Role.** This is Theorem 2.4 of the paper (Baur and Strassen, 1983, Theorem 2) as the paper states it: a polynomial with a program of $\ell$ operations has, together with all its first partial derivatives, a program of $O(\ell)$ operations. It follows from the uniform version `ClassSep.baur_strassen` by passing from a program to its program graph. In the Lean source the theorem is named `baur_strassen'`.
+
+=== ITEM ClassSep_Core_Closure
+TITLE: Asymptotic expansions at $0^+$ by power series and Laurent series (for Lemma 3.3)
+TAGS: real-analysis, border-complexity, semialgebraic-geometry
+STATEMENT:
+This bundle defines the two notions of asymptotic expansion used in the proof of Lemma 3.3 of the paper (§3.2, "From real approximations to approximating circuits"). Both concern a function of a real variable $s$ as $s\to0$ through positive values.
+
+**Definitions.**
+
+- *Expansion by a formal power series* (`HasPSExp g F`). Let $g:\mathbb R\to\mathbb R$ and $F=\sum_{i\ge0}F_i s^i\in\mathbb R[[s]]$. Then $g$ has $F$ as asymptotic expansion at $0^+$ if for every $n\in\mathbb N$ there is a polynomial $p\in\mathbb R[s]$ whose coefficients of degree $i<n$ equal $F_i$ and such that
+$$g(s)-p(s)=O(s^n)\qquad(s\to0^+).$$
+- *Expansion by a formal Laurent series* (`HasExp u A`). Let $u:\mathbb R\to\mathbb R$ and $A\in\mathbb R((\varepsilon))$. Then $u$ has $A$ as asymptotic expansion at $0^+$ if there are $K\in\mathbb N$ and $F\in\mathbb R[[\varepsilon]]$ with
+$$A=\varepsilon^{-K}F\quad\text{and}\quad s\mapsto s^{K}u(s)\ \text{has the expansion }F\text{ in the sense above.}$$
+
+No convergence of $F$ or $A$ is required. The bundle contains no further definitions and no assumptions; it imports the definitions of circuits and border complexity (Definition 2.2) and the basic lemmas on semialgebraic sets.
+
+**Role.** In the proof of Lemma 3.3 the constants of a circuit are chosen as semialgebraic functions $a_i(\eta)$ of the accuracy $\eta$. By fact (S7) each has a Puiseux expansion, so after a substitution $\eta=s^{M}$ each $a_i$ has an expansion in the sense of `HasExp`. Expansions are compatible with sums and products, hence every coefficient of the computed polynomial has one. Since these coefficients converge to those of $f$, the Laurent series have no terms of negative order and the right constant terms (`HasExp.coeff_of_tendsto`). The Laurent series $A_i$ are the constants in $\mathbb R((\varepsilon))$ of the approximating circuit.
+
+=== ITEM ClassSep.exists_forall_of_list
+TITLE: Pigeonhole for finitely many upward closed properties of $\eta>0$
+TAGS: logic, combinatorics, real-analysis
+STATEMENT:
+Let $T$ be a finite list of elements of a type $\iota$, and for each $p\in\iota$ let $S_p$ be a property of real numbers. Suppose that
+
+- each $S_p$ is upward closed: for all $p\in\iota$ and all reals $\eta\le\eta'$, if $S_p(\eta)$ holds then $S_p(\eta')$ holds;
+- for every $\eta>0$ there is $p$ in $T$ such that $S_p(\eta)$ holds.
+
+Then one member of the list works for all $\eta$:
+$$\exists\,p\in T\ \ \forall\,\eta>0:\quad S_p(\eta).$$
+
+**Role.** This is the first step in the proof of Lemma 3.3 (`ClassSep.closure_lemma`). There $T$ lists the pairs of a circuit graph and one of its gates, and $S_p(\eta)$ says that the gate computes, for suitable real constants, a polynomial whose coefficients are within $\eta$ of those of $f$. The paper says: "One of the graphs has this property for a sequence $\eta\to0$." The statement is used again in the proof of Theorem 6.1.
+
+=== ITEM ClassSep.HasPSExp.tendsto_div
+TITLE: The leading coefficient of an asymptotic power series expansion is a limit
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $g:\mathbb R\to\mathbb R$ and let $F=\sum_{j\ge0}F_j s^j\in\mathbb R[[s]]$ be a formal power series. Say that $g$ has $F$ as asymptotic expansion at $0^+$ (`HasPSExp g F`) if for every $n\in\mathbb N$ there is a polynomial $p\in\mathbb R[s]$ whose coefficients of degree less than $n$ agree with those of $F$ and such that $g(s)-p(s)=O(s^n)$ as $s\to0^+$.
+
+**Statement.** Suppose that $g$ has $F$ as asymptotic expansion at $0^+$. Let $i\in\mathbb N$ and suppose that $F_j=0$ for all $j<i$. Then
+$$\lim_{s\to0^+}\frac{g(s)}{s^{i}}=F_i .$$
+
+**Role.** This is used to prove `ClassSep.HasExp.coeff_of_tendsto`: if a function with a limit at $0^+$ has an expansion by a Laurent series, the series has no terms of negative order. That lemma is the last step of the proof of Lemma 3.3.
+
+=== ITEM ClassSep.HasExp.coeff_of_tendsto
+TITLE: A Laurent expansion of a function with a limit at $0^+$ has no negative terms
+TAGS: real-analysis, border-complexity
+STATEMENT:
+Let $u:\mathbb R\to\mathbb R$ and let $A=\sum_{j}A_j\varepsilon^j\in\mathbb R((\varepsilon))$ be a formal Laurent series. Say that $u$ has $A$ as asymptotic expansion at $0^+$ (`HasExp u A`) if there are $K\in\mathbb N$ and a formal power series $F\in\mathbb R[[\varepsilon]]$ such that $A=\varepsilon^{-K}F$ and the function $s\mapsto s^{K}u(s)$ has $F$ as asymptotic expansion at $0^+$ (`HasPSExp`): for every $n\in\mathbb N$ some polynomial $p$ that agrees with $F$ in degrees less than $n$ satisfies $s^{K}u(s)-p(s)=O(s^n)$ as $s\to0^+$.
+
+**Statement.** Suppose that $u$ has $A$ as asymptotic expansion at $0^+$, and that $u(s)\to L$ as $s\to0^+$ for a real number $L$. Then
+$$A_0=L\qquad\text{and}\qquad A_j=0\ \text{ for all integers } j<0 .$$
+
+**Role.** This is the step of the proof of Lemma 3.3 that the paper states as: "A convergent Laurent series whose values tend to $f_\alpha$ as $s\to0^+$ has no terms of negative order and has constant term $f_\alpha$." It shows that the circuit with constants in $\mathbb R((\varepsilon))$ computes $f+\varepsilon g$ with all coefficients of $g$ in $\mathbb R[[\varepsilon]]$, which is the condition of Definition 2.2. The Lean version needs only an asymptotic expansion, not convergence.
+
+=== ITEM ClassSep.hasExp_of_puiseux
+TITLE: From a Puiseux expansion (S7) to an asymptotic Laurent series expansion
+TAGS: real-analysis, semialgebraic-geometry, border-complexity
+STATEMENT:
+Let $a:\mathbb R\to\mathbb R$ be a function, let $M,N\in\mathbb N$ with $N\ge1$, let $j_0\in\mathbb Z$, and let $(c_i)_{i\in\mathbb N}$ be a sequence of real numbers. Suppose that for every $J\in\mathbb N$
+$$a(s^{M})-\sum_{i<J}c_i\,s^{\,j_0+i}=O\bigl(s^{\,j_0+J}\bigr)\qquad(s\to0^+).$$
+Then there is a formal Laurent series $A\in\mathbb R((\varepsilon))$ that is an asymptotic expansion at $0^+$ of the function
+$$s\mapsto a\bigl(s^{MN}\bigr).$$
+
+Here a function $u$ has $A$ as asymptotic expansion at $0^+$ (`HasExp u A`) if there are $K\in\mathbb N$ and $F\in\mathbb R[[\varepsilon]]$ with $A=\varepsilon^{-K}F$ such that for every $n\in\mathbb N$ some polynomial $p$ that agrees with $F$ in degrees less than $n$ satisfies $s^{K}u(s)-p(s)=O(s^n)$ as $s\to0^+$.
+
+**Role.** The hypothesis is the conclusion of fact (S7) in the form recorded in `SAFacts`: a semialgebraic function on $(0,\delta)$ has a Puiseux expansion $\sum_{i\ge0}c_i\eta^{(j_0+i)/M}$. In the proof of Lemma 3.3 (`ClassSep.closure_core`) each constant of the circuit is such a function $a_k(\eta)$ with its own exponent $M_k$. With $M_t$ the product of all the $M_k$ and $N=M_t/M_k$, the lemma gives every constant a Laurent expansion after the same substitution $\eta=s^{M_t}$.
+
+=== ITEM ClassSep.isSAFun11_coord
+TITLE: A coordinate of a semialgebraic map on $\mathbb R$ is semialgebraic on $(0,1)$
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+A subset of $\mathbb R^\alpha$ is *semialgebraic* (`IsSA`) if it is defined by a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters. A map $g:\mathbb R^\alpha\to\mathbb R^\beta$ is *semialgebraic on* a set $D\subseteq\mathbb R^\alpha$ (`IsSAFunOn D g`) if $D$ is semialgebraic and the graph of $g$ over $D$, a subset of $\mathbb R^{\alpha}\times\mathbb R^{\beta}$, is semialgebraic. A function $h:\mathbb R\to\mathbb R$ is semialgebraic on $D\subseteq\mathbb R$ (`IsSAFun₁₁ D h`) in the same sense, with $\mathbb R$ regarded as $\mathbb R^1$.
+
+**Statement.** Let $\beta$ be a finite index set and let $g:\mathbb R^1\to\mathbb R^\beta$ be semialgebraic on all of $\mathbb R^1$. Then for every $k\in\beta$ the coordinate function
+$$\eta\mapsto g(\eta)_k$$
+is semialgebraic on the open interval $(0,1)$.
+
+The statement does not use the facts (S2)–(S8); it is proved directly from the definition by writing down a defining formula.
+
+**Role.** In the proof of Lemma 3.3 (`ClassSep.closure_core`), definable choice (S2) gives the constants of the circuit as one semialgebraic map $\eta\mapsto a(\eta)\in\mathbb R^p$. This lemma shows that each constant $a_k(\eta)$ is a semialgebraic function on $(0,1)$, so that the Puiseux fact (S7) applies to it.
+
+=== ITEM ClassSep.closure_core
+TITLE: Core of Lemma 3.3: Laurent series constants for one generic gate polynomial
+TAGS: border-complexity, semialgebraic-geometry, arithmetic-circuits, polynomials
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $X=(X_i)_{i\in\sigma}$ be variables indexed by an arbitrary type $\sigma$, and let $t=(t_0,t_1,\dots)$ be countably many further variables, which stand for the constants of a circuit. Let
+$$G=\sum_{m}G_m(t)\,X^m\in\mathbb R[t][X]$$
+be a polynomial in $X$ whose coefficients $G_m$ are polynomials in $t$ with real coefficients, and let $f=\sum_m f_m X^m\in\mathbb R[X]$. Here $m$ ranges over the monomials in $X$.
+
+Suppose that for every $\eta>0$ there is a real assignment $a:\mathbb N\to\mathbb R$ of the constants with
+$$|G_m(a)-f_m|<\eta\qquad\text{for all monomials } m .$$
+
+Then there is an assignment $c:\mathbb N\to\mathbb R((\varepsilon))$ of formal Laurent series to the constants such that, for every monomial $m$, the Laurent series $G_m(c)\in\mathbb R((\varepsilon))$ has constant term $f_m$ and no terms of negative order:
+$$G_m(c)\in f_m+\varepsilon\,\mathbb R[[\varepsilon]]\qquad\text{for all } m .$$
+
+Here $G_m(c)$ is obtained by substituting $c_k$ for $t_k$ and regarding the real coefficients of $G_m$ as constant Laurent series.
+
+**Role.** This is the main part of the proof of Lemma 3.3 (`ClassSep.closure_lemma`), stated for one generic gate polynomial $G$: the polynomial that a fixed gate of a fixed circuit graph computes when its constants are left as variables. The proof takes a semialgebraic choice $a(\eta)$ of the constants by (S2), expands it by Puiseux (S7), and shows that the resulting Laurent series have the required property. Of the assumed facts only (S2) and (S7) are used.
+
+=== ITEM ClassSep.closure_lemma
+TITLE: Lemma 3.3: from real approximations to an approximating circuit
+TAGS: border-complexity, arithmetic-circuits, semialgebraic-geometry, algebraic-complexity
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $X=(X_i)_{i\in\sigma}$ be variables indexed by a finite set $\sigma$. A *circuit graph* (`Shape σ`) is a finite list of gates, each of which is a variable $X_i$, a constant slot $k\in\mathbb N$, or the sum or the product of two earlier gates. Given an assignment $c$ of elements of a commutative ring $A$ to the slots, the circuit $(\Gamma,c)$ *computes* a polynomial $P\in A[X]$ if $P$ is the value of one of its gates (`Shape.Computes`). A polynomial $P\in\mathbb R((\varepsilon))[X]$ *approximates* $f\in\mathbb R[X]$ (`IsApprox P f`) if every coefficient of $P$ is a Laurent series with no terms of negative order whose constant term is the corresponding coefficient of $f$; that is, $P=f+\varepsilon g$ with all coefficients of $g$ in $\mathbb R[[\varepsilon]]$.
+
+**Statement.** Let $\Gamma_1,\dots,\Gamma_r$ be a finite list of circuit graphs and let $f\in\mathbb R[X]$. Suppose that for every $\eta>0$ there are a graph $\Gamma_j$ in the list, real constants $a:\mathbb N\to\mathbb R$ and a polynomial $P\in\mathbb R[X]$ such that $(\Gamma_j,a)$ computes $P$ and
+$$|P_m-f_m|<\eta\qquad\text{for every monomial } m,$$
+where $P_m$ and $f_m$ are the coefficients of $m$ in $P$ and $f$. Then there are a graph $\Gamma_j$ in the list, constants $c:\mathbb N\to\mathbb R((\varepsilon))$ and a polynomial $P\in\mathbb R((\varepsilon))[X]$ such that
+$$(\Gamma_j,c)\ \text{computes}\ P\qquad\text{and}\qquad P\ \text{approximates}\ f .$$
+
+**Role.** This is Lemma 3.3 of the paper. It turns a family of real circuits of one of finitely many fixed shapes, whose outputs converge coefficientwise to $f$, into one circuit over $\mathbb R((\varepsilon))$ that approximates $f$ in the sense of Definition 2.2. Its border-complexity form `ClassSep.borderLE_of_approx` is what the later proofs apply: Theorem 4.2, Theorem 5.1 and Theorem 6.1.
+
+=== ITEM ClassSep.borderLE_of_approx
+TITLE: Lemma 3.3 as a bound on border complexity
+TAGS: border-complexity, arithmetic-circuits, semialgebraic-geometry, algebraic-complexity
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $X=(X_i)_{i\in\sigma}$ be variables indexed by a finite set $\sigma$. A *circuit graph* (`Shape σ`) is a finite list of gates, each a variable, a constant slot $k\in\mathbb N$, or the sum or the product of two earlier gates; its *size* is the length of the list. With an assignment of ring elements to the slots, the circuit *computes* a polynomial if the polynomial is the value of one of its gates. The *border complexity of $f\in\mathbb R[X]$ is at most $s$* (`BorderLE f s`) if there are a circuit graph of size at most $s$ and constants in the field $\mathbb R((\varepsilon))$ of formal Laurent series such that the circuit computes a polynomial $f+\varepsilon g$ with every coefficient of $g$ in $\mathbb R[[\varepsilon]]$ (Definition 2.2).
+
+**Statement.** Let $s\in\mathbb N$, let $\Gamma_1,\dots,\Gamma_r$ be a finite list of circuit graphs, each of size at most $s$, and let $f\in\mathbb R[X]$. Suppose that for every $\eta>0$ there are a graph $\Gamma_j$ in the list, real constants $a:\mathbb N\to\mathbb R$ and a polynomial $P\in\mathbb R[X]$ such that $(\Gamma_j,a)$ computes $P$ and
+$$|P_m-f_m|<\eta\qquad\text{for every monomial } m,$$
+where $P_m$ and $f_m$ are the coefficients of $m$ in $P$ and $f$. Then
+$$\text{the border complexity of } f \text{ is at most } s .$$
+
+**Role.** This is Lemma 3.3 of the paper in the form in which it is applied; it follows at once from `ClassSep.closure_lemma`. It converts real approximations of $f$ by circuits of bounded size and finitely many shapes into an upper bound on the border complexity of $f$, which is then compared with the lower bound for the permanent. It is used in the proofs of the graph theorem (Theorem 4.2), of Theorem 5.1 on one-sided certificates, and of Theorem 6.1.

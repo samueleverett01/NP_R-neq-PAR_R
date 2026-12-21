@@ -1,0 +1,281 @@
+=== ITEM ClassSep_Core_Local
+TITLE: Setting of Theorem 3.5 (§3.4): $G_{c,\varepsilon}$, $\mathrm{Bad}_c$ and the hypotheses
+TAGS: real-analysis, semialgebraic-geometry, arithmetic-circuits, polynomials
+STATEMENT:
+This bundle fixes the objects of §3.4 of the paper. Throughout, $\iota$ and $\kappa$ are finite index sets, $\xi\in\mathbb R^{\iota}$, $w\in\mathbb R^{\kappa}$, $Q\in\mathbb R[\xi,w]$ is a polynomial in the variables indexed by `ι ⊕ κ`, and $\lambda,c\in\mathbb R^{\kappa}$. Balls and distances are taken in the sup norm.
+
+**Main definitions.**
+
+- `evalξw`: the value $Q(\xi,w)$.
+- `regG`: the regularized function
+$$G_{c,\varepsilon}(\xi,w)=Q(\xi,w)-\varepsilon\langle\lambda,w\rangle+\varepsilon^2\sum_{k\in\kappa}(w_k-c_k)^2 .$$
+- `CriticalEq`: the critical point equation (4), $\nabla_wQ(\xi,w)-\varepsilon\lambda+2\varepsilon^2(w-c)=0$, stated for each coordinate $k\in\kappa$.
+- `hessW`: the Hessian $\nabla_w^2Q(\xi,w)$, a $\kappa\times\kappa$ matrix.
+- `badSet`: the set $\mathrm{Bad}_c$ of Lemma 3.7. It consists of the $(\xi,\varepsilon)$ with $\varepsilon>0$ for which some $w\in\mathbb R^{\kappa}$ satisfies (4) and $\det\bigl(\nabla_w^2Q(\xi,w)+2\varepsilon^2I\bigr)=0$. It is a subset of $\mathbb R^{\iota}\times\mathbb R$, encoded as `Option ι → ℝ` with $\varepsilon$ at the coordinate `none`.
+- `LocalHyp Q ξ₀ ρ w₀ r₀ lam φ`: the hypotheses of Theorem 3.5 for the closed balls $K=\bar B(\xi_0,\rho)\subseteq\mathbb R^{\iota}$ and $\bar B=\bar B(w_0,r_0)\subseteq\mathbb R^{\kappa}$ and a map $\varphi\colon\mathbb R^{\iota}\to\mathbb R^{\kappa}$. They are: $\rho>0$; $r_0>0$; $Q\ge0$ on $K\times\bar B$; $\varphi$ is continuous on $K$; $\|\varphi(\xi)-w_0\|_\infty\le r_0/2$ and $Q(\xi,\varphi(\xi))=0$ for every $\xi\in K$; and for every $\xi\in K$, every $w\in\bar B$ with $Q(\xi,w)=0$ and $w\ne\varphi(\xi)$ satisfies $\langle\lambda,w\rangle<\langle\lambda,\varphi(\xi)\rangle$.
+- `PhiMap`: the map of the proof of Lemma 3.7,
+$$\Phi(\xi,\varepsilon,w)=\Bigl(\xi,\ \varepsilon,\ w+\tfrac{1}{2\varepsilon^2}\bigl(\nabla_wQ(\xi,w)-\varepsilon\lambda\bigr)\Bigr),$$
+on $\mathbb R^{\iota}\times\mathbb R\times\mathbb R^{\kappa}$ (`Option ι ⊕ κ → ℝ`). It is used only on the open set `posSet` $=\{\varepsilon>0\}$.
+- `MinData`: the relation "$\xi\in K$, $0<\varepsilon<\varepsilon_0$, $w\in\bar B$, and $G_{c,\varepsilon}(\xi,w)\le G_{c,\varepsilon}(\xi,w')$ for all $w'\in\bar B$".
+
+**Auxiliary definitions.** `PolyFn f` says that $f\colon\mathbb R^{\alpha}\to\mathbb R$ is given by a polynomial in the coordinates, and `Def P` says that the set of points satisfying the predicate $P$ is semialgebraic (`IsSA`). They serve to check instances of fact (S1). The namespace `LocalProg` treats program graphs, that is, straight-line programs whose constants sit in numbered slots. `opIn` and `progIn` list the input variables read by a program and its output operand. `Indep j p` says that the polynomial $p$ does not depend on the variable $j$: $p(x+te_j)=p(x)$ for all points $x$ and all $t\in\mathbb R$. `qProg`, with output operand `qOut` and constants `qConst`, extends a program for $Q$ by four instructions for each $k\in\kappa$ to a program for $Q+\sum_k(e_2w_k+\alpha_k)w_k$; the numbers $e_2$ and $\alpha_k$ occupy new constant slots (`extraC`, `kIdx`). `shC`, `shProg`, `normO`, `tailP` and `tailO` are the parts of this construction.
+
+The bundle has no embedded lemmas and assumes no cited result. `LocalHyp` is the hypothesis of Theorem 3.5 itself.
+
+**Role.** These definitions carry the statements of Theorem 3.5 (`local_theorem`), Lemma 3.6 (`minimisers`) and Lemma 3.7 (`genericCentre`) and of the steps of their proofs. `LocalHyp` is verified in §4, in the proofs of Theorem 4.2 and Proposition 4.5, where the local theorem is applied.
+=== ITEM ClassSep.isSA_badSet
+TITLE: The set $\mathrm{Bad}_c$ of Lemma 3.7 is semialgebraic
+TAGS: semialgebraic-geometry, polynomials, logic
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$, and let $\lambda,c\in\mathbb R^{\kappa}$. No condition is imposed on $Q$, $\lambda$ or $c$.
+
+The set $\mathrm{Bad}_c$ (`badSet`) consists of the pairs $(\xi,\varepsilon)\in\mathbb R^{\iota}\times\mathbb R$ with $\varepsilon>0$ for which some $w\in\mathbb R^{\kappa}$ satisfies
+$$\nabla_wQ(\xi,w)-\varepsilon\lambda+2\varepsilon^2(w-c)=0\qquad\text{and}\qquad\det\bigl(\nabla_w^2Q(\xi,w)+2\varepsilon^2I\bigr)=0 .$$
+The first condition is the critical point equation (4) of the paper (`CriticalEq`), and $\nabla_w^2Q$ is the Hessian of $Q$ in the variables $w$ (`hessW`). In Lean, $\mathrm{Bad}_c$ is a set of functions `Option ι → ℝ`, with $\varepsilon$ at the coordinate `none`.
+
+**Statement.** The set $\mathrm{Bad}_c$ is semialgebraic (`IsSA`): it is defined by a first-order formula over $(\mathbb R,+,\times,<)$.
+
+**Role.** This is an instance of fact (S1). The two conditions are polynomial equations in $(\xi,\varepsilon,w)$, and $w$ is bound by an existential quantifier. The result gives the first half of the conclusion of Lemma 3.7 (`genericCentre`). In the proof of Theorem 3.5 (`local_data`) it makes the exceptional set $E^{\ast}$ semialgebraic.
+=== ITEM ClassSep.LocalProg.not_localHyp_of_indep
+TITLE: If $Q$ does not depend on some $w_j$, the hypotheses of Theorem 3.5 fail
+TAGS: real-analysis, polynomials, arithmetic-circuits
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, and let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$.
+
+For $\xi_0\in\mathbb R^{\iota}$, $w_0\in\mathbb R^{\kappa}$, $\rho,r_0\in\mathbb R$, $\lambda\in\mathbb R^{\kappa}$ and $\varphi\colon\mathbb R^{\iota}\to\mathbb R^{\kappa}$, write $K=\{\xi:\|\xi-\xi_0\|_\infty\le\rho\}$ and $\bar B=\{w:\|w-w_0\|_\infty\le r_0\}$. The hypotheses of Theorem 3.5 (`LocalHyp`) are: $\rho>0$ and $r_0>0$; $Q\ge0$ on $K\times\bar B$; $\varphi$ is continuous on $K$; for every $\xi\in K$, $\|\varphi(\xi)-w_0\|_\infty\le r_0/2$ and $Q(\xi,\varphi(\xi))=0$; and for every $\xi\in K$ and every $w\in\bar B$ with $Q(\xi,w)=0$ and $w\ne\varphi(\xi)$, $\langle\lambda,w\rangle<\langle\lambda,\varphi(\xi)\rangle$.
+
+**Statement.** Suppose that for some $j\in\kappa$ the polynomial $Q$ does not depend on $w_j$ (`Indep`):
+$$Q(\xi,w+te_j)=Q(\xi,w)\qquad\text{for all }\xi\in\mathbb R^{\iota},\ w\in\mathbb R^{\kappa},\ t\in\mathbb R ,$$
+where $e_j$ is the $j$-th unit vector of $\mathbb R^{\kappa}$. Then the hypotheses of Theorem 3.5 hold for no choice of $\xi_0$, $\rho$, $w_0$, $r_0$, $\lambda$ and $\varphi$.
+
+**Role.** This is the argument in the proof of Theorem 3.5 that $Q$ involves every coordinate $w_j$: otherwise $\varphi(\xi_0)+te_j$ with $|t|=r_0/2$ and a suitable sign is another zero of $Q(\xi_0,\cdot)$ in $\bar B$ at which $\langle\lambda,\cdot\rangle$ is at least as large. In `local_theorem` it disposes of the case $|\kappa|>2\ell+1$, where a program with $\ell$ instructions cannot read every $w_j$. In the remaining case $|\kappa|\le2\ell+1$, so the size of the program for the gradient system is bounded in terms of $\ell$.
+=== ITEM ClassSep.LocalProg.progOutput_qProg
+TITLE: The program `qProg` computes $Q+\sum_k(e_2w_k+\alpha_k)w_k$
+TAGS: arithmetic-circuits, polynomials
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets. A program graph in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$ (`SLP (ι ⊕ κ) ℕ`) is a list of instructions. Each instruction applies $+$, $-$ or $\times$ to two operands, and an operand is a variable, a constant slot with a number $m\in\mathbb N$, or the value of an earlier instruction, given by its position. For constants $a\colon\mathbb N\to\mathbb R$, `progOutput prog a o` is the polynomial in $\mathbb R[\xi,w]$ that the operand $o$ denotes when slot $m$ holds $a_m$; a reference to a position with no instruction reads $0$.
+
+Let `prog` be a program graph and $o$ an operand. The program `qProg prog o` consists of `prog` with every slot number raised by $|\kappa|+2$, followed by four instructions for each $k\in\kappa$ that form $(s_1w_k+s_{(k)})\,w_k$ and add it to a running sum that starts at the output of `prog`. Here $s_1$ is the content of slot $1$ and $s_{(k)}$ that of the slot `kIdx k`. Its output operand is `qOut prog o`. For $c_Q\colon\mathbb N\to\mathbb R$, $e_2\in\mathbb R$ and $\alpha\in\mathbb R^{\kappa}$, the constants `qConst cQ e2 α` put $0$ in slot $0$, $e_2$ in slot $1$, $\alpha_k$ in slot `kIdx k` (one of the slots $2,\dots,|\kappa|+1$), and $c_Q(m)$ in slot $m+|\kappa|+2$.
+
+**Statement.** For all `prog`, $o$, $c_Q$, $e_2$ and $\alpha$, the following identity holds in $\mathbb R[\xi,w]$:
+$$\mathrm{progOutput}\bigl(\mathrm{qProg},\ \mathrm{qConst}(c_Q,e_2,\alpha),\ \mathrm{qOut}\bigr)=\mathrm{progOutput}(\mathrm{prog},c_Q,o)+\sum_{k\in\kappa}\bigl(e_2w_k+\alpha_k\bigr)w_k .$$
+
+**Role.** In the proof of Theorem 3.5 (`local_theorem`) this is applied with $e_2=\varepsilon^2$ and $\alpha_k=-2\varepsilon^2c_k-\varepsilon\lambda_k$. The polynomial on the right is then $G_{c,\varepsilon}-\varepsilon^2|c|^2$, and its gradient in $w$ is the system $E=\nabla_wQ-\varepsilon\lambda+2\varepsilon^2(w-c)$. The theorem of Baur and Strassen (Theorem 2.4) applied to `qProg` gives a program for $E$ whose graph does not depend on $\varepsilon$, $c$ or $\lambda$; these numbers enter only through the constants.
+=== ITEM ClassSep.hasDerivAt_eval_line
+TITLE: Derivative of a polynomial along a line
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\sigma$ be a finite index set, let $P\in\mathbb R[X_i:i\in\sigma]$ be a real polynomial, let $p,v\in\mathbb R^{\sigma}$, and let $t\in\mathbb R$. Write $\partial_iP$ for the formal partial derivative of $P$ with respect to $X_i$ (`MvPolynomial.pderiv`).
+
+**Statement.** The function $s\mapsto P(p+sv)$ of one real variable is differentiable at $s=t$, and
+$$\frac{d}{ds}\,P(p+sv)\Big|_{s=t}=\sum_{i\in\sigma}v_i\,\partial_iP(p+tv).$$
+
+**Role.** This is the chain rule for polynomial functions along a line, stated with formal partial derivatives. It gives the derivative of $G_{c,\varepsilon}(\xi,\cdot)$ along a coordinate direction (`hasDerivAt_regG_line`), which is used in Lemma 3.6. In the proof of Lemma 3.7 (`badSet_subset_critical`) it gives the derivative of the map $\Phi$ along a direction in the kernel of $\nabla_w^2Q+2\varepsilon^2I$.
+=== ITEM ClassSep.analyticOnNhd_PhiMap
+TITLE: The map $\Phi$ of Lemma 3.7 is analytic on $\{\varepsilon>0\}$
+TAGS: real-analysis, semialgebraic-geometry, polynomials
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$, and let $\lambda\in\mathbb R^{\kappa}$. The map $\Phi$ (`PhiMap`) sends a point $(\xi,\varepsilon,w)$ of $\mathbb R^{\iota}\times\mathbb R\times\mathbb R^{\kappa}$ to
+$$\Phi(\xi,\varepsilon,w)=\Bigl(\xi,\ \varepsilon,\ w+\frac{1}{2\varepsilon^2}\bigl(\nabla_wQ(\xi,w)-\varepsilon\lambda\bigr)\Bigr),$$
+where $\nabla_wQ$ is the gradient of $Q$ in the variables $w$. In Lean the space is `Option ι ⊕ κ → ℝ`, with $\varepsilon$ at the coordinate `Sum.inl none`. Let $O=\{(\xi,\varepsilon,w):\varepsilon>0\}$ (`posSet`).
+
+**Statement.** The map $\Phi$ is real analytic at every point of $O$ (`AnalyticOnNhd ℝ (PhiMap Q lam) posSet`).
+
+**Role.** On $O$ each coordinate of $\Phi$ is a quotient of polynomials with denominator $2\varepsilon^2\ne0$. Analyticity is one of the hypotheses under which the Sard fact (S6) is stated in `SAFacts`, so the result is used when (S6) is applied to $\Phi$ in the proof of Lemma 3.7 (`genericCentre`). It also gives the differentiability of $\Phi$ used in `badSet_subset_critical`.
+=== ITEM ClassSep.badSet_subset_critical
+TITLE: Points of $\mathrm{Bad}_c$ give critical values $(\xi,\varepsilon,c)$ of $\Phi$
+TAGS: real-analysis, semialgebraic-geometry, polynomials
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$, and let $\lambda,c\in\mathbb R^{\kappa}$.
+
+The set $\mathrm{Bad}_c$ (`badSet`) consists of the $(\xi,\varepsilon)\in\mathbb R^{\iota}\times\mathbb R$ with $\varepsilon>0$ for which some $w\in\mathbb R^{\kappa}$ satisfies $\nabla_wQ(\xi,w)-\varepsilon\lambda+2\varepsilon^2(w-c)=0$ and $\det\bigl(\nabla_w^2Q(\xi,w)+2\varepsilon^2I\bigr)=0$. The map $\Phi$ (`PhiMap`) is
+$$\Phi(\xi,\varepsilon,w)=\Bigl(\xi,\ \varepsilon,\ w+\frac{1}{2\varepsilon^2}\bigl(\nabla_wQ(\xi,w)-\varepsilon\lambda\bigr)\Bigr)$$
+on $\mathbb R^{\iota}\times\mathbb R\times\mathbb R^{\kappa}$, and $O=\{\varepsilon>0\}$ (`posSet`). Let $\mathrm{CV}$ be the set of critical values of $\Phi$ on $O$: the points $y$ such that $y=\Phi(p)$ for some $p\in O$ at which the Fréchet derivative $D\Phi(p)$ is not surjective.
+
+**Statement.** For every $(\xi,\varepsilon)\in\mathrm{Bad}_c$,
+$$(\xi,\varepsilon,c)\in\mathrm{CV}.$$
+In Lean: $\mathrm{Bad}_c$ is contained in the fiber of $\mathrm{CV}$ over $c$ (`fiberOver`), the set of $(\xi,\varepsilon)$ with $(\xi,\varepsilon,c)\in\mathrm{CV}$.
+
+**Role.** This is the inclusion needed in the proof of Lemma 3.7 (`genericCentre`). If $w$ satisfies the critical point equation (4), then $\Phi(\xi,\varepsilon,w)=(\xi,\varepsilon,c)$, and a nonzero vector $u$ in the kernel of $\nabla_w^2Q(\xi,w)+2\varepsilon^2I$ gives the vector $(0,0,u)$ in the kernel of $D\Phi(\xi,\varepsilon,w)$. By (S6) the set $\mathrm{CV}$ has dimension less than $N+1+|\kappa|$ with $N=|\iota|$, and (S4)(c) then yields a fiber, and hence a set $\mathrm{Bad}_c$, of dimension at most $N$.
+=== ITEM ClassSep.hasDerivAt_regG_line
+TITLE: Derivative of $G_{c,\varepsilon}(\xi,\cdot)$ along a coordinate direction
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$, and let $\lambda,c\in\mathbb R^{\kappa}$ and $\varepsilon\in\mathbb R$. The regularized function (`regG`) is
+$$G_{c,\varepsilon}(\xi,w)=Q(\xi,w)-\varepsilon\langle\lambda,w\rangle+\varepsilon^2\sum_{l\in\kappa}(w_l-c_l)^2 ,$$
+where $\langle\lambda,w\rangle=\sum_l\lambda_lw_l$.
+
+**Statement.** Let $\xi\in\mathbb R^{\iota}$, $w\in\mathbb R^{\kappa}$ and $k\in\kappa$, and let $e_k$ be the $k$-th unit vector of $\mathbb R^{\kappa}$. The function $t\mapsto G_{c,\varepsilon}(\xi,w+te_k)$ is differentiable at $t=0$, and
+$$\frac{d}{dt}\,G_{c,\varepsilon}(\xi,w+te_k)\Big|_{t=0}=\frac{\partial Q}{\partial w_k}(\xi,w)-\varepsilon\lambda_k+2\varepsilon^2(w_k-c_k).$$
+Here $\partial Q/\partial w_k$ is the formal partial derivative of the polynomial $Q$.
+
+**Role.** The right side is the $k$-th coordinate of the left side of the critical point equation (4). The result gives `criticalEq_of_isLocalMin`: at a local minimizer all these derivatives vanish. That is the last step of Lemma 3.6 (`minimisers`).
+=== ITEM ClassSep.criticalEq_of_isLocalMin
+TITLE: Local minimizers of $G_{c,\varepsilon}(\xi,\cdot)$ satisfy the critical equation (4)
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$, and let $\lambda,c\in\mathbb R^{\kappa}$, $\varepsilon\in\mathbb R$ and $\xi\in\mathbb R^{\iota}$. The regularized function (`regG`) is
+$$G_{c,\varepsilon}(\xi,w)=Q(\xi,w)-\varepsilon\langle\lambda,w\rangle+\varepsilon^2\sum_{k\in\kappa}(w_k-c_k)^2 .$$
+
+**Statement.** Let $w\in\mathbb R^{\kappa}$ be a local minimizer of $G_{c,\varepsilon}(\xi,\cdot)$ on $\mathbb R^{\kappa}$ (`IsLocalMin`): $G_{c,\varepsilon}(\xi,w)\le G_{c,\varepsilon}(\xi,w')$ for all $w'$ in a neighborhood of $w$. Then $w$ satisfies the critical point equation (4) (`CriticalEq`):
+$$\frac{\partial Q}{\partial w_k}(\xi,w)-\varepsilon\lambda_k+2\varepsilon^2(w_k-c_k)=0\qquad\text{for every }k\in\kappa ,$$
+that is, $\nabla_wQ(\xi,w)-\varepsilon\lambda+2\varepsilon^2(w-c)=0$.
+
+**Role.** This is the first-order condition in the proof of Lemma 3.6 (`minimisers`). There a minimizer of $G_{c,\varepsilon}(\xi,\cdot)$ on the closed ball $\bar B$ is shown to lie in the open ball, so it is a local minimizer on $\mathbb R^{\kappa}$ and satisfies (4). The proof restricts to the lines $t\mapsto w+te_k$ and uses `hasDerivAt_regG_line`.
+=== ITEM ClassSep.minimiser_bounds
+TITLE: The bounds (5) on minimizers of $G_{c,\varepsilon}(\xi,\cdot)$ (proof of Lemma 3.6)
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, and let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$. Let $\xi_0\in\mathbb R^{\iota}$, $w_0\in\mathbb R^{\kappa}$, $\rho,r_0\in\mathbb R$, $\lambda\in\mathbb R^{\kappa}$ and $\varphi\colon\mathbb R^{\iota}\to\mathbb R^{\kappa}$. Write $K=\{\xi:\|\xi-\xi_0\|_\infty\le\rho\}$ and $\bar B=\{w:\|w-w_0\|_\infty\le r_0\}$.
+
+Assume the hypotheses of Theorem 3.5 (`LocalHyp`): $\rho>0$ and $r_0>0$; $Q\ge0$ on $K\times\bar B$; $\varphi$ is continuous on $K$; for every $\xi\in K$, $\|\varphi(\xi)-w_0\|_\infty\le r_0/2$ and $Q(\xi,\varphi(\xi))=0$; and for every $\xi\in K$ and every $w\in\bar B$ with $Q(\xi,w)=0$ and $w\ne\varphi(\xi)$, $\langle\lambda,w\rangle<\langle\lambda,\varphi(\xi)\rangle$.
+
+Let $c\in\mathbb R^{\kappa}$, and for $\varepsilon\in\mathbb R$ let $G_{c,\varepsilon}(\xi,w)=Q(\xi,w)-\varepsilon\langle\lambda,w\rangle+\varepsilon^2\sum_{k}(w_k-c_k)^2$ (`regG`).
+
+**Statement.** There are real numbers $M$ and $L$ such that the following holds for every $\xi\in K$, every $\varepsilon>0$ and every $w\in\bar B$. If $w$ minimizes $G_{c,\varepsilon}(\xi,\cdot)$ on $\bar B$, that is, $G_{c,\varepsilon}(\xi,w)\le G_{c,\varepsilon}(\xi,w')$ for all $w'\in\bar B$, then
+$$Q(\xi,w)\le\varepsilon L+\varepsilon^2M\qquad\text{and}\qquad\langle\lambda,\varphi(\xi)\rangle-\varepsilon M\le\langle\lambda,w\rangle .$$
+
+**Role.** These are the bounds (5) in the proof of Lemma 3.6. They follow from $G_{c,\varepsilon}(\xi,w)\le G_{c,\varepsilon}(\xi,\varphi(\xi))$ together with $Q(\xi,\varphi(\xi))=0$ and $Q\ge0$. The paper takes $M=\sup_{\xi\in K}|\varphi(\xi)-c|^2$ and $L=2r_0|\lambda|$. Combined with `minimiser_conv`, the bounds give Lemma 3.6 (`minimisers`).
+=== ITEM ClassSep.minimiser_conv
+TITLE: Points satisfying the bounds (5) converge uniformly to $\varphi(\xi)$ (proof of Lemma 3.6)
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, and let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$. Let $\xi_0\in\mathbb R^{\iota}$, $w_0\in\mathbb R^{\kappa}$, $\rho,r_0\in\mathbb R$, $\lambda\in\mathbb R^{\kappa}$ and $\varphi\colon\mathbb R^{\iota}\to\mathbb R^{\kappa}$. Write $K=\{\xi:\|\xi-\xi_0\|_\infty\le\rho\}$ and $\bar B=\{w:\|w-w_0\|_\infty\le r_0\}$.
+
+Assume the hypotheses of Theorem 3.5 (`LocalHyp`): $\rho>0$ and $r_0>0$; $Q\ge0$ on $K\times\bar B$; $\varphi$ is continuous on $K$; for every $\xi\in K$, $\|\varphi(\xi)-w_0\|_\infty\le r_0/2$ and $Q(\xi,\varphi(\xi))=0$; and for every $\xi\in K$ and every $w\in\bar B$ with $Q(\xi,w)=0$ and $w\ne\varphi(\xi)$, $\langle\lambda,w\rangle<\langle\lambda,\varphi(\xi)\rangle$.
+
+**Statement.** Let $M$ and $L$ be arbitrary real numbers. For every $\eta>0$ there is $\varepsilon_1>0$ such that for every $\xi\in K$, every $\varepsilon$ with $0<\varepsilon<\varepsilon_1$ and every $w\in\bar B$,
+$$Q(\xi,w)\le\varepsilon L+\varepsilon^2M\ \ \text{and}\ \ \langle\lambda,\varphi(\xi)\rangle-\varepsilon M\le\langle\lambda,w\rangle\quad\Longrightarrow\quad\|w-\varphi(\xi)\|_\infty<\eta .$$
+
+**Role.** This is the compactness argument in the proof of Lemma 3.6. If the claim failed, a sequence $(\xi_j,w_j)$ with $\varepsilon_j\to0$ would have a limit point $(\xi^\circ,w^\circ)$ in $K\times\bar B$ with $Q(\xi^\circ,w^\circ)=0$, $\langle\lambda,w^\circ\rangle\ge\langle\lambda,\varphi(\xi^\circ)\rangle$ and $w^\circ\ne\varphi(\xi^\circ)$, against the uniqueness condition (3). With the constants of `minimiser_bounds` the result gives both parts of Lemma 3.6 (`minimisers`): the case $\eta=r_0/2$ places the minimizers in the open ball, and the general case is the uniform convergence.
+=== ITEM ClassSep.minimisers
+TITLE: Lemma 3.6: minimizers of $G_{c,\varepsilon}$ are interior, critical, and tend to $\varphi$
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, and let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$. Let $\xi_0\in\mathbb R^{\iota}$, $w_0\in\mathbb R^{\kappa}$, $\rho,r_0\in\mathbb R$, $\lambda\in\mathbb R^{\kappa}$ and $\varphi\colon\mathbb R^{\iota}\to\mathbb R^{\kappa}$. Write $K=\{\xi:\|\xi-\xi_0\|_\infty\le\rho\}$ and $\bar B=\{w:\|w-w_0\|_\infty\le r_0\}$; balls are taken in the sup norm.
+
+Assume the hypotheses of Theorem 3.5 (`LocalHyp`): $\rho>0$ and $r_0>0$; $Q\ge0$ on $K\times\bar B$; $\varphi$ is continuous on $K$; for every $\xi\in K$, $\|\varphi(\xi)-w_0\|_\infty\le r_0/2$ and $Q(\xi,\varphi(\xi))=0$; and for every $\xi\in K$ and every $w\in\bar B$ with $Q(\xi,w)=0$ and $w\ne\varphi(\xi)$, $\langle\lambda,w\rangle<\langle\lambda,\varphi(\xi)\rangle$.
+
+Let $c\in\mathbb R^{\kappa}$ and $G_{c,\varepsilon}(\xi,w)=Q(\xi,w)-\varepsilon\langle\lambda,w\rangle+\varepsilon^2\sum_k(w_k-c_k)^2$ (`regG`). Call $w\in\bar B$ a minimizer at $(\xi,\varepsilon)$ if $G_{c,\varepsilon}(\xi,w)\le G_{c,\varepsilon}(\xi,w')$ for all $w'\in\bar B$.
+
+**Statement.** There is $\varepsilon_0>0$ with the following two properties.
+
+1. For every $\xi\in K$ and every $\varepsilon$ with $0<\varepsilon<\varepsilon_0$, every minimizer $w$ at $(\xi,\varepsilon)$ lies in the open ball $\|w-w_0\|_\infty< r_0$ and satisfies the critical point equation (4) (`CriticalEq`):
+$$\nabla_wQ(\xi,w)-\varepsilon\lambda+2\varepsilon^2(w-c)=0 .$$
+2. For every $\eta>0$ there is $\varepsilon_1>0$ such that for every $\xi\in K$, every $\varepsilon$ with $0<\varepsilon<\varepsilon_1$ and every minimizer $w$ at $(\xi,\varepsilon)$,
+$$\|w-\varphi(\xi)\|_\infty<\eta .$$
+
+**Role.** This is Lemma 3.6 of the paper. Part 2 says that the minimizers tend to $\varphi(\xi)$ as $\varepsilon\to0$, uniformly in $\xi\in K$ and over all minimizers. In the proof of Theorem 3.5 (`local_data`) a semialgebraic choice $W(\xi,\varepsilon)$ of minimizers then solves (4) and converges to $\varphi$, so that Corollary 3.2 and the Newton iteration of Lemma 3.4 apply to it.
+=== ITEM ClassSep.genericCentre
+TITLE: Lemma 3.7: there is a center $c$ with $\dim\mathrm{Bad}_c\le N$
+TAGS: semialgebraic-geometry, real-analysis, polynomials
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\iota$ and $\kappa$ be finite index sets, $N=|\iota|$, let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$, and let $\lambda\in\mathbb R^{\kappa}$. For $c\in\mathbb R^{\kappa}$ the set $\mathrm{Bad}_c$ (`badSet`) consists of the $(\xi,\varepsilon)\in\mathbb R^{\iota}\times\mathbb R$ with $\varepsilon>0$ for which some $w\in\mathbb R^{\kappa}$ satisfies
+$$\nabla_wQ(\xi,w)-\varepsilon\lambda+2\varepsilon^2(w-c)=0\qquad\text{and}\qquad\det\bigl(\nabla_w^2Q(\xi,w)+2\varepsilon^2I\bigr)=0 .$$
+
+**Statement.** There is $c\in\mathbb R^{\kappa}$ such that $\mathrm{Bad}_c$ is semialgebraic (`IsSA`) and
+$$\dim\mathrm{Bad}_c< N+1 .$$
+The dimension bound is the predicate `DimLT (badSet Q lam c) (N + 1)`: no projection of $\mathrm{Bad}_c$ to $N+1$ distinct coordinates has nonempty interior. Since $\mathrm{Bad}_c$ lies in $\mathbb R^{N+1}$, this says that $\mathrm{Bad}_c$ has empty interior.
+
+**Role.** This is Lemma 3.7 of the paper. The proof applies the Sard fact (S6) to the map $\Phi(\xi,\varepsilon,w)=\bigl(\xi,\varepsilon,w+\tfrac{1}{2\varepsilon^2}(\nabla_wQ-\varepsilon\lambda)\bigr)$ on $\{\varepsilon>0\}$ and then (S4)(c) to the fibers of its set of critical values, which contain the sets $\mathrm{Bad}_c$ by `badSet_subset_critical`. In the proof of Theorem 3.5 (`local_data`) the center $c$ is fixed in this way, and the bound gives $\dim E^{\ast}< N$ for the exceptional set $E^{\ast}$ through `dimLT_germSet`.
+=== ITEM ClassSep.isSA_minData
+TITLE: The set of minimizers $(\xi,\varepsilon,w)$ of $G_{c,\varepsilon}$ is semialgebraic
+TAGS: semialgebraic-geometry, real-analysis, logic
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$, and let $\lambda,c\in\mathbb R^{\kappa}$. Let $\xi_0\in\mathbb R^{\iota}$, $w_0\in\mathbb R^{\kappa}$ and $\rho,r_0,\varepsilon_0\in\mathbb R$; no sign condition is imposed. Write $K=\{\xi:\|\xi-\xi_0\|_\infty\le\rho\}$ and $\bar B=\{w:\|w-w_0\|_\infty\le r_0\}$, and let
+$$G_{c,\varepsilon}(\xi,w)=Q(\xi,w)-\varepsilon\langle\lambda,w\rangle+\varepsilon^2\sum_{k\in\kappa}(w_k-c_k)^2$$
+be the regularized function (`regG`).
+
+**Statement.** The set
+$$\bigl\{(\xi,\varepsilon,w)\ :\ \xi\in K,\ \ 0<\varepsilon<\varepsilon_0,\ \ w\in\bar B,\ \ G_{c,\varepsilon}(\xi,w)\le G_{c,\varepsilon}(\xi,w')\ \text{for all }w'\in\bar B\bigr\}$$
+is a semialgebraic subset of $\mathbb R^{\iota}\times\mathbb R\times\mathbb R^{\kappa}$ (`IsSA`): it is defined by a first-order formula over $(\mathbb R,+,\times,<)$. The defining relation is `MinData`. In Lean the points are functions `Option ι ⊕ κ → ℝ`, with $\varepsilon$ at the coordinate `Sum.inl none`.
+
+**Role.** This is the instance of fact (S1) at the start of the proof of Theorem 3.5. The set projects onto $K\times(0,\varepsilon_0)$, because a continuous function attains its minimum on $\bar B$. In `local_data`, definable choice (S2) applied to this set gives a semialgebraic map $W$ such that $W(\xi,\varepsilon)$ is a minimizer of $G_{c,\varepsilon}(\xi,\cdot)$ on $\bar B$.
+=== ITEM ClassSep.isSA_germSet
+TITLE: The parameters whose fiber contains an interval $(0,e)$ form a semialgebraic set
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+Let $\iota$ be a finite index set. Let $U\subseteq\mathbb R^{\iota}$ and $B\subseteq\mathbb R^{\iota}\times\mathbb R$ be semialgebraic sets (`IsSA`): each is defined by a first-order formula over $(\mathbb R,+,\times,<)$. Points of $\mathbb R^{\iota}\times\mathbb R$ are written $(\xi,\varepsilon)$. In Lean they are functions `Option ι → ℝ` with $\varepsilon$ at the coordinate `none`, and `extendVal ε ξ` is the point $(\xi,\varepsilon)$.
+
+**Statement.** The set
+$$\bigl\{\xi\in U\ :\ \text{there is }e>0\text{ such that }(\xi,\varepsilon)\in B\text{ for all }\varepsilon\in(0,e)\bigr\}$$
+is semialgebraic.
+
+**Role.** This is an instance of fact (S1): the condition is a first-order formula with the quantifiers $\exists e$ and $\forall\varepsilon$. In the proof of Theorem 3.5 (`local_data`) it is applied with $U=V^{\ast}$, the open ball given by Corollary 3.2, and $B=\mathrm{Bad}_c$. The resulting set is the exceptional set $E^{\ast}$ of the theorem: the $\xi_1\in V^{\ast}$ whose fiber $\{\varepsilon:(\xi_1,\varepsilon)\in\mathrm{Bad}_c\}$ contains an interval $(0,e)$.
+=== ITEM ClassSep.dimLT_germSet
+TITLE: If $\dim B\le N$, the $\xi$ whose fiber contains an interval $(0,e)$ have dimension $< N$
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\iota$ be a finite index set with $N$ elements, and let $B\subseteq\mathbb R^{\iota}\times\mathbb R$ be a semialgebraic set (`IsSA`). Points of $\mathbb R^{\iota}\times\mathbb R$ are written $(\xi,\varepsilon)$; in Lean they are functions `Option ι → ℝ`, and `extendVal ε ξ` is the point $(\xi,\varepsilon)$. For a set $A$ of points with real coordinates and $d\in\mathbb N$, the predicate `DimLT A d` says that no projection of $A$ to $d$ distinct coordinates has nonempty interior. It expresses $\dim A< d$.
+
+**Statement.** Suppose that $\dim B< N+1$ (`DimLT B (N + 1)`), that is, $B$ has empty interior in $\mathbb R^{\iota}\times\mathbb R$. Then
+$$\dim\bigl\{\xi\in\mathbb R^{\iota}\ :\ \text{there is }e>0\text{ such that }(\xi,\varepsilon)\in B\text{ for all }\varepsilon\in(0,e)\bigr\}< N$$
+(`DimLT … N`), that is, this set has empty interior in $\mathbb R^{\iota}$.
+
+**Role.** The proof uses (S4)(c). Over each point of the set, the fiber of $B$ contains an interval and so has dimension at least $1$. If the set had dimension $N$, then $B$ would have dimension $N+1$. In the proof of Theorem 3.5 (`local_data`) the result is applied to $B=\mathrm{Bad}_c$ with the center $c$ of Lemma 3.7 and gives $\dim E^{\ast}< N$. The paper uses the same argument in the proof of Lemma 3.1.
+=== ITEM ClassSep.local_data
+TITLE: Theorem 3.5, analytic part: a circuit for the Newton polynomials approximates $\varphi$
+TAGS: real-analysis, semialgebraic-geometry, arithmetic-circuits, border-complexity
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+**Setting.** Let $\iota$ and $\kappa$ be finite index sets, $N=|\iota|$, and let $Q\in\mathbb R[\xi,w]$ be a real polynomial in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$. Let $\xi_0\in\mathbb R^{\iota}$, $w_0\in\mathbb R^{\kappa}$, $\rho,r_0\in\mathbb R$, $\lambda\in\mathbb R^{\kappa}$ and $\varphi\colon\mathbb R^{\iota}\to\mathbb R^{\kappa}$. Write $K=\{\xi:\|\xi-\xi_0\|_\infty\le\rho\}$ and $\bar B=\{w:\|w-w_0\|_\infty\le r_0\}$; balls are taken in the sup norm. Assume the hypotheses of Theorem 3.5 (`LocalHyp`): $\rho>0$ and $r_0>0$; $Q\ge0$ on $K\times\bar B$; $\varphi$ is continuous on $K$; for every $\xi\in K$, $\|\varphi(\xi)-w_0\|_\infty\le r_0/2$ and $Q(\xi,\varphi(\xi))=0$; and for every $\xi\in K$ and every $w\in\bar B$ with $Q(\xi,w)=0$ and $w\ne\varphi(\xi)$, $\langle\lambda,w\rangle<\langle\lambda,\varphi(\xi)\rangle$. Let $D\ge1$ be an integer.
+
+**The circuit.** A circuit graph in the variables $\xi$ (`Shape ι`) is a list of gates; each gate is a variable $\xi_i$, a numbered constant slot, or the sum or the product of two earlier gates. For constants $a\colon\mathbb N\to\mathbb R$ write $\Gamma_a[j]\in\mathbb R[\xi]$ for the polynomial computed at position $j$ of the graph $\Gamma$ when slot $m$ holds $a_m$; it is $0$ if $\Gamma$ has no gate at position $j$ (`(Γ.values a).getD j 0`).
+
+For polynomials $E=(E_k)_{k\in\kappa}$ in $\mathbb R[\xi,w]$, points $\xi_1\in\mathbb R^{\iota}$ and $w_1\in\mathbb R^{\kappa}$, and a real $\kappa\times\kappa$ matrix $A$, the Newton polynomials $g_k\in\mathbb R[\xi]$ of Lemma 3.4 (`newtonPoly E ξ₁ w₁ A D`) are defined as follows. Start with $\Omega^{(0)}=w_1$ in $\mathbb R[\chi]^{\kappa}$, with variables $\chi=(\chi_i)_{i\in\iota}$. Apply $D$ times the step $\Omega\mapsto\mathrm{trunc}_D\bigl(\Omega-A\,E(\xi_1+\chi,\Omega)\bigr)$, where $\mathrm{trunc}_D$ deletes the monomials of total degree greater than $D$. Then substitute $\chi=\xi-\xi_1$.
+
+Let $\Gamma$ be a circuit graph in the variables $\xi$ and let $\mathrm{out}\colon\kappa\to\mathbb N$. For $\varepsilon\in\mathbb R$ and $c\in\mathbb R^{\kappa}$ let $E^{\varepsilon,c}$ be the system
+$$E^{\varepsilon,c}_k=\frac{\partial Q}{\partial w_k}+2\varepsilon^2w_k-2\varepsilon^2c_k-\varepsilon\lambda_k\qquad(k\in\kappa),$$
+that is, $E^{\varepsilon,c}=\nabla_wQ-\varepsilon\lambda+2\varepsilon^2(w-c)$ (the family `Ef` with the hypothesis `hEf`). Suppose that a choice of constants $\mathrm{enc}(\varepsilon,c,\xi_1,w_1,A)\colon\mathbb N\to\mathbb R$ is given such that, for all $\varepsilon\in\mathbb R$, $c,w_1\in\mathbb R^{\kappa}$, $\xi_1\in\mathbb R^{\iota}$, all real $\kappa\times\kappa$ matrices $A$ and all $k\in\kappa$, the polynomial $\Gamma_{\mathrm{enc}(\varepsilon,c,\xi_1,w_1,A)}[\mathrm{out}(k)]$ is the $k$-th Newton polynomial of $E^{\varepsilon,c}$ at $(\xi_1,w_1,A)$ of order $D$.
+
+**Statement.** There are $\xi^{\ast}\in\mathbb R^{\iota}$, $r^{\ast}>0$ and a set $E^{\ast}\subseteq\mathbb R^{\iota}$ such that, with $V^{\ast}=\{\xi:\|\xi-\xi^{\ast}\|_\infty< r^{\ast}\}$:
+
+- $V^{\ast}\subseteq K$ and $E^{\ast}\subseteq V^{\ast}$;
+- $E^{\ast}$ is semialgebraic (`IsSA`) and $\dim E^{\ast}< N$ (`DimLT Es N`: no projection of $E^{\ast}$ to $N$ distinct coordinates has nonempty interior, that is, $E^{\ast}$ has empty interior);
+- $\varphi$ is of class $C^D$ on $V^{\ast}$ (`ContDiffOn ℝ D φ`);
+- for every $\xi_1\in V^{\ast}\setminus E^{\ast}$ and every $\eta>0$ there are constants $a\colon\mathbb N\to\mathbb R$ such that for every $k\in\kappa$ the polynomial $\Gamma_a[\mathrm{out}(k)]$ has total degree at most $D$ and
+$$\Bigl|\operatorname{coeff}_m\bigl(\Gamma_a[\mathrm{out}(k)]\bigr)-\operatorname{coeff}_m\bigl(T^D_{\xi_1}\varphi_k\bigr)\Bigr|<\eta\qquad\text{for every exponent }m\in\mathbb N^{\iota} .$$
+
+Here $T^D_{\xi_1}\varphi_k=\sum_{j\le D}\frac{1}{j!}D^j\varphi_k(\xi_1)(\xi-\xi_1,\dots,\xi-\xi_1)$ is the Taylor polynomial of order $D$ of the coordinate $\varphi_k$ at $\xi_1$ (`taylorPoly`), formed with iterated Fréchet derivatives.
+
+**Role.** This is the proof of Theorem 3.5 without the construction of the circuit. It fixes $c$ by Lemma 3.7 and $\varepsilon_0$ by Lemma 3.6, chooses minimizers $W(\xi,\varepsilon)$ by (S1) and (S2), applies Corollary 3.2 to obtain $V^{\ast}$, and for $\xi_1\notin E^{\ast}$ and small $\varepsilon$ with $(\xi_1,\varepsilon)\notin\mathrm{Bad}_c$ applies Lemma 3.4 (b) with $w_1=W(\xi_1,\varepsilon)$ and $A$ the inverse of $\nabla_w^2Q(\xi_1,w_1)+2\varepsilon^2I$. The theorem `local_theorem` supplies $\Gamma$ and $\mathrm{enc}$ from the theorem of Baur and Strassen and Lemma 3.4 (a).
+=== ITEM ClassSep.local_theorem
+TITLE: Theorem 3.5 (local theorem): circuits approximating the Taylor polynomials of $\varphi$
+TAGS: arithmetic-circuits, border-complexity, semialgebraic-geometry, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Then there is a constant $C\in\mathbb N$ with the following property.
+
+**Programs and circuits.** Let $\iota$ and $\kappa$ be finite index sets, $N=|\iota|$. A program graph in the variables $\xi=(\xi_i)_{i\in\iota}$ and $w=(w_k)_{k\in\kappa}$ (`SLP (ι ⊕ κ) ℕ`) is a list of instructions. Each instruction applies $+$, $-$ or $\times$ to two operands, and an operand is a variable, a numbered constant slot, or the value of an earlier instruction. For constants $c_Q\colon\mathbb N\to\mathbb R$ and an operand $o_Q$, `progOutput prog cQ oQ` is the polynomial in $\mathbb R[\xi,w]$ that $o_Q$ denotes when slot $m$ holds $c_Q(m)$. A circuit graph in the variables $\xi$ (`Shape ι`) is a list of gates; each gate is a variable $\xi_i$, a numbered constant slot, or the sum or the product of two earlier gates. For constants $a\colon\mathbb N\to\mathbb R$ write $\Gamma_a[j]\in\mathbb R[\xi]$ for the polynomial computed at position $j$ of $\Gamma$, read as $0$ if $\Gamma$ has no gate there (`(Γ.values a).getD j 0`).
+
+**Statement.** Let `prog` be a program graph with $\ell$ instructions, let $o_Q$ be an operand, and let $D\ge1$ be an integer. Then there are a circuit graph $\Gamma$ in the variables $\xi$ and positions $\mathrm{out}\colon\kappa\to\mathbb N$ with
+$$|\Gamma|\le C\Bigl((D+1)^3(\ell+1)+(D+1)^2|\kappa|^2+N\Bigr)$$
+gates, such that the following holds for all constants $c_Q\colon\mathbb N\to\mathbb R$, all $\xi_0\in\mathbb R^{\iota}$, $w_0\in\mathbb R^{\kappa}$, $\rho,r_0\in\mathbb R$, $\lambda\in\mathbb R^{\kappa}$ and all maps $\varphi\colon\mathbb R^{\iota}\to\mathbb R^{\kappa}$.
+
+Let $Q$ be the polynomial `progOutput prog cQ oQ`, and write $K=\{\xi:\|\xi-\xi_0\|_\infty\le\rho\}$ and $\bar B=\{w:\|w-w_0\|_\infty\le r_0\}$; balls are taken in the sup norm. Suppose that the hypotheses `LocalHyp` hold:
+
+- $\rho>0$ and $r_0>0$;
+- $Q\ge0$ on $K\times\bar B$;
+- $\varphi$ is continuous on $K$, and $\|\varphi(\xi)-w_0\|_\infty\le r_0/2$ for every $\xi\in K$;
+- $Q(\xi,\varphi(\xi))=0$ for every $\xi\in K$;
+- for every $\xi\in K$ and every $w\in\bar B$ with $Q(\xi,w)=0$ and $w\ne\varphi(\xi)$, $\langle\lambda,w\rangle<\langle\lambda,\varphi(\xi)\rangle$.
+
+The last two conditions are condition (3) of the paper: $\varphi(\xi)$ is the unique maximizer of $\langle\lambda,w\rangle$ on $\{w\in\bar B:Q(\xi,w)=0\}$.
+
+Then there are $\xi^{\ast}\in\mathbb R^{\iota}$, $r^{\ast}>0$ and a set $E^{\ast}\subseteq\mathbb R^{\iota}$ such that, with $V^{\ast}=\{\xi:\|\xi-\xi^{\ast}\|_\infty< r^{\ast}\}$:
+
+- $V^{\ast}\subseteq K$ and $E^{\ast}\subseteq V^{\ast}$;
+- $E^{\ast}$ is semialgebraic (`IsSA`) and $\dim E^{\ast}< N$ (`DimLT Es N`: no projection of $E^{\ast}$ to $N$ distinct coordinates has nonempty interior, that is, $E^{\ast}$ has empty interior);
+- $\varphi$ is of class $C^D$ on $V^{\ast}$ (`ContDiffOn ℝ D φ`);
+- for every $\xi_1\in V^{\ast}\setminus E^{\ast}$ and every $\eta>0$ there are constants $a\colon\mathbb N\to\mathbb R$ such that for every $k\in\kappa$ the polynomial $\Gamma_a[\mathrm{out}(k)]$ has total degree at most $D$ and
+$$\Bigl|\operatorname{coeff}_m\bigl(\Gamma_a[\mathrm{out}(k)]\bigr)-\operatorname{coeff}_m\bigl(T^D_{\xi_1}\varphi_k\bigr)\Bigr|<\eta\qquad\text{for every exponent }m\in\mathbb N^{\iota} .$$
+
+Here $T^D_{\xi_1}\varphi_k=\sum_{j\le D}\frac{1}{j!}D^j\varphi_k(\xi_1)(\xi-\xi_1,\dots,\xi-\xi_1)$ is the Taylor polynomial of order $D$ of the coordinate $\varphi_k$ at $\xi_1$ (`taylorPoly`), formed with iterated Fréchet derivatives.
+
+The constant $C$ is absolute: it is chosen before $\iota$, $\kappa$, the program and $D$. The graph $\Gamma$ and the positions $\mathrm{out}$ depend only on `prog`, $o_Q$, $D$, $\iota$ and $\kappa$; they do not depend on $c_Q$, $\xi_0$, $\rho$, $w_0$, $r_0$, $\lambda$ or $\varphi$. The size bound has $\ell+1$ where the paper writes $\ell$.
+
+**Role.** This is Theorem 3.5 of the paper. It states that the Taylor polynomial of order $D$ of each $\varphi_k$ at a generic point is a coefficientwise limit of polynomials of degree at most $D$ computed by one fixed circuit graph with real constants. The proof combines `local_data` with the theorem of Baur and Strassen (Theorem 2.4) and Lemma 3.4 (a). The theorem is applied in §4 in the proofs of Theorem 4.2 (`graph_general`, which gives `graph_theorem`, `graph_theorem_vec` and the threshold theorems) and of Proposition 4.5 (`value_functions`). There the closure lemma (Lemma 3.3) turns the coefficientwise limits into bounds on border complexity.

@@ -1,0 +1,472 @@
+=== ITEM ClassSep_Second_EnvBasic
+TITLE: The envelope $e(x;c)$ of §6.3 for the data of §6: atoms, configurations, gradient
+TAGS: real-computation, real-analysis, semialgebraic-geometry
+STATEMENT:
+This bundle specializes the abstract envelope of §6.3 (`envelope`, Lemma 6.4) to the data of §6. The data and the predicate `SLData.Good` are defined in the bundle `ClassSep_Second_Data`, which this bundle imports.
+
+Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+**Main definitions.**
+
+- *Atoms* (`SLData.At`). For $x\in\mathbb R^{\sigma}$, $\mathrm{At}(x)$ is the set of pairs $(\omega,s)\in\mathbb R^{\kappa}\times\mathbb R$ such that $(x,\omega,\nu,s)\in\mathcal Y$ for some $\nu\in\mathbb R^{M}$.
+- *The envelope* (`SLData.env`). With the objective of equation (9) of the paper (`envJ`),
+$$J(\lambda,\omega,s;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i ,$$
+$e(x;c)$ is the supremum of $J$ over $r=|\kappa|+3$ weights $\lambda_i\ge 0$ with $\sum_i\lambda_i=1$ and atoms $(\omega_i,s_i)\in\mathrm{At}(x)$. The supremum is Lean's `sSup` on $\mathbb R$. `SLData.envξ` is the same function of the single point $\xi=(x,c)\in\mathbb R^{\sigma\oplus\kappa}$.
+- *Domains.* `Bo` is the open Euclidean ball $\{w:|w-w_0|^2<r_0^2\}$. `OK` is the set of $\xi=(x,c)$ with $x$ in the open sup-norm ball of radius $\rho$ about $x_0$; for $\rho>0$ this is $\operatorname{int}K\times\mathbb R^{\kappa}$. `Kξ` is $K\times\mathbb R^{\kappa}$.
+- *Gradient in* $c$ (`SLData.grad`). $\operatorname{grad}(x,c)_k$ is the Fréchet derivative of $e(x;\cdot)$ at $c$ applied to the $k$-th unit vector, for $k\in\kappa$.
+- *Partial derivative* (`SecondAux.pd`). For $g:\mathbb R^{\alpha}\to\mathbb R$ and $i\in\alpha$, $\operatorname{pd}(g,i)(\xi)$ is the Fréchet derivative of $g$ at $\xi$ applied to the $i$-th unit vector.
+- *Configurations* (`SecondAux.Cfg`, `SLData.CfgOK`, `SLData.cfgJ`). A configuration of $r$ atoms is a point $z=(\lambda_i,\omega_i,s_i,\nu_i)_{i=1}^{r}$ with $\lambda_i,s_i\in\mathbb R$, $\omega_i\in\mathbb R^{\kappa}$, $\nu_i\in\mathbb R^{M}$; its coordinates are indexed by `Cfg κ M r`. It is admissible over $x$ (`CfgOK`) if $\lambda_i\ge0$, $\sum_i\lambda_i=1$ and $(x,\omega_i,\nu_i,s_i)\in\mathcal Y$ for all $i$. Its value is $J(z;c)=J(\lambda,\omega,s;c)$ (`cfgJ`).
+
+The projections `Cfg.lam`, `Cfg.om`, `Cfg.s`, `Cfg.nu` read the four groups of coordinates of a configuration, and `Cfg.mk` assembles one. The four embedded lemmas `lam_mk`, `om_mk`, `s_mk`, `nu_mk` say that each projection of an assembled configuration returns the component it was built from. The bundle assumes no cited result.
+
+**Role.** These definitions carry §6.3–§6.5 of the paper for the data produced in §6.1–§6.2. The envelope $e$ replaces the largest margin $v$; Lemma 6.4 is applied to $\mathrm{At}(x)$, and configurations give the first-order description of $e$ and of its gradient that is needed for fact (S1), for Lemma 6.5, for Lemma 6.6 (`SLData.env_value`) and for Lemma 6.7.
+=== ITEM ClassSep.SLData.Good.isCompact_At
+TITLE: The atoms over a point form a compact set
+TAGS: real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+The data are *good* for a polynomial $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $y\in\kappa$ (`SLData.Good`) if all of the following hold, where $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ is the largest margin (`v`):
+
+- $\rho>0$, $r_0>0$, $N\ge 1$ and $a>0$;
+- $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le (r_0/2)^2$ and $\varphi(x)_y=f(x)$ for all $x\in K$;
+- every $Q_b$ is nonnegative at every point;
+- for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+- there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+For $x\in\mathbb R^{\sigma}$ the *atoms* over $x$ (`At`) are the pairs $(\omega,s)\in\mathbb R^{\kappa}\times\mathbb R$ such that $(x,\omega,\nu,s)\in\mathcal Y$ for some $\nu$.
+
+**Statement.** Assume that the data are good for $f$ and $y$. Then for every $x\in\mathbb R^{\sigma}$ the set
+$$\mathrm{At}(x)=\bigl\{(\omega,s)\in\mathbb R^{\kappa}\times\mathbb R\ :\ (x,\omega,\nu,s)\in\mathcal Y\text{ for some }\nu\in\mathbb R^{M}\bigr\}$$
+is compact. No condition is imposed on $x$; for $x\notin K$ the set is empty.
+
+**Role.** Compactness of the set of atoms is a standing assumption of Lemma 6.4 (`envelope_props`). This result supplies it when the lemma is applied to the data of §6 (`Good.envProps`), and it gives the attainment of the largest margin (`Good.v_mem`). It formalizes the remark of §6.2 that the fibers of $\mathcal Y$ are compact and uniformly bounded.
+=== ITEM ClassSep.SLData.Good.v_mem
+TITLE: The largest margin $v(x,w)$ is attained
+TAGS: real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+The data are *good* for a polynomial $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $y\in\kappa$ (`SLData.Good`) if all of the following hold, where $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ is the largest margin (`v`):
+
+- $\rho>0$, $r_0>0$, $N\ge 1$ and $a>0$;
+- $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le (r_0/2)^2$ and $\varphi(x)_y=f(x)$ for all $x\in K$;
+- every $Q_b$ is nonnegative at every point;
+- for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+- there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+For $x\in\mathbb R^{\sigma}$ the *atoms* over $x$ (`At`) are the pairs $(\omega,s)\in\mathbb R^{\kappa}\times\mathbb R$ such that $(x,\omega,\nu,s)\in\mathcal Y$ for some $\nu$.
+
+**Statement.** Assume that the data are good for $f$ and $y$. Let $x\in K$ and $w\in\bar B$. Then $(w,v(x,w))$ is an atom over $x$:
+$$\bigl(w,\,v(x,w)\bigr)\in\mathrm{At}(x),\qquad\text{that is,}\qquad \bigl(x,w,\nu,v(x,w)\bigr)\in\mathcal Y\ \text{ for some }\nu\in\mathbb R^{M}.$$
+So the supremum that defines $v(x,w)$ is a maximum.
+
+**Role.** This justifies the definition $v(x,w)=\max\{s:(x,w,\nu,s)\in\mathcal Y\}$ of §6.2. It gives $v\ge 0$ on $K\times\bar B$ (`Good.v_nonneg`), and it provides the single atom at $\omega=c$ with $s=v(x,c)$ used in Lemma 6.4 (b) to prove $e(x;c)\ge v(x,c)^N$ for $c\in\bar B$ (`Good.env_ge`).
+=== ITEM ClassSep.SLData.Good.envJ_le_one
+TITLE: The objective $J$ is at most $1$ on admissible choices of atoms
+TAGS: real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+The data are *good* for a polynomial $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $y\in\kappa$ (`SLData.Good`) if all of the following hold, where $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ is the largest margin (`v`):
+
+- $\rho>0$, $r_0>0$, $N\ge 1$ and $a>0$;
+- $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le (r_0/2)^2$ and $\varphi(x)_y=f(x)$ for all $x\in K$;
+- every $Q_b$ is nonnegative at every point;
+- for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+- there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+For $x\in\mathbb R^{\sigma}$ the *atoms* over $x$ (`At`) are the pairs $(\omega,s)\in\mathbb R^{\kappa}\times\mathbb R$ such that $(x,\omega,\nu,s)\in\mathcal Y$ for some $\nu$. For weights $\lambda_1,\dots,\lambda_r\in\mathbb R$, points $\omega_1,\dots,\omega_r\in\mathbb R^{\kappa}$, reals $s_1,\dots,s_r$ and a point $c\in\mathbb R^{\kappa}$ put (`envJ`)
+$$J(\lambda,\omega,s;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i .$$
+
+**Statement.** Assume that the data are good for $f$ and $y$. Let $x\in\mathbb R^{\sigma}$ and $r\in\mathbb N$. Let $p=(\lambda,\omega,s)$ be an admissible choice of $r$ atoms over $x$ (`envAdm`): $\lambda_i\ge 0$ for all $i$, $\sum_i\lambda_i=1$, and $(\omega_i,s_i)\in\mathrm{At}(x)$ for $i=1,\dots,r$. Then for every $c\in\mathbb R^{\kappa}$
+$$J(\lambda,\omega,s;c)\le 1 .$$
+
+**Role.** The bound holds because $a>0$ and every atom has $0\le s\le 1$, so $\sum_i\lambda_is_i^N\le 1$ and the two subtracted terms are nonnegative. It shows that the set of values of $J$ is bounded above, which is needed to prove that $e(x;c)$, defined as a supremum, is the largest value of $J$ for $x\in K$ (`Good.isGreatest_env`). That fact gives the first-order description of the envelope (`Good.env_eq_iff`).
+=== ITEM ClassSep.SLData.Good.env_eq_iff
+TITLE: First-order description of the envelope: $e(x;c)=t$ iff $t$ is the largest value of $J$
+TAGS: real-analysis, semialgebraic-geometry, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+The data are *good* for a polynomial $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $y\in\kappa$ (`SLData.Good`) if all of the following hold, where $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ is the largest margin (`v`):
+
+- $\rho>0$, $r_0>0$, $N\ge 1$ and $a>0$;
+- $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le (r_0/2)^2$ and $\varphi(x)_y=f(x)$ for all $x\in K$;
+- every $Q_b$ is nonnegative at every point;
+- for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+- there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+For $x\in\mathbb R^{\sigma}$ the *atoms* over $x$ (`At`) are the pairs $(\omega,s)\in\mathbb R^{\kappa}\times\mathbb R$ such that $(x,\omega,\nu,s)\in\mathcal Y$ for some $\nu$. For weights $\lambda_1,\dots,\lambda_r\in\mathbb R$, points $\omega_1,\dots,\omega_r\in\mathbb R^{\kappa}$, reals $s_1,\dots,s_r$ and a point $c\in\mathbb R^{\kappa}$ put (`envJ`)
+$$J(\lambda,\omega,s;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i .$$
+The envelope (`env`) is $e(x;c)=\sup J(\lambda,\omega,s;c)$, the supremum over $r=|\kappa|+3$ weights $\lambda_i\ge 0$ with $\sum_i\lambda_i=1$ and atoms $(\omega_i,s_i)$ over $x$.
+
+A *configuration* of $r$ atoms (a point of $\mathbb R^{\mathrm{Cfg}}$, index type `Cfg κ M r`) is a tuple $z=(\lambda_i,\omega_i,s_i,\nu_i)_{i=1}^{r}$ with $\lambda_i,s_i\in\mathbb R$, $\omega_i\in\mathbb R^{\kappa}$ and $\nu_i\in\mathbb R^{M}$. It is *admissible over* $x$ (`CfgOK`) if $\lambda_i\ge 0$ for all $i$, $\sum_i\lambda_i=1$, and $(x,\omega_i,\nu_i,s_i)\in\mathcal Y$ for all $i$. Its value (`cfgJ`) is $J(z;c)=J(\lambda,\omega,s;c)$.
+
+**Statement.** Assume that the data are good for $f$ and $y$. Let $x\in K$, $c\in\mathbb R^{\kappa}$ and $t\in\mathbb R$, and let $r=|\kappa|+3$. Then
+$$e(x;c)=t\quad\Longleftrightarrow\quad\Bigl(\exists z\ \text{admissible over }x:\ J(z;c)=t\Bigr)\ \wedge\ \Bigl(\forall z\ \text{admissible over }x:\ J(z;c)\le t\Bigr),$$
+where $z$ ranges over the configurations of $r$ atoms.
+
+**Role.** The right-hand side quantifies over finitely many real variables and uses only polynomial conditions, so it is a first-order formula for the graph of $e$. It is the source of the instances of fact (S1) for the envelope: the graph of $e$ over $K$ (`Good.isSA_env_eq`) and its gradient in $c$ (`Good.isSAFunOn_grad`) are semialgebraic. It also yields `Good.exists_cfg` (the value $e(x;c)$ is attained at an admissible configuration) and `Good.cfgJ_le_env`, which are used in the proof of Lemma 6.6.
+=== ITEM ClassSep.SLData.isSA_InY
+TITLE: The set $\mathcal Y$ of solutions of the margin systems is semialgebraic
+TAGS: semialgebraic-geometry, logic, polynomials
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+A set $S\subseteq\mathbb R^{\iota}$ is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula of the ordered field $\mathbb R$ with real constants, with free variables indexed by $\iota$.
+
+**Statement.** Let $D$ be any data as above; no goodness assumption is made. Let $\iota$ be an index type, let $f_x:\sigma\to\iota$, $f_w:\kappa\to\iota$ and $f_\nu:\{1,\dots,M\}\to\iota$ be maps, not necessarily injective, and let $f_s\in\iota$. Then the set
+$$\bigl\{u\in\mathbb R^{\iota}\ :\ \bigl(u\circ f_x,\ u\circ f_w,\ u\circ f_\nu,\ u_{f_s}\bigr)\in\mathcal Y\bigr\}$$
+is semialgebraic. Here $u\circ f_x\in\mathbb R^{\sigma}$ is the point with coordinates $u_{f_x(i)}$, and similarly for the others.
+
+**Role.** This is an instance of fact (S1). The maps $f_x,f_w,f_\nu,f_s$ say which variables of a larger formula hold $x$, $w$, $\nu$ and $s$, so the result can be used inside quantified formulas. It shows that the set of admissible configurations is semialgebraic (`isSA_cfgOK`), and through it that the graph of the envelope is semialgebraic (`Good.isSA_env_eq`).
+=== ITEM ClassSep.SLData.Good.isSA_env_eq
+TITLE: (S1) for the envelope: the graph of $e$ over $K$ is semialgebraic
+TAGS: semialgebraic-geometry, logic, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+The data are *good* for a polynomial $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $y\in\kappa$ (`SLData.Good`) if all of the following hold, where $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ is the largest margin (`v`):
+
+- $\rho>0$, $r_0>0$, $N\ge 1$ and $a>0$;
+- $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le (r_0/2)^2$ and $\varphi(x)_y=f(x)$ for all $x\in K$;
+- every $Q_b$ is nonnegative at every point;
+- for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+- there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+For $x\in\mathbb R^{\sigma}$ the *atoms* over $x$ (`At`) are the pairs $(\omega,s)\in\mathbb R^{\kappa}\times\mathbb R$ such that $(x,\omega,\nu,s)\in\mathcal Y$ for some $\nu$. For weights $\lambda_1,\dots,\lambda_r\in\mathbb R$, points $\omega_1,\dots,\omega_r\in\mathbb R^{\kappa}$, reals $s_1,\dots,s_r$ and a point $c\in\mathbb R^{\kappa}$ put (`envJ`)
+$$J(\lambda,\omega,s;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i .$$
+The envelope (`env`) is $e(x;c)=\sup J(\lambda,\omega,s;c)$, the supremum over $r=|\kappa|+3$ weights $\lambda_i\ge 0$ with $\sum_i\lambda_i=1$ and atoms $(\omega_i,s_i)$ over $x$.
+
+A set $S\subseteq\mathbb R^{\iota}$ is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula of the ordered field $\mathbb R$ with real constants, with free variables indexed by $\iota$.
+
+**Statement.** Assume that the data are good for $f$ and $y$. Let $\iota$ be an index type, let $g_x:\sigma\to\iota$ and $g_c:\kappa\to\iota$ be maps, not necessarily injective, and let $g_t\in\iota$. Then the set
+$$\bigl\{u\in\mathbb R^{\iota}\ :\ u\circ g_x\in K\ \text{ and }\ e\bigl(u\circ g_x;\,u\circ g_c\bigr)=u_{g_t}\bigr\}$$
+is semialgebraic.
+
+**Role.** This is the instance of fact (S1) for the envelope, with the variables $x$, $c$ and the value $t$ placed at arbitrary positions among the variables of a larger formula. It follows from the first-order description `Good.env_eq_iff`. It gives that $e$ is a semialgebraic function on $K\times\mathbb R^{\kappa}$ (`Good.isSAFunOn_envξ`), which Lemma 6.5 needs. It is used in the proof of Lemma 6.6 (`SLData.env_value`) to show that the set on which an assignment of cells attains $e$ is semialgebraic, and in §6.5–§6.6 (`Second/Conclude.lean`) to show that the set of minimizers of $e(x;c)-\vartheta\langle\hat a,c\rangle$ is semialgebraic.
+=== ITEM ClassSep.SLData.Good.isSAFunOn_grad
+TITLE: (S1) for the gradient: $\nabla_c e$ is semialgebraic on $K\times\mathbb R^{\kappa}$
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+The data are *good* for a polynomial $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $y\in\kappa$ (`SLData.Good`) if all of the following hold, where $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ is the largest margin (`v`):
+
+- $\rho>0$, $r_0>0$, $N\ge 1$ and $a>0$;
+- $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le (r_0/2)^2$ and $\varphi(x)_y=f(x)$ for all $x\in K$;
+- every $Q_b$ is nonnegative at every point;
+- for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+- there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+For $x\in\mathbb R^{\sigma}$ the *atoms* over $x$ (`At`) are the pairs $(\omega,s)\in\mathbb R^{\kappa}\times\mathbb R$ such that $(x,\omega,\nu,s)\in\mathcal Y$ for some $\nu$. For weights $\lambda_1,\dots,\lambda_r\in\mathbb R$, points $\omega_1,\dots,\omega_r\in\mathbb R^{\kappa}$, reals $s_1,\dots,s_r$ and a point $c\in\mathbb R^{\kappa}$ put (`envJ`)
+$$J(\lambda,\omega,s;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i .$$
+The envelope (`env`) is $e(x;c)=\sup J(\lambda,\omega,s;c)$, the supremum over $r=|\kappa|+3$ weights $\lambda_i\ge 0$ with $\sum_i\lambda_i=1$ and atoms $(\omega_i,s_i)$ over $x$.
+
+The gradient in $c$ (`grad`) is the vector $\nabla_c e(x;c)\in\mathbb R^{\kappa}$ whose $k$-th coordinate is the Fréchet derivative of $e(x;\cdot)$ at $c$ applied to the $k$-th unit vector. A set is *semialgebraic* (`IsSA`) if it is defined by a first-order formula of the ordered field $\mathbb R$ with real constants. A map $G:\mathbb R^{\alpha}\to\mathbb R^{\beta}$ is *semialgebraic on* a set $S\subseteq\mathbb R^{\alpha}$ (`IsSAFunOn`) if $S$ is semialgebraic and the graph of $G$ over $S$ is a semialgebraic subset of $\mathbb R^{\alpha\oplus\beta}$.
+
+**Statement.** Assume that the data are good for $f$ and $y$. Then the map
+$$\xi=(x,c)\ \longmapsto\ \nabla_c e(x;c)\in\mathbb R^{\kappa}$$
+is semialgebraic on $K\times\mathbb R^{\kappa}$ (`Kξ`). That is, $K\times\mathbb R^{\kappa}$ is semialgebraic, and so is
+$$\bigl\{(x,c,g)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{\kappa}\ :\ x\in K,\ \nabla_c e(x;c)=g\bigr\}.$$
+
+**Role.** By Lemma 6.4 (a), $\nabla_c e(x;c)=4a(\bar\omega-c)$ for any maximizing configuration, which gives a first-order description of the gradient. The result is used in §6.5 for the semialgebraic map $G(x,c)=(x,\nabla_c e(x;c))$, whose singular and critical values form the set $\mathrm{Bad}$ in the proof of Lemma 6.7 (`SLData.Good.tilt`).
+=== ITEM ClassSep.SLData.Good.grad_eq_pd
+TITLE: The gradient of $e(x;\cdot)$ equals the partial derivatives in $c$ of the joint function
+TAGS: real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+The data are *good* for a polynomial $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $y\in\kappa$ (`SLData.Good`) if all of the following hold, where $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ is the largest margin (`v`):
+
+- $\rho>0$, $r_0>0$, $N\ge 1$ and $a>0$;
+- $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le (r_0/2)^2$ and $\varphi(x)_y=f(x)$ for all $x\in K$;
+- every $Q_b$ is nonnegative at every point;
+- for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+- there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+For $x\in\mathbb R^{\sigma}$ the *atoms* over $x$ (`At`) are the pairs $(\omega,s)\in\mathbb R^{\kappa}\times\mathbb R$ such that $(x,\omega,\nu,s)\in\mathcal Y$ for some $\nu$. For weights $\lambda_1,\dots,\lambda_r\in\mathbb R$, points $\omega_1,\dots,\omega_r\in\mathbb R^{\kappa}$, reals $s_1,\dots,s_r$ and a point $c\in\mathbb R^{\kappa}$ put (`envJ`)
+$$J(\lambda,\omega,s;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i .$$
+The envelope (`env`) is $e(x;c)=\sup J(\lambda,\omega,s;c)$, the supremum over $r=|\kappa|+3$ weights $\lambda_i\ge 0$ with $\sum_i\lambda_i=1$ and atoms $(\omega_i,s_i)$ over $x$.
+
+Write $E(\xi)=e(x;c)$ for $\xi=(x,c)\in\mathbb R^{\sigma\oplus\kappa}$ (`envξ`). For $k\in\kappa$ let $\operatorname{grad}(x,c)_k$ be the Fréchet derivative of the function $e(x;\cdot):\mathbb R^{\kappa}\to\mathbb R$ at $c$ applied to the $k$-th unit vector (`grad`), and let $\partial_{c_k}E(\xi)$ be the Fréchet derivative of $E$ at $\xi$ applied to the unit vector of the coordinate $c_k$ (`pd`).
+
+**Statement.** Assume that the data are good for $f$ and $y$. Let $x\in K$ and $c\in\mathbb R^{\kappa}$, and suppose that $E$ is differentiable at $(x,c)$ as a function of all the variables. Then for every $k\in\kappa$
+$$\operatorname{grad}(x,c)_k=\partial_{c_k}E(x,c).$$
+
+**Role.** The gradient of Lemma 6.4 (a) is taken in $c$ with $x$ fixed, while the Taylor polynomial of $e$ and the Newton iteration of §6.6 use partial derivatives of $e$ as a function of $(x,c)$. This result identifies the two at points of joint differentiability, in particular where $e$ is analytic. It is used in the proof of Lemma 6.7 (`Second/Tilt.lean`) and in the proof of Theorem 6.1 (`Second/Conclude.lean`), where the equation $\nabla_c e(x;c)=\vartheta\hat a$ is rewritten in terms of the partial derivatives.
+=== ITEM ClassSep_Second_EnvValue
+TITLE: The polynomial system of one assignment of cells to atoms (§6.4, Lemma 6.6)
+TAGS: arithmetic-circuits, polynomials, real-computation
+STATEMENT:
+This bundle builds the polynomial $Q$ of the proof of Lemma 6.6 and an arithmetic expression that computes it. It imports the data of §6 (`SLData`), the envelope (`ClassSep_Second_EnvBasic`) and the expressions `Ex` (`ClassSep_Second_ExProg`).
+
+Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+Let $r\in\mathbb N$, and let $b:\{1,\dots,r\}\to\{1,\dots,B\}$ assign one of the polynomials $Q_1,\dots,Q_B$ to each of $r$ atoms (`β` in Lean). The unknowns of the assignment (indexed by `Unk κ M r`) are, for each $i\le r$: a point $\omega_i\in\mathbb R^{\kappa}$, a vector $\nu_i\in\mathbb R^{M}$, and four reals $\theta_i,\varrho_i,\beta_i,s_i$. Write $\mathbf u$ for the tuple of all of them (`ν` in Lean); it has $r(|\kappa|+M+4)$ coordinates. For parameters $\xi=(x,c)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}$ and $T\in\mathbb R$ put (`Qval`)
+$$\begin{aligned}Q^{b}(\xi,T,\mathbf u)={}&\sum_{i}Q_{b(i)}(x,\omega_i,\nu_i,s_i)+\sum_{i}\bigl(s_i-\theta_i^2\bigr)^2+\sum_{i}\bigl(|\omega_i-w_0|^2+\varrho_i^2-r_0^2\bigr)^2\\&+\Bigl(\sum_{i}\beta_i^2-1\Bigr)^2+\bigl(T-J(\beta^2,\omega,s;c)\bigr)^2 ,\end{aligned}$$
+where $J(\beta^2,\omega,s;c)$ is the objective (`envJ`) with the weights $\lambda_i=\beta_i^2$:
+$$J(\lambda,\omega,s;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i .$$
+
+**Main definitions.**
+
+- *Unknowns* (`SecondAux.Unk`). The index type `Unk κ M r` of $\mathbf u$. The projections `Unk.om`, `Unk.nu`, `Unk.th`, `Unk.rh`, `Unk.be`, `Unk.sv` read $\omega_i,\nu_i,\theta_i,\varrho_i,\beta_i,s_i$; `Unk.mk` assembles a tuple; `Unk.cfg` is the configuration $(\beta_i^2,\omega_i,s_i,\nu_i)_i$ encoded by $\mathbf u$.
+- *The system* (`SLData.Qval`). The value $Q^{b}(\xi,T,\mathbf u)$ displayed above. It is the sum of the margin polynomials of the assigned cells and of the squares of the equations $s_i=\theta_i^2$, $|\omega_i-w_0|^2+\varrho_i^2=r_0^2$, $\sum_i\beta_i^2=1$ and $T=J$.
+- *The length bound* (`SLData.progBound`). With $\ell_{\max}$ the largest length of the programs of $Q_1,\dots,Q_B$ (`ℓmax`),
+$$\operatorname{progBound}(D,r)=r\bigl(\ell_{\max}+2\lfloor\log_2 N\rfloor\bigr)+40\,(r+1)^2\,(|\kappa|+1).$$
+- *The expression* (`SLData.QE`). An expression in the variables $(\xi,T,\mathbf u)$ whose polynomial is $Q^{b}$. It is built from `uE` (an unknown), `lamE` ($\lambda_i=\beta_i\cdot\beta_i$), `omBarE` ($\bar\omega_k=\sum_i\lambda_i\omega_{i,k}$), `JE` (the objective $J$, with $s_i^N$ as an $N$-th power node) and one embedded copy of the program of $Q_{b(i)}$ for each $i$.
+- *Constants and renamings.* `qC` lists the constants of the expression: $0$, $1$, $a$, $2a$, $r_0^2$, the coordinates of $w_0$, and then the constants of the programs of the $Q_b$, the $m$-th constant of program $b$ in slot `qcm b m` $=5+|\kappa|+\langle b,m\rangle$ ($\langle\cdot,\cdot\rangle$ is the pairing function `Nat.pair`). `qρ i` renames the inputs of the program of the $i$-th atom: $x$ stays a parameter, and $w$, $\nu$, $s$ become the unknowns $\omega_i$, $\nu_i$, $s_i$.
+
+Auxiliary definitions are `exSum`, `sumR`, `sumK` (sums of expressions over a list, over $\{1,\dots,r\}$, over a finite type), `sqDistE` (the expression $\sum_k(A_k-B_k)^2$) and the abbreviation `QEx` for the type of these expressions. The bundle contains no lemma and assumes no cited result.
+
+**Role.** These are the objects of the proof of Lemma 6.6 (`SLData.env_value`). The envelope $e(\xi)$ is the largest, over the finitely many assignments $b$, of the maxima of $T$ on the zero sets of $Q^{b}(\xi,\cdot,\cdot)$. The expression `QE` compiles to a straight-line program of length at most `progBound`, and Proposition 4.5 (`value_functions`) is applied to it with $T$ in the role of $s$.
+=== ITEM ClassSep.SLData.eval_QE
+TITLE: The expression `QE` computes the sum of squares $Q$ of an assignment
+TAGS: arithmetic-circuits, polynomials
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+Let $r\in\mathbb N$, and let $b:\{1,\dots,r\}\to\{1,\dots,B\}$ assign one of the polynomials $Q_1,\dots,Q_B$ to each of $r$ atoms (`β` in Lean). The unknowns of the assignment (indexed by `Unk κ M r`) are, for each $i\le r$: a point $\omega_i\in\mathbb R^{\kappa}$, a vector $\nu_i\in\mathbb R^{M}$, and four reals $\theta_i,\varrho_i,\beta_i,s_i$. Write $\mathbf u$ for the tuple of all of them (`ν` in Lean); it has $r(|\kappa|+M+4)$ coordinates. For parameters $\xi=(x,c)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}$ and $T\in\mathbb R$ put (`Qval`)
+$$\begin{aligned}Q^{b}(\xi,T,\mathbf u)={}&\sum_{i}Q_{b(i)}(x,\omega_i,\nu_i,s_i)+\sum_{i}\bigl(s_i-\theta_i^2\bigr)^2+\sum_{i}\bigl(|\omega_i-w_0|^2+\varrho_i^2-r_0^2\bigr)^2\\&+\Bigl(\sum_{i}\beta_i^2-1\Bigr)^2+\bigl(T-J(\beta^2,\omega,s;c)\bigr)^2 ,\end{aligned}$$
+where $J(\beta^2,\omega,s;c)$ is the objective (`envJ`) with the weights $\lambda_i=\beta_i^2$:
+$$J(\lambda,\omega,s;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i .$$
+
+Let $\mathsf{QE}_b$ be the expression `QE D β` of the bundle `ClassSep_Second_EnvValue`. It is a tree (type `Ex`) whose leaves are variables among $(\xi,T,\mathbf u)$ or constant slots and whose nodes are sums, differences, products, squares, $N$-th powers and embedded straight-line programs with renamed inputs; it contains one copy of the program of $Q_{b(i)}$ for each $i$. Let `qC` be the list of constants $0,1,a,2a,r_0^2$, the coordinates of $w_0$, and the constants of the programs. The polynomial denoted by the expression with these constants (`Ex.peval`) is written $P_b\in\mathbb R[\xi,T,\mathbf u]$.
+
+**Statement.** For all data $D$ (no goodness assumption), all $r\in\mathbb N$, every assignment $b$, and all $\xi\in\mathbb R^{\sigma\oplus\kappa}$, $T\in\mathbb R$ and $\mathbf u$,
+$$P_b(\xi,T,\mathbf u)=Q^{b}(\xi,T,\mathbf u).$$
+In Lean the point $(\xi,T,\mathbf u)$ is `valξsν ξ T ν`; the variable $T$ is `none`.
+
+**Role.** This is the correctness of the expression for $Q$ in the proof of Lemma 6.6. With the size bound `size_QE_le` it gives `exists_prog`: for every assignment there is a straight-line program of length at most `progBound D r` whose output evaluates to $Q^{b}$. Proposition 4.5 is applied to that program in `SLData.env_value`.
+=== ITEM ClassSep.SLData.size_QE_le
+TITLE: Size bound (`progBound`) for the expression that computes $Q$ of one assignment
+TAGS: arithmetic-circuits, polynomials
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+Let $r\in\mathbb N$ and let $b:\{1,\dots,r\}\to\{1,\dots,B\}$ assign one of the polynomials $Q_1,\dots,Q_B$ to each of $r$ atoms (`β` in Lean). Let $\mathsf{QE}_b$ be the expression `QE D β` of the bundle `ClassSep_Second_EnvValue` for the sum of squares $Q^{b}$ of the system of this assignment (`Qval`): the polynomials $Q_{b(i)}$ at the $i$-th atom, and the squares of the equations $s_i=\theta_i^2$, $|\omega_i-w_0|^2+\varrho_i^2=r_0^2$, $\sum_i\beta_i^2=1$ and $T=J$.
+
+The *size* of an expression (`Ex.size`) is the number of instructions of the straight-line program it compiles to. A leaf costs $0$; a sum, difference, product or square costs $1$ plus the sizes of its arguments; an $N$-th power costs the number of multiplications of repeated squaring (`powLen N`, at most $2\lfloor\log_2 N\rfloor$) plus the size of its argument; an embedded program costs its length. Let $\ell_{\max}$ be the largest length of the programs of $Q_1,\dots,Q_B$ (`ℓmax`).
+
+**Statement.** For all data $D$ (no goodness assumption), all $r\in\mathbb N$ and every assignment $b$,
+$$\operatorname{size}(\mathsf{QE}_b)\ \le\ r\bigl(\ell_{\max}+2\lfloor\log_2 N\rfloor\bigr)+40\,(r+1)^2\,(|\kappa|+1).$$
+The right-hand side is `progBound D r`.
+
+**Role.** This is the count of operations in the proof of Lemma 6.6, where the paper states that $Q$ has a straight-line program with $O(\kappa(t+\kappa+\log N))$ operations; here $r=|\kappa|+3$ and $\ell_{\max}$ takes the place of the bound in $t$. With `eval_QE` it gives `exists_prog`, the program to which Proposition 4.5 is applied.
+=== ITEM ClassSep.SLData.Good.Qval_eq_zero_iff
+TITLE: The zeros of $Q$ are the solutions of the system of the assignment
+TAGS: polynomials, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+The data are *good* for a polynomial $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $y\in\kappa$ (`SLData.Good`) if all of the following hold, where $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ is the largest margin (`v`):
+
+- $\rho>0$, $r_0>0$, $N\ge 1$ and $a>0$;
+- $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le (r_0/2)^2$ and $\varphi(x)_y=f(x)$ for all $x\in K$;
+- every $Q_b$ is nonnegative at every point;
+- for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+- there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+Let $r\in\mathbb N$, and let $b:\{1,\dots,r\}\to\{1,\dots,B\}$ assign one of the polynomials $Q_1,\dots,Q_B$ to each of $r$ atoms (`β` in Lean). The unknowns of the assignment (indexed by `Unk κ M r`) are, for each $i\le r$: a point $\omega_i\in\mathbb R^{\kappa}$, a vector $\nu_i\in\mathbb R^{M}$, and four reals $\theta_i,\varrho_i,\beta_i,s_i$. Write $\mathbf u$ for the tuple of all of them (`ν` in Lean); it has $r(|\kappa|+M+4)$ coordinates. For parameters $\xi=(x,c)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}$ and $T\in\mathbb R$ put (`Qval`)
+$$\begin{aligned}Q^{b}(\xi,T,\mathbf u)={}&\sum_{i}Q_{b(i)}(x,\omega_i,\nu_i,s_i)+\sum_{i}\bigl(s_i-\theta_i^2\bigr)^2+\sum_{i}\bigl(|\omega_i-w_0|^2+\varrho_i^2-r_0^2\bigr)^2\\&+\Bigl(\sum_{i}\beta_i^2-1\Bigr)^2+\bigl(T-J(\beta^2,\omega,s;c)\bigr)^2 ,\end{aligned}$$
+where $J(\beta^2,\omega,s;c)$ is the objective (`envJ`) with the weights $\lambda_i=\beta_i^2$:
+$$J(\lambda,\omega,s;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i .$$
+
+**Statement.** Assume that the data are good for $f$ and $y$. Let $r\in\mathbb N$, let $b$ be an assignment, and let $\xi=(x,c)$, $T\in\mathbb R$ and $\mathbf u=(\omega_i,\nu_i,\theta_i,\varrho_i,\beta_i,s_i)_{i\le r}$. Then $Q^{b}(\xi,T,\mathbf u)=0$ if and only if all of the following hold:
+$$\begin{aligned}
+&Q_{b(i)}(x,\omega_i,\nu_i,s_i)=0\quad\text{for all }i,\\
+&s_i=\theta_i^2\quad\text{for all }i,\\
+&|\omega_i-w_0|^2+\varrho_i^2=r_0^2\quad\text{for all }i,\\
+&\sum_{i}\beta_i^2=1,\\
+&T=J(\beta^2,\omega,s;c).
+\end{aligned}$$
+
+**Role.** $Q^{b}$ is a sum of nonnegative terms, because each $Q_b$ is nonnegative under the goodness assumption (the only part of it that the proof uses) and the other terms are squares. So $Q^{b}$ vanishes exactly when every term does. This is the step of the proof of Lemma 6.6 that reads the zero set of $Q$ as one polynomial system: the margin system of the assigned cell for each atom, $s_i\ge0$, $\omega_i\in\bar B$, weights in the simplex, and $T=J$. It is used in `Good.cfgOK_of_Qval` (a zero gives an admissible configuration with value $T$) and in `Good.exists_unk`.
+=== ITEM ClassSep.SLData.Good.exists_unk
+TITLE: An admissible configuration with atoms in the assigned cells gives a zero of $Q$
+TAGS: polynomials, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+The data are *good* for a polynomial $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $y\in\kappa$ (`SLData.Good`) if all of the following hold, where $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ is the largest margin (`v`):
+
+- $\rho>0$, $r_0>0$, $N\ge 1$ and $a>0$;
+- $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le (r_0/2)^2$ and $\varphi(x)_y=f(x)$ for all $x\in K$;
+- every $Q_b$ is nonnegative at every point;
+- for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+- there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+Let $r\in\mathbb N$, and let $b:\{1,\dots,r\}\to\{1,\dots,B\}$ assign one of the polynomials $Q_1,\dots,Q_B$ to each of $r$ atoms (`β` in Lean). The unknowns of the assignment (indexed by `Unk κ M r`) are, for each $i\le r$: a point $\omega_i\in\mathbb R^{\kappa}$, a vector $\nu_i\in\mathbb R^{M}$, and four reals $\theta_i,\varrho_i,\beta_i,s_i$. Write $\mathbf u$ for the tuple of all of them (`ν` in Lean); it has $r(|\kappa|+M+4)$ coordinates. For parameters $\xi=(x,c)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}$ and $T\in\mathbb R$ put (`Qval`)
+$$\begin{aligned}Q^{b}(\xi,T,\mathbf u)={}&\sum_{i}Q_{b(i)}(x,\omega_i,\nu_i,s_i)+\sum_{i}\bigl(s_i-\theta_i^2\bigr)^2+\sum_{i}\bigl(|\omega_i-w_0|^2+\varrho_i^2-r_0^2\bigr)^2\\&+\Bigl(\sum_{i}\beta_i^2-1\Bigr)^2+\bigl(T-J(\beta^2,\omega,s;c)\bigr)^2 ,\end{aligned}$$
+where $J(\beta^2,\omega,s;c)$ is the objective (`envJ`) with the weights $\lambda_i=\beta_i^2$:
+$$J(\lambda,\omega,s;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i .$$
+
+A *configuration* of $r$ atoms (a point of $\mathbb R^{\mathrm{Cfg}}$, index type `Cfg κ M r`) is a tuple $z=(\lambda_i,\omega_i,s_i,\nu_i)_{i=1}^{r}$ with $\lambda_i,s_i\in\mathbb R$, $\omega_i\in\mathbb R^{\kappa}$ and $\nu_i\in\mathbb R^{M}$. It is *admissible over* $x$ (`CfgOK`) if $\lambda_i\ge 0$ for all $i$, $\sum_i\lambda_i=1$, and $(x,\omega_i,\nu_i,s_i)\in\mathcal Y$ for all $i$. Its value (`cfgJ`) is $J(z;c)=J(\lambda,\omega,s;c)$.
+
+**Statement.** Assume that the data are good for $f$ and $y$. Let $r\in\mathbb N$, let $b$ be an assignment, and let $x\in\mathbb R^{\sigma}$. Let $z=(\lambda_i,\omega_i,s_i,\nu_i)_{i\le r}$ be a configuration that is admissible over $x$ and such that
+$$Q_{b(i)}(x,\omega_i,\nu_i,s_i)=0\qquad\text{for all }i .$$
+Let $\xi=(x,c)$ with $c\in\mathbb R^{\kappa}$ arbitrary. Then there is a tuple of unknowns $\mathbf u$ with
+$$Q^{b}\bigl(\xi,\ J(z;c),\ \mathbf u\bigr)=0 .$$
+
+**Role.** The tuple keeps $\omega_i,\nu_i,s_i$ and takes $\theta_i=\sqrt{s_i}$, $\varrho_i=\sqrt{r_0^2-|\omega_i-w_0|^2}$ and $\beta_i=\sqrt{\lambda_i}$. Together with the converse `Good.cfgOK_of_Qval`, the result shows that the values of $T$ on the zero set of $Q^{b}(\xi,\cdot,\cdot)$ are the values of $J$ at the admissible configurations whose atoms solve the assigned systems. In the proof of Lemma 6.6 (`SLData.env_value`) it is applied to a maximizing configuration, with $b$ chosen so that each atom solves the system of its cell. This shows that the sets on which an assignment attains $e$ cover $\operatorname{int}K\times\mathbb R^{\kappa}$.
+=== ITEM ClassSep.SLData.ev_size_arith
+TITLE: An arithmetic inequality that bounds the gate count by $1000\,C\,S^6$
+TAGS: arithmetic-circuits, combinatorics
+STATEMENT:
+This is an inequality between natural numbers. It involves no data.
+
+**Statement.** Let $C_v,D_g,k,M,L,\ell_N,n,L_p,U,S\in\mathbb N$ satisfy
+$$S=D_g+k+M+L+\ell_N+n+2,\qquad L_p\le (k+3)(L+2\ell_N)+40\,(k+4)^2\,(k+1),\qquad U=(k+3)\,(k+M+4).$$
+Then
+$$C_v\Bigl((D_g+1)^3\,(L_p+1)+(D_g+1)^2\,(U+1)^2+(n+k)\Bigr)\ \le\ 1000\,C_v\,S^{6}.$$
+In Lean the variables are `Cv, Dg, k, M, L, lN, n, Lp, U, S`.
+
+**Role.** This is the size computation of Lemma 6.6 (`SLData.env_value`). Proposition 4.5 (`value_functions`), applied to the program of one assignment, gives circuit graphs with at most $C_v\bigl((D_g+1)^3(\ell+1)+(D_g+1)^2(\kappa'+1)^2+N'\bigr)$ gates, where $D_g$ is the order of the Taylor polynomial, $\ell$ is the length of the program, $\kappa'$ the number of unknowns and $N'$ the number of parameters. In the application $k=|\kappa|$, $L=\ell_{\max}$, $\ell_N=\lfloor\log_2N\rfloor$, $n=|\sigma|$, $L_p$ is the length of the program (at most `progBound` with $r=k+3$), $U=r(|\kappa|+M+4)$ is the number of unknowns, and $n+k$ is the number of parameters $(x,c)$. The inequality turns the bound into $C\,S^6$ with $C=1000\,C_v$, the form stated in `env_value`.
+=== ITEM ClassSep.SLData.env_value
+TITLE: Lemma 6.6: the envelope is a value function
+TAGS: border-complexity, arithmetic-circuits, semialgebraic-geometry, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) are: a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; a natural number $N$ and a real $a$; and finitely many real polynomials $Q_1,\dots,Q_B$ in the variables $(x,w,\nu,s)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$, each given as the output of a straight-line program with real constants. Write $|u-u'|^2=\sum_{k}(u_k-u'_k)^2$ (`sqDist`). Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, and let $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+The data are *good* for a polynomial $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $y\in\kappa$ (`SLData.Good`) if all of the following hold, where $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ is the largest margin (`v`):
+
+- $\rho>0$, $r_0>0$, $N\ge 1$ and $a>0$;
+- $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le (r_0/2)^2$ and $\varphi(x)_y=f(x)$ for all $x\in K$;
+- every $Q_b$ is nonnegative at every point;
+- for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+- there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+For $x\in\mathbb R^{\sigma}$ the *atoms* over $x$ (`At`) are the pairs $(\omega,s)\in\mathbb R^{\kappa}\times\mathbb R$ such that $(x,\omega,\nu,s)\in\mathcal Y$ for some $\nu$. For weights $\lambda_1,\dots,\lambda_r\in\mathbb R$, points $\omega_1,\dots,\omega_r\in\mathbb R^{\kappa}$, reals $s_1,\dots,s_r$ and a point $c\in\mathbb R^{\kappa}$ put (`envJ`)
+$$J(\lambda,\omega,s;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i .$$
+The envelope (`env`) is $e(x;c)=\sup J(\lambda,\omega,s;c)$, the supremum over $r=|\kappa|+3$ weights $\lambda_i\ge 0$ with $\sum_i\lambda_i=1$ and atoms $(\omega_i,s_i)$ over $x$.
+
+Write $E(\xi)=e(x;c)$ for $\xi=(x,c)\in\mathbb R^{\sigma\oplus\kappa}$ (`envξ`), and let $\mathcal O$ be the set of $\xi=(x,c)$ with $x$ in the open sup-norm ball of radius $\rho$ about $x_0$ (`OK`); this is $\operatorname{int}K\times\mathbb R^{\kappa}$. Let $\ell_{\max}$ be the largest length of the straight-line programs of $Q_1,\dots,Q_B$ (`ℓmax`).
+
+A *circuit graph* (`Shape`) in the variables $\xi$ is a list of gates; each gate is a variable, a constant slot, or the sum or the product of two earlier gates. Its size is the number of gates. Given real constants $\gamma:\mathbb N\to\mathbb R$ for the slots, each gate computes a polynomial in $\mathbb R[\xi]$. For an integer $D_g\ge 0$, the Taylor polynomial of order $D_g$ of $E$ at $\xi_1$ (`taylorPoly`) is $\sum_{j\le D_g}\frac{1}{j!}\,\mathrm d^{j}E(\xi_1)[X-\xi_1,\dots,X-\xi_1]$, written in the monomials of $X$; here $\mathrm d^{j}E(\xi_1)$ is the $j$-th Fréchet derivative.
+
+**Statement.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Then there is a constant $C\in\mathbb N$ such that the following holds for all finite index sets $\sigma,\kappa$, all $M\in\mathbb N$, all data $D$, every polynomial $f$ and every coordinate $y\in\kappa$ for which the data are good, and every integer $D_g\ge 1$ (the order, written $D$ in the paper; `Dg` in Lean). There is a finite list of pairs $(\Gamma,o)$, each a circuit graph $\Gamma$ in the variables $\xi$ with a gate index $o$, such that:
+
+1. every $\Gamma$ in the list has at most
+$$C\,\bigl(D_g+|\kappa|+M+\ell_{\max}+\lfloor\log_2 N\rfloor+|\sigma|+2\bigr)^{6}$$
+gates;
+2. there is a set $\mathcal O^{\circ}\subseteq\mathcal O$ that is dense in $\mathcal O$, that is $\mathcal O\subseteq\overline{\mathcal O^{\circ}}$, such that for every $\xi_1\in\mathcal O^{\circ}$:
+   - $E$ is of class $C^{D_g}$ at $\xi_1$ (`ContDiffAt`), and
+   - there is a pair $(\Gamma,o)$ in the list such that for every $\eta>0$ there are constants $\gamma:\mathbb N\to\mathbb R$ for which the polynomial $P$ computed at gate $o$ of $\Gamma$ (the zero polynomial if $\Gamma$ has no gate $o$) has total degree at most $D_g$ and satisfies
+$$\bigl|\operatorname{coeff}_m(P)-\operatorname{coeff}_m\bigl(\text{Taylor polynomial of order }D_g\text{ of }E\text{ at }\xi_1\bigr)\bigr|<\eta\qquad\text{for every monomial }m .$$
+
+The constant $C$ does not depend on $\sigma$, $\kappa$, $M$, the data, $f$, $y$ or $D_g$. Compared with the paper, the domain is $\operatorname{int}K\times\mathbb R^{\kappa}$ instead of $\operatorname{int}K'\times\operatorname{int}\bar B$, the bound is expressed in $M$ and $\ell_{\max}$ instead of $t$, and the dense set is not asserted to be semialgebraic.
+
+**Role.** This is Lemma 6.6 of the paper. The proof assigns a cell to each of the $r=|\kappa|+3$ atoms, forms the sum of squares $Q$ of each assignment (`Qval`, with a program by `exists_prog`), shows by (S4)(a) that the interiors of the sets on which an assignment attains $e$ are dense, and applies Proposition 4.5 (`value_functions`) on each interior with $T$ in the role of $s$. The result is used with order $D_g=d+1$ in Part 2 of the proof of Theorem 6.1 (`sl_conclude_proof`): the Taylor polynomial of $e$ of order $d+1$ is a limit of outputs of these graphs, and Baur–Strassen and Newton iteration turn it into a border-complexity bound for $f$.
+=== ITEM ClassSep_Second_Envelope
+TITLE: The envelope of §6.3 in abstract form: objective $J$, admissible choices, moments
+TAGS: real-analysis, real-computation
+STATEMENT:
+This bundle defines the envelope of §6.3 of the paper for an arbitrary set of atoms. It depends only on Mathlib. Let $\kappa$ be a finite index set.
+
+**Main definitions.**
+
+- *Squared Euclidean distance* (`sqDist`). $|u-u'|^2=\sum_{k\in\kappa}(u_k-u'_k)^2$ for $u,u'\in\mathbb R^{\kappa}$.
+- *The objective* (`envJ`), equation (9) of the paper. For $a\in\mathbb R$, $N\in\mathbb N$, weights $\lambda_1,\dots,\lambda_r\in\mathbb R$, points $\omega_1,\dots,\omega_r\in\mathbb R^{\kappa}$, reals $s_1,\dots,s_r$ and a center $c\in\mathbb R^{\kappa}$,
+$$J=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i .$$
+- *Admissible choices* (`envAdm`). For a set of atoms $\mathrm{At}\subseteq\mathbb R^{\kappa}\times\mathbb R$ and $r\in\mathbb N$, the set of triples $p=(\lambda,\omega,s)\in\mathbb R^{r}\times(\mathbb R^{\kappa})^{r}\times\mathbb R^{r}$ with $\lambda_i\ge 0$ for all $i$, $\sum_i\lambda_i=1$, and $(\omega_i,s_i)\in\mathrm{At}$ for all $i$.
+- *The envelope* (`envelope`).
+$$e(c)=\sup\bigl\{J(p;c)\ :\ p\in\operatorname{envAdm}(\mathrm{At},\,|\kappa|+3)\bigr\}.$$
+The supremum is Lean's `sSup` on $\mathbb R$; it is a maximum when $\mathrm{At}$ is compact and nonempty.
+
+**Auxiliary definitions** (namespace `EnvAux`). `mean` is $\bar\omega$. `mu` is the moment vector of one atom, $\mu_N(\omega,s)=\bigl(s^{N},\sum_k\omega_k^2,\omega\bigr)\in\mathbb R\times\mathbb R\times\mathbb R^{\kappa}$, and `mom` is the moment vector of a choice, $\bigl(\sum_i\lambda_is_i^{N},\ \sum_i\lambda_i\sum_k\omega_{i,k}^2,\ \bar\omega\bigr)$. `jfun` is the objective as a function of a moment vector $m=(m_0,m_2,m_1)$,
+$$j(c;m)=m_0-a\,m_2+\sum_{k}\bigl(-a\,m_{1,k}^2+4a\,c_k\,m_{1,k}-2a\,c_k^2\bigr)=m_0-a\,m_2-a|m_1|^2+4a\langle c,m_1\rangle-2a|c|^2 .$$
+`gradCLM` is the linear functional $h\mapsto 4a\sum_k(m_k-c_k)h_k$, the candidate derivative of $e$ at $c$ when $m$ is the mean of a maximizer. The bundle contains no lemma and assumes no cited result.
+
+**Role.** These definitions carry Lemma 6.4 (`envelope_props`). In §6 the set of atoms is $\mathrm{At}(x)$, the pairs $(\omega,s)$ with $(x,\omega,\nu,s)\in\mathcal Y$ for some $\nu$, and $e(x;c)$ is the envelope of that set (`SLData.env`). The envelope replaces the largest margin $v$ by a continuously differentiable function that vanishes on $\bar B$ exactly at $\varphi(x)$.
+=== ITEM ClassSep.EnvAux.exists_adm_of_mem_convexHull
+TITLE: Carathéodory: $|\kappa|+3$ atoms realize every point of the convex hull of the moments
+TAGS: real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\kappa$ be a finite index set, let $\mathrm{At}\subseteq\mathbb R^{\kappa}\times\mathbb R$ be a set of *atoms* $(\omega,s)$, and let $N\in\mathbb N$. The moment vector of an atom (`mu`) is
+$$\mu_N(\omega,s)=\Bigl(s^{N},\ \sum_{k\in\kappa}\omega_k^2,\ \omega\Bigr)\in\mathbb R\times\mathbb R\times\mathbb R^{\kappa}.$$
+For $r\in\mathbb N$, an *admissible choice* of $r$ atoms (`envAdm`) is a triple $p=(\lambda,\omega,s)$ with weights $\lambda_1,\dots,\lambda_r\ge 0$, $\sum_i\lambda_i=1$, and atoms $(\omega_i,s_i)\in\mathrm{At}$ for $i=1,\dots,r$. Its moment vector (`mom`) is
+$$\operatorname{mom}_N(p)=\Bigl(\sum_i\lambda_is_i^{N},\ \sum_i\lambda_i\sum_{k}\omega_{i,k}^2,\ \sum_i\lambda_i\omega_i\Bigr)=\sum_i\lambda_i\,\mu_N(\omega_i,s_i).$$
+
+**Statement.** Let $\mathrm{At}$ be nonempty; no other condition is imposed on it. Let $m$ be a point of the convex hull of $\mu_N(\mathrm{At})$ in $\mathbb R\times\mathbb R\times\mathbb R^{\kappa}$. Then there is an admissible choice $p$ of exactly $|\kappa|+3$ atoms with
+$$\operatorname{mom}_N(p)=m .$$
+
+**Role.** This is the use of Carathéodory's theorem in §6.3: the space of moment vectors has dimension $|\kappa|+2$, so $r=|\kappa|+3$ atoms realize every point of the convex hull $M_x$. It gives `exists_mid`: the midpoint of the moment vectors of two admissible choices is the moment vector of an admissible choice. By the strict concavity of $j(c;m)$ in $m_1$, all maximizers of $J$ then have the same mean $\bar\omega$, which is the key to the differentiability in Lemma 6.4 (a).
+=== ITEM ClassSep.EnvAux.isCompact_envAdm
+TITLE: The admissible choices of weights and atoms form a compact set
+TAGS: real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\kappa$ be an index set; it need not be finite for this statement. Let $\mathrm{At}\subseteq\mathbb R^{\kappa}\times\mathbb R$ be a set of *atoms* $(\omega,s)$. For $r\in\mathbb N$ the set of *admissible choices* of $r$ atoms (`envAdm`) is
+$$\operatorname{envAdm}(\mathrm{At},r)=\Bigl\{(\lambda,\omega,s)\in\mathbb R^{r}\times(\mathbb R^{\kappa})^{r}\times\mathbb R^{r}\ :\ \lambda_i\ge 0\ \text{for all }i,\ \ \sum_{i}\lambda_i=1,\ \ (\omega_i,s_i)\in\mathrm{At}\ \text{for all }i\Bigr\}.$$
+
+**Statement.** If $\mathrm{At}$ is compact, then for every $r\in\mathbb N$ the set $\operatorname{envAdm}(\mathrm{At},r)$ is compact in the product topology.
+
+**Role.** This is the sentence of §6.3 "the maximum exists because the weights and atoms range over a compact set". The objective $J$ is continuous on this set, so for compact nonempty $\mathrm{At}$ the supremum that defines the envelope is attained (`exists_max`) and bounds every value of $J$ (`le_envelope`). Both facts are used throughout the proof of Lemma 6.4 (`envelope_props`).
+=== ITEM ClassSep.EnvAux.lip_one
+TITLE: One-sided Lipschitz bound for the envelope on the ball, with constant $8ar_0$
+TAGS: real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\kappa$ be a finite index set and write $|u-u'|^2=\sum_{k\in\kappa}(u_k-u'_k)^2$ for $u,u'\in\mathbb R^{\kappa}$ (`sqDist`). Let $\mathrm{At}\subseteq\mathbb R^{\kappa}\times\mathbb R$ be a set, whose elements $(\omega,s)$ are called *atoms*, and let $a\in\mathbb R$ and $N\in\mathbb N$. For $r\in\mathbb N$, an *admissible choice* of $r$ atoms (`envAdm`) is a triple $p=(\lambda,\omega,s)$ of weights $\lambda_1,\dots,\lambda_r\ge 0$ with $\sum_i\lambda_i=1$ and atoms $(\omega_i,s_i)\in\mathrm{At}$, $i=1,\dots,r$. The objective (`envJ`) is
+$$J(p;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i ,\qquad c\in\mathbb R^{\kappa},$$
+and the envelope (`envelope`) is
+$$e(c)=\sup\bigl\{J(p;c)\ :\ p\text{ an admissible choice of }|\kappa|+3\text{ atoms}\bigr\}.$$
+
+**Statement.** Let $\mathrm{At}$ be compact and nonempty, let $a>0$ and $N\in\mathbb N$. Let $w_0\in\mathbb R^{\kappa}$ and $r_0\ge 0$ be such that $|\omega-w_0|^2\le r_0^2$ for every atom $(\omega,s)\in\mathrm{At}$. Let $c,c'\in\mathbb R^{\kappa}$ satisfy $|c-w_0|^2\le r_0^2$ and $|c'-w_0|^2\le r_0^2$. Then
+$$e(c')-e(c)\ \le\ 8\,a\,r_0\,\sqrt{|c-c'|^2}.$$
+The square root is the Euclidean distance between $c$ and $c'$.
+
+**Role.** Exchanging $c$ and $c'$ gives the two-sided bound $|e(c)-e(c')|\le 8ar_0|c-c'|$, the Lipschitz clause of Lemma 6.4 (a) (`envelope_props_of_nonneg`). The proof evaluates $J$ at $c$ on a maximizer for $c'$; the mean $\bar\omega$ of the maximizer lies in the ball, so the change of $J$ is at most $8ar_0|c-c'|$. In §6.3 the Lipschitz bound is uniform in $x$, and Lemma 6.5 uses it to prove that $e$ is continuous on $K'\times\bar B$.
+=== ITEM ClassSep.envelope_props_of_nonneg
+TITLE: Properties of the envelope for a ball of radius $r_0\ge 0$ (the content of Lemma 6.4)
+TAGS: real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\kappa$ be a finite index set and write $|u-u'|^2=\sum_{k\in\kappa}(u_k-u'_k)^2$ for $u,u'\in\mathbb R^{\kappa}$ (`sqDist`). Let $\mathrm{At}\subseteq\mathbb R^{\kappa}\times\mathbb R$ be a set, whose elements $(\omega,s)$ are called *atoms*, and let $a\in\mathbb R$ and $N\in\mathbb N$. For $r\in\mathbb N$, an *admissible choice* of $r$ atoms (`envAdm`) is a triple $p=(\lambda,\omega,s)$ of weights $\lambda_1,\dots,\lambda_r\ge 0$ with $\sum_i\lambda_i=1$ and atoms $(\omega_i,s_i)\in\mathrm{At}$, $i=1,\dots,r$. The objective (`envJ`) is
+$$J(p;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i ,\qquad c\in\mathbb R^{\kappa},$$
+and the envelope (`envelope`) is
+$$e(c)=\sup\bigl\{J(p;c)\ :\ p\text{ an admissible choice of }|\kappa|+3\text{ atoms}\bigr\}.$$
+
+**Statement.** Let $\mathrm{At}$ be compact and nonempty. Let $w_0\in\mathbb R^{\kappa}$ and $r_0\ge 0$ be such that $|\omega-w_0|^2\le r_0^2$ for every atom $(\omega,s)\in\mathrm{At}$. Let $a>0$ and $N\in\mathbb N$. Then all of the following hold.
+
+1. For every $c\in\mathbb R^{\kappa}$ the supremum is attained: there is an admissible choice $p$ of $|\kappa|+3$ atoms with $J(p;c)=e(c)$.
+2. The function $e$ is continuously differentiable on $\mathbb R^{\kappa}$.
+3. For every $c$, every admissible choice $p=(\lambda,\omega,s)$ of $|\kappa|+3$ atoms with $J(p;c)=e(c)$, and every $h\in\mathbb R^{\kappa}$, the derivative of $e$ at $c$ in the direction $h$ is
+$$De(c)[h]=4a\sum_{k\in\kappa}\bigl(\bar\omega_k-c_k\bigr)h_k,\qquad\text{that is,}\qquad \nabla e(c)=4a\,(\bar\omega-c).$$
+4. For all $c,c'\in\mathbb R^{\kappa}$ with $|c-w_0|^2\le r_0^2$ and $|c'-w_0|^2\le r_0^2$,
+$$|e(c)-e(c')|\le 8\,a\,r_0\,\sqrt{|c-c'|^2}.$$
+5. For every atom $(c,s)\in\mathrm{At}$, $\ s^{N}\le e(c)$.
+6. For every $\phi\in\mathbb R^{\kappa}$: if $s^{N}\le a\,|\omega-\phi|^2$ for every atom $(\omega,s)\in\mathrm{At}$, then $e(\phi)\le 0$.
+
+**Role.** This is the statement of Lemma 6.4 (`envelope_props`) without the hypotheses $0\le s\le 1$ and $N\ge 1$, which the proof does not use; `envelope_props` is deduced from it directly. Clauses 2–4 are part (a) of the lemma, clause 5 is part (b), and clause 6 gives part (c). The hypothesis $r_0\ge 0$ is needed: for $r_0<0$ clause 4 fails (`envelope_lipschitz_false_of_neg_radius`).
+=== ITEM ClassSep.envelope_props
+TITLE: Lemma 6.4: the envelope is $C^1$, Lipschitz on the ball, and dominates $s^N$
+TAGS: real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\kappa$ be a finite index set and write $|u-u'|^2=\sum_{k\in\kappa}(u_k-u'_k)^2$ for $u,u'\in\mathbb R^{\kappa}$ (`sqDist`). Let $\mathrm{At}\subseteq\mathbb R^{\kappa}\times\mathbb R$ be a set, whose elements $(\omega,s)$ are called *atoms*, and let $a\in\mathbb R$ and $N\in\mathbb N$. For $r\in\mathbb N$, an *admissible choice* of $r$ atoms (`envAdm`) is a triple $p=(\lambda,\omega,s)$ of weights $\lambda_1,\dots,\lambda_r\ge 0$ with $\sum_i\lambda_i=1$ and atoms $(\omega_i,s_i)\in\mathrm{At}$, $i=1,\dots,r$. The objective (`envJ`) is
+$$J(p;c)=\sum_{i}\lambda_i s_i^{N}-a\sum_{i}\lambda_i\,|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad \bar\omega=\sum_{i}\lambda_i\omega_i ,\qquad c\in\mathbb R^{\kappa},$$
+and the envelope (`envelope`) is
+$$e(c)=\sup\bigl\{J(p;c)\ :\ p\text{ an admissible choice of }|\kappa|+3\text{ atoms}\bigr\}.$$
+
+**Statement.** Let $\mathrm{At}$ be compact and nonempty. Let $w_0\in\mathbb R^{\kappa}$ and $r_0\ge 0$ be such that $|\omega-w_0|^2\le r_0^2$ for every atom $(\omega,s)\in\mathrm{At}$. Assume that $0\le s\le 1$ for every atom $(\omega,s)\in\mathrm{At}$. Let $a>0$, and let $N\ge 1$ be an integer. Then all of the following hold.
+
+1. For every $c\in\mathbb R^{\kappa}$ the supremum is attained: there is an admissible choice $p$ of $|\kappa|+3$ atoms with $J(p;c)=e(c)$.
+2. The function $e$ is continuously differentiable on $\mathbb R^{\kappa}$.
+3. For every $c$, every admissible choice $p=(\lambda,\omega,s)$ of $|\kappa|+3$ atoms with $J(p;c)=e(c)$, and every $h\in\mathbb R^{\kappa}$, the derivative of $e$ at $c$ in the direction $h$ is
+$$De(c)[h]=4a\sum_{k\in\kappa}\bigl(\bar\omega_k-c_k\bigr)h_k,\qquad\text{that is,}\qquad \nabla e(c)=4a\,(\bar\omega-c).$$
+4. For all $c,c'\in\mathbb R^{\kappa}$ with $|c-w_0|^2\le r_0^2$ and $|c'-w_0|^2\le r_0^2$,
+$$|e(c)-e(c')|\le 8\,a\,r_0\,\sqrt{|c-c'|^2}.$$
+5. For every atom $(c,s)\in\mathrm{At}$, $\ s^{N}\le e(c)$.
+6. For every $\phi\in\mathbb R^{\kappa}$: if $s^{N}\le a\,|\omega-\phi|^2$ for every atom $(\omega,s)\in\mathrm{At}$, then $e(\phi)\le 0$.
+
+The hypotheses $0\le s\le 1$ and $N\ge 1$ are the standing assumptions of the paper; the proof does not use them (see `envelope_props_of_nonneg`). The hypothesis $r_0\ge 0$ is explicit here and implicit in the paper.
+
+**Role.** This is Lemma 6.4 of the paper in abstract form. In §6 it is applied, for each $x\in K$, to the atoms $\mathrm{At}(x)$ over $x$ with $e(c)=e(x;c)$ (`SLData.Good.envProps`). Clauses 2–4 are part (a): $e(x;\cdot)$ is continuously differentiable with $\nabla_c e(x;c)=4a(m_1^*-c)$, where $m_1^*=\bar\omega$ is the mean common to all maximizers, and it is Lipschitz on $\bar B$ with constant $8ar_0$. Clause 5 with the atom $(c,v(x,c))$ is part (b). Clause 6 with $\phi=\varphi(x)$ and Lemma 6.3 (c), together with clause 5 at the atom $(\varphi(x),0)$, gives part (c), $e(x;\varphi(x))=0$. The lemma feeds Lemma 6.5 (continuity of $e$), Lemma 6.6 and Lemma 6.7.

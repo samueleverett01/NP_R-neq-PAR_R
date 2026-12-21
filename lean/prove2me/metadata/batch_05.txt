@@ -1,0 +1,319 @@
+=== ITEM ClassSep_Core_Newton
+TITLE: Newton iteration as a circuit: the definitions for Lemma 3.4 (§3.3)
+TAGS: arithmetic-circuits, polynomials, algebraic-complexity, real-analysis
+STATEMENT:
+This bundle formalizes the objects of §3.3 of the paper. Throughout, $\iota$ and $\kappa$ are finite index sets, $\xi\in\mathbb R^{\iota}$ (the paper's $\mathbb R^N$) and $w\in\mathbb R^{\kappa}$. The data are polynomials $E=(E_k)_{k\in\kappa}$ in $(\xi,w)$, a point $(\xi_1,w_1)$, a real $\kappa\times\kappa$ matrix $A$, and an order $D\in\mathbb N$.
+
+**The iteration.**
+
+- `truncDeg D p` is the sum of the monomials of $p$ of total degree at most $D$.
+- `newtonStep E ξ₁ A D` maps a tuple $\Omega=(\Omega_k)_{k\in\kappa}$ of polynomials in $\chi=(\chi_i)_{i\in\iota}$ to the tuple
+$$\Omega'_k=\operatorname{trunc}_D\Bigl(\Omega_k-\sum_{l\in\kappa}A_{kl}\,E_l(\xi_1+\chi,\ \Omega)\Bigr),\qquad k\in\kappa .$$
+- `newtonPoly E ξ₁ w₁ A D` is the tuple $g=(g_k)_{k\in\kappa}$ of Lemma 3.4: start from the constants $\Omega^{(0)}=w_1$, apply the step $D$ times, and put $g_k(\xi)=\Omega^{(D)}_k(\xi-\xi_1)$.
+- `jacW E p` is the matrix $\bigl(\partial E_k/\partial w_l\,(p)\bigr)_{k,l\in\kappa}$ at a point $p=(\xi,w)$.
+
+The paper iterates in $\mathbb R[\chi][\tau]/(\tau^{D+1})$ with input $\xi_1+\tau\chi$. There the coefficient of $\tau^j$ is homogeneous of degree $j$ in $\chi$. So an element is the same thing as a polynomial in $\chi$ of degree at most $D$, and the product is the product truncated at total degree $D$. `newtonPoly` is defined in this second form. `rep ξ₁ s j` passes back to the first: it is the homogeneous component of degree $j$ of $s\in\mathbb R[\chi]$, with $\chi=\xi-\xi_1$ substituted.
+
+**The circuit.** A circuit graph (`Shape`) is a list of gates with numbered constant slots.
+
+- `Holds Γ c n p`: $n$ is less than the length of $\Gamma$, and gate $n$ of $\Gamma$ with constants $c\colon\mathbb N\to\mathbb R$ computes $p$. `HoldsB D Γ c b v`: gate $b(j)$ computes $v_j$ for every $j\le D$. Such a block of $D+1$ gates represents an element of the truncated ring.
+- `addB`, `scaleB` and `mulB` (built from `mulStep` and `mulAux`) append the gates for the sum of two blocks ($D+1$ gates), the product of a block with one gate ($D+1$ gates), and the truncated product of two blocks ($2(D+1)^2$ gates).
+- `progOutputs prog c o` gives the polynomials that a program graph `prog` computes at the operands $o$ when its slots are filled by $c$.
+- `encC c ξ₁ w₁ A` fills the slots of the circuit with $0$, $-1$, the program constants $c_a$, and the numbers $\xi_{1,i}$, $-\xi_{1,i}$, $w_{1,k}$, $-A_{kl}$ (`SlotT`, `slotVal`; the slot numbers are `sZero`, `sNeg`, `sProg`, `sXi`, `sNegXi`, `sW`, `sNegA`).
+- `initG0`, …, `initG6` are the initial gates, with the blocks `xiB0`, `omB0` and the gates `nA0`. `Env`, `opBlock`, `opB`, `instrStep` and `progGates` evaluate the program on blocks. `EnvOK` and `ProgInv` are the invariants; `ProgInv` contains the bound of $2+2(D+1)^2$ gates for each instruction. `outLayer`, `updStep`, `newtonOne` and `newtonIter` perform the Newton steps. `stepCost D ℓ K` $=\ell\,(2+2(D+1)^2)+K+2K^2(D+1)$ bounds the number of gates of one step, for a program of length $\ell$ and $K=\lvert\kappa\rvert$. `sumAux` adds the $D+1$ components of each block.
+
+**Limits and orders.** `CTo l P p` says that a family of polynomials $P_b$ converges to $p$ coefficientwise along the filter $l$. `degSet σ B` is the finite set of monomials of degree at most $B$. `HighOrd j p` says that $p$ has no monomial of total degree less than $j$.
+
+The remaining declarations (`Gate.RefsLt`, `valStep`, `layerF`, `layer`, `lidx`, `opSlot`, `subst`) are bookkeeping. The bundle has no embedded lemmas and assumes no cited result.
+
+**Role.** These definitions carry Lemma 3.4: part (a) is `newton_circuit` and `tendsto_coeff_newtonPoly`, part (b) is `newtonPoly_eq_taylorPoly`. The lemma is used in the proof of the local theorem (Theorem 3.5) and again in the proofs of Theorems 5.1 and 6.1.
+=== ITEM ClassSep.totalDegree_bind1_le
+TITLE: Substituting polynomials of degree at most 1 does not raise the total degree
+TAGS: polynomials, algebraic-complexity
+STATEMENT:
+Let $\sigma$ and $\tau$ be index sets; they need not be finite. Let $f=(f_i)_{i\in\sigma}$ be a family of real polynomials in the variables $Y_j$, $j\in\tau$, each of total degree at most $1$. For a real polynomial $p$ in the variables $X_i$, $i\in\sigma$, let $p(f)$ be the polynomial obtained by substituting $f_i$ for $X_i$ (`bind₁ f p`). Then
+$$\deg p(f)\ \le\ \deg p ,$$
+where $\deg$ is the total degree (`totalDegree`; the zero polynomial has total degree $0$).
+
+**Role.** The lemma is applied to the affine shifts $X_i\mapsto X_i\pm\xi_{1,i}$. It gives the claim of Lemma 3.4 (a) that each Newton polynomial $g_i$ has degree at most $D$, and in the proof of Lemma 3.4 (b) it shows that the shifted Taylor polynomial has degree at most $D$. The proofs of Theorems 5.1 and 6.1 use it in the same way.
+=== ITEM ClassSep.mulAux_spec
+TITLE: Correctness and size of the partial truncated product of two blocks of gates
+TAGS: arithmetic-circuits, polynomials, algebraic-complexity
+STATEMENT:
+A circuit graph $\Gamma$ on variables $X_i$, $i\in\sigma$ (`Shape σ`), is a list of gates. Each gate is a variable, a numbered constant slot, or the sum or product of two earlier gates given by their positions. With constants $c\colon\mathbb N\to\mathbb R$ in the slots, every gate computes a real polynomial in the $X_i$. Say that *gate $n$ computes $p$* (`Holds Γ c n p`) if $n$ is less than the length $\lvert\Gamma\rvert$ and the $n$-th gate computes $p$. A *block* is a map $b\colon\mathbb N\to\mathbb N$; it *holds* $u_0,\dots,u_D$ (`HoldsB D Γ c b u`) if gate $b(j)$ computes $u_j$ for every $j\le D$.
+
+Fix $D\in\mathbb N$, blocks $x$, $y$ and a position $z$. Define graphs $\Gamma_a$ and blocks $b_a$ (`mulAux D Γ x y z a`) by $\Gamma_0=\Gamma$, $b_0(j)=z$ for all $j$, and as follows. To pass from $a$ to $a+1$, append to $\Gamma_a$ the $D+1$ product gates $x(a)\cdot y(t)$, $t=0,\dots,D$. Then append $D+1$ sum gates: for $t=0,\dots,D$, the sum of gate $b_a(t)$ and of the new product gate $x(a)\cdot y(t-a)$ if $a\le t$, and of gate $z$ otherwise. Let $b_{a+1}(j)$ be the position of the $j$-th of these sum gates.
+
+**Statement.** Suppose that in $(\Gamma,c)$ the block $x$ holds $u_0,\dots,u_D$, the block $y$ holds $v_0,\dots,v_D$, and gate $z$ computes $0$. Then for every $a\le D+1$: $\Gamma$ is an initial segment of $\Gamma_a$; $\lvert\Gamma_a\rvert=\lvert\Gamma\rvert+2a(D+1)$; and in $(\Gamma_a,c)$ the block $b_a$ holds the polynomials
+$$\sum_{a' < a,\ a'\le j}u_{a'}\,v_{j-a'},\qquad j=0,\dots,D .$$
+
+**Role.** For $a=D+1$ the sum is $\sum_{a'\le j}u_{a'}v_{j-a'}$, the coefficient of $\tau^j$ of a product in $\mathbb R[\chi][\tau]/(\tau^{D+1})$. This is the product of two blocks (`mulB`) with $2(D+1)^2$ gates. It is the cost of a multiplication in the count of gates for Lemma 3.4 (a) (`newton_circuit`).
+=== ITEM ClassSep.init_spec
+TITLE: The initial gates of the Newton circuit hold $0$, $-1$, $\xi_1+\tau\chi$, $-A$ and $w_1$
+TAGS: arithmetic-circuits, polynomials, algebraic-complexity
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, each with a fixed encoding by natural numbers (`Encodable`). Let $D\in\mathbb N$, $c\colon\mathbb N\to\mathbb R$, $\xi_1\in\mathbb R^{\iota}$, $w_1\in\mathbb R^{\kappa}$, and let $A$ be a real $\kappa\times\kappa$ matrix.
+
+A circuit graph on the variables $X_i$, $i\in\iota$, is a list of gates; each gate is a variable, a numbered constant slot, or the sum or product of two earlier gates. *Gate $n$ computes $p$* (`Holds`) means that $n$ is less than the length of the graph and the $n$-th gate computes the polynomial $p$. A block $b\colon\mathbb N\to\mathbb N$ *holds* $v_0,\dots,v_D$ (`HoldsB`) if gate $b(j)$ computes $v_j$ for all $j\le D$. For $s\in\mathbb R[\chi_i: i\in\iota]$ and $j\in\mathbb N$, let $s_{[j]}$ (`rep ξ₁ s j`) be the homogeneous component of degree $j$ of $s$ with $\chi=X-\xi_1$ substituted, that is, the coefficient of $\tau^j$ of $s(\tau\chi)$ written in the variables $X$.
+
+Let $\Gamma_0$ be the graph `initG6 ι κ`. It consists, in this order, of: two constant gates; a constant gate for each $i\in\iota$; a second constant gate for each $i$; the variable gate $X_i$ for each $i$; for each $i$ the sum of the second constant gate of $i$ and the gate $X_i$; a constant gate for each $k\in\kappa$; a constant gate for each pair $(k,l)\in\kappa\times\kappa$. Let the slots be filled by `encC c ξ₁ w₁ A`, which gives these constant gates the values $0$, $-1$, $\xi_{1,i}$, $-\xi_{1,i}$, $w_{1,k}$ and $-A_{kl}$, and gives the slots reserved for a program the values $c_a$.
+
+**Statement.**
+$$\lvert\Gamma_0\rvert=2+4\lvert\iota\rvert+\lvert\kappa\rvert+\lvert\kappa\rvert^2 ,$$
+and with the constants above:
+
+- gate $0$ computes $0$ and gate $1$ computes $-1$;
+- for every $i\in\iota$, the block `xiB0 ι κ i` holds the polynomials $(\xi_{1,i}+\chi_i)_{[j]}$, $j\le D$, which are $\xi_{1,i}$, $X_i-\xi_{1,i}$, $0,\dots,0$;
+- for all $k,l\in\kappa$, the gate `nA0 ι κ k l` computes the constant $-A_{kl}$;
+- for every $k\in\kappa$, the block `omB0 ι κ k` holds the polynomials $(w_{1,k})_{[j]}$, $j\le D$, for the constant polynomial $w_{1,k}$, which are $w_{1,k}$, $0,\dots,0$.
+
+**Role.** This is the start of the construction of the circuit of Lemma 3.4 (a) (`newton_circuit`). The blocks represent the inputs $\xi_1+\tau\chi$ and the first iterate $\Omega^{(0)}=w_1$ in $\mathbb R[\chi][\tau]/(\tau^{D+1})$, written in $\xi=\xi_1+\chi$. The count of gates supplies the term $2+4N+\kappa+\kappa^2$ of the size bound.
+=== ITEM ClassSep.newton_circuit
+TITLE: Lemma 3.4 (a): a circuit of $O((D+1)^3\ell+(D+1)^2\kappa^2+N)$ gates for Newton iteration
+TAGS: arithmetic-circuits, algebraic-complexity, polynomials
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, with coordinates $\xi\in\mathbb R^{\iota}$ and $w\in\mathbb R^{\kappa}$.
+
+*Programs.* A program graph (`SLP (ι ⊕ κ) ℕ`) is a list of instructions $a\circ b$ with $\circ\in\{+,-,\times\}$. Each operand is an input coordinate $\xi_i$ or $w_k$, a numbered constant slot, or the result of an earlier instruction. Filling the slots by $c\colon\mathbb N\to\mathbb R$ gives a straight-line program over $\mathbb R$. For output operands $o=(o_k)_{k\in\kappa}$, let $E^{c}_k\in\mathbb R[\xi,w]$ be the polynomial that this program computes at $o_k$ (`progOutputs`).
+
+*Circuits.* A circuit graph (`Shape ι`) is a list of gates. Each gate is a variable $\xi_i$, a numbered constant slot, or the sum or product of two earlier gates. Its size $\lvert\Gamma\rvert$ is its length. With constants in the slots, every gate computes a polynomial in $\mathbb R[\xi]$.
+
+*Newton polynomials.* For polynomials $E=(E_k)_{k\in\kappa}$ in $(\xi,w)$, a point $\xi_1\in\mathbb R^{\iota}$, a point $w_1\in\mathbb R^{\kappa}$, a real $\kappa\times\kappa$ matrix $A$ and $D\in\mathbb N$, define tuples of polynomials in $\chi=(\chi_i)_{i\in\iota}$ by
+$$\Omega^{(0)}=w_1,\qquad \Omega^{(j+1)}_k=\operatorname{trunc}_D\Bigl(\Omega^{(j)}_k-\sum_{l\in\kappa}A_{kl}\,E_l\bigl(\xi_1+\chi,\ \Omega^{(j)}\bigr)\Bigr),$$
+where $\operatorname{trunc}_D$ deletes the monomials of total degree greater than $D$. Put $g_k(\xi)=\Omega^{(D)}_k(\xi-\xi_1)$ (`newtonPoly E ξ₁ w₁ A D`). These are the polynomials $g_i$ of Lemma 3.4.
+
+**Statement.** There is a constant $C\in\mathbb N$ such that the following holds for all finite $\iota$ and $\kappa$, every program graph with $\ell$ instructions, all output operands $o$, and every $D\in\mathbb N$. There are a circuit graph $\Gamma$ on the variables $\xi$, positions $\mathrm{out}(k)\in\mathbb N$ for $k\in\kappa$, and a map $\mathrm{enc}$ that sends $(c,\xi_1,w_1,A)$ to an assignment $\mathbb N\to\mathbb R$ of constants to the slots of $\Gamma$, such that
+$$\lvert\Gamma\rvert\ \le\ C\bigl((D+1)^3(\ell+1)+(D+1)^2\lvert\kappa\rvert^2+\lvert\iota\rvert\bigr),$$
+and such that for all $c\colon\mathbb N\to\mathbb R$, $\xi_1$, $w_1$, $A$ and all $k\in\kappa$, the polynomial at position $\mathrm{out}(k)$ in the list of gate values of $\Gamma$ with constants $\mathrm{enc}(c,\xi_1,w_1,A)$ is the Newton polynomial $g_k$ for $E=E^{c}$. (A position beyond the end of the list reads $0$.)
+
+The graph $\Gamma$, the positions and the map $\mathrm{enc}$ are chosen before $c$, $\xi_1$, $w_1$ and $A$. So they depend only on the program graph, its output operands, $\iota$, $\kappa$ and $D$. The bound has $\ell+1$ where the paper has $\ell$.
+
+**Role.** This is the size bound and the uniformity claim of Lemma 3.4 (a). It supplies the circuit graph in the local theorem (Theorem 3.5, `local_theorem`) and in the proofs of Theorems 5.1 and 6.1.
+=== ITEM ClassSep.tendsto_coeff_newtonPoly
+TITLE: Lemma 3.4 (a): the coefficients of the Newton polynomials depend continuously on the data
+TAGS: polynomials, real-analysis, arithmetic-circuits
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets. For polynomials $E=(E_k)_{k\in\kappa}$ in $(\xi,w)\in\mathbb R^{\iota}\times\mathbb R^{\kappa}$, points $\xi_1\in\mathbb R^{\iota}$ and $w_1\in\mathbb R^{\kappa}$, a real $\kappa\times\kappa$ matrix $A$ and $D\in\mathbb N$, define tuples of polynomials in $\chi=(\chi_i)_{i\in\iota}$ by
+$$\Omega^{(0)}=w_1,\qquad \Omega^{(j+1)}_k=\operatorname{trunc}_D\Bigl(\Omega^{(j)}_k-\sum_{l\in\kappa}A_{kl}\,E_l\bigl(\xi_1+\chi,\ \Omega^{(j)}\bigr)\Bigr),$$
+where $\operatorname{trunc}_D$ deletes the monomials of total degree greater than $D$. The Newton polynomials are $g_k[E,\xi_1,w_1,A,D](\xi)=\Omega^{(D)}_k(\xi-\xi_1)$ (`newtonPoly`).
+
+**Statement.** Let $\beta$ be a set with a filter $l$, and let $E^{b}$, $\xi^{b}$, $w^{b}$, $A^{b}$ be data as above for each $b\in\beta$. Suppose that
+
+- there is $B\in\mathbb N$ such that all $E^{b}_k$ and all $E_k$ have total degree at most $B$;
+- for every $k\in\kappa$ and every monomial $m$, the coefficient of $m$ in $E^{b}_k$ tends to the coefficient of $m$ in $E_k$ along $l$;
+- $\xi^{b}\to\xi_1$, $w^{b}\to w_1$ and $A^{b}\to A$ along $l$.
+
+Then for every $D\in\mathbb N$, every $k\in\kappa$ and every monomial $m$ in the variables $\xi$,
+$$\operatorname{coeff}_m\, g_k\bigl[E^{b},\xi^{b},w^{b},A^{b},D\bigr]\ \longrightarrow\ \operatorname{coeff}_m\, g_k\bigl[E,\xi_1,w_1,A,D\bigr]\qquad\text{along } l .$$
+
+**Role.** This is the last claim of Lemma 3.4 (a): the coefficients of the $g_i$ are polynomial functions of the coefficients of $E$ and of $\xi_1$, $w_1$, $A$. The formalization states the consequence that is used, continuity for $E$ of bounded degree. The proofs of Theorems 5.1 and 6.1 use it to pass to the limit in the polynomials computed by the Newton circuit.
+=== ITEM ClassSep.bind1_expansion
+TITLE: First-order expansion of a polynomial substitution, with orders of vanishing
+TAGS: polynomials, real-analysis
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets. For $j\in\mathbb N$, say that a real polynomial $q$ in the variables $\chi_i$, $i\in\iota$, *has order at least $j$* (`HighOrd j q`) if every monomial of total degree less than $j$ has coefficient $0$ in $q$.
+
+Let $a=(a_i)_{i\in\iota}$, $T=(T_k)_{k\in\kappa}$ and $\delta=(\delta_k)_{k\in\kappa}$ be families of polynomials in $\mathbb R[\chi]$, and suppose that every $\delta_k$ has order at least $j$. Let $p$ be a real polynomial in the variables $(\xi,w)$, with $\xi$ indexed by $\iota$ and $w$ by $\kappa$. Write $p(a,T)$ for the polynomial obtained by substituting $a_i$ for $\xi_i$ and $T_k$ for $w_k$ (`bind₁`). Then
+$$p(a,T+\delta)-p(a,T)\quad\text{has order at least } j,$$
+and
+$$p(a,T+\delta)-p(a,T)-\sum_{k\in\kappa}\frac{\partial p}{\partial w_k}(a,T)\,\delta_k\quad\text{has order at least } 2j .$$
+
+**Role.** This is the Taylor expansion of the polynomial map $E$ in $w$ that the proof of Lemma 3.4 (b) uses: $E(\xi_1+\tau\chi,\Omega+\tau^{j+1}\Delta)=E(\xi_1+\tau\chi,\Omega)+\partial_wE\cdot\tau^{j+1}\Delta+O(\tau^{2j+2})$. It is applied in `newtonStep_highOrd`.
+=== ITEM ClassSep.newtonStep_highOrd
+TITLE: One Newton step gains one order of accuracy
+TAGS: polynomials, real-analysis, arithmetic-circuits
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets. Let $E=(E_k)_{k\in\kappa}$ be real polynomials in $(\xi,w)\in\mathbb R^{\iota}\times\mathbb R^{\kappa}$, let $\xi_1\in\mathbb R^{\iota}$ and $w_1\in\mathbb R^{\kappa}$, let $A$ be a real $\kappa\times\kappa$ matrix, and let $D\in\mathbb N$. The Newton step (`newtonStep E ξ₁ A D`) maps a tuple $\Omega=(\Omega_k)_{k\in\kappa}$ of polynomials in $\chi=(\chi_i)_{i\in\iota}$ to
+$$\mathcal N(\Omega)_k=\operatorname{trunc}_D\Bigl(\Omega_k-\sum_{l\in\kappa}A_{kl}\,E_l(\xi_1+\chi,\ \Omega)\Bigr),$$
+where $\operatorname{trunc}_D$ deletes the monomials of total degree greater than $D$. A polynomial in $\chi$ *has order at least $j$* (`HighOrd j`) if it has no monomial of total degree less than $j$.
+
+Assume:
+
+- $A\cdot J=1$, where $J=\bigl(\partial E_k/\partial w_l\,(\xi_1,w_1)\bigr)_{k,l}$ (`jacW`);
+- $T=(T_k)_{k\in\kappa}$ are polynomials in $\chi$ of total degree at most $D$ with constant term $T_k(0)=w_{1,k}$;
+- for every $l\in\kappa$, the polynomial $E_l(\xi_1+\chi,\ T)$ has order at least $D+1$;
+- $j\in\mathbb N$ satisfies $j+1\le D$, and $\Omega=(\Omega_k)_{k\in\kappa}$ are polynomials in $\chi$ such that every $\Omega_k-T_k$ has order at least $j+1$.
+
+Then for every $k\in\kappa$,
+$$\mathcal N(\Omega)_k-T_k\quad\text{has order at least } j+2 .$$
+
+**Role.** This is the induction step in the proof of Lemma 3.4 (b): $\Omega^{(j)}\equiv\Omega\pmod{\tau^{j+1}}$ implies $\Omega^{(j+1)}\equiv\Omega\pmod{\tau^{j+2}}$. Here $T$ is the truncated Taylor expansion of the implicit function. The lemma is used in `newtonPoly_eq_taylorPoly` and in the corresponding steps of the proofs of Theorems 5.1 and 6.1.
+=== ITEM ClassSep.isBigO_of_highOrd
+TITLE: A polynomial with no monomials of degree below $n$ is $O(\lVert\chi\rVert^n)$ near $0$
+TAGS: polynomials, real-analysis
+STATEMENT:
+Let $\iota$ be a finite index set, and let $\lVert\chi\rVert=\max_{i\in\iota}\lvert\chi_i\rvert$ be the sup norm on $\mathbb R^{\iota}$. Let $n\in\mathbb N$, and let $Q$ be a real polynomial in the variables $\chi_i$, $i\in\iota$, in which every monomial of total degree less than $n$ has coefficient $0$ (`HighOrd n Q`). Then
+$$Q(\chi)=O\bigl(\lVert\chi\rVert^{n}\bigr)\qquad\text{as }\chi\to 0 .$$
+That is, there are a constant $c$ and a neighborhood of $0$ in $\mathbb R^{\iota}$ on which $\lvert Q(\chi)\rvert\le c\,\lVert\chi\rVert^{n}$.
+
+**Role.** The lemma links the order of a polynomial to an analytic estimate. It is used in `highOrd_of_isLittleO`, and so in the proof of Lemma 3.4 (b), which the formalization carries out with little-$o$ estimates in place of the analytic implicit function theorem.
+=== ITEM ClassSep.highOrd_of_isLittleO
+TITLE: A polynomial that is $o(\lVert\chi\rVert^D)$ near $0$ has no monomials of degree $\le D$
+TAGS: polynomials, real-analysis
+STATEMENT:
+Let $\iota$ be a finite index set, and let $\lVert\chi\rVert=\max_{i\in\iota}\lvert\chi_i\rvert$ be the sup norm on $\mathbb R^{\iota}$. Let $D\in\mathbb N$, and let $P$ be a real polynomial in the variables $\chi_i$, $i\in\iota$. Suppose that
+$$P(\chi)=o\bigl(\lVert\chi\rVert^{D}\bigr)\qquad\text{as }\chi\to 0 .$$
+Then every monomial of total degree at most $D$ has coefficient $0$ in $P$ (`HighOrd (D + 1) P`).
+
+**Role.** In the proof of Lemma 3.4 (b), Taylor's theorem gives $E(\xi,T(\xi-\xi_1))=o(\lvert\xi-\xi_1\rvert^{D})$ for the Taylor polynomial $T$ of order $D$ of the implicit function. This lemma turns the estimate into the statement that $E(\xi_1+\chi,T(\chi))$ has no monomials of degree at most $D$, which is a hypothesis of `newtonStep_highOrd`. The proofs of Theorems 5.1 and 6.1 use it in the same way.
+=== ITEM ClassSep.newtonPoly_eq_taylorPoly
+TITLE: Lemma 3.4 (b): Newton iteration yields the Taylor polynomial of the implicit function
+TAGS: real-analysis, polynomials, arithmetic-circuits
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets. Let $E=(E_k)_{k\in\kappa}$ be real polynomials in $(\xi,w)\in\mathbb R^{\iota}\times\mathbb R^{\kappa}$, let $\xi_1\in\mathbb R^{\iota}$ and $w_1\in\mathbb R^{\kappa}$, let $A$ be a real $\kappa\times\kappa$ matrix, and let $D\in\mathbb N$. Define tuples of polynomials in $\chi=(\chi_i)_{i\in\iota}$ by
+$$\Omega^{(0)}=w_1,\qquad \Omega^{(j+1)}_k=\operatorname{trunc}_D\Bigl(\Omega^{(j)}_k-\sum_{l\in\kappa}A_{kl}\,E_l\bigl(\xi_1+\chi,\ \Omega^{(j)}\bigr)\Bigr),$$
+where $\operatorname{trunc}_D$ deletes the monomials of total degree greater than $D$, and put $g_k(\xi)=\Omega^{(D)}_k(\xi-\xi_1)$ (`newtonPoly E ξ₁ w₁ A D`).
+
+Assume:
+
+- $E_k(\xi_1,w_1)=0$ for every $k\in\kappa$;
+- $A\cdot J=1$, where $J=\bigl(\partial E_k/\partial w_l\,(\xi_1,w_1)\bigr)_{k,l}$ (`jacW`);
+- $\omega\colon\mathbb R^{\iota}\to\mathbb R^{\kappa}$ is a map with $\omega(\xi_1)=w_1$ that is of class $C^{D}$ at $\xi_1$ (`ContDiffAt ℝ D ω ξ₁`) and satisfies $E_k(\xi,\omega(\xi))=0$ for all $k\in\kappa$ and all $\xi$ in a neighborhood of $\xi_1$.
+
+Then for every $k\in\kappa$, $g_k$ is the Taylor polynomial of order $D$ of $\omega_k$ at $\xi_1$ (`taylorPoly`):
+$$g_k=\sum_{j=0}^{D}\frac{1}{j!}\,D^{j}\omega_k(\xi_1)\bigl(X-\xi_1,\dots,X-\xi_1\bigr)\ \in\ \mathbb R[X_i: i\in\iota].$$
+
+In the paper $\omega$ is the analytic implicit function. Here any map $\omega$ with the stated properties is allowed, and the proof uses little-$o$ estimates in place of the analytic implicit function theorem.
+
+**Role.** This is Lemma 3.4 (b). In the proof of the local theorem (Theorem 3.5, `local_theorem`) it identifies the output of the Newton circuit with the Taylor polynomial of the critical point of the regularized function $G_{c,\varepsilon}$.
+=== ITEM ClassSep_Cert_Graph
+TITLE: The polynomial $Q$ and the map $\varphi$ in the proofs of Theorems 4.2 and 4.4 (§4.2–4.3)
+TAGS: real-computation, semialgebraic-geometry, polynomials, border-complexity
+STATEMENT:
+This bundle defines the data of the proofs of the graph theorem (Theorem 4.2), Remark 4.3 and the threshold theorem (Theorem 4.4). A tree has inputs $(x,y,z)\in\mathbb R^{\sigma}\times\mathbb R^{\upsilon}\times\mathbb R^{k}$, where $z$ is the certificate. A cell $B$ (`Cell`) consists of polynomials $p_1,\dots,p_r$ and $q_1,\dots,q_m$ in $(x,y,z)$ and a straight-line program that computes them; its set of points is $\{p_i=0\text{ for all }i,\ q_j>0\text{ for all }j\}$. In the proofs, $J\subseteq\{0,\dots,k-1\}$ (`Jset`) is the set of certificate coordinates that occur in the cell, $I\subseteq J$ is the set of coordinates fixed by Lemma 4.1, and $z_0\in\mathbb R^{J}$ gives their values.
+
+**Substitution in programs.**
+
+- `opSubst`, `progSubst`: given a map `sub` that sends each input coordinate to an input coordinate of a second program or to a real constant, replace the inputs of an operand and of a straight-line program accordingly. `subPoly sub a` is the variable or the constant polynomial substituted for the coordinate $a$.
+
+**The data after isolating a certificate.**
+
+- `extZ Jset zJ` extends $z_J\in\mathbb R^{J}$ by zero to a point of $\mathbb R^{k}$.
+- `Kap υ Jset I` is the index set $\upsilon\oplus(J\setminus I)$ of the variables $w=(y,u)$; $u$ consists of the certificate coordinates that are not fixed.
+- `zJof Jset I z₀ w` is the point $(a,u)\in\mathbb R^{J}$ that equals $z_0$ on $I$ and $u$ on $J\setminus I$.
+- `ptOf Jset I z₀ x w` is the input $(x,y,(a,u))$ of the tree, with the coordinates of $z$ outside $J$ set to $0$.
+- `subst Jset I z₀ σ υ` is the corresponding substitution of the inputs: $x$ and $y$ are kept, $z_j$ becomes the variable $u_j$ for $j\in J\setminus I$, the constant $(z_0)_j$ for $j\in I$, and $0$ for $j\notin J$.
+- `Qpoly Jset I z₀ B` is the polynomial in $(x,w)$
+$$Q(x,w)=\sum_{i=1}^{r}p_i\bigl(x,y,(a,u)\bigr)^2 .$$
+- `phiOf Jset I f ζ` is the map $\varphi(x)=\bigl(f(x),\upsilon(x)\bigr)$ from $\mathbb R^{\sigma}$ to $\mathbb R^{\upsilon\oplus(J\setminus I)}$, for a polynomial map $f=(f_i)_{i\in\upsilon}$ and a map $\zeta\colon\mathbb R^{\sigma}\to\mathbb R^{J}$; $\upsilon(x)$ is the restriction of $\zeta(x)$ to $J\setminus I$.
+
+The bundle has no embedded lemmas and assumes no cited result.
+
+**Role.** `GraphAux.localHyp_of_iso` shows that $Q$ and $\varphi$ satisfy the hypotheses of the local theorem (Theorem 3.5). `graph_general` then applies that theorem and Lemma 3.3, and yields `graph_theorem`, `graph_theorem_vec`, `threshold_theorem_le` and `threshold_theorem_ge`. The substitution in programs gives the straight-line program for $Q$ with at most $12t$ operations.
+=== ITEM ClassSep.GraphAux.localHyp_of_iso
+TITLE: After a certificate is isolated, $Q$ and $\varphi$ satisfy the hypotheses of Theorem 3.5
+TAGS: real-computation, semialgebraic-geometry, real-analysis
+STATEMENT:
+Let $\sigma$ and $\upsilon$ be finite index sets and $k\in\mathbb N$. Points of $\mathbb R^{\sigma}\times\mathbb R^{\upsilon}\times\mathbb R^{k}$ are written $(x,y,z)$. Balls are taken in the sup norm, and $\langle\cdot,\cdot\rangle$ is the standard inner product.
+
+**Hypotheses.**
+
+1. $f=(f_i)_{i\in\upsilon}$ are real polynomials in the variables $x$; $f(x)\in\mathbb R^{\upsilon}$ is the vector of their values.
+2. $R$ is a binary relation on $\mathbb R^{\upsilon}$ and $\lambda_y\in\mathbb R^{\upsilon}$ (`lamY`) is a vector such that $R(y,v)$ and $y\ne v$ imply $\langle\lambda_y,y\rangle<\langle\lambda_y,v\rangle$.
+3. $\mathrm{Acc}\subseteq\mathbb R^{\sigma}\times\mathbb R^{\upsilon}\times\mathbb R^{k}$ and $U\subseteq\mathbb R^{\sigma}$ are sets such that, for all $x\in U$ and $y\in\mathbb R^{\upsilon}$, there is $z$ with $(x,y,z)\in\mathrm{Acc}$ if and only if $R(y,f(x))$.
+4. $B$ is a cell (`Cell`): polynomials $p_1,\dots,p_r$ and $q_1,\dots,q_m$ in $(x,y,z)$, with the set of points $\{p_i=0,\ q_j>0\}$. This set is contained in $\mathrm{Acc}$.
+5. $J\subseteq\{0,\dots,k-1\}$ (`Jset`). For $z_J\in\mathbb R^{J}$ let $\bar z_J\in\mathbb R^{k}$ be its extension by zero (`extZ`). $U_1\subseteq U$, and $F\subseteq\mathbb R^{\sigma}\times\mathbb R^{J}$ is a set with
+$$(x,z_J)\in F\iff x\in U_1\ \text{and}\ (x,f(x),\bar z_J)\ \text{is a point of } B .$$
+6. $x_0\in\mathbb R^{\sigma}$, $z_0\in\mathbb R^{J}$, $N\subseteq\mathbb R^{\sigma}\times\mathbb R^{J}$ is open, $I\subseteq J$, $r_3>0$, and $\zeta\colon\mathbb R^{\sigma}\to\mathbb R^{J}$ is a map. The open ball $U_3$ of radius $r_3$ about $x_0$ is contained in $U_1$, and $\zeta$ is analytic on $U_3$.
+7. For all $x\in U_3$ and $z\in\mathbb R^{J}$: $(x,z)\in F\cap N$ and $z_i=(z_0)_i$ for all $i\in I$, if and only if $z=\zeta(x)$.
+
+**Notation.** Let $w=(y,u)\in\mathbb R^{\upsilon}\times\mathbb R^{J\setminus I}$, and let $(a,u)\in\mathbb R^{J}$ equal $z_0$ on $I$ and $u$ on $J\setminus I$. Put
+$$Q(x,w)=\sum_{i=1}^{r}p_i\bigl(x,y,\overline{(a,u)}\bigr)^2,\qquad \varphi(x)=\bigl(f(x),\ \zeta(x)|_{J\setminus I}\bigr),\qquad w_0=\varphi(x_0),\qquad \lambda=(\lambda_y,0)$$
+(`Qpoly`, `phiOf`).
+
+**Conclusion.** There are real numbers $\rho$ and $r_0$ such that the hypotheses of the local theorem hold (`LocalHyp`): with $K$ the closed ball of radius $\rho$ about $x_0$ and $\bar B$ the closed ball of radius $r_0$ about $w_0$,
+
+- $\rho>0$ and $r_0>0$;
+- $Q\ge0$ on $K\times\bar B$;
+- $\varphi$ is continuous on $K$, and $\lvert\varphi(x)-w_0\rvert\le r_0/2$ in the sup norm for $x\in K$;
+- $Q(x,\varphi(x))=0$ for $x\in K$;
+- if $x\in K$, $w\in\bar B$, $Q(x,w)=0$ and $w\ne\varphi(x)$, then $\langle\lambda,w\rangle<\langle\lambda,\varphi(x)\rangle$.
+
+**Role.** These are the steps "Isolating the certificate" and "The zero is isolated" in the proof of Theorem 4.2, and the corresponding step in the proof of Theorem 4.4. In `graph_general`, $\mathrm{Acc}$ is the set of inputs accepted by the tree, the cell comes from Lemma 2.6, and hypotheses 6 and 7 come from Lemma 4.1 (`isolate`). The conclusion is the input of Theorem 3.5.
+=== ITEM ClassSep.graph_general
+TITLE: Common form of Theorems 4.2 and 4.4 and Remark 4.3: trees that decide $R(y,f(x))$
+TAGS: border-complexity, real-computation, semialgebraic-geometry, algebraic-complexity
+STATEMENT:
+*Trees.* An algebraic computation tree (`Tree`) takes a real input vector. A computation node applies $+$, $-$, $\times$ or $/$ to two operands, each an earlier value, an input coordinate or a real constant. A test node branches on $v\ge0$ or on $v=0$. Leaves accept or reject, and an input that reaches a division by zero is rejected. The depth is the largest number of nodes on a path from the root to a leaf, leaves included.
+
+*Border complexity.* The border complexity of a real polynomial $g$ is at most $s$ (`BorderLE g s`) if some circuit of size at most $s$ with constants in the field $\mathbb R((\varepsilon))$ of formal Laurent series computes a polynomial $g+\varepsilon h$, where all coefficients of $h$ lie in $\mathbb R[[\varepsilon]]$.
+
+**Statement.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Then there is a constant $C\in\mathbb N$ such that the following holds.
+
+Let $\sigma$ and $\upsilon$ be finite index sets, and let $d,t,k\in\mathbb N$ with $d\ge1$. Let $f=(f_i)_{i\in\upsilon}$ be real polynomials in the variables $X_s$, $s\in\sigma$, each of total degree at most $d$; write $f(x)\in\mathbb R^{\upsilon}$ for the vector of their values. Let $R$ be a binary relation on $\mathbb R^{\upsilon}$ and $\lambda_y\in\mathbb R^{\upsilon}$ a vector such that
+
+- $R(v,v)$ for all $v\in\mathbb R^{\upsilon}$;
+- $R(y,v)$ and $y\ne v$ imply $\langle\lambda_y,y\rangle<\langle\lambda_y,v\rangle$, where $\langle\cdot,\cdot\rangle$ is the standard inner product.
+
+Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty. Let $T$ be a tree of depth at most $t$ on inputs $(x,y,z)\in\mathbb R^{\sigma}\times\mathbb R^{\upsilon}\times\mathbb R^{k}$ such that, for all $x\in U$ and all $y\in\mathbb R^{\upsilon}$,
+$$T\ \text{accepts}\ (x,y,z)\ \text{for some}\ z\in\mathbb R^{k}\quad\Longleftrightarrow\quad R\bigl(y,f(x)\bigr).$$
+Then for every $i\in\upsilon$ the border complexity of $f_i$ is at most
+$$C\Bigl((d+1)^3\,t+(d+1)^2\bigl(\min(k,2t)+\lvert\upsilon\rvert+1\bigr)^2+\lvert\sigma\rvert\Bigr).$$
+
+**Role.** This is the common proof of Theorem 4.2, Remark 4.3 and Theorem 4.4. Equality with $\lambda_y=0$ gives `graph_theorem` and `graph_theorem_vec`. For $\lvert\upsilon\rvert=1$, the relation $y\le v$ with $\lambda_y=1$ gives `threshold_theorem_le`, and $y\ge v$ with $\lambda_y=-1$ gives `threshold_theorem_ge`. The proof combines Lemma 2.6 (cells), Lemma 4.1, `GraphAux.localHyp_of_iso`, Theorem 3.5 and Lemma 3.3.
+=== ITEM ClassSep.graph_theorem_vec
+TITLE: Remark 4.3: the graph theorem for polynomial maps with several outputs
+TAGS: border-complexity, real-computation, semialgebraic-geometry, algebraic-complexity
+STATEMENT:
+*Trees.* An algebraic computation tree (`Tree`) takes a real input vector. A computation node applies $+$, $-$, $\times$ or $/$ to two operands, each an earlier value, an input coordinate or a real constant. A test node branches on $v\ge0$ or on $v=0$. Leaves accept or reject, and an input that reaches a division by zero is rejected. The depth is the largest number of nodes on a path from the root to a leaf, leaves included.
+
+*Border complexity.* The border complexity of a real polynomial $g$ is at most $s$ (`BorderLE g s`) if some circuit of size at most $s$ with constants in the field $\mathbb R((\varepsilon))$ of formal Laurent series computes a polynomial $g+\varepsilon h$, where all coefficients of $h$ lie in $\mathbb R[[\varepsilon]]$.
+
+**Statement.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Then there is a constant $C\in\mathbb N$ such that the following holds.
+
+Let $\sigma$ be a finite index set and $n=\lvert\sigma\rvert$. Let $\mu,d,t,k\in\mathbb N$ with $d\ge1$, and let $f=(f_1,\dots,f_\mu)$ be real polynomials in the variables $X_s$, $s\in\sigma$, each of total degree at most $d$. Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty. Let $T$ be a tree of depth at most $t$ on inputs $(x,y,z)\in\mathbb R^{\sigma}\times\mathbb R^{\mu}\times\mathbb R^{k}$ such that, for all $x\in U$ and all $y\in\mathbb R^{\mu}$,
+$$T\ \text{accepts}\ (x,y,z)\ \text{for some}\ z\in\mathbb R^{k}\quad\Longleftrightarrow\quad y=f(x).$$
+Then for every $i$ the border complexity of $f_i$ is at most
+$$C\Bigl((d+1)^3\,t+(d+1)^2\bigl(\min(k,2t)+\mu+1\bigr)^2+n\Bigr).$$
+
+**Role.** This is Remark 4.3 of the paper. It follows from `graph_general` with the relation of equality and $\lambda_y=0$. It is used with $\mu=2$ for polynomials with complex coefficients (Remark 5.4), where a complex value is a pair of real outputs.
+=== ITEM ClassSep.graph_theorem
+TITLE: Theorem 4.2 (graph theorem): existential certificates for $y=f(x)$ bound border complexity
+TAGS: border-complexity, real-computation, semialgebraic-geometry, algebraic-complexity
+STATEMENT:
+*Trees.* An algebraic computation tree (`Tree`) takes a real input vector. A computation node applies $+$, $-$, $\times$ or $/$ to two operands, each an earlier value, an input coordinate or a real constant. A test node branches on $v\ge0$ or on $v=0$. Leaves accept or reject, and an input that reaches a division by zero is rejected. The depth is the largest number of nodes on a path from the root to a leaf, leaves included.
+
+*Border complexity.* The border complexity of a real polynomial $f$ is at most $s$ (`BorderLE f s`) if some circuit of size at most $s$ with constants in the field $\mathbb R((\varepsilon))$ of formal Laurent series computes a polynomial $f+\varepsilon h$, where all coefficients of $h$ lie in $\mathbb R[[\varepsilon]]$.
+
+**Statement.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Then there is a constant $C\in\mathbb N$ such that the following holds.
+
+Let $\sigma$ be a finite index set and $n=\lvert\sigma\rvert$. Let $d,t,k\in\mathbb N$ with $d\ge1$, and let $f$ be a real polynomial in the variables $X_s$, $s\in\sigma$, of total degree at most $d$. Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty. Let $T$ be a tree of depth at most $t$ on inputs $(x,y,z)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}$ (`inp3 x y z`) such that, for all $x\in U$ and all $y\in\mathbb R$,
+$$T\ \text{accepts}\ (x,y,z)\ \text{for some}\ z\in\mathbb R^{k}\quad\Longleftrightarrow\quad y=f(x).$$
+Then the border complexity of $f$ is at most
+$$C\Bigl((d+1)^3\,t+(d+1)^2\bigl(\min(k,2t)+2\bigr)^2+n\Bigr).$$
+
+The tree may use any real constants, so the statement is nonuniform.
+
+**Role.** This is Theorem 4.2 of the paper, the case $\lvert\upsilon\rvert=1$ of `graph_general` with equality. With the lower bound for the permanent it gives Corollary 4.7 (`cor_np`) and so $\mathrm{NP}_{\mathbb R}\ne\mathrm{PAR}_{\mathbb R}$ (Theorem A). It is also used for case (i) of Theorem F, for the complex field (Theorem 5.3), and in the bound on the number of rounds of Arthur–Merlin protocols (Theorem 7.8).
+=== ITEM ClassSep.threshold_theorem_le
+TITLE: Theorem 4.4 (threshold theorem), case $y\le f(x)$
+TAGS: border-complexity, real-computation, semialgebraic-geometry, algebraic-complexity
+STATEMENT:
+*Trees.* An algebraic computation tree (`Tree`) takes a real input vector. A computation node applies $+$, $-$, $\times$ or $/$ to two operands, each an earlier value, an input coordinate or a real constant. A test node branches on $v\ge0$ or on $v=0$. Leaves accept or reject, and an input that reaches a division by zero is rejected. The depth is the largest number of nodes on a path from the root to a leaf, leaves included.
+
+*Border complexity.* The border complexity of a real polynomial $f$ is at most $s$ (`BorderLE f s`) if some circuit of size at most $s$ with constants in the field $\mathbb R((\varepsilon))$ of formal Laurent series computes a polynomial $f+\varepsilon h$, where all coefficients of $h$ lie in $\mathbb R[[\varepsilon]]$.
+
+**Statement.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Then there is a constant $C\in\mathbb N$ such that the following holds.
+
+Let $\sigma$ be a finite index set and $n=\lvert\sigma\rvert$. Let $d,t,k\in\mathbb N$ with $d\ge1$, and let $f$ be a real polynomial in the variables $X_s$, $s\in\sigma$, of total degree at most $d$. Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty. Let $T$ be a tree of depth at most $t$ on inputs $(x,y,z)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}$ (`inp3 x y z`) such that, for all $x\in U$ and all $y\in\mathbb R$,
+$$T\ \text{accepts}\ (x,y,z)\ \text{for some}\ z\in\mathbb R^{k}\quad\Longleftrightarrow\quad y\le f(x).$$
+Then the border complexity of $f$ is at most
+$$C\Bigl((d+1)^3\,t+(d+1)^2\bigl(\min(k,2t)+2\bigr)^2+n\Bigr).$$
+
+**Role.** This is the first case of Theorem 4.4 of the paper. It follows from `graph_general` with the relation $y\le v$ and $\lambda_y=1$: among the $y$ with $y\le f(x)$, the value $f(x)$ is the unique maximizer of $y$. It gives the case $Y\le\operatorname{per}_m(X)$ of Corollary 4.7 (`cor_np`).
+=== ITEM ClassSep.threshold_theorem_ge
+TITLE: Theorem 4.4 (threshold theorem), case $y\ge f(x)$
+TAGS: border-complexity, real-computation, semialgebraic-geometry, algebraic-complexity
+STATEMENT:
+*Trees.* An algebraic computation tree (`Tree`) takes a real input vector. A computation node applies $+$, $-$, $\times$ or $/$ to two operands, each an earlier value, an input coordinate or a real constant. A test node branches on $v\ge0$ or on $v=0$. Leaves accept or reject, and an input that reaches a division by zero is rejected. The depth is the largest number of nodes on a path from the root to a leaf, leaves included.
+
+*Border complexity.* The border complexity of a real polynomial $f$ is at most $s$ (`BorderLE f s`) if some circuit of size at most $s$ with constants in the field $\mathbb R((\varepsilon))$ of formal Laurent series computes a polynomial $f+\varepsilon h$, where all coefficients of $h$ lie in $\mathbb R[[\varepsilon]]$.
+
+**Statement.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Then there is a constant $C\in\mathbb N$ such that the following holds.
+
+Let $\sigma$ be a finite index set and $n=\lvert\sigma\rvert$. Let $d,t,k\in\mathbb N$ with $d\ge1$, and let $f$ be a real polynomial in the variables $X_s$, $s\in\sigma$, of total degree at most $d$. Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty. Let $T$ be a tree of depth at most $t$ on inputs $(x,y,z)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}$ (`inp3 x y z`) such that, for all $x\in U$ and all $y\in\mathbb R$,
+$$T\ \text{accepts}\ (x,y,z)\ \text{for some}\ z\in\mathbb R^{k}\quad\Longleftrightarrow\quad y\ge f(x).$$
+Then the border complexity of $f$ is at most
+$$C\Bigl((d+1)^3\,t+(d+1)^2\bigl(\min(k,2t)+2\bigr)^2+n\Bigr).$$
+
+**Role.** This is the second case of Theorem 4.4 of the paper. It follows from `graph_general` with the relation $y\ge v$ and $\lambda_y=-1$; the paper obtains it by replacing $(y,f)$ by $(-y,-f)$. It gives the case $Y\ge\operatorname{per}_m(X)$ of Corollary 4.7 (`cor_np`).

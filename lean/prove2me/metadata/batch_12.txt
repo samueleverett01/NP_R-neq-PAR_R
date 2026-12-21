@@ -1,0 +1,282 @@
+=== ITEM ClassSep_Second_FlattenD
+TITLE: The first-order formula for the graph of $g$ in Lemma 6.3 (d)
+TAGS: semialgebraic-geometry, logic, real-computation
+STATEMENT:
+This bundle builds the explicit first-order formula that the proof of Lemma 6.3 (d) hands to effective quantifier elimination.
+
+**Setting.** The data $D$ of §6 (`SLData σ κ M`) give a closed sup-norm ball $K\subseteq\mathbb R^{\sigma}$ with center $x_0$ and radius $\rho$, a closed Euclidean ball $\bar B\subseteq\mathbb R^{\kappa}$ with center $w_0$ and radius $r_0$, and polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, with $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$. Formulas are the first-order formulas `Fml` over the ordered field $\mathbb R$, with atoms $p>0$ and $p=0$.
+
+**Main definitions.**
+
+- `gset' D τ` is the set $S_\tau$ of reals $s$ for which there are $x\in K$, $w,w'\in\bar B$ and $\nu\in\mathbb R^{M}$ with
+$$|w-w'|^2\le\tau^2,\qquad s\ge 0,\qquad Q_b(x,w,\nu,s)=0\ \text{for some }b,$$
+and such that $Q_b(x,w',\nu',s')\ne 0$ for all $b$, all $\nu'\in\mathbb R^{M}$ and all $s'>0$.
+- `inS D vτ vs` is the formula, with free variables $\tau$ and $s$, that expresses $s\in S_\tau$. It is one block of existential quantifiers over the $|\sigma|+2|\kappa|+M$ variables $(x,w,w',\nu)$ (indexed by `Vb σ κ M`), applied to the conjunction `inSbody` of seven formulas: `fK` ($\rho^2-(x_i-x_{0,i})^2\ge0$ for every $i$), `fB` for $w$ and for $w'$ ($r_0^2-|w-w_0|^2\ge0$), `fD` ($\tau^2-|w-w'|^2\ge 0$), $s\ge0$, `fQsol` (the disjunction over $b$ of $Q_b=0$ at $(x,w,\nu,s)$), and `fΓ` (a universal block over $(\nu',s')$ of the implication $s'>0\Rightarrow$ no $Q_b$ vanishes at $(x,w',\nu',s')$).
+- `fUB D` says that $y$ is an upper bound of $S_\tau$: $\forall s\ \neg(s\in S_\tau\wedge s>y)$.
+- `fAP D` says that no smaller number is an upper bound: $\forall y'\ \bigl(y'<y\Rightarrow\exists s\ (s\in S_\tau\wedge s>y')\bigr)$.
+- `fGraph D` is the conjunction of `fUB D` and `fAP D`, a formula in the two free variables $(\tau,y)$, indexed by `Fin 2`.
+
+The remaining declarations are bookkeeping: `vx`, `vw`, `vw'`, `vν` name the coordinates of the existential block; `e1` and `e2` are the renamings that place $Q_b$ at $(x,w,\nu,s)$ and at $(x,w',\nu',s')$; `blk` assembles the point $(x,w,w',\nu)$. The bundle contains no lemma and assumes no cited result.
+
+**Role.** By `Pre.graph_iff`, `fGraph D` defines the graph of $g(\tau)=\sup\{v(x,w):|w-\varphi(x)|\le\tau\}$ of Lemma 6.3 (c). The condition on $w'$ replaces the equation $w'=\varphi(x)$, so the formula mentions neither $\varphi$ nor $f$. Its atoms are the $Q_b$ and a few quadratic polynomials, and it has $O(|\sigma|+|\kappa|+M)$ quantified variables in a bounded number of blocks. Effective quantifier elimination (`EffectiveQE`, through `exponent_bound`) then yields `lemma_6_3_d`.
+=== ITEM ClassSep.SetupAux.Pre.graph_iff
+TITLE: A first-order formula defines the graph of $g(\tau)=\sup\{v(x,w):|w-\varphi(x)|\le\tau\}$
+TAGS: semialgebraic-geometry, logic, real-analysis
+STATEMENT:
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets, $\kappa$ nonempty, and let $M\in\mathbb N$. Let $D$ be data of §6 (`SLData σ κ M`): a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi\colon\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; and real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$, $s\in\mathbb R$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm, let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (Euclidean norm), and let $\mathcal Y$ (`SLData.InY`) be the set of $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+
+Assume the properties `Pre D`:
+
+1. $\rho>0$ and $r_0>0$;
+2. $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le(r_0/2)^2$ for $x\in K$;
+3. every $Q_b$ is nonnegative at every real point;
+4. there is $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le1$;
+5. for $x\in K$ and $w\in\bar B$: some $Q_b(x,w,\nu,s)$ vanishes with $s>0$ if and only if $w\ne\varphi(x)$.
+
+For $\tau\in\mathbb R$ let (`gfun`)
+$$g(\tau)=\sup\bigl\{s\ :\ (x,w,\nu,s)\in\mathcal Y\ \text{and}\ |w-\varphi(x)|^2\le\tau^2\ \text{for some }x,w,\nu\bigr\},$$
+the supremum being Lean's `sSup` on $\mathbb R$.
+
+Let $S_\tau$ be the set of $s\ge0$ for which there are $x\in K$, $w,w'\in\bar B$ and $\nu$ with $|w-w'|^2\le\tau^2$, $Q_b(x,w,\nu,s)=0$ for some $b$, and $Q_b(x,w',\nu',s')\ne0$ for all $b$, all $\nu'$ and all $s'>0$. The formula $\Phi_D$ (`fGraph D`), in the free variables $(\tau,y)$, is the first-order formula
+$$\forall s\ \neg\,(s\in S_\tau\wedge s>y)\ \ \wedge\ \ \forall y'\ \bigl(y'<y\Rightarrow\exists s\ (s\in S_\tau\wedge s>y')\bigr),$$
+with $s\in S_\tau$ written out by quantifying over $(x,w,w',\nu)$ and $(\nu',s')$.
+
+**Statement.** For all real $\tau$ and $y$,
+$$\Phi_D\ \text{holds at }(\tau,y)\quad\Longleftrightarrow\quad y=g(\tau).$$
+
+**Role.** This is the first step of the proof of Lemma 6.3 (d): the graph of $g$ is defined by a formula that involves only the $Q_b$ and quadratic polynomials, and not $\varphi$. Property 5 identifies the condition on $w'$ with $w'=\varphi(x)$, and compactness gives attainment. The result is the input of `exponent_bound` in `lemma_6_3_d`.
+=== ITEM ClassSep.SetupAux.lemma_6_3_d
+TITLE: Lemma 6.3 (d): $v^N\le a\,|w-\varphi(x)|^2$ with $\log N$ polynomially bounded
+TAGS: semialgebraic-geometry, real-computation, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`) and effective quantifier elimination in the form `EffectiveQE` (from [BPR06, Theorem 14.16]).
+
+**Setting.** Data $D$ of §6 (`SLData σ κ M`), for finite index sets $\sigma$, $\kappa$ and $M\in\mathbb N$, consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$; a map $\varphi\colon\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; and $B$ real polynomials $Q_b(x,w,\nu,s)$ in $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$, $s\in\mathbb R$, each the output of a straight-line program with constant slots (`D.prog b`) and a choice of real constants. Let $K$ be the closed sup-norm ball of radius $\rho$ about $x_0$, let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (Euclidean norm), let $\mathcal Y$ be the set of $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge0$ and $Q_b(x,w,\nu,s)=0$ for some $b$, and let $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ (`D.v`).
+
+The properties `Pre D` are: $\rho>0$ and $r_0>0$; $\varphi$ is continuous on $K$ with $|\varphi(x)-w_0|^2\le(r_0/2)^2$ there; every $Q_b$ is nonnegative everywhere; there is $R$ with $|\nu_i|\le R$ and $s\le 1$ on $\mathcal Y$; and for $x\in K$, $w\in\bar B$, some $Q_b(x,w,\nu,s)$ vanishes with $s>0$ if and only if $w\ne\varphi(x)$.
+
+**Statement.** There are natural numbers $C$ and $e$ such that the following holds for all finite $\sigma$, all finite nonempty $\kappa$, all $M$ and all data $D$ with `Pre D`. Let $\ell,t'\in\mathbb N$ be such that every program `D.prog b` has at most $\ell$ operations and $B\le 4^{t'}$. Then there are an integer $N\ge1$ and a real $a>0$ with
+$$v(x,w)^N\le a\,|w-\varphi(x)|^2\quad\text{for all }x\in K,\ w\in\bar B,\qquad\lfloor\log_2N\rfloor\le C\,\bigl(|\sigma|+|\kappa|+M+\ell+t'+1\bigr)^{e}.$$
+
+**Role.** This is Lemma 6.3 (d) together with the bound of Lemma 6.3 (c), for abstract data. The proof combines `Pre.graph_iff`, the bound on the leading exponent of $g$ from `exponent_bound`, and Lemma 6.3 (c). In `sl_setup` it is applied with $M=4t+2$, $\ell=50t+11$ and $t'=t$, which gives $\log N$ polynomial in $t,n,k,l$ for Theorem 6.1.
+=== ITEM ClassSep_Second_Formula
+TITLE: Derived connectives and quantifier blocks for first-order formulas over $\mathbb R$
+TAGS: logic, semialgebraic-geometry
+STATEMENT:
+First-order formulas over the ordered field $\mathbb R$ (`Fml α`, with free variables indexed by $\alpha$) have only the atoms $p>0$ and $p=0$ for real polynomials $p$, negation, conjunction, and one existential quantifier that binds a new variable. This bundle defines the other connectives and blocks of quantifiers, and records their truth conditions and their complexity measures.
+
+**Definitions.**
+
+- `fren f φ`: the formula $\varphi$ with its free variables renamed along $f\colon\alpha\to\beta$. It holds at $v$ exactly when $\varphi$ holds at $v\circ f$ (`holds_fren`).
+- `ftt` is the atom $0=0$ and `fff` is the atom $0>0$.
+- `for_ φ ψ` is $\neg(\neg\varphi\wedge\neg\psi)$; `fimp φ ψ` is $\neg(\varphi\wedge\neg\psi)$; `fnonneg p` is $(p>0)\vee(p=0)$, that is, $p\ge0$.
+- `fandL`, `forL`: the conjunction and the disjunction of a list of formulas (`ftt` and `fff` for the empty list). `fandF ι F`, `forF ι F`: the same for a family $F$ indexed by a finite type $\iota$.
+- `fexN n φ`: a block of $n$ existential quantifiers. For $\varphi$ with free variables indexed by $\alpha\oplus\{0,\dots,n-1\}$ it holds at $v\in\mathbb R^{\alpha}$ exactly when $\varphi$ holds at $(v,z)$ for some $z\in\mathbb R^{n}$ (`holds_fexN`). `fexT γ φ` is the same block over a finite type $\gamma$, and `fallT γ φ` is $\neg\,\exists z\,\neg\varphi$, the universal block. `peel` is the renaming that removes one variable from a block.
+- `BB φ e a`: the pair `φ.blockPair` is at most $(e,a)$ in each component. Here `blockPair` counts the quantifier blocks of a prenex form of $\varphi$ whose first block is existential (first component) or universal (second component).
+
+**Embedded lemmas.** Each connective has its truth condition (`holds_ftt`, `holds_fff`, `holds_for`, `holds_fimp`, `holds_fnonneg`, `holds_fandL`, `holds_forL`, `holds_fandF`, `holds_forF`, `holds_fexT`, `holds_fallT`). For `ftt`, `fff`, `for_`, `fimp` and `fnonneg` the bundle also computes the number of atom occurrences (`size`), the number of quantified variables (`numBound`) and the largest degree of an atom (`maxDeg`); for example `fnonneg p` has size $2$, no quantified variable, and largest degree $\deg p$. The lemma `extendVal_comp_map` is the compatibility of renaming with the extension of a valuation. No cited result is assumed.
+
+**Role.** These builders are used to write the formula `fGraph` of Lemma 6.3 (d) and to bound its size, degree, number of variables and number of quantifier blocks, which are the parameters in the hypothesis `EffectiveQE`.
+=== ITEM ClassSep_Second_Goodz
+TITLE: The set $F$ and the coordinates $w=(y,z')$ of §6.1 (for Lemma 6.2)
+TAGS: real-computation, semialgebraic-geometry, complexity-theory
+STATEMENT:
+This bundle fixes the notation of §6.1 of the paper, where a certificate is isolated. A tree $T$ (`Tree`) reads inputs $(x,y,z,u)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}\times\mathbb R^{l}$ (`inp4 x y z u`), and $f$ is a real polynomial in the variables $x$.
+
+**Definitions.**
+
+- `Fset T f xc rc` is the set
+$$F=\bigl\{(x,z)\in\mathbb R^{\sigma}\times\mathbb R^{k}\ :\ x\in B(x_c,r_c),\ \ T\text{ accepts }(x,f(x),z,u)\text{ for all }u\in\mathbb R^{l}\bigr\},$$
+where $B(x_c,r_c)$ is the open ball in the sup norm.
+- `κI I`, for a set $I$ of coordinates of $\mathbb R^{k}$, is the index set of $w=(y,z')$: one index for $y$ and one for each coordinate of $z$ outside $I$. Thus $\kappa=1+k'$ with $k'=k-|I|$.
+- `zOf z₀ w` is the certificate $z=(z^\flat,z')\in\mathbb R^{k}$ determined by $w$: $z_i=(z_0)_i$ for $i\in I$, and $z_i=w_i$ for $i\notin I$.
+- `phiOf I f ζ`, for a map $\zeta\colon\mathbb R^{\sigma}\to\mathbb R^{k}$, is the map
+$$\varphi(x)=\bigl(f(x),\zeta'(x)\bigr)\in\mathbb R^{\kappa},$$
+where $\zeta'(x)$ consists of the coordinates of $\zeta(x)$ outside $I$.
+
+The bundle contains no lemma and assumes no cited result.
+
+**Role.** The set $F$ is semialgebraic (`isSA_Fset`) and, under the hypothesis of Theorem 6.1, projects onto the ball, so Lemma 4.1 (`isolate`) applies to it and yields a point $(x_0,z_0)$, a set $I$ of fixed coordinates and a map $\zeta$. With this notation Lemma 6.2 (`lemma_6_2`) is stated, and the same coordinates $w$ carry the margin systems of §6.2 (`cell_data`) and the data `SLData` of the rest of §6.
+=== ITEM ClassSep.SetupAux.isSA_Fset
+TITLE: The set $F$ of certificates accepted for every $u$ is semialgebraic
+TAGS: semialgebraic-geometry, real-computation
+STATEMENT:
+Let $\sigma$ be a finite index set and let $k,l\in\mathbb N$. Let $T$ be an algebraic computation tree (`Tree`) on inputs $(x,y,z,u)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}\times\mathbb R^{l}$: its nodes perform arithmetic operations on inputs, real constants and earlier values, or branch on a test $v\ge0$ or $v=0$, and its leaves accept or reject. Let $f$ be a real polynomial in the variables $x$, let $x_c\in\mathbb R^{\sigma}$ and let $r_c\in\mathbb R$. Define (`Fset T f xc rc`)
+$$F=\bigl\{(x,z)\in\mathbb R^{\sigma}\times\mathbb R^{k}\ :\ x\in B(x_c,r_c),\ \ T\text{ accepts }(x,f(x),z,u)\text{ for all }u\in\mathbb R^{l}\bigr\},$$
+where $B(x_c,r_c)$ is the open ball of radius $r_c$ about $x_c$ in the sup norm.
+
+**Statement.** The set $F$ is semialgebraic (`IsSA`): it is defined by a first-order formula over the ordered field $\mathbb R$ with real parameters.
+
+No hypothesis on $T$, $f$, $x_c$ or $r_c$ is needed, and no cited fact is used.
+
+**Role.** This is the instance of (S1) used in §6.1: the set of inputs a tree accepts is definable, the ball is definable, substitution of $y=f(x)$ and the universal quantifier over $u$ preserve definability. In `sl_setup` it supplies the semialgebraicity hypothesis of Lemma 4.1 (`isolate`) for $F$.
+=== ITEM ClassSep.SetupAux.lemma_6_2
+TITLE: Lemma 6.2: near the isolated certificate, some $u$ is not accepted iff $w\ne\varphi(x)$
+TAGS: real-computation, complexity-theory, semialgebraic-geometry
+STATEMENT:
+Let $\sigma$ be a finite index set, $k,l\in\mathbb N$, and let $T$ be a tree (`Tree`) on inputs $(x,y,z,u)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}\times\mathbb R^{l}$. Let $f$ be a real polynomial in $x$ and $U\subseteq\mathbb R^{\sigma}$ a set such that, for all $x\in U$ and $y\in\mathbb R$,
+$$\exists z\ \forall u\ \ T\text{ accepts }(x,y,z,u)\quad\Longleftrightarrow\quad y=f(x).$$
+Let $B(x_c,r_c)\subseteq U$ be an open sup-norm ball, and let (`Fset`)
+$$F=\{(x,z):\ x\in B(x_c,r_c),\ T\text{ accepts }(x,f(x),z,u)\text{ for all }u\}.$$
+
+Assume data of the kind Lemma 4.1 provides for $F$: a point $x_0\in\mathbb R^{\sigma}$, a point $z_0\in\mathbb R^{k}$, an open set $N\subseteq\mathbb R^{\sigma}\times\mathbb R^{k}$ containing $(x_0,z_0)$, a set $I$ of coordinates of $\mathbb R^{k}$, a radius $r_3>0$ with $B(x_0,r_3)\subseteq B(x_c,r_c)$, and a map $\zeta\colon\mathbb R^{\sigma}\to\mathbb R^{k}$, continuous on $B(x_0,r_3)$, with $\zeta(x_0)=z_0$, such that for all $x\in B(x_0,r_3)$ and $z\in\mathbb R^{k}$
+$$\bigl((x,z)\in F\cap N\ \text{ and }\ z_i=(z_0)_i\ \text{for all }i\in I\bigr)\quad\Longleftrightarrow\quad z=\zeta(x).$$
+
+Write $w=(y,z')\in\mathbb R^{\kappa}$, where $z'$ lists the coordinates of $z$ outside $I$ (`κI I`); let $z(w)\in\mathbb R^{k}$ have the coordinates $(z_0)_i$ for $i\in I$ and $z'$ elsewhere (`zOf`); and let $\varphi(x)=(f(x),\zeta'(x))$ (`phiOf`). Norms on $\mathbb R^{\kappa}$ are Euclidean.
+
+**Statement.** There are $\rho>0$ and $r_0>0$ such that the closed sup-norm ball $K=\bar B(x_0,\rho)$ lies in $B(x_0,r_3)$, $|\varphi(x)-\varphi(x_0)|^2\le(r_0/2)^2$ for all $x\in K$, and for all $x\in K$ and all $w\in\mathbb R^{\kappa}$ with $|w-\varphi(x_0)|^2\le r_0^2$
+$$\exists u\in\mathbb R^{l}\ \ T\text{ does not accept }(x,y,z(w),u)\quad\Longleftrightarrow\quad w\ne\varphi(x),$$
+where $y$ is the first coordinate of $w$.
+
+**Role.** This is Lemma 6.2 of the paper, with $w_0=\varphi(x_0)$; of the map $\zeta$ it uses only continuity. In `sl_setup` it gives the ball $K$, the ball $\bar B$ and the map $\varphi$ of the data `SLData`; combined with the margin systems of the rejecting cells (`cell_data`) it gives the property "a solution with $s>0$ exists iff $w\ne\varphi(x)$" on which Lemma 6.3 rests.
+=== ITEM ClassSep_Second_Main
+TITLE: $\exists z\,\forall u$ decision by a tree, and the conjunction tree of Corollary 6.8
+TAGS: complexity-theory, real-computation, polynomial-hierarchy, permanent
+STATEMENT:
+This bundle contains the two definitions needed to state and prove Corollary 6.8. Trees are the algebraic computation trees of Definition 2.1 (`Tree`), and `inp4 X Y z u` is the input $(X,Y,z,u)$.
+
+**Definitions.**
+
+- `ExAllDecides T L`. Let $T$ be a tree on inputs $(X,Y,z,u)\in\mathbb R^{\alpha}\times\mathbb R\times\mathbb R^{\gamma}\times\mathbb R^{\delta}$ and let $L\subseteq\mathbb R^{\alpha}\times\mathbb R$. The tree decides $L$ with quantifiers $\exists z\,\forall u$ if, for all $X$ and $Y$,
+$$\exists z\ \forall u\ \ T\text{ accepts }(X,Y,z,u)\quad\Longleftrightarrow\quad(X,Y)\in L .$$
+- `conjTree i₀ T`. Let $T$ be a tree on inputs $(X,Y,z,u)$ with $X\in\mathbb R^{m\times m}$, $z\in\mathbb R^{k}$, $u\in\mathbb R^{l}$, and let $i_0$ be a row index. The conjunction tree reads $(X,Y,z,u)$ with $z=(z_1,z_2)\in\mathbb R^{k+k}$ and $u=(u_1,u_2)\in\mathbb R^{l+l}$. It first runs $T$ on $(X,Y,z_1,u_1)$ (`Tree.renameCert`). At each accepting leaf it continues (`Tree.andThen`) with a copy of $T$ run on $(X',-Y,z_2,u_2)$, where $X'$ is $X$ with row $i_0$ negated; this copy first computes $-Y$ and the negated entries of row $i_0$ with $m+1$ additional nodes (`Tree.negRowY`). The tree therefore accepts when $T$ accepts both $(X,Y,z_1,u_1)$ and $(X',-Y,z_2,u_2)$.
+
+The bundle contains no lemma and assumes no cited result.
+
+**Role.** `ExAllDecides` is the hypothesis of `cor_second`, the tree part of Corollary 6.8, with $L$ one of $Y=\operatorname{per}_m(X)$, $Y\le\operatorname{per}_m(X)$, $Y\ge\operatorname{per}_m(X)$. The conjunction tree reduces the two closed thresholds to the graph: since $\operatorname{per}_m(X')=-\operatorname{per}_m(X)$, a tree that decides one threshold with $\exists z\,\forall u$ gives a conjunction tree that decides the graph, of depth at most $2t+m+1$ and with block lengths $2k$ and $2l$. Theorem 6.1 (`second_level`) is then applied to it.
+=== ITEM ClassSep.second_level
+TITLE: Theorem 6.1: $\exists z\,\forall u$ trees for $y=f(x)$ bound the border complexity of $f$
+TAGS: complexity-theory, real-computation, border-complexity, polynomial-hierarchy
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`) and effective quantifier elimination in the form `EffectiveQE` (from [BPR06, Theorem 14.16]).
+
+**Notions.** A tree (`Tree`) is an algebraic computation tree: computation nodes apply $+,-,\times,\div$ to inputs, real constants and earlier values, test nodes branch on $v\ge0$ or $v=0$, and leaves accept or reject; a division by zero rejects. Its depth (`Tree.depth`) is the largest number of nodes on a path from the root to a leaf. The border complexity of a real polynomial $f$ is at most $s$ (`BorderLE f s`) if some circuit with at most $s$ gates and constants in the field $\mathbb R((\varepsilon))$ of formal Laurent series computes a polynomial $P$ whose coefficients lie in $\mathbb R[[\varepsilon]]$ and reduce to those of $f$ at $\varepsilon=0$.
+
+**Statement.** There are natural numbers $C$ and $e$ such that the following holds. Let $\sigma$ be a finite index set with $n=|\sigma|$, let $d,t,k,l\in\mathbb N$ with $d\ge1$, and let $f\in\mathbb R[X_i:i\in\sigma]$ have total degree at most $d$. Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty. Let $T$ be a tree of depth at most $t$ on inputs $(x,y,z,u)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}\times\mathbb R^{l}$ such that, for all $x\in U$ and all $y\in\mathbb R$,
+$$\exists z\in\mathbb R^{k}\ \ \forall u\in\mathbb R^{l}\ \ T\text{ accepts }(x,y,z,u)\quad\Longleftrightarrow\quad y=f(x).$$
+Then the border complexity of $f$ is at most
+$$C\,(t+k+l+d+n+1)^{e}.$$
+
+The constants $C$ and $e$ are absolute: they do not depend on $\sigma$, $d$, $t$, $k$, $l$, $f$, $U$ or $T$.
+
+**Role.** This is Theorem 6.1 of the paper, with the polynomial bound made explicit. It is the composition of Part 1 (`sl_setup`: Lemmas 6.2 and 6.3) and Part 2 (`sl_conclude_proof`: Lemmas 6.4–6.7 and the final assembly). It yields Corollary 6.8 (`cor_second`) and, through it, Theorem B: $\Sigma_2^{\mathbb R}\ne\mathrm{PAR}_{\mathbb R}$.
+=== ITEM ClassSep.cor_second
+TITLE: Corollary 6.8 (trees): $t_m+k_m+l_m\ge 2^{\Omega((\log m)^{4/3})}$ for the permanent
+TAGS: complexity-theory, permanent, polynomial-hierarchy, real-computation
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`), effective quantifier elimination (`EffectiveQE`, from [BPR06, Theorem 14.16]), and the lower bound for the permanent (`PermLowerBound`, Theorem 2.3 of the paper, cited from [Cla26]): there are $c_0>0$ and $m_0$ such that for every $m\ge m_0$ the border complexity of $\operatorname{per}_m$ is greater than $2^{c_0(\log_2m)^{4/3}}$.
+
+Here $\operatorname{per}_m(X)=\sum_{\pi}\prod_{i=1}^{m}X_{i,\pi(i)}$ is the permanent of an $m\times m$ real matrix, the sum being over all permutations $\pi$ of $\{1,\dots,m\}$.
+
+**Statement.** Fix one of the three relations $Y=\operatorname{per}_m(X)$, $Y\le\operatorname{per}_m(X)$, $Y\ge\operatorname{per}_m(X)$ (`PerRel`, `perLang`), the same for all $m$. Let $t,k,l\colon\mathbb N\to\mathbb N$, and for every $m$ let $T_m$ be an algebraic computation tree (`Tree`) of depth at most $t_m$ on inputs $(X,Y,z,u)\in\mathbb R^{m\times m}\times\mathbb R\times\mathbb R^{k_m}\times\mathbb R^{l_m}$ that decides the relation with quantifiers $\exists z\,\forall u$ (`ExAllDecides`): for all $X$ and $Y$,
+$$\exists z\ \forall u\ \ T_m\text{ accepts }(X,Y,z,u)\quad\Longleftrightarrow\quad Y\ \text{stands in the chosen relation to}\ \operatorname{per}_m(X).$$
+Then there is $c>0$ such that, for all sufficiently large $m$ (`SuperPolyLB`),
+$$t_m+k_m+l_m\ \ge\ 2^{\,c\,(\log_2m)^{4/3}} .$$
+
+**Role.** This is the tree part of Corollary 6.8. For the graph it follows from Theorem 6.1 (`second_level`) with $n=m^2$ and $d=m$ and from `PermLowerBound`. For the two thresholds the conjunction tree `conjTree` reduces to the graph. In `theorem_B` a $\Sigma_2^{\mathbb R}$ machine is unrolled into trees with polynomial $t_m,k_m,l_m$, which gives that the graph and both closed thresholds of the permanent lie outside $\Sigma_2^{\mathbb R}$, and hence $\Sigma_2^{\mathbb R}\subsetneq\mathrm{PAR}_{\mathbb R}$.
+=== ITEM ClassSep_Second_MarginData
+TITLE: Padding and substitution for the margin systems of the rejecting cells (§6.2)
+TAGS: real-computation, arithmetic-circuits, polynomials
+STATEMENT:
+In §6.2 the margin system (6) of §5.3 is formed for each cell of the tree, with parameters $(x,w)$ in place of $(x,y)$. This bundle contains the three constructions that bring all cells to a common shape. A cell (`Cell`) consists of equations $p_i=0$, positivity conditions $q_j>0$ and one straight-line program that computes these polynomials; here its variables are the tree inputs $(x,y,z,u)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}\times\mathbb R^{l}$. As in `Goodz`, $I$ is the set of fixed coordinates of $z$, $z_0$ gives their values, and $w=(y,z')$.
+
+**Definitions.**
+
+- `padCell m B`: the cell $B$ with the trivial condition $1>0$ appended to its positivity conditions until there are $m$ of them (nothing is appended if there are already at least $m$). The program, the equations and the set of points of the cell do not change.
+- `rhoB I z₀ J emb`: the substitution of the inputs of a cell by operands in the variables $(x,w,u')$ with $u'\in\mathbb R^{m}$. For a set $J$ of coordinates of $u$ and a map `emb` from $J$ to $\{0,\dots,m-1\}$:
+$$x_i\mapsto x_i,\qquad y\mapsto y,\qquad z_i\mapsto\begin{cases}(z_0)_i&i\in I\\ z'_i&i\notin I\end{cases},\qquad u_j\mapsto\begin{cases}u'_{\mathrm{emb}(j)}&j\in J\\ 0&j\notin J\end{cases}.$$
+- `uOf J emb u'`: the point $u\in\mathbb R^{l}$ with $u_j=u'_{\mathrm{emb}(j)}$ for $j\in J$ and $u_j=0$ otherwise.
+
+The bundle contains no lemma and assumes no cited result.
+
+**Role.** By Lemma 2.6 a cell of a tree of depth $t$ involves at most $2t$ input coordinates and has at most $2t$ positivity conditions. Taking $J$ to be the coordinates of $u$ that occur in the cell, renaming them into $\{0,\dots,2t-1\}$ and padding to $2t$ positivity conditions gives every cell the same number $M=4t+2$ of unknowns $\nu$. The theorems `margin_data` and `cell_data` use these constructions to produce the polynomials $Q_b(x,w,\nu,s)$ of the data `SLData` in the proof of Theorem 6.1.
+=== ITEM ClassSep.SetupAux.margin_data
+TITLE: The margin system of a cell, with a prescribed number $m_0+m_1+2$ of unknowns
+TAGS: real-computation, arithmetic-circuits, polynomials
+STATEMENT:
+Let $\pi$ be an index set and $m_0,m_1\in\mathbb N$. Let $B$ be a cell (`Cell`) in the variables $(\xi,z)$, with parameters $\xi\in\mathbb R^{\pi}$ and certificate coordinates $z\in\mathbb R^{m_0}$: it has a list of equations $p_i$, a list of positivity conditions $q_j$ and a straight-line program, and its set of points (`Cell.carrier`) is
+$$B=\{(\xi,z)\ :\ p_i(\xi,z)=0\ \text{for all }i,\ \ q_j(\xi,z)>0\ \text{for all }j\}.$$
+Assume that the program of $B$ computes every $p_i$ and every $q_j$ (each is an input coordinate, a constant, or the value of an instruction; `SLP.Computes`), and that $B$ has at most $m_1$ positivity conditions. Let $L$ be the number of operations of the program and $r$ the number of equations.
+
+**Statement.** There are a real polynomial $Q(\xi,s,\nu)$, in the parameters $\xi$ and the unknowns $s\in\mathbb R$ and $\nu\in\mathbb R^{m_0+m_1+2}$, and a straight-line program $P$ over $\mathbb R$ that computes $Q$, such that:
+
+1. $P$ has at most $4L+2m_0+2r+5m_1+11$ operations;
+2. $Q\ge0$ at every real point;
+3. for every $\xi\in\mathbb R^{\pi}$,
+$$\exists z\ (\xi,z)\in B\quad\Longleftrightarrow\quad\exists s>0\ \exists\nu\ \ Q(\xi,s,\nu)=0;$$
+4. every zero $(\xi,s,\nu)$ of $Q$ has $s\le1$;
+5. for every compact $K\subseteq\mathbb R^{\pi}$ there is $R$ such that every zero $(\xi,s,\nu)$ of $Q$ with $\xi\in K$ and $s\ge0$ has $|\nu_i|\le R$ for all $i$.
+
+In Lean the point $(\xi,s,\nu)$ is `Sum.elim ξ (extendVal s ν)`.
+
+**Role.** $Q$ is the sum of the squares of the equations of the margin system (6) of §5.3 for the cell `padCell m₁ B`, so that the number of unknowns depends only on $m_0$ and $m_1$. Item 3 is Lemma 5.2 (a), and items 4 and 5 are the bounds from the proof of Lemma 5.2 (b). The result is used in `cell_data` with $m_0=m_1=2t$.
+=== ITEM ClassSep.SetupAux.cell_data
+TITLE: The margin system of a cell of the tree, in the variables $(x,w,\nu,s)$ of §6.2
+TAGS: real-computation, arithmetic-circuits, polynomials
+STATEMENT:
+Let $\sigma$ be a finite index set and $k,l,t\in\mathbb N$. Let $I$ be a set of coordinates of $\mathbb R^{k}$ and $z_0\in\mathbb R^{k}$. Write $w=(y,z')\in\mathbb R^{\kappa}$, where $z'$ lists the coordinates outside $I$ (`κI I`), and let $z(w)\in\mathbb R^{k}$ have the coordinates $(z_0)_i$ for $i\in I$ and $z'$ elsewhere (`zOf z₀ w`).
+
+Let $B$ be a cell (`Cell`) in the variables $(x,y,z,u)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}\times\mathbb R^{l}$ that satisfies the bounds of Lemma 2.6 for depth $t$ and a set $K_c\subseteq\mathbb R$ of constants (`Cell.Bounded B t Kc`): it has at most $2t$ equations and at most $2t$ positivity conditions; its program has at most $8t$ operations, computes all these polynomials, and uses only constants in $K_c\cup\{0,1,-1\}$; and at most $2t$ input coordinates occur in the program and in the polynomials.
+
+**Statement.** There are a straight-line program with constant slots that has at most $50t+11$ operations, an output operand and an assignment of real constants to the slots, whose output is a real polynomial $Q(x,w,\nu,s)$ (`progOutput prog cst out`) in $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{4t+2}$ and $s\in\mathbb R$, such that:
+
+1. $Q\ge0$ at every real point;
+2. for all $x$ and $w$, with $y$ the first coordinate of $w$,
+$$\exists\nu\ \exists s>0\ \ Q(x,w,\nu,s)=0\quad\Longleftrightarrow\quad\exists u\in\mathbb R^{l}\ \ (x,y,z(w),u)\in B;$$
+3. every zero of $Q$ has $s\le1$;
+4. for every $R_0\in\mathbb R$ there is $R$ such that every zero $(x,w,\nu,s)$ of $Q$ with $s\ge0$, $|x_i|\le R_0$ for all $i$ and $|w_c|\le R_0$ for all $c$ has $|\nu_i|\le R$ for all $i$.
+
+In Lean the point $(x,w,\nu,s)$ is `SLData.pt x w ν s`.
+
+**Role.** This is the construction of §6.2: the margin system (6) of a cell with parameters $(x,w)$, after the fixed coordinates $z^\flat$ are replaced by constants and the at most $2t$ coordinates of $u$ that occur are renamed. It follows from `margin_data` with $m_0=m_1=2t$. In `sl_setup` it is applied to each cell of the rejecting leaves and gives the polynomials $Q_b$ of the data `SLData`, with $M=4t+2$ and programs of length at most $50t+11$.
+=== ITEM ClassSep.sl_setup
+TITLE: Part 1 of the proof of Theorem 6.1: the data of Lemmas 6.2 and 6.3
+TAGS: complexity-theory, real-computation, semialgebraic-geometry, polynomial-hierarchy
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`) and effective quantifier elimination in the form `EffectiveQE` (from [BPR06, Theorem 14.16]).
+
+**Data.** For finite index sets $\sigma$, $\kappa$ and $M\in\mathbb N$, data $D$ (`SLData σ κ M`) consist of $x_0\in\mathbb R^{\sigma}$ and $\rho\in\mathbb R$; $w_0\in\mathbb R^{\kappa}$ and $r_0\in\mathbb R$; a map $\varphi\colon\mathbb R^{\sigma}\to\mathbb R^{\kappa}$; finitely many real polynomials $Q_b(x,w,\nu,s)$ with $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each the output of a straight-line program with constant slots; an integer $N$; and a real $a$. Let $K$ be the closed sup-norm ball of radius $\rho$ about $x_0$, let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (Euclidean norm), let $\mathcal Y$ be the set of $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge0$ and $Q_b(x,w,\nu,s)=0$ for some $b$, and let $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$. Let $\ell_{\max}$ (`D.ℓmax`) be the largest number of operations of these programs.
+
+For a polynomial $f$ and an index $y_c\in\kappa$, the data are good (`D.Good f yc`) if: $\rho>0$, $r_0>0$, $N\ge1$, $a>0$; $\varphi$ is continuous on $K$; $|\varphi(x)-w_0|^2\le(r_0/2)^2$ and $\varphi(x)_{y_c}=f(x)$ for $x\in K$; every $Q_b$ is nonnegative everywhere; every fiber of $\mathcal Y$ over $K\times\bar B$ is nonempty; there is $R$ with $|\nu_i|\le R$ and $s\le1$ on $\mathcal Y$; and for all $x\in K$, $w\in\bar B$,
+$$v(x,w)=0\iff w=\varphi(x),\qquad v(x,w)^{N}\le a\,|w-\varphi(x)|^2 .$$
+
+**Statement.** There are natural numbers $C$ and $e$ such that the following holds. Let $\sigma$ be a finite index set with $n=|\sigma|$, let $d,t,k,l\in\mathbb N$ with $d\ge1$, and let $f\in\mathbb R[X_i:i\in\sigma]$ have total degree at most $d$. Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty, and let $T$ be a tree (`Tree`) of depth at most $t$ on inputs $(x,y,z,u)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}\times\mathbb R^{l}$ such that, for all $x\in U$ and $y\in\mathbb R$,
+$$\exists z\ \forall u\ \ T\text{ accepts }(x,y,z,u)\quad\Longleftrightarrow\quad y=f(x).$$
+Then there are a finite index set $\kappa$, an integer $M$, data $D$ and an index $y_c\in\kappa$ such that $D$ is good for $f$ and $y_c$, and
+$$|\kappa|\le k+1,\qquad M\le C(t+1),\qquad\ell_{\max}\le C(t+1),\qquad\lfloor\log_2N\rfloor\le C\,(t+n+k+l+1)^{e}.$$
+
+**Role.** This is Part 1 of the proof of Theorem 6.1 (§6.1–6.2). It combines Lemma 4.1 (`isolate`), Lemma 6.2 (`lemma_6_2`), the cells of Lemma 2.6 with their margin systems (`cell_data`), and Lemma 6.3 (a)–(d). Part 2 (`sl_conclude_proof`) bounds the border complexity of $f$ in terms of $d$, $|\kappa|$, $M$, $\ell_{\max}$, $\log N$ and $n$; together they give `second_level`.
+=== ITEM ClassSep.SecondAux.exists_box
+TITLE: A box $V\times(0,e_0)$ inside a semialgebraic set, from a segment over each point
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\sigma$ be a finite index set. Let $U\subseteq\mathbb R^{\sigma}$ be open, nonempty and semialgebraic (`IsSA`, that is, defined by a first-order formula over the ordered field $\mathbb R$). Let $F\subseteq\mathbb R^{\sigma}\times\mathbb R$ be semialgebraic; a point of this product is written $(x,t)$, and in Lean it is `extendVal t x`. Suppose that every point of $U$ has a segment above it in $F$:
+$$\forall x\in U\ \ \exists e>0\ \ \forall t\in(0,e)\qquad(x,t)\in F .$$
+
+**Statement.** There are a point $x_0\in\mathbb R^{\sigma}$ and reals $r>0$ and $e_0>0$ such that the open sup-norm ball $B(x_0,r)$ lies in $U$ and
+$$\forall x\in B(x_0,r)\ \ \forall t\in(0,e_0)\qquad(x,t)\in F .$$
+
+Thus the bound $e$, which may depend on $x$, can be taken constant on a smaller ball.
+
+**Role.** This is the argument of the first step of the proof of Lemma 3.1: the supremum of the admissible $e$ is a positive semialgebraic function of $x$, and by (S5) it is bounded below on some ball. The proof of Lemma 6.7 (`SLData.Good.tilt`) uses it twice, once to exclude a box inside the bad fiber and once to obtain the box $V\times(0,\vartheta_1)$ disjoint from it.
+=== ITEM ClassSep.SLData.Good.tilt
+TITLE: Lemma 6.7: a generic linear term $\vartheta\hat a$ makes critical points nondegenerate
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+**Setting.** Let $\sigma$, $\kappa$ be finite index sets and $M\in\mathbb N$. Let $D$ be data of §6 (`SLData σ κ M`): $x_0\in\mathbb R^{\sigma}$, $\rho$, $w_0\in\mathbb R^{\kappa}$, $r_0$, a map $\varphi\colon\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, polynomials $Q_b(x,w,\nu,s)$ with $\nu\in\mathbb R^{M}$, an integer $N$ and a real $a$. Let $K$ be the closed sup-norm ball of radius $\rho$ about $x_0$, $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (Euclidean norm), $\mathcal Y$ the set of $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge0$ and $Q_b(x,w,\nu,s)=0$ for some $b$, and $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$.
+
+Assume that $D$ is good for a polynomial $f$ and an index $y_c\in\kappa$ (`D.Good f yc`): $\rho>0$, $r_0>0$, $N\ge1$, $a>0$; $\varphi$ is continuous on $K$; $|\varphi(x)-w_0|^2\le(r_0/2)^2$ and $\varphi(x)_{y_c}=f(x)$ for $x\in K$; every $Q_b$ is nonnegative everywhere; every fiber of $\mathcal Y$ over $K\times\bar B$ is nonempty; there is $R$ with $|\nu_i|\le R$ and $s\le1$ on $\mathcal Y$; and $v(x,w)=0\iff w=\varphi(x)$ and $v(x,w)^N\le a\,|w-\varphi(x)|^2$ for $x\in K$, $w\in\bar B$.
+
+The envelope (`D.env`, `D.envξ`) is, with $r=|\kappa|+3$,
+$$e(x;c)=\sup\Bigl\{\sum_{i=1}^{r}\lambda_is_i^N-a\sum_{i=1}^{r}\lambda_i|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2\Bigr\},\qquad\bar\omega=\sum_{i=1}^{r}\lambda_i\omega_i ,$$
+the supremum being over weights $\lambda_i\ge0$ with $\sum_i\lambda_i=1$ and atoms $(\omega_i,s_i)$ such that $(x,\omega_i,\nu_i,s_i)\in\mathcal Y$ for some $\nu_i$. Its gradient in $c$ (`D.grad`) and its second partial derivatives in $c$ (`pd`) are Fréchet derivatives.
+
+**Statement.** Let $B(x',\rho')\subseteq K$ be an open sup-norm ball with $\rho'>0$. Then there are $\hat a\in\mathbb R^{\kappa}$, an open sup-norm ball $V=B(x_V,r_V)\subseteq B(x',\rho')$ with $r_V>0$, and $\vartheta_1>0$ such that for all $x\in V$, all $\vartheta\in(0,\vartheta_1)$ and all $c$ with $|c-w_0|^2<r_0^2$:
+$$\nabla_ce(x;c)=\vartheta\,\hat a\quad\Longrightarrow\quad e\ \text{is analytic at }(x,c)\ \text{ and }\ \det\Bigl(\frac{\partial}{\partial c_l}\frac{\partial e}{\partial c_k}(x,c)\Bigr)_{k,l\in\kappa}\ne0 .$$
+Here $e$ is regarded as a function of $(x,c)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}$, and analytic means real analytic in $(x,c)$ jointly.
+
+**Role.** This is Lemma 6.7 of the paper. Analyticity at $(x,c)$ expresses $(x,c)\in\mathrm{Reg}$, and the ball $B(x',\rho')$ stands for the interior of $K'$. The proof uses (S8), Sard's theorem (S6), the fiber dimension formula (S4)(c) and `exists_box`. In Part 2 of the proof of Theorem 6.1 (`sl_conclude_proof`), the minimizers of $e(x;c)-\vartheta\langle\hat a,c\rangle$ satisfy $\nabla_ce=\vartheta\hat a$, so the lemma makes Newton iteration (Lemma 3.4) applicable at them.

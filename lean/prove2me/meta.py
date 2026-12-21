@@ -1,4 +1,4 @@
-"""Compile the drafted metadata (migrate/meta/out/batch_*.txt) into migrate/meta/meta.json.
+"""Compile the drafted metadata (metadata/batch_*.txt next to this script) into migrate/meta/meta.json.
 
 Each batch file holds blocks of the form
 
@@ -48,6 +48,28 @@ def parse(path):
     return items
 
 
+# bibliography keys of the paper, replaced by readable citations
+CITES = {
+    "BSS89": "Blum–Shub–Smale 1989", "BCSS98": "Blum–Cucker–Shub–Smale 1998", "Cuc93": "Cucker 1993",
+    "Cuc92": "Cucker 1992", "BM16": "Baartse–Meer 2016", "Cla26": "Claude 2026, VP ≠ VNP over every field",
+    "BS83": "Baur–Strassen 1983", "Bur04": "Bürgisser 2004", "Bur01": "Bürgisser 2001", "Bur26": "Bürgisser 2026",
+    "BCR98": "Bochnak–Coste–Roy 1998", "vdD98": "van den Dries 1998", "BPR06": "Basu–Pollack–Roy 2006",
+    "Rys63": "Ryser 1963", "IdR99": "Ivanov–de Rougemont 1999", "LFKN92": "Lund–Fortnow–Karloff–Nisan 1992",
+    "CKKLW95": "Cucker–Karpinski–Koiran–Lickteig–Werther 1995", "Hoe63": "Hoeffding 1963", "Koi94": "Koiran 1994",
+    "KP07": "Koiran–Perifel 2007", "Ren92a": "Renegar 1992, Part I", "Ren92b": "Renegar 1992, Part II",
+    "Ren92c": "Renegar 1992, Part III", "MM97": "Meer–Michaux 1997", "LL86": "Lasry–Lions 1986",
+    "OAI26": "OpenAI 2026", "Val79": "Valiant 1979", "SS95": "Shub–Smale 1995", "BM88": "Babai–Moran 1988",
+}
+CITE = re.compile(r"(?<![A-Za-z0-9_`.])(" + "|".join(sorted(CITES, key=len, reverse=True)) + r")(?![A-Za-z0-9_`])")
+
+
+def normalize(s):
+    """Write set braces as \\lbrace / \\rbrace so that no Markdown pass can strip the backslash."""
+    s = re.sub(r"(?<!\\)\\\{", r"\\lbrace ", s)
+    s = re.sub(r"(?<!\\)\\\}", r"\\rbrace ", s)
+    return CITE.sub(lambda m: CITES[m.group(0)], s)
+
+
 def check_math(s):
     """Return an error string if `$` delimiters do not balance."""
     t = re.sub(r"```.*?```", "", s, flags=re.S)
@@ -67,15 +89,15 @@ def main(sha):
     want = {d["definition_name"]: ("definition", d) for d in man["definitions"]}
     want.update({t["theorem_name"]: ("theorem", t) for t in man["theorems"]})
     out, problems = {}, []
-    for path in sorted(glob.glob(os.path.join(MIG, "meta", "out", "batch_*.txt"))):
+    for path in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "metadata", "batch_*.txt"))):
         for it in parse(path):
             n = it["name"]
             if n not in want:
                 problems.append("%s: unknown item %s" % (os.path.basename(path), n)); continue
             if n in out:
                 problems.append("duplicate item %s" % n); continue
-            body = "\n".join(it["body"] or []).strip()
-            title = it["title"] or ""
+            body = normalize("\n".join(it["body"] or []).strip())
+            title = normalize(it["title"] or "")
             tags = it["tags"] or []
             if not title or len(title) > 200:
                 problems.append("%s: bad title length %d" % (n, len(title)))
@@ -103,6 +125,7 @@ def main(sha):
             out[n] = {"kind": kind, "title": title, "statement": body,
                       "tags": [PROJECT_TAG] + [t for t in tags if t in VOCAB], "source": src}
     missing = [n for n in want if n not in out]
+    os.makedirs(os.path.join(MIG, "meta"), exist_ok=True)
     json.dump(out, open(os.path.join(MIG, "meta", "meta.json"), "w"), indent=1, ensure_ascii=False)
     print("items %d of %d, missing %d, problems %d" % (len(out), len(want), len(missing), len(problems)))
     for p in problems:

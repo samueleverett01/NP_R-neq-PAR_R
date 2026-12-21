@@ -1,0 +1,346 @@
+=== ITEM ClassSep_Interaction_AM
+TITLE: Public-coin Arthur–Merlin protocols over $\mathbb R$ and sampled values (Definition 7.5)
+TAGS: interactive-proofs, real-computation, probability, semialgebraic-geometry
+STATEMENT:
+This bundle formalizes Definition 7.5 of the paper and the objects used in the proofs of Lemma 7.7 and Theorem 7.8 (§7.2). Rounds are numbered $0,\dots,c-1$; the paper numbers them $1,\dots,c$. For a tuple $r$ indexed by rounds, $r[i\mapsto b]$ is $r$ with entry $i$ replaced by $b$.
+
+**Main definitions.**
+
+- *Protocol* (`AMProtocol σ`). Numbers $c,\rho,\mu\in\mathbb N$ and an algebraic computation tree $V$ (`Tree`, Definition 2.1) on inputs $(x,r_0,\dots,r_{c-1},z_0,\dots,z_{c-1})$ with $x\in\mathbb R^{\sigma}$, coins $r_i\in\{0,1\}^{\rho}$ and replies $z_i\in\mathbb R^{\mu}$; the index type is `AMInput σ c ρ μ`. The coin bits are fed to $V$ as the reals $0$ and $1$ (`verInput`).
+- *Values* (`valFrom`, `val`), equation (10). For $i\ge c$, $\mathrm{val}_i(x;r,z)$ is $1$ if $V$ accepts $(x,r,z)$ and $0$ otherwise. For $i<c$,
+$$\mathrm{val}_i(x;r,z)=2^{-\rho}\sum_{b\in\{0,1\}^{\rho}}\ \sup_{y\in\mathbb R^{\mu}}\ \mathrm{val}_{i+1}\bigl(x;\,r[i\mapsto b],\,z[i\mapsto y]\bigr).$$
+The entries of $r$ and $z$ for rounds $\ge i$ are overwritten, so `val x` $=\mathrm{val}_0(x;r,z)$ does not depend on $(r,z)$. It is $\mathrm{val}_1(x)$ of the paper.
+- *Deciding* (`Decides`). The protocol decides $L\subseteq\mathbb R^{\sigma}$ if $\mathrm{val}(x)\ge 2/3$ for $x\in L$ and $\mathrm{val}(x)\le 1/3$ for $x\notin L$.
+- *Sampled values* (`sValFrom`, `sVal`), equation (11). For lists $R_0,\dots,R_{c-1}$ of elements of $\{0,1\}^{\rho}$ with lengths $q_i$, the same recursion with the expectation over $b$ replaced by the average over the list $R_i$, with multiplicities. `sVal R x` is $\mathrm{val}'_1(x)$ of the paper.
+- *Counting trees.* `AMAux.branch T A B q` runs $T$, continues with $A$ after an accepting leaf and with $B$ after a rejecting leaf; before each division it tests the divisor and continues with $B$ if the divisor is zero. `AMAux.thr Ts k` runs the trees of a list in turn and accepts when at least $k$ of them accept.
+- *Strategy trees.* `sP R i` is $P_i=q_i\cdots q_{c-1}$, the number of sampled leaves below round $i$. `sD R i` is the number $D_i$ of reals of a strategy tree for the rounds $i,\dots,c-1$: $D_c=0$ and $D_i=q_i(\mu+D_{i+1})$. `LT R i r` lists $P_i$ copies of $V$, one for each sampled leaf, as trees on inputs $(x,z,S)$ with a history $z\in(\mathbb R^{\mu})^{c}$ and a strategy tree $S\in\mathbb R^{D_i}$: coin bits are constants (from $r$ for rounds $<i$, from the lists for rounds $\ge i$), replies of rounds $<i$ are read from $z$ and replies of rounds $\ge i$ from $S$. `cnt` is the number of these trees that accept $(x,z,S)$.
+- *Objects of Lemma 7.7.* `gFun` is $g_{x,h}(b)=\sup_{y}\mathrm{val}'_{i+1}(x;r[i\mapsto b],z[i\mapsto y])$ for the history $h=(r,z)$. `GoodSample R γ i` says that for all $x,r,z$ the average of $g_{x,h}$ over $R_i$ differs from $2^{-\rho}\sum_b g_{x,h}(b)$ by at most $\gamma$.
+- *Sign vectors.* For polynomials $p_k$, $k\in\gamma$, in variables $(y,u)\in\mathbb R^{\alpha}\times\mathbb R^{\beta}$, `rSigns p y` is the set of sign vectors $(\operatorname{sign}p_k(y,u))_k$ with $u\in\mathbb R^{\beta}$. `polyR r` is the family of the equations and positivity polynomials of the cells of Lemma 2.6 (`cellsOf`, from `cells_length`) for the accepting sets of the trees `treeAt r b κ`, the sampled leaves below round $i$ with coins $b$ in round $i$. Its index set is `Idx`; its variables are split by `varMap` into free variables $(x,z)$ and quantified variables $(y,S)$. `signVec`, `accS` and `valS` read off a sign vector whether a sampled leaf accepts and how many do.
+- `perGraph m` is the set $\{(X,Y): Y=\operatorname{per}_m(X)\}\subseteq\mathbb R^{m^2}\times\mathbb R$; the coordinate $Y$ is `none`.
+- `AMAux.pad` adds one coin and one reply coordinate per round, which the verifier ignores (`padMap`).
+
+Auxiliary definitions are `stInput`, `leafArg`, `msgIdx`, `subIdx`, `stepMap`, `emptyCell` and `cellAt`. The embedded lemma `sD_succ` unfolds the recursion for $D_i$. The bundle states no cited result; the counting bound (C) is `CountingBound`, defined in the bundle of `Interaction/Cited.lean`.
+
+**Role.** These definitions carry the statements of Lemma 7.7 (`fixing_coins`), of equations (12)–(13) (`strategy_tree`) and of Theorem 7.8 (`am_rounds`), and they are used for Theorem 7.6 ($\mathrm{AM}_{\mathbb R}[c]=\mathrm{NP}_{\mathbb R}$).
+=== ITEM ClassSep.AMAux.exists_eq_ciSup
+TITLE: A function with values in $N^{-1}\{0,\dots,N\}$ attains its supremum
+TAGS: real-analysis, interactive-proofs
+STATEMENT:
+Let $\alpha$ be a nonempty set, let $f\colon\alpha\to\mathbb R$, and let $N\ge 1$ be a natural number. Suppose that for every $y\in\alpha$ there is a natural number $k\le N$ with
+$$k=N\,f(y).$$
+Then the range of $f$ is bounded above, and the supremum is attained:
+$$\exists\,y\in\alpha:\qquad f(y)=\sup_{y'\in\alpha}f(y').$$
+
+The proof notes that $f$ takes at most $N+1$ values.
+
+**Role.** The sampled values $\mathrm{val}'_{i+1}$ of equation (11) take values in $P_{i+1}^{-1}\{0,\dots,P_{i+1}\}$, where $P_{i+1}$ is the number of sampled leaves below the round. This lemma shows that the suprema over Merlin's replies in (11) are attained. It is used in the proof of equation (12) (`cnt_spec`) and in `gFun_isGreatest`, both of which feed into Lemma 7.7 and Theorem 7.8.
+=== ITEM ClassSep.AMAux.hoeffding_lemma_fin
+TITLE: Hoeffding's lemma for the uniform distribution on a finite set
+TAGS: probability, real-analysis
+STATEMENT:
+Let $B$ be a finite nonempty set and let $g\colon B\to[0,1]$. Write
+$$\bar g=\frac1{\lvert B\rvert}\sum_{b\in B}g(b)$$
+for the mean of $g$ under the uniform distribution on $B$. Then for every real number $t$,
+$$\frac1{\lvert B\rvert}\sum_{b\in B}\exp\bigl(t\,(g(b)-\bar g)\bigr)\ \le\ \exp\bigl(t^2/8\bigr).$$
+
+This is Hoeffding's lemma for a random variable with values in an interval of length $1$. The proof applies the version in Mathlib to the uniform measure on $B$.
+
+**Role.** With $t=4\gamma$ it gives the counting form of Hoeffding's inequality (`hoeffding_count`), which the proof of Lemma 7.7 (fixing the coins) uses to choose the sample lists $R_i$.
+=== ITEM ClassSep.AMAux.hoeffding_count
+TITLE: Hoeffding's inequality for $q$ uniform samples from a finite set, in counting form
+TAGS: probability, combinatorics, real-analysis
+STATEMENT:
+Let $B$ be a finite nonempty set, let $g\colon B\to[0,1]$, and let $\bar g=\lvert B\rvert^{-1}\sum_{b\in B}g(b)$ be its mean. Let $q$ be a natural number and let $\gamma\ge 0$ be real. Then the number of tuples $s=(s_1,\dots,s_q)\in B^{q}$ whose sum of deviations is at least $q\gamma$ satisfies
+$$\#\Bigl\{\,s\in B^{q}\ :\ \sum_{j=1}^{q}\bigl(g(s_j)-\bar g\bigr)\ \ge\ q\gamma\Bigr\}\ \le\ \lvert B\rvert^{q}\,e^{-2q\gamma^{2}} .$$
+
+Dividing by $\lvert B\rvert^{q}$: for $q$ independent uniform samples from $B$, the probability that the sample mean of $g$ exceeds $\bar g$ by at least $\gamma$ is at most $e^{-2q\gamma^2}$. The statement is one-sided.
+
+**Role.** This is the inequality of Hoeffding cited in the proof of Lemma 7.7. It follows from `hoeffding_lemma_fin` by the exponential Markov bound. Applied to $g$ and to $1-g$, it gives the two-sided bound and the union bound of `exists_good_sample`.
+=== ITEM ClassSep.AMAux.exists_good_sample
+TITLE: Sampling: one list of $q$ points approximates the means of a finite family of functions
+TAGS: probability, combinatorics, interactive-proofs
+STATEMENT:
+Let $B$ be a finite nonempty set and let $F$ be a finite set of functions $g\colon B\to\mathbb R$, each with values in $[0,1]$. Let $q\ge 1$ be a natural number and let $\gamma>0$ be real. Suppose that
+$$2\,\lvert F\rvert\,e^{-2q\gamma^{2}}<1 .$$
+Then there is a list $L=(b_1,\dots,b_q)$ of $q$ elements of $B$, repetitions allowed, such that for every $g\in F$
+$$\Bigl\lvert\ \frac1q\sum_{j=1}^{q}g(b_j)\ -\ \frac1{\lvert B\rvert}\sum_{b\in B}g(b)\ \Bigr\rvert\ \le\ \gamma .$$
+
+The proof counts the tuples in $B^{q}$ that fail for some $g\in F$: by `hoeffding_count`, applied to $g$ and to $1-g$, there are fewer than $\lvert B\rvert^{q}$ of them.
+
+**Role.** This is the sampling step in the proof of Lemma 7.7 (`fixing_coins`). There $B=\{0,1\}^{\rho}$, $F$ is the family $\mathfrak F_i$ of the functions $g_{x,h}$ (`gFun`), $\gamma=1/(8c)$, and the list $L$ is the multiset $R_i$ of coin strings; the conclusion is the property `GoodSample`.
+=== ITEM ClassSep.AMAux.X_bound
+TITLE: The bound $2^{\rho}P\,4^{t}(4t)\,2^{8t}+2\le 2^{\rho+11t+3}P$
+TAGS: combinatorics, interactive-proofs
+STATEMENT:
+Let $\rho$, $t$ and $P$ be natural numbers with $P\ge 1$. Then
+$$2^{\rho}\cdot P\cdot 4^{t}\cdot(4t)\cdot 2^{8t}+2\ \le\ 2^{\rho+11t+3}\cdot P .$$
+
+**Role.** In the counting step of Lemma 7.7, for a round $i$ with $P=P_{i+1}$ sampled leaves below it, the family `polyR` has $2^{\rho}\cdot P\cdot 4^{t}\cdot 4t$ polynomials: one for each coin string of round $i$, each sampled leaf, each of at most $4^{t}$ cells and each of at most $4t$ polynomials of a cell. Their degrees are at most $2^{8t}$. The left side is therefore the quantity $S_0\Delta+2$ of the counting bound (C). The inequality gives $\ln(S_0\Delta+2)=O(\rho+t+\ln P)$, and it is used in `union_bound_arith`.
+=== ITEM ClassSep.AMAux.union_bound_arith
+TITLE: Arithmetic of Lemma 7.7: with $q=A\,P^{2}$ samples the union bound applies
+TAGS: combinatorics, probability, interactive-proofs
+STATEMENT:
+Let $C,c,n,\mu,\rho,t,P,D$ be natural numbers with $c\ge 1$, $\mu\ge 1$, $t\ge 1$, $P\ge 1$ and
+$$D+2\mu\le 2\mu P .$$
+Put
+$$N=2^{\rho c}\,\bigl(2^{\rho}P\,4^{t}(4t)\,2^{8t}+2\bigr)^{C\,(n+c\mu+1)\,(\mu+D+1)},\qquad q=(2048\,C+96)\cdot c^{2}(n+c\mu)\,\mu\,(\rho c+t)\cdot P^{2},\qquad \gamma=\frac1{8c}.$$
+Then
+$$2\,N\,e^{-2q\gamma^{2}}<1 .$$
+
+**Role.** This is the computation at the end of the proof of Lemma 7.7. For a round $i$, take $P=P_{i+1}$, the number of sampled leaves below round $i$, and $D=D_{i+1}$, the number of reals of a strategy tree for the later rounds; the hypothesis $D+2\mu\le 2\mu P$ holds because every list has length at least $2$. Then $N$ is the bound of `family_bound` on the size of the family $\mathfrak F_i$, and $q=A\,P_{i+1}^{2}$ with $A=C_0\,c^{2}(n+c\mu)\mu(\rho c+t)$ and $C_0=2048\,C+96$. The conclusion is the hypothesis of `exists_good_sample`, so a good list $R_i$ of length $q_i=A\,P_{i+1}^{2}$ exists. The paper takes the least $q_i>32c^{2}\ln(2\lvert\mathfrak F_i\rvert)$ and bounds it by $A\,P_{i+1}^{2}$; the formalization takes $q_i=A\,P_{i+1}^{2}$.
+=== ITEM ClassSep.AMAux.counting_bound_prime
+TITLE: The counting bound (C) for polynomials indexed by finite types
+TAGS: semialgebraic-geometry, polynomials, combinatorics
+STATEMENT:
+For a family $p=(p_k)_{k\in\gamma}$ of real polynomials in the variables $(y,u)\in\mathbb R^{\alpha}\times\mathbb R^{\beta}$ and a point $y\in\mathbb R^{\alpha}$, let
+$$\Sigma_p(y)=\bigl\{\,(\operatorname{sign}p_k(y,u))_{k\in\gamma}\ :\ u\in\mathbb R^{\beta}\bigr\}\subseteq\{-1,0,1\}^{\gamma}$$
+be the set of sign vectors realized on the fiber over $y$ (`rSigns`).
+
+Assume the counting bound (C) of the paper (`CountingBound`), which the paper derives from [BPR06, Algorithm 14.1 and Proposition 7.31]: there is a constant $C$ such that for all $M,K,S_0,\Delta\in\mathbb N$ and all polynomials $p_1,\dots,p_{S_0}$ of total degree at most $\Delta$ in $M+K$ variables, the map $y\mapsto\Sigma_p(y)$ on $\mathbb R^{M}$ takes at most $(S_0\Delta+2)^{C(M+1)(K+1)}$ values.
+
+Then there is a natural number $C$ such that for all finite types $\alpha,\beta,\gamma$, every $\Delta\in\mathbb N$ and every family $(p_k)_{k\in\gamma}$ of polynomials in the variables $\alpha\oplus\beta$ with total degree at most $\Delta$,
+$$\#\bigl\{\Sigma_p(y)\ :\ y\in\mathbb R^{\alpha}\bigr\}\ \le\ \bigl(\lvert\gamma\rvert\,\Delta+2\bigr)^{C\,(\lvert\alpha\rvert+1)\,(\lvert\beta\rvert+1)} .$$
+
+The hypothesis is the case $\alpha=\{1,\dots,M\}$, $\beta=\{1,\dots,K\}$, $\gamma=\{1,\dots,S_0\}$; the proof transports it along bijections.
+
+**Role.** This form of (C) is applied in `family_bound` to the polynomials `polyR`, whose variables and indices are sums and products of finite types. It supports the counting step of Lemma 7.7.
+=== ITEM ClassSep.AMAux.run_treeAt_iff
+TITLE: A sampled leaf accepts exactly when its sign condition holds
+TAGS: interactive-proofs, semialgebraic-geometry, real-computation
+STATEMENT:
+Let a $c$-round public-coin protocol (`AMProtocol`) on inputs $x\in\mathbb R^{\sigma}$ be given, with $\rho$ coins and $\mu$ real reply coordinates per round and verifier tree $V$. Let $R_0,\dots,R_{c-1}$ be lists of elements of $\{0,1\}^{\rho}$ with lengths $q_j$, let $i<c$ be a round and let $t\in\mathbb N$. Put $P_{i+1}=q_{i+1}\cdots q_{c-1}$ (`sP`), and let $D_{i+1}$ (`sD`) be the number of reals of a strategy tree for the rounds after $i$, defined by $D_c=0$ and $D_j=q_j(\mu+D_{j+1})$.
+
+For coins $r\in(\{0,1\}^{\rho})^{c}$, $b\in\{0,1\}^{\rho}$ and $\kappa<P_{i+1}$, let $T_{r,b,\kappa}$ (`treeAt`) be the copy of $V$ for the $\kappa$-th sampled leaf below round $i$. Its coin bits are constants: $r_j$ for rounds $j<i$, $b$ for round $i$, and the elements of $R_{i+1},\dots,R_{c-1}$ selected by the leaf. Its replies for rounds $\le i$ are read from a history $z\in(\mathbb R^{\mu})^{c}$ and its replies for later rounds from a strategy tree $S\in\mathbb R^{D_{i+1}}$.
+
+For each $T_{r,b,\kappa}$ fix the cells of Lemma 2.6 for its accepting set (`cellsOf`): at most $4^{t}$ cells, each given by at most $2t$ equations $p=0$ and at most $2t$ conditions $q>0$. The family `polyR r` consists of all these polynomials, over all $b$, $\kappa$, cells and positions, padded with the zero polynomial; its variables are $((x,z),(y,S))$, where $y\in\mathbb R^{\mu}$ stands for the reply of round $i$. Let $\operatorname{sv}_r((x,z),(y,S))$ (`signVec`) be the vector of signs of these polynomials at that point. For a sign vector $s$, the condition $\operatorname{acc}_{r,b,\kappa}(s)$ (`accS`) says that for some cell of $T_{r,b,\kappa}$, $s$ is $0$ at every equation of the cell and $+1$ at every positivity polynomial of the cell.
+
+**Statement.** Suppose that $V$ has depth at most $t$ and that $t\ge 1$. Then for all $r$, $b$, $\kappa<P_{i+1}$, $x\in\mathbb R^{\sigma}$, $z\in(\mathbb R^{\mu})^{c}$, $y\in\mathbb R^{\mu}$ and $S\in\mathbb R^{D_{i+1}}$,
+$$T_{r,b,\kappa}\ \text{accepts}\ \bigl(x,\ z[i\mapsto y],\ S\bigr)\quad\Longleftrightarrow\quad\operatorname{acc}_{r,b,\kappa}\bigl(\operatorname{sv}_r((x,z),(y,S))\bigr),$$
+where $z[i\mapsto y]$ is $z$ with the reply of round $i$ replaced by $y$.
+
+**Role.** This expresses acceptance of a sampled leaf as a condition on the signs of fixed polynomials, as in the counting step of Lemma 7.7. It gives `cnt_eq_valS` and then `gFun_isGreatest`.
+=== ITEM ClassSep.AMAux.gFun_isGreatest
+TITLE: $P_{i+1}\,g_{x,h}(b)$ is the largest count over the sign vectors realized on the fiber
+TAGS: interactive-proofs, semialgebraic-geometry, real-computation
+STATEMENT:
+Let a $c$-round public-coin protocol (`AMProtocol`) on inputs $x\in\mathbb R^{\sigma}$ be given, with $\rho$ coins and $\mu$ real reply coordinates per round and verifier tree $V$. Let $R_0,\dots,R_{c-1}$ be lists of elements of $\{0,1\}^{\rho}$ with lengths $q_j$, let $i<c$ and $t\in\mathbb N$, and put $P_{i+1}=q_{i+1}\cdots q_{c-1}$ (`sP`). Let $\mathrm{val}'_{j}$ be the sampled values of equation (11) (`sValFrom`), in which the expectation over the coins of each round is replaced by the average over the list of that round. For a history $h=(r,z)$ with $r\in(\{0,1\}^{\rho})^{c}$ and $z\in(\mathbb R^{\mu})^{c}$, the function of the proof of Lemma 7.7 (`gFun`) is
+$$g_{x,h}(b)=\sup_{y\in\mathbb R^{\mu}}\mathrm{val}'_{i+1}\bigl(x;\ r[i\mapsto b],\ z[i\mapsto y]\bigr),\qquad b\in\{0,1\}^{\rho}.$$
+
+Let `polyR r` be the family of the cell polynomials (Lemma 2.6, with depth bound $t$) of the copies $T_{r,b,\kappa}$ of $V$ for the sampled leaves below round $i$, in the free variables $(x,z)$ and the quantified variables $u=(y,S)$, where $y\in\mathbb R^{\mu}$ is the reply of round $i$ and $S$ is a strategy tree for the later rounds. Let $\Sigma_r(x,z)$ be the set of sign vectors of this family realized at the points $((x,z),u)$, with $u$ arbitrary (`rSigns`). For a sign vector $s$ let $\nu_{r,b}(s)$ (`valS`) be the number of $\kappa<P_{i+1}$ for which $s$ satisfies the sign condition `accS` of the leaf $T_{r,b,\kappa}$: for some cell of that leaf, $s$ is $0$ at its equations and $+1$ at its positivity polynomials.
+
+**Statement.** Suppose that every list $R_j$ is nonempty, that $V$ has depth at most $t$, and that $t\ge 1$. Then for all $r$, $b$, $x$ and $z$,
+$$P_{i+1}\cdot g_{x,h}(b)=\max\bigl\{\nu_{r,b}(s)\ :\ s\in\Sigma_r(x,z)\bigr\}.$$
+Precisely, $P_{i+1}\,g_{x,h}(b)$ belongs to the set on the right and is an upper bound of it.
+
+**Role.** By equation (12) (`cnt_spec`), $P_{i+1}\mathrm{val}'_{i+1}$ is the largest number of accepting sampled leaves over the strategy trees; `run_treeAt_iff` reads this number off a sign vector. It follows that $g_{x,h}$ is determined by the coins $r$ and the set $\Sigma_r(x,z)$ (`gFun_eq_of_rSigns`). This is the step "the set of sign conditions realized on the fiber determines the value" in the counting part of Lemma 7.7, and it gives `family_bound`.
+=== ITEM ClassSep.AMAux.family_bound
+TITLE: Counting step of Lemma 7.7: the family $\mathfrak F_i$ of the functions $g_{x,h}$ is small
+TAGS: interactive-proofs, semialgebraic-geometry, combinatorics
+STATEMENT:
+Assume the counting bound (C) of the paper (`CountingBound`, from [BPR06, Algorithm 14.1 and Proposition 7.31]): for polynomials of bounded degree in $M+K$ variables, the set of sign vectors realized on the fiber over $y\in\mathbb R^{M}$ takes at most $(S_0\Delta+2)^{O((M+1)(K+1))}$ values, where $S_0$ is the number of polynomials and $\Delta$ their degree bound.
+
+Then there is a natural number $C$ with the following property. Let $\sigma$ be a finite type with $n$ elements, and let a $c$-round public-coin protocol (`AMProtocol`) on inputs $x\in\mathbb R^{\sigma}$ be given, with $\rho$ coins and $\mu$ real reply coordinates per round and verifier tree $V$. Let $R_0,\dots,R_{c-1}$ be nonempty lists of elements of $\{0,1\}^{\rho}$ with lengths $q_j$, let $t\in\mathbb N$ with $\operatorname{depth}(V)\le t$, and let $i<c$. Put $P_{i+1}=q_{i+1}\cdots q_{c-1}$ (`sP`), and let $D_{i+1}$ (`sD`) be the number of reals of a strategy tree for the rounds after $i$ ($D_c=0$, $D_j=q_j(\mu+D_{j+1})$). For a history $h=(r,z)$ let
+$$g_{x,h}(b)=\sup_{y\in\mathbb R^{\mu}}\mathrm{val}'_{i+1}\bigl(x;\ r[i\mapsto b],\ z[i\mapsto y]\bigr),\qquad b\in\{0,1\}^{\rho},$$
+be the function `gFun`, where $\mathrm{val}'$ are the sampled values of equation (11). Then there is a finite set $F$ of functions $\{0,1\}^{\rho}\to\mathbb R$ such that $g_{x,h}\in F$ for all $x\in\mathbb R^{\sigma}$, $r\in(\{0,1\}^{\rho})^{c}$ and $z\in(\mathbb R^{\mu})^{c}$, and
+$$\lvert F\rvert\ \le\ 2^{\rho c}\,\bigl(2^{\rho}P_{i+1}\,4^{t}(4t)\,2^{8t}+2\bigr)^{C\,(n+c\mu+1)\,(\mu+D_{i+1}+1)} .$$
+
+**Role.** This is the bound $\lvert\mathfrak F_i\rvert\le 2^{\rho c}(2+S_0\Delta)^{O((M+1)(K+1))}$ in the proof of Lemma 7.7, with $M=n+c\mu$ free reals, $K=\mu+D_{i+1}$ quantified reals, $S_0=2^{\rho}P_{i+1}4^{t}(4t)$ polynomials and degree bound $\Delta=2^{8t}$. The factor $2^{\rho c}$ counts the coins $r$. The proof combines `counting_bound_prime` with `gFun_isGreatest`. The result is used in `fixing_coins`, with `union_bound_arith` and `exists_good_sample`.
+=== ITEM ClassSep.fixing_coins
+TITLE: Lemma 7.7 (fixing the coins): sampled values within $1/8$ of the true values
+TAGS: interactive-proofs, real-computation, probability
+STATEMENT:
+Assume the counting bound (C) of the paper (`CountingBound`), which the paper derives from block elimination and the count of sign conditions [BPR06, Algorithm 14.1 and Proposition 7.31]: there is a constant $C$ such that for $S_0$ polynomials of degree at most $\Delta$ in $M+K$ real variables, the set of sign vectors realized on the fiber $\{y\}\times\mathbb R^{K}$ takes at most $(S_0\Delta+2)^{C(M+1)(K+1)}$ values as $y$ ranges over $\mathbb R^{M}$.
+
+A $c$-round public-coin protocol (`AMProtocol`) on inputs $x\in\mathbb R^{\sigma}$ consists of numbers $c,\rho,\mu$ and an algebraic computation tree $V$ on inputs $(x,r_1,z_1,\dots,r_c,z_c)$, with coins $r_i\in\{0,1\}^{\rho}$ and replies $z_i\in\mathbb R^{\mu}$. Its values are $\mathrm{val}_{c+1}(x,h)=1$ if $V$ accepts $(x,h)$ and $0$ otherwise, and $\mathrm{val}_i(x,h)=\mathbb E_{r_i}\sup_{z_i\in\mathbb R^{\mu}}\mathrm{val}_{i+1}(x,h,r_i,z_i)$ with $r_i$ uniform in $\{0,1\}^{\rho}$; $\mathrm{val}_1(x)$ is `val`. For lists $R_1,\dots,R_c$ of elements of $\{0,1\}^{\rho}$ with lengths $q_i$, the sampled values are $\mathrm{val}'_{c+1}=\mathrm{val}_{c+1}$ and
+$$\mathrm{val}'_i(x,h)=\frac1{q_i}\sum_{r_i\in R_i}\ \sup_{z_i\in\mathbb R^{\mu}}\ \mathrm{val}'_{i+1}(x,h,r_i,z_i),$$
+the sum counting multiplicities; $\mathrm{val}'_1(x)$ is `sVal R x`.
+
+**Statement.** There is a natural number $C_0$ such that the following holds for every finite type $\sigma$ with $n$ elements, every protocol on inputs in $\mathbb R^{\sigma}$ with $c\ge 1$, $\rho\ge 1$ and $\mu\ge 1$, and every $t\in\mathbb N$ with $\operatorname{depth}(V)\le t$. There are lists $R_1,\dots,R_c$ of elements of $\{0,1\}^{\rho}$ with lengths $q_i\ge 2$ such that
+$$q_1\cdots q_c\ \le\ A^{3^{c}},\qquad A=C_0\cdot c^{2}\,(n+c\mu)\,\mu\,(\rho c+t),$$
+and
+$$\bigl\lvert\mathrm{val}'_1(x)-\mathrm{val}_1(x)\bigr\rvert\le\frac18\qquad\text{for all }x\in\mathbb R^{\sigma}.$$
+The constant $C_0$ does not depend on the protocol.
+
+**Role.** This is Lemma 7.7 of the paper. The proof chooses the lists from the last round to the first, with $q_i=A\,P_{i+1}^{2}$ and $P_{i+1}=q_{i+1}\cdots q_c$, using `family_bound`, `union_bound_arith` and `exists_good_sample`, and bounds the accumulated error by $c\cdot\frac1{8c}$ (`error_bound`). The padded version `fixing_coins_gen` removes the assumptions $\rho,\mu\ge 1$. The lemma is used for Theorem 7.6 ($\mathrm{AM}_{\mathbb R}[c]=\mathrm{NP}_{\mathbb R}$) and Theorem 7.8 (`am_rounds`).
+=== ITEM ClassSep.strategy_tree
+TITLE: Equations (12)–(13): a tree $T$ on $(x,z)$ that decides $\mathrm{val}'_1(x)\ge 1/2$
+TAGS: interactive-proofs, real-computation, machine-models
+STATEMENT:
+A $c$-round public-coin protocol (`AMProtocol`) on inputs $x\in\mathbb R^{\sigma}$ consists of numbers $c,\rho,\mu$ and an algebraic computation tree $V$ (`Tree`, Definition 2.1) on inputs $(x,r_1,z_1,\dots,r_c,z_c)$, with coins $r_i\in\{0,1\}^{\rho}$ and replies $z_i\in\mathbb R^{\mu}$. For lists $R_1,\dots,R_c$ of elements of $\{0,1\}^{\rho}$ with lengths $q_i$, the sampled values of equation (11) are $\mathrm{val}'_{c+1}(x,h)=1$ if $V$ accepts $(x,h)$ and $0$ otherwise, and
+$$\mathrm{val}'_i(x,h)=\frac1{q_i}\sum_{r_i\in R_i}\ \sup_{z_i\in\mathbb R^{\mu}}\ \mathrm{val}'_{i+1}(x,h,r_i,z_i),$$
+the sum counting multiplicities; $\mathrm{val}'_1(x)$ is `sVal R x`.
+
+**Statement.** There is a natural number $C_0$ such that the following holds for every finite type $\sigma$, every protocol on inputs in $\mathbb R^{\sigma}$, every $t\in\mathbb N$ with $\operatorname{depth}(V)\le t$, and all lists $R_1,\dots,R_c$ with $q_i\ge 2$ for every $i$. Put $P_1=q_1\cdots q_c$. There is an algebraic computation tree $T$ on inputs $(x,z)$ with $x\in\mathbb R^{\sigma}$ and $z\in\mathbb R^{2\mu P_1}$ such that
+$$\operatorname{depth}(T)\le C_0\,P_1\,(t+1)$$
+and, for every $x\in\mathbb R^{\sigma}$,
+$$\bigl(\exists\,z\in\mathbb R^{2\mu P_1}:\ T\ \text{accepts}\ (x,z)\bigr)\quad\Longleftrightarrow\quad\mathrm{val}'_1(x)\ge\frac12 .$$
+No cited result is assumed, and no condition is imposed on $c$, $\rho$ or $\mu$.
+
+**Role.** This is the tree $T$ of §7.2. The certificate $z$ is a strategy tree: a reply for every element of $R_1$, for every pair in $R_1\times R_2$, and so on, at most $2\mu P_1$ reals in all. The tree runs $V$ on each of the $P_1$ sampled leaves with the coin bits as constants, counts a division by zero as a rejection, and accepts when at least half of the leaves accept (`AMAux.thr`). The equivalence is equation (12), proved as `cnt_spec`. With Lemma 7.7 it gives equation (13): if the protocol decides $L$, then $T$ accepts $(x,z)$ for some $z$ exactly when $x\in L$. Theorem 7.8 (`am_rounds`) applies the graph theorem (Theorem 4.2) to this tree.
+=== ITEM ClassSep.AMAux.A_bound
+TITLE: The size bound $A$ of Lemma 7.7 is polynomial in $m$
+TAGS: combinatorics, interactive-proofs
+STATEMENT:
+Let $C_0,c,n,\mu,\rho,t,m,B,e$ be natural numbers with
+$$c\le m+1,\qquad n\le(m+1)^{2},\qquad \mu\le B\,(m+1)^{e},\qquad \rho\le B\,(m+1)^{e},\qquad t\le B\,(m+1)^{e}.$$
+Then
+$$C_0\cdot c^{2}\,\bigl(n+c(\mu+1)\bigr)\,(\mu+1)\,\bigl((\rho+1)c+t\bigr)\ \le\ \bigl(4\,C_0\,(B+1)^{3}+1\bigr)\,(m+1)^{5+3e}.$$
+
+**Role.** The left side is the number $A$ of Lemma 7.7 for a protocol padded with one coin and one reply coordinate per round (`fixing_coins_gen`), so that $\rho+1$ and $\mu+1$ replace $\rho$ and $\mu$. In the proof of Theorem 7.8 (`am_rounds`) the input size is $n=m^{2}+1$, the number of rounds satisfies $c\le m$, and $\rho,\mu,t$ are bounded by a polynomial in $m$. The lemma gives $A\le K(m+1)^{E}$ with constants $K$ and $E$, hence $\log A=O(\log m)$ and $P_1\le\bigl(K(m+1)^{E}\bigr)^{3^{c}}$.
+=== ITEM ClassSep.AMAux.graph_bound
+TITLE: The bound of the graph theorem for the tree $T$, made explicit
+TAGS: combinatorics, interactive-proofs, border-complexity
+STATEMENT:
+Let $C_g,C_1,P,t,m,B,e,k$ be natural numbers with $t\le B\,(m+1)^{e}$, and put $\tau=C_1\,P\,(t+1)$. Then
+$$C_g\Bigl((m+1)^{3}\,\tau+(m+1)^{2}\bigl(\min(k,2\tau)+2\bigr)^{2}+m\cdot m\Bigr)\ \le\ 6\,C_g\,(C_1+2)^{2}\,(B+1)^{2}\,(m+1)^{3+2e}\,(P+1)^{2}.$$
+
+**Role.** The graph theorem (Theorem 4.2, `graph_theorem`) bounds the border complexity of a polynomial $f$ of degree at most $d$ in $n$ variables by $C_g\bigl((d+1)^{3}\tau+(d+1)^{2}(\min(k,2\tau)+2)^{2}+n\bigr)$ when a tree of depth at most $\tau$ with $k$ certificate coordinates decides the graph of $f$ existentially. The left side is this bound for $f=\operatorname{per}_m$, $d=m$, $n=m^{2}$ and the tree $T$ of `strategy_tree`, whose depth is at most $C_1P_1(t+1)$. In the proof of Theorem 7.8 (`am_rounds`) the lemma shows that the border complexity of $\operatorname{per}_m$ is at most a polynomial in $m$ times $(P_1+1)^{2}$.
+=== ITEM ClassSep.am_rounds
+TITLE: Theorem 7.8: public-coin protocols for the permanent need $\Omega(\log\log m)$ rounds
+TAGS: interactive-proofs, permanent, border-complexity, real-computation
+STATEMENT:
+A $c$-round public-coin protocol (`AMProtocol`, Definition 7.5) on inputs $x\in\mathbb R^{N}$ runs as follows. In each round Arthur sends $r_i\in\{0,1\}^{\rho}$, a string of fair coin flips, and Merlin answers with $z_i\in\mathbb R^{\mu}$. Then an algebraic computation tree $V$, the verifier, accepts or rejects $(x,r_1,z_1,\dots,r_c,z_c)$. Put $\mathrm{val}_{c+1}(x,h)=1$ if $V$ accepts $(x,h)$ and $0$ otherwise, and
+$$\mathrm{val}_i(x,h)=\mathbb E_{r_i}\ \sup_{z_i\in\mathbb R^{\mu}}\ \mathrm{val}_{i+1}(x,h,r_i,z_i)\qquad(i=c,\dots,1).$$
+The protocol decides $L\subseteq\mathbb R^{N}$ (`Decides`) if $\mathrm{val}_1(x)\ge 2/3$ for $x\in L$ and $\mathrm{val}_1(x)\le 1/3$ for $x\notin L$.
+
+**Hypotheses.** Assume three cited results:
+
+- the facts (S2)–(S8) on semialgebraic sets (`SAFacts`);
+- Theorem 2.3 of the paper, cited from [Cla26] (`PermLowerBound`): there are $c_0>0$ and $m_0$ such that for $m\ge m_0$ the border complexity of the permanent $\operatorname{per}_m$ exceeds $2^{c_0(\log_2 m)^{4/3}}$;
+- the counting bound (C) of Lemma 7.7, from [BPR06] (`CountingBound`).
+
+For every $m\in\mathbb N$ let a public-coin protocol on inputs $(X,Y)\in\mathbb R^{m\times m}\times\mathbb R$ be given, with $c_m$ rounds, $\rho_m$ coins and $\mu_m$ real reply coordinates per round, and verifier tree $V_m$. Let $t_m\in\mathbb N$ with $\operatorname{depth}(V_m)\le t_m$. Suppose that there are natural numbers $B$ and $e$ with
+$$\rho_m+\mu_m+t_m\le B\,(m+1)^{e}\qquad\text{for all }m,$$
+and that for every $m$ the protocol decides the graph of the permanent (`perGraph m`),
+$$\{(X,Y)\in\mathbb R^{m\times m}\times\mathbb R\ :\ Y=\operatorname{per}_m(X)\}.$$
+
+**Conclusion.** There is a real number $c'>0$ such that
+$$c_m\ \ge\ c'\,\ln\ln m\qquad\text{for all sufficiently large }m.$$
+The Lean statement does not assume $c_m\ge 1$.
+
+**Role.** This is Theorem 7.8 of the paper. The proof fixes the coins by Lemma 7.7 (`fixing_coins_gen`), with $P_1\le A^{3^{c_m}}$ and $\log A=O(\log m)$ (`AMAux.A_bound`). It builds the tree $T$ of `strategy_tree`, which decides the graph of $\operatorname{per}_m$ with an existential certificate, and applies the graph theorem (Theorem 4.2) to bound the border complexity of $\operatorname{per}_m$ by $m^{O(1)}P_1^{2}$ (`AMAux.graph_bound`). Theorem 2.3 then gives $P_1\ge 2^{\Omega((\log m)^{4/3})}$, so $3^{c_m}\ge\Omega((\log m)^{1/3})$. The result is the quantitative statement of Theorem E (ii). The class statement that the permanent language is not in $\mathrm{AM}_{\mathbb R}[O(1)]$ (`theorem_E`) is proved separately in Lean, from $\mathrm{AM}_{\mathbb R}[O(1)]=\mathrm{NP}_{\mathbb R}$ and Theorem A.
+=== ITEM ClassSep_Interaction_Boolean
+TITLE: Verifier trees and Boolean-message protocols over $\mathbb R$ (Definition 7.1)
+TAGS: interactive-proofs, real-computation, machine-models, arithmetic-circuits
+STATEMENT:
+This bundle formalizes Definition 7.1 of the paper and the objects used in the proof of Lemma 7.2 (§7.1).
+
+**Main definitions.**
+
+- *Verifier tree* (`VTree ι`). A tree on inputs $w\in\mathbb R^{\iota}$ with the nodes of an algebraic computation tree (Definition 2.1): leaves that accept or reject, computation nodes that apply $+,-,\times,/$ to two operands, and test nodes that branch on $v\ge 0$ or $v=0$. There are three further kinds of nodes, none of which computes a value: a *coin node* with two children, a *send node* labelled by a bit with one child, and a *receive node* with two children. `VTree.depth` is the largest number of nodes on a path from the root to a leaf.
+- *Transcript and prover.* A transcript (`Transcript`) is the list of bits sent and received so far, each marked with its direction. A prover (`Prover ι`) is a map $\mathcal P$ that assigns a bit $\mathcal P(w,s)$ to every input $w$ and every transcript $s$.
+- *Run* (`runFrom`, `AcceptsWith`). Given $w$, $\mathcal P$ and a coin tape $r$, the verifier follows a path from the root. At the $j$-th coin node on the path it takes the branch $r_j$; at a send node it appends the sent bit to the transcript; at a receive node it takes the branch $\mathcal P(w,s)$, where $s$ is the current transcript, and appends that bit. The outcome is the label of the leaf reached, or a failure if a division by zero occurs; a failure counts as a rejection.
+- *Acceptance probability* (`accProb`). With $t$ the depth of $V$,
+$$\operatorname{acc}_V(w,\mathcal P)=2^{-t}\cdot\#\bigl\{r\in\{0,1\}^{t}\ :\ V\ \text{accepts}\ w\ \text{with prover}\ \mathcal P\ \text{and coin tape}\ r\bigr\}.$$
+- *Deciding* (`DecidesOn V L W`). The protocol given by $V$ decides the language $L$ on the set $W$ if every $w\in W\cap L$ has a prover $\mathcal P$ with $\operatorname{acc}_V(w,\mathcal P)\ge 2/3$, and for every $w\in W\setminus L$ every prover has $\operatorname{acc}_V(w,\mathcal P)\le 1/3$.
+- `inpXY x y` is the input $(x,y)\in\mathbb R^{\sigma}\times\mathbb R$; the coordinate $y$ has index `none`.
+
+**Objects of the proof of Lemma 7.2** (namespace `BIP`). Each computed value is represented by a fraction $P/D$ of polynomials (`Frac`), as in §2.4: inputs and constants are $P/1$ (`argF`), and `compF` gives
+$$\frac{P_1}{D_1}\pm\frac{P_2}{D_2}=\frac{P_1D_2\pm D_1P_2}{D_1D_2},\qquad\frac{P_1}{D_1}\cdot\frac{P_2}{D_2}=\frac{P_1P_2}{D_1D_2},\qquad\frac{P_1}{D_1}\Big/\frac{P_2}{D_2}=\frac{P_1D_2}{D_1P_2}.$$
+`tnums T fr` lists the *tested numerators* on all paths of $T$, starting from the fractions `fr` of the values computed so far: at each test node the numerator of the tested operand, and at each computation node the numerator of the second operand, which is the divisor when the operation is a division. All branches at coin and receive nodes are followed. `valF w fr` is the list of the values $P(w)/D(w)$. `substY f q` is the polynomial $q(X,f(X))$ obtained from $q\in\mathbb R[X,Y]$ by the substitution $Y=f(X)$.
+
+The bundle contains no embedded lemma and states no cited result.
+
+**Role.** These definitions carry the statements of Lemma 7.2 (`boundary_test`) and of the tree part of Theorem 7.3 (`bip_lower`), which gives $\mathrm{BIP}_{\mathbb R}\subsetneq\mathrm{PAR}_{\mathbb R}$ in Theorem D.
+=== ITEM ClassSep.BIP.computes_good
+TITLE: A computed polynomial is the value of an operand that later instructions do not change
+TAGS: arithmetic-circuits, polynomials
+STATEMENT:
+A straight-line program $P$ (`SLP`) over $\mathbb R$ in the variables $X_i$, $i\in\iota$, is a list of instructions. Each instruction applies $+$, $-$ or $\times$ to two operands (`Operand`), and an operand is an input coordinate $X_i$, a real constant, or a reference to the value of the instruction at a given position; a reference to a position beyond the end of the list reads $0$. Let $\operatorname{vals}(P)$ (`SLP.values`) be the list of the polynomials computed by the instructions, in order, and for an operand $o$ and a list $v$ of polynomials let $o[v]$ (`Operand.eval`) be the value of $o$ when references are read from $v$. The program computes a polynomial $q$ (`SLP.Computes`) if $q=o[\operatorname{vals}(P)]$ for some operand $o$.
+
+**Statement.** If $P$ computes $q$, then there is an operand $o$ such that
+$$q=o[\operatorname{vals}(P)]\qquad\text{and}\qquad o[\operatorname{vals}(P)\mathbin{+\!\!+}R]=o[\operatorname{vals}(P)]\ \text{ for every list }R\text{ of polynomials},$$
+where $\mathbin{+\!\!+}$ is concatenation of lists.
+
+The point is the out-of-range references: such a reference reads $0$ in $P$ but would read a new value after instructions are appended. It can be replaced by the constant $0$.
+
+**Role.** The lemma shows that a polynomial computed by $P$ is still computed by every extension of $P$ (`computes_append`), and it is used when one instruction is added (`step`). These facts give `comp_step` and the bound of $4t$ operations in Lemma 7.2.
+=== ITEM ClassSep.BIP.comp_step
+TITLE: The fraction computed at a computation node takes at most four more instructions
+TAGS: arithmetic-circuits, polynomials, real-computation
+STATEMENT:
+Let $P$ be a straight-line program (`SLP`) over $\mathbb R$ in the variables $X_i$, $i\in\iota$, with operations $+,-,\times$. It computes a polynomial $q$ (`SLP.Computes`) if $q$ is an input coordinate, a constant, or the value of one of its instructions. A fraction (`Frac`) is a pair $(N,D)$ of polynomials, read as $N/D$. For an operation $\mathrm{op}\in\{+,-,\times,/\}$ and fractions $A=(N_1,D_1)$, $B=(N_2,D_2)$, the fraction `compF op A B` is
+$$(N_1D_2\pm D_1N_2,\ D_1D_2),\qquad(N_1N_2,\ D_1D_2),\qquad(N_1D_2,\ D_1N_2)$$
+for $\pm$, $\times$ and $/$, respectively.
+
+**Statement.** Suppose that $P$ computes $N_1$, $D_1$, $N_2$ and $D_2$. Then for every operation $\mathrm{op}$ there is a straight-line program $P'$ such that
+$$\operatorname{length}(P')\le\operatorname{length}(P)+4,$$
+$P'$ computes every polynomial that $P$ computes, and $P'$ computes the numerator and the denominator of `compF op A B`.
+
+**Role.** This is the count "at most $4$ operations per computation node" of §2.4, used in the proof of Lemma 7.2. Induction along the paths of a verifier tree gives `tnums_slp`: every tested numerator has a program with at most $4t$ operations. The same lemma is used for Remark 7.4 (a).
+=== ITEM ClassSep.BIP.tnums_slp
+TITLE: Tested numerators of a verifier tree of depth $t$ have programs with $4t$ more operations
+TAGS: arithmetic-circuits, interactive-proofs, real-computation
+STATEMENT:
+Let $T$ be a verifier tree (`VTree`, Definition 7.1) on inputs $w\in\mathbb R^{\iota}$: an algebraic computation tree with additional coin, send and receive nodes. Each value computed on a path of $T$ is represented by a fraction $N/D$ of polynomials in the input coordinates (`Frac`), as in §2.4. Let `fr` be a list of fractions, standing for the values computed before $T$ starts. The list `tnums T fr` of tested numerators consists, over all paths of $T$ and all branches at coin and receive nodes, of the numerator of the tested operand at each test node and the numerator of the second operand at each computation node.
+
+A polynomial has a straight-line program with at most $\ell$ operations (`HasSLP q ℓ`) if some program with at most $\ell$ instructions $+,-,\times$ computes it.
+
+**Statement.** For every verifier tree $T$, every list `fr` of fractions and every straight-line program $P$ that computes the numerator and the denominator of every fraction in `fr`, every polynomial $q$ in `tnums T fr` has a straight-line program with at most
+$$\operatorname{length}(P)+4\cdot\operatorname{depth}(T)$$
+operations.
+
+**Role.** With the empty list of fractions and the empty program, every tested numerator of a verifier tree of depth at most $t$ has a straight-line program with at most $4t$ operations. This is the last step in the proof of Lemma 7.2 (`boundary_test`): the nonzero tested numerator that vanishes at the generic point is a multiple of $Y-f(X)$ and has such a program. The proof is by induction on $T$ with `comp_step`.
+=== ITEM ClassSep.BIP.test_loc
+TITLE: A test on $P/D$ is locally constant if $P$ is the zero polynomial or $P(w_0)\ne 0$
+TAGS: real-analysis, polynomials, real-computation
+STATEMENT:
+Let $w_0\in\mathbb R^{\iota}$, and let $P$ and $D$ be real polynomials in the variables indexed by $\iota$ (a fraction $F=(P,D)$, `Frac`). Let a test be given (`TestKind`): either "$v\ge 0$" or "$v=0$". Suppose that
+$$D(w_0)\ne 0\qquad\text{and}\qquad\bigl(P\ne 0\ \Longrightarrow\ P(w_0)\ne 0\bigr),$$
+that is, $P$ is the zero polynomial or does not vanish at $w_0$. Then there is a neighborhood of $w_0$ such that for every $w$ in it
+$$\text{the test holds for }\frac{P(w)}{D(w)}\quad\Longleftrightarrow\quad\text{the test holds for }\frac{P(w_0)}{D(w_0)} .$$
+
+If $P=0$ the tested value is $0$ everywhere. Otherwise $P(w_0)/D(w_0)\ne 0$, and the quotient keeps its sign near $w_0$ by continuity.
+
+**Role.** This is the local step in the proof of Lemma 7.2: a polynomial that is nonzero at $w_0$ keeps its sign on a neighborhood of $w_0$, and the zero polynomial vanishes everywhere. It handles the test nodes in the induction of `BIP.loc`, and it is used again for Remark 7.4 (a).
+=== ITEM ClassSep.BIP.loc
+TITLE: Local constancy of the verifier's outcome when no tested numerator vanishes properly
+TAGS: interactive-proofs, real-analysis, real-computation
+STATEMENT:
+Let $T$ be a verifier tree (`VTree`, Definition 7.1) on inputs $w\in\mathbb R^{\iota}$. Let $Q$ be a map from transcripts to bits, and consider the prover $\mathcal P'(w,s)=Q(s)$, whose replies depend only on the transcript. Let $r\colon\mathbb N\to\{0,1\}$ be a coin tape and let $w_0\in\mathbb R^{\iota}$.
+
+A state of a run consists of the list of values computed so far, the transcript $s$ so far, and the number $j$ of coins used so far. The values are given by a list `fr` of fractions $N/D$ of polynomials (`Frac`): at the input $w$ they are the numbers $N(w)/D(w)$, and we write $v(w)$ for this list (`valF w fr`). Let `tnums T fr` be the list of tested numerators of $T$ from these fractions: over all paths, the numerator of the tested operand at each test node and the numerator of the second operand at each computation node. The outcome of a run (`runFrom`) is "accept", "reject" or "division by zero".
+
+**Statement.** For every list `fr` of fractions, every transcript $s$ and every $j\in\mathbb N$, suppose that
+
+- $D(w_0)\ne 0$ for every fraction $N/D$ in `fr`, and
+- every $q$ in `tnums T fr` is the zero polynomial or satisfies $q(w_0)\ne 0$.
+
+Then there is a neighborhood of $w_0$ such that for every $w$ in it,
+$$\operatorname{run}_T\bigl(w,\mathcal P',r;\ v(w),\ s,\ j\bigr)=\operatorname{run}_T\bigl(w_0,\mathcal P',r;\ v(w_0),\ s,\ j\bigr),$$
+where $\operatorname{run}_T(w,\mathcal P',r;u,s,j)$ is the outcome of $T$ on input $w$ with prover $\mathcal P'$ and coin tape $r$, started from the state $(u,s,j)$.
+
+**Role.** This is the claim in the proof of Lemma 7.2 that every point of a neighborhood of $w_0$ follows the same path as $w_0$, for each coin tape, once the prover's replies are fixed as those of a good prover at $w_0$. It is proved by induction on $T$ with `test_loc`. In `boundary_test` it shows that the acceptance probability is constant near $w_0=(x,f(x))$, which contradicts soundness at points $(x,y')$ with $y'>f(x)$.
+=== ITEM ClassSep.boundary_test
+TITLE: Lemma 7.2 (boundary test): a multiple of $Y-f(X)$ with $4t$ operations
+TAGS: interactive-proofs, real-computation, arithmetic-circuits, polynomials
+STATEMENT:
+A verifier tree (`VTree`, Definition 7.1) is an algebraic computation tree with three further kinds of nodes: coin nodes, send nodes labelled by a bit, and receive nodes at which the path continues with a bit received from the prover. A prover assigns a bit to every input and every transcript. For an input $w$ and a prover $\mathcal P$, the acceptance probability (`accProb`) is the fraction of coin tapes $r\in\{0,1\}^{\operatorname{depth}(V)}$ for which the path of the verifier ends at an accepting leaf. The protocol given by $V$ decides a language $L$ on a set $W$ (`DecidesOn`) if every $w\in W\cap L$ has a prover with acceptance probability at least $2/3$, and for every $w\in W\setminus L$ every prover has acceptance probability at most $1/3$.
+
+**Statement.** Let $\sigma$ be a finite index set and let $f\in\mathbb R[X]$ be a polynomial in the variables $X=(X_i)_{i\in\sigma}$. Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty, and let $W\subseteq\mathbb R^{\sigma}\times\mathbb R$ be an open set that contains $(x,f(x))$ for every $x\in U$. Let $V$ be a verifier tree on inputs $(x,y)\in\mathbb R^{\sigma}\times\mathbb R$ with $\operatorname{depth}(V)\le t$. Suppose that the protocol given by $V$ decides on $W$ the language
+$$\{(x,y):\ y=f(x)\}\qquad\text{or the language}\qquad\{(x,y):\ y\le f(x)\}.$$
+Then there is a polynomial $G\in\mathbb R[X,Y]$ with $G\ne 0$ such that
+$$(Y-f(X))\cdot G\ \text{ has a straight-line program with at most }4t\text{ operations}$$
+(`HasSLP`: a program of at most $4t$ instructions $+,-,\times$ on input coordinates, real constants and earlier values). In Lean the variable $Y$ is `none` and the input $(x,y)$ is `inpXY x y`.
+
+**Role.** This is Lemma 7.2 of the paper. The proof takes a point $x\in U$ at which no polynomial $q(X,f(X))$, for $q$ a tested numerator, vanishes unless it is zero; this replaces the algebraically independent point of the paper. If no nonzero tested numerator vanished at $w_0=(x,f(x))$, the outcome would be locally constant (`BIP.loc`), against soundness above the graph. So some nonzero tested numerator vanishes at $w_0$; it is divisible by $Y-f(X)$ and has a short program (`BIP.tnums_slp`). With Bürgisser's theorem (Theorem 2.5) the lemma gives Theorem 7.3 (`bip_lower`).
+=== ITEM ClassSep.bip_lower
+TITLE: Theorem 7.3: verifier depth $2^{\Omega((\log m)^{4/3})}$ for Boolean-message protocols
+TAGS: interactive-proofs, permanent, border-complexity, real-computation
+STATEMENT:
+A verifier tree (`VTree`, Definition 7.1) is an algebraic computation tree with additional coin nodes, send nodes labelled by a bit, and receive nodes at which the path continues with a bit received from the prover. A prover assigns a bit to every input and every transcript; its acceptance probability at an input is taken over uniform coin tapes. The protocol given by $V$ decides $L$ on $W$ (`DecidesOn`) if every $w\in W\cap L$ has a prover with acceptance probability at least $2/3$, and for every $w\in W\setminus L$ every prover has acceptance probability at most $1/3$.
+
+**Hypotheses.** Assume two cited results:
+
+- Theorem 2.3 of the paper, cited from [Cla26] (`PermLowerBound`): there are $c_0>0$ and $m_0$ such that for $m\ge m_0$ the border complexity of the permanent $\operatorname{per}_m$ exceeds $2^{c_0(\log_2 m)^{4/3}}$;
+- Theorem 2.5, Bürgisser's theorem [Bur04] (`BurgisserThm`): there is an absolute constant $C$ such that if $f\in\mathbb R[X_1,\dots,X_n]$ has degree at most $d\ge 1$ and some nonzero multiple of $Y-f(X)$ has a straight-line program with $\ell$ operations, then the border complexity of $f$ is at most $C\,d^{3}(\ell+n+1)$.
+
+For every $m\in\mathbb N$ let $V_m$ be a verifier tree on inputs $(X,Y)\in\mathbb R^{m\times m}\times\mathbb R$, and let $t_m\in\mathbb N$ with $\operatorname{depth}(V_m)\le t_m$. Suppose that for every $m$ the protocol given by $V_m$ decides the language
+$$\{(X,Y):\ Y=\operatorname{per}_m(X)\}$$
+on all of $\mathbb R^{m\times m}\times\mathbb R$.
+
+**Conclusion.** There is a real number $c>0$ such that
+$$t_m\ \ge\ 2^{\,c\,(\log_2 m)^{4/3}}\qquad\text{for all sufficiently large }m$$
+(`SuperPolyLB`).
+
+**Role.** This is the tree part of Theorem 7.3. The coins may be private, the number of rounds is arbitrary and the prover is unbounded. By Lemma 7.2 (`boundary_test`) with $U=\mathbb R^{m\times m}$ and $W=\mathbb R^{m\times m}\times\mathbb R$, some nonzero multiple of $Y-\operatorname{per}_m(X)$ has a program with at most $4t_m$ operations; Bürgisser's theorem bounds the border complexity of $\operatorname{per}_m$ by $C\,m^{3}(4t_m+m^{2}+1)$, and Theorem 2.3 gives the bound on $t_m$. The class statement $\mathrm{BIP}_{\mathbb R}\subsetneq\mathrm{PAR}_{\mathbb R}$ (`theorem_D`) follows after unrolling verifiers into verifier trees.

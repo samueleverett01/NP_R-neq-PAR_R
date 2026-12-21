@@ -1,0 +1,253 @@
+=== ITEM ClassSep_SA_Formula
+TITLE: First-order formulas over $(\mathbb R,+,\times,<)$ and semialgebraic sets (§2.3)
+TAGS: semialgebraic-geometry, logic, polynomials
+STATEMENT:
+This bundle fixes the notion of semialgebraic set used in §2.3 of the paper. For an index type $\alpha$, write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$ and $\mathbb R[x_a : a\in\alpha]$ for the real polynomials in variables indexed by $\alpha$. The definitions do not require the index types to be finite.
+
+**Main definitions.**
+
+- *Formulas* (`Fml α`). The first-order formulas of the ordered field $\mathbb R$ with real parameters and free variables indexed by $\alpha$. They are built from the atoms $p>0$ and $p=0$, for $p\in\mathbb R[x_a : a\in\alpha]$, by negation, conjunction, and existential quantification. The quantifier (`Fml.ex`) takes a formula whose free variables are indexed by `Option α`, that is, by $\alpha$ and one new index `none`, and binds the variable `none`. Disjunction, implication and universal quantification are not primitive.
+- *Truth* (`Fml.Holds φ v`) at a valuation $v\in\mathbb R^\alpha$, by recursion. The atom $p>0$ holds if $p(v)>0$, and $p=0$ holds if $p(v)=0$. Negation and conjunction have their usual meaning. The formula $\exists\,\varphi$ holds at $v$ if there is $a\in\mathbb R$ such that $\varphi$ holds at the valuation that extends $v$ by the value $a$ for `none` (`extendVal a v`).
+- *Semialgebraic sets* (`IsSA`). A set $S\subseteq\mathbb R^\alpha$ is semialgebraic if there is a formula $\varphi$ with
+$$S=\lbrace v\in\mathbb R^\alpha : \varphi\ \text{holds at}\ v\rbrace .$$
+- *Semialgebraic maps* (`IsSAFunOn D g`). A map $g\colon\mathbb R^\alpha\to\mathbb R^\beta$ is semialgebraic on $D\subseteq\mathbb R^\alpha$ if $D$ is semialgebraic and the graph of $g$ over $D$,
+$$\lbrace (x,y)\in\mathbb R^\alpha\times\mathbb R^\beta : x\in D,\ g(x)=y\rbrace ,$$
+is a semialgebraic subset of $\mathbb R^{\alpha\oplus\beta}$. The values of $g$ outside $D$ play no part.
+- *Variants in one variable.* `IsSAFunOn₁ D g` is the same notion for a real-valued $g\colon\mathbb R^\alpha\to\mathbb R$, with $\mathbb R$ read as $\mathbb R^{\beta}$ for a one-element $\beta$ (`Unit`). `IsSA₁ s` says that $s\subseteq\mathbb R$ is semialgebraic, and `IsSAFun₁₁ D g` says that $g\colon\mathbb R\to\mathbb R$ is semialgebraic on $D\subseteq\mathbb R$, with the same identification.
+- *Substitution* (`Fml.subst φ σ`). For a formula $\varphi$ with free variables indexed by $\beta$ and polynomials $\sigma_b\in\mathbb R[x_a : a\in\alpha]$, $b\in\beta$, this is the formula $\varphi[\sigma]$ with free variables indexed by $\alpha$ in which each atom $p>0$ or $p=0$ is replaced by $p(\sigma)>0$ or $p(\sigma)=0$. Under a quantifier the bound variable is kept and the $\sigma_b$ are read as polynomials in the enlarged set of variables.
+
+The bundle contains no lemmas and assumes no cited result.
+
+**Role.** With this definition, fact (S1) of §2.3 (sets and maps defined by first-order formulas over $(\mathbb R,+,\times,<)$ are semialgebraic) holds by construction, and the Tarski–Seidenberg theorem is not needed. The paper uses quantifier elimination only in an effective form, which the formalization takes as the separate hypothesis `EffectiveQE`. The facts (S2)–(S8) (`SAFacts`), the dimension predicates, and all semialgebraic arguments of §§3–6 are stated with `IsSA` and `IsSAFunOn`.
+=== ITEM ClassSep.isSA_nonneg
+TITLE: Sets $\lbrace p\ge 0\rbrace$ defined by a weak polynomial inequality are semialgebraic
+TAGS: semialgebraic-geometry, logic, polynomials
+STATEMENT:
+Let $\alpha$ be an index type, not assumed finite, and write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$. A subset of $\mathbb R^\alpha$ is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula (`Fml`) over $(\mathbb R,+,\times,<)$ with real parameters. The atoms of these formulas are the conditions $q>0$ and $q=0$, where $q$ is a real polynomial in variables indexed by $\alpha$; formulas are built from atoms by negation, conjunction and existential quantification over a real variable.
+
+**Statement.** For every real polynomial $p$ in variables indexed by $\alpha$, the set
+$$\lbrace v\in\mathbb R^\alpha : p(v)\ge 0\rbrace$$
+is semialgebraic.
+
+**Role.** The weak inequality is not an atom of the formula language; the set is the union of $\lbrace p>0\rbrace$ and $\lbrace p=0\rbrace$. This is an instance of fact (S1) of §2.3. It gives the comparison $f\le g$ of polynomial functions in the first-order toolkit (`FO.isSA_le`). It is also used in the module for Lemma 3.1, to show that the homeomorphism $\theta$ of $\mathbb R$ onto $(-1,1)$ is semialgebraic, and in the module for Theorem 3.5.
+=== ITEM ClassSep.Fml.holds_subst
+TITLE: Substitution lemma for first-order formulas over $\mathbb R$
+TAGS: logic, semialgebraic-geometry, polynomials
+STATEMENT:
+Let $\alpha$ and $\beta$ be index types, and write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$. Let $\varphi$ be a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters and free variables indexed by $\beta$ (`Fml β`): it is built from atoms $p>0$ and $p=0$, with $p$ a real polynomial in variables indexed by $\beta$, by negation, conjunction, and existential quantification over one new real variable. Truth of $\varphi$ at a valuation $w\in\mathbb R^\beta$ is `Fml.Holds φ w`.
+
+Let $\sigma=(\sigma_b)_{b\in\beta}$ be a family of real polynomials in variables indexed by $\alpha$. The formula $\varphi[\sigma]$ (`Fml.subst φ σ`), with free variables indexed by $\alpha$, is defined by recursion on $\varphi$: in an atom the polynomial $p$ is replaced by $p\bigl((\sigma_b)_{b\in\beta}\bigr)$; negation and conjunction are kept; under a quantifier the bound variable is kept and each $\sigma_b$ is read as a polynomial in the enlarged set of variables.
+
+**Statement.** For every valuation $v\in\mathbb R^\alpha$,
+$$\varphi[\sigma]\ \text{holds at}\ v\quad\Longleftrightarrow\quad\varphi\ \text{holds at}\ \bigl(\sigma_b(v)\bigr)_{b\in\beta}.$$
+
+**Role.** The lemma shows that the preimage of a semialgebraic set under a polynomial map is semialgebraic (`IsSA.preimage_poly`), and in particular under a renaming of the variables (`IsSA.preimage_comp`). These two results give quantification over finitely many variables (`IsSA.exists_sum`) and the rest of the toolkit by which the formalization verifies each instance of fact (S1) of §2.3.
+=== ITEM ClassSep.IsSA.exists_sum
+TITLE: Existential quantification over finitely many real variables preserves semialgebraicity
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+Let $\alpha$ be an index type and $\gamma$ a finite index type. Write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$, and write a point of $\mathbb R^{\alpha\oplus\gamma}=\mathbb R^\alpha\times\mathbb R^\gamma$ as $(v,z)$ with $v\in\mathbb R^\alpha$ and $z\in\mathbb R^\gamma$ (in Lean, `Sum.elim v z`). A set is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters.
+
+**Statement.** If $S\subseteq\mathbb R^{\alpha\oplus\gamma}$ is semialgebraic, then the set
+$$\lbrace v\in\mathbb R^\alpha : \exists\, z\in\mathbb R^\gamma,\ (v,z)\in S\rbrace$$
+is semialgebraic.
+
+**Role.** The quantifier of the formula language (`Fml.ex`) binds one variable. This lemma extends it to a block of variables indexed by any finite type, by induction on the number of variables and a renaming. It is the projection instance of fact (S1) of §2.3. It gives universal quantification (`IsSA.forall_sum`) and images under coordinate projections (`IsSA.image_inl`), and it is used directly in the modules for Lemma 3.3, Theorem 3.5, Lemma 4.1, Theorem 4.2, Proposition 4.5 and Theorem 5.1.
+=== ITEM ClassSep_SA_Lemmas
+TITLE: Polynomial functions of the coordinates, for first-order definitions (S1)
+TAGS: semialgebraic-geometry, polynomials, logic
+STATEMENT:
+This bundle belongs to the module that proves the instances of fact (S1) of §2.3 and the standard consequences of the facts (S2)–(S8) used in the paper. It contains one definition.
+
+**Definition.** Let $\iota$ be an index type and write $\mathbb R^\iota$ for the set of functions $\iota\to\mathbb R$. A function $f\colon\mathbb R^\iota\to\mathbb R$ is a *polynomial function of the coordinates* (`FO.IsPolyFn f`) if there is a real polynomial $p$ in variables indexed by $\iota$ such that
+$$f(u)=p(u)\qquad\text{for all } u\in\mathbb R^\iota .$$
+
+The index type need not be finite; a polynomial involves only finitely many of the variables.
+
+The bundle contains no auxiliary definitions and no lemmas. It states no cited result as a hypothesis. It imports the bundle that defines the hypothesis `SAFacts` (the facts (S2)–(S8), cited in the paper from Bochnak–Coste–Roy and van den Dries), so that the theorems of this module can assume `SAFacts` where they need it.
+
+**Role.** In the formalization a set is semialgebraic (`IsSA`) if a first-order formula over $(\mathbb R,+,\times,<)$ defines it, so each use of (S1) requires an explicit first-order definition. `FO.IsPolyFn` is the hypothesis under which the terms of such a definition are admitted: sign conditions $f < g$, $f\le g$, $f=g$ between polynomial functions define semialgebraic sets, and `IsSAFunOn.isSA_comp` requires the inner map to have polynomial coordinates. The theorems of this module are closure properties of semialgebraic sets and maps (images, closures, compositions, derivatives, dimension in families) and consequences of the facts in `SAFacts`; they are used throughout §§3–6.
+=== ITEM ClassSep.IsSAFunOn.isSA_comp
+TITLE: Conditions on $(u,g(F(u)))$, $g$ semialgebraic and $F$ polynomial, are semialgebraic
+TAGS: semialgebraic-geometry, logic, polynomials
+STATEMENT:
+Let $\alpha$ and $\kappa$ be index types and $\beta$ a finite index type. Write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$. A set is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters. A map $g\colon\mathbb R^\alpha\to\mathbb R^\beta$ is *semialgebraic on* $D\subseteq\mathbb R^\alpha$ (`IsSAFunOn D g`) if $D$ is semialgebraic and the graph $\lbrace (x,y) : x\in D,\ g(x)=y\rbrace$ is a semialgebraic subset of $\mathbb R^{\alpha\oplus\beta}=\mathbb R^\alpha\times\mathbb R^\beta$. A function $\mathbb R^\kappa\to\mathbb R$ is a *polynomial function* (`FO.IsPolyFn`) if it is the evaluation of a real polynomial in variables indexed by $\kappa$.
+
+Assume:
+
+- $g\colon\mathbb R^\alpha\to\mathbb R^\beta$ is semialgebraic on $D$;
+- $F\colon\mathbb R^\kappa\to\mathbb R^\alpha$ is a map such that, for every $a\in\alpha$, the coordinate $u\mapsto F(u)_a$ is a polynomial function;
+- $P$ is a relation between points of $\mathbb R^\kappa$ and points of $\mathbb R^\beta$ such that $\lbrace (u,y)\in\mathbb R^\kappa\times\mathbb R^\beta : P(u,y)\rbrace$ is a semialgebraic subset of $\mathbb R^{\kappa\oplus\beta}$.
+
+**Statement.** The set
+$$\lbrace u\in\mathbb R^\kappa : F(u)\in D\ \text{and}\ P\bigl(u,\,g(F(u))\bigr)\rbrace$$
+is semialgebraic.
+
+**Role.** The set is defined by the formula "there is $y\in\mathbb R^\beta$ with $(F(u),y)$ in the graph of $g$ over $D$ and $P(u,y)$". This is the basic tool for instances of fact (S1) of §2.3 that involve a semialgebraic map. It gives preimages (`IsSAFunOn.preimage`), composition (`IsSAFunOn.comp`), the coordinatewise criterion (`isSAFunOn_iff_coord`) and polynomial combinations of semialgebraic functions (`IsSAFunOn.poly_comp`).
+=== ITEM ClassSep.IsSAFunOn.image
+TITLE: The image of a semialgebraic set under a semialgebraic map is semialgebraic
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+Let $\alpha$ be a finite index type and $\beta$ an index type. Write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$. A set is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters. A map $g\colon\mathbb R^\alpha\to\mathbb R^\beta$ is *semialgebraic on* $D\subseteq\mathbb R^\alpha$ (`IsSAFunOn D g`) if $D$ is semialgebraic and the graph $\lbrace (x,y) : x\in D,\ g(x)=y\rbrace$ is a semialgebraic subset of $\mathbb R^{\alpha\oplus\beta}=\mathbb R^\alpha\times\mathbb R^\beta$.
+
+**Statement.** Let $g\colon\mathbb R^\alpha\to\mathbb R^\beta$ be semialgebraic on $D$, and let $S\subseteq D$ be semialgebraic. Then the image
+$$g(S)=\lbrace g(x) : x\in S\rbrace\subseteq\mathbb R^\beta$$
+is semialgebraic.
+
+**Role.** This is an instance of fact (S1) of §2.3: $y\in g(S)$ if and only if there is $x\in\mathbb R^\alpha$ with $x\in S$ and $(x,y)$ in the graph of $g$ over $D$. It is used in the proof of Lemma 6.7 (`SLData.Good.tilt`), where the image of the singular set under the map $G$ must be semialgebraic so that (S4)(a) and (S8) apply to the set of bad values.
+=== ITEM ClassSep.IsSA.closure
+TITLE: The closure of a semialgebraic set is semialgebraic
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+Let $\alpha$ be a finite index type, and write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$, with its usual topology. A subset of $\mathbb R^\alpha$ is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters.
+
+**Statement.** If $S\subseteq\mathbb R^\alpha$ is semialgebraic, then its closure
+$$\overline S\subseteq\mathbb R^\alpha$$
+is semialgebraic.
+
+**Role.** This is an instance of fact (S1) of §2.3: $x\in\overline S$ if and only if for every $r>0$ there is $y\in S$ with $|y_a-x_a| < r$ for all $a\in\alpha$. The result gives the interior of a semialgebraic set (`IsSA.interior`). It is used with (S4)(a), which bounds the dimension of a closure, in the statement that a semialgebraic function on an open set is continuous on an open dense semialgebraic subset (`exists_open_dense_continuous`), and in the proofs of Lemma 3.1, Proposition 4.5 and Lemma 6.7.
+=== ITEM ClassSep.IsSAFunOn.comp
+TITLE: Composition of semialgebraic maps
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+Let $\alpha$ and $\gamma$ be index types and $\beta$ a finite index type. Write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$. A set is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters. A map $g\colon\mathbb R^\alpha\to\mathbb R^\beta$ is *semialgebraic on* $D\subseteq\mathbb R^\alpha$ (`IsSAFunOn D g`) if $D$ is semialgebraic and the graph $\lbrace (x,y) : x\in D,\ g(x)=y\rbrace$ is a semialgebraic subset of $\mathbb R^{\alpha\oplus\beta}=\mathbb R^\alpha\times\mathbb R^\beta$.
+
+**Statement.** Let $D\subseteq\mathbb R^\alpha$ and $E\subseteq\mathbb R^\beta$. Let $g\colon\mathbb R^\alpha\to\mathbb R^\beta$ be semialgebraic on $D$, let $h\colon\mathbb R^\beta\to\mathbb R^\gamma$ be semialgebraic on $E$, and suppose that $g(x)\in E$ for every $x\in D$. Then
+$$h\circ g\colon\mathbb R^\alpha\to\mathbb R^\gamma\quad\text{is semialgebraic on } D .$$
+
+**Role.** This is an instance of fact (S1) of §2.3, proved with `IsSAFunOn.isSA_comp`: $(x,z)$ lies in the graph of $h\circ g$ over $D$ if and only if $x\in D$ and $(g(x),z)$ lies in the graph of $h$ over $E$. In the proof of Lemma 3.1 it shows that $\theta\circ\mathcal D$ is semialgebraic, where $\mathcal D$ is a partial derivative of the family and $\theta$ is a semialgebraic homeomorphism of $\mathbb R$ onto $(-1,1)$.
+=== ITEM ClassSep.isSAFunOn_iff_coord
+TITLE: A map into $\mathbb R^\beta$ is semialgebraic iff its coordinate functions are
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+Let $\alpha$ be an index type and $\beta$ a finite index type. Write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$. A set is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters. A map $g\colon\mathbb R^\alpha\to\mathbb R^\beta$ is *semialgebraic on* $D\subseteq\mathbb R^\alpha$ (`IsSAFunOn D g`) if $D$ is semialgebraic and the graph $\lbrace (x,y) : x\in D,\ g(x)=y\rbrace$ is a semialgebraic subset of $\mathbb R^{\alpha\oplus\beta}=\mathbb R^\alpha\times\mathbb R^\beta$. A real-valued function $f\colon\mathbb R^\alpha\to\mathbb R$ is semialgebraic on $D$ (`IsSAFunOn₁ D f`) if it is so as a map into $\mathbb R^{\beta'}$ for a one-element index type $\beta'$.
+
+**Statement.** Let $D\subseteq\mathbb R^\alpha$ and $g\colon\mathbb R^\alpha\to\mathbb R^\beta$. Then
+$$g\ \text{is semialgebraic on}\ D\quad\Longleftrightarrow\quad D\ \text{is semialgebraic and, for every}\ b\in\beta,\ x\mapsto g(x)_b\ \text{is semialgebraic on}\ D .$$
+
+The clause "$D$ is semialgebraic" on the right matters only when $\beta$ is empty.
+
+**Role.** This is an instance of fact (S1) of §2.3: the graph of $g$ is the finite intersection of the conditions $g(x)_b=y_b$. It reduces vector-valued maps to real-valued functions. It is used in Corollary 3.2 (`derivatives_cor`) to pass to the coordinates of a vector-valued family, for the gradient of the envelope in §6 (`Good.isSAFunOn_grad`), and for the map $G(x,c)=(x,\nabla_c e(x;c))$ in the proof of Lemma 6.7 (`SLData.Good.tilt`).
+=== ITEM ClassSep.fderiv_apply_eq_iff
+TITLE: Directional derivatives through one-sided difference quotients
+TAGS: real-analysis, semialgebraic-geometry
+STATEMENT:
+Let $\alpha$ be a finite index type, and write $\mathbb R^\alpha$ for the space of functions $\alpha\to\mathbb R$. For a function $g\colon\mathbb R^\alpha\to\mathbb R$ and a point $x$, let $Dg(x)$ denote the Fréchet derivative of $g$ at $x$ (Mathlib's `fderiv`), a linear map $\mathbb R^\alpha\to\mathbb R$; then $Dg(x)\,v$ is the derivative of $g$ at $x$ in the direction $v$.
+
+**Statement.** Let $D\subseteq\mathbb R^\alpha$ be open, let $g\colon\mathbb R^\alpha\to\mathbb R$ be differentiable on $D$, and let $x\in D$. Then for every $v\in\mathbb R^\alpha$ and every $L\in\mathbb R$,
+$$Dg(x)\,v=L\quad\Longleftrightarrow\quad\forall\,\varepsilon>0\ \ \exists\,\delta>0\ \ \forall\,h\in(0,\delta):\ \ x+hv\in D\ \Longrightarrow\ \bigl|g(x+hv)-g(x)-hL\bigr|\le\varepsilon h .$$
+
+**Role.** The right-hand side is a first-order condition on $(x,L)$ in terms of the graph of $g$ over $D$; only values of $g$ on $D$ and only $h>0$ enter. It yields `IsSAFunOn₁.fderiv_apply`: if $g$ is semialgebraic and differentiable on an open set $D$, then $x\mapsto Dg(x)\,v$ is semialgebraic on $D$. This is the instance of fact (S1) of §2.3 by which the partial derivatives in Lemma 3.1 and the iterated derivatives in Corollary 3.2 are semialgebraic.
+=== ITEM ClassSep.isSA_dimGE_fiber
+TITLE: (S1): dimension is definable in semialgebraic families
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+Let $\alpha$ and $\beta$ be finite index types, and write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$, so that $\mathbb R^{\alpha\oplus\beta}=\mathbb R^\alpha\times\mathbb R^\beta$. A set is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters.
+
+For $B\subseteq\mathbb R^\alpha$ and $e\in\mathbb N$, write $\dim B\ge e$ (`DimGE B e`) if there are $e$ distinct coordinates $a_1,\dots,a_e\in\alpha$ such that the projection $\lbrace (x_{a_1},\dots,x_{a_e}) : x\in B\rbrace$ has nonempty interior in $\mathbb R^e$. For $e=0$ this says that $B$ is nonempty. For $A\subseteq\mathbb R^\alpha\times\mathbb R^\beta$ and $c\in\mathbb R^\beta$, the fiber of $A$ over $c$ (`fiberOver A c`) is
+$$A_c=\lbrace x\in\mathbb R^\alpha : (x,c)\in A\rbrace .$$
+
+**Statement.** If $A\subseteq\mathbb R^{\alpha\oplus\beta}$ is semialgebraic, then for every $e\in\mathbb N$ the set
+$$\lbrace c\in\mathbb R^\beta : \dim A_c\ge e\rbrace$$
+is semialgebraic.
+
+**Role.** This is the second sentence of fact (S1) of §2.3. It assumes no cited fact: the condition $\dim A_c\ge e$ is written as a first-order formula in $c$, a finite disjunction over the choices of $e$ coordinates. It is applied together with the fiber formula (S4)(c) in the proofs of Lemma 3.1 (`exists_closed_finite_fibers`), Lemma 4.1 (`box_or_finite_fibers`) and Lemma 6.5 (`env_continuity`).
+=== ITEM ClassSep.exists_ball_lower_bound
+TITLE: A positive semialgebraic function is bounded below by $c>0$ on some ball
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\alpha$ be a finite index type, and write $\mathbb R^\alpha$ for the space of functions $\alpha\to\mathbb R$ with the sup norm; $B(x_0,r)$ denotes the open ball of radius $r$ about $x_0$ in this norm. A set is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters. A function $g\colon\mathbb R^\alpha\to\mathbb R$ is *semialgebraic on* $O\subseteq\mathbb R^\alpha$ (`IsSAFunOn₁ O g`) if $O$ is semialgebraic and the graph $\lbrace (x,g(x)) : x\in O\rbrace$ is a semialgebraic subset of $\mathbb R^\alpha\times\mathbb R$.
+
+**Statement.** Let $O\subseteq\mathbb R^\alpha$ be open and nonempty, and let $g\colon\mathbb R^\alpha\to\mathbb R$ be semialgebraic on $O$ with $g(x)>0$ for every $x\in O$. Then there are $x_0\in\mathbb R^\alpha$, $r>0$ and $c>0$ such that
+$$B(x_0,r)\subseteq O\qquad\text{and}\qquad g(x)\ge c\ \ \text{for all}\ x\in B(x_0,r).$$
+
+**Role.** By (S8) and (S4)(a), $g$ is continuous on an open dense subset of $O$; at a point $x_0$ of that subset, $g>g(x_0)/2$ on a ball. The paper uses this argument each time it passes from a positive semialgebraic function to a uniform positive bound on a smaller ball: in the proof of Theorem 5.1 (`one_cell`, `uniform_mono`, `uniform_level`) and in the proof of Lemma 6.7 (`exists_box`).
+=== ITEM ClassSep.FO.isSA_dimLT_biUnion
+TITLE: Finite unions of semialgebraic sets of dimension $< d$
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\alpha$ be a finite index type, and write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$. A subset of $\mathbb R^\alpha$ is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters. For $B\subseteq\mathbb R^\alpha$ and $d\in\mathbb N$, write $\dim B\ge d$ (`DimGE B d`) if the projection of $B$ to some $d$ distinct coordinates has nonempty interior in $\mathbb R^d$, and write $\dim B < d$ (`DimLT B d`) for the negation.
+
+**Statement.** Let $(A_i)_{i\in I}$ be a family of subsets of $\mathbb R^\alpha$, let $T\subseteq I$ be finite, and let $d\in\mathbb N$. Suppose that for every $i\in T$ the set $A_i$ is semialgebraic and $\dim A_i < d$. Then
+$$\bigcup_{i\in T}A_i\ \text{is semialgebraic}\qquad\text{and}\qquad\dim\bigcup_{i\in T}A_i < d .$$
+
+**Role.** This is the part of (S4)(a) that says a finite union has the largest of the dimensions, extended from two sets (the field `union_dimLT` of `SAFacts`) to finitely many by induction on $T$. The empty union is the empty set, for which $\dim < d$ holds for every $d$. The result is used to prove `exists_interior_of_finite_cover`.
+=== ITEM ClassSep.exists_interior_of_finite_cover
+TITLE: One set of a finite semialgebraic cover of an open set has nonempty interior
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\alpha$ be a finite index type, and write $\mathbb R^\alpha$ for the space of functions $\alpha\to\mathbb R$ with its usual topology. A subset of $\mathbb R^\alpha$ is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters.
+
+**Statement.** Let $(A_i)_{i\in I}$ be a family of subsets of $\mathbb R^\alpha$ and let $T\subseteq I$ be finite, with $A_i$ semialgebraic for every $i\in T$. Let $O\subseteq\mathbb R^\alpha$ be open and nonempty, and suppose that
+$$O\subseteq\bigcup_{i\in T}A_i .$$
+Then there is $i\in T$ such that $A_i\cap O$ has nonempty interior.
+
+**Role.** This follows from (S4)(a): a semialgebraic subset of $\mathbb R^n$ has dimension $n$ exactly when it has nonempty interior, and a finite union has the largest of the dimensions (`FO.isSA_dimLT_biUnion`). The paper uses it to pass from a finite semialgebraic partition of an open set to one piece that contains a ball: the choice of a cell in the proofs of Theorem 4.2 (`graph_general`) and Theorem 5.1 (`one_cell`), and the case distinctions in the proofs of Lemma 6.6 (`SLData.env_value`) and Lemma 6.7 (`SLData.Good.tilt`).
+=== ITEM ClassSep.FO.dimGE_one_iff
+TITLE: $\dim A\ge 1$ iff some coordinate projection of $A$ has nonempty interior
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Let $\alpha$ be an index type, and write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$. For $A\subseteq\mathbb R^\alpha$ and $d\in\mathbb N$, write $\dim A\ge d$ (`DimGE A d`) if there is an injective map $\sigma\colon\lbrace 1,\dots,d\rbrace\to\alpha$ such that the projection $\lbrace (x_{\sigma(1)},\dots,x_{\sigma(d)}) : x\in A\rbrace$ has nonempty interior in $\mathbb R^d$.
+
+**Statement.** For every set $A\subseteq\mathbb R^\alpha$,
+$$\dim A\ge 1\quad\Longleftrightarrow\quad\text{there is}\ a\in\alpha\ \text{such that}\ \lbrace x_a : x\in A\rbrace\subseteq\mathbb R\ \text{has nonempty interior}.$$
+
+The set $A$ is arbitrary; it need not be semialgebraic, and $\alpha$ need not be finite.
+
+**Role.** The lemma unfolds the definition of dimension for $d=1$, identifying $\mathbb R^1$ with $\mathbb R$. It is used to prove `dimLT_one_iff_finite`: a semialgebraic set has dimension $<1$ exactly when it is finite.
+=== ITEM ClassSep.dimLT_one_iff_finite
+TITLE: A semialgebraic set has dimension $<1$ exactly when it is finite
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\alpha$ be a finite index type, and write $\mathbb R^\alpha$ for the set of functions $\alpha\to\mathbb R$. A subset of $\mathbb R^\alpha$ is *semialgebraic* (`IsSA`) if it is the set of points that satisfy a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters. For $A\subseteq\mathbb R^\alpha$, write $\dim A\ge 1$ (`DimGE A 1`) if the projection of $A$ to some coordinate has nonempty interior in $\mathbb R$, and write $\dim A<1$ (`DimLT A 1`) for the negation.
+
+**Statement.** If $A\subseteq\mathbb R^\alpha$ is semialgebraic, then
+$$\dim A<1\quad\Longleftrightarrow\quad A\ \text{is finite}.$$
+
+The empty set is included: it is finite and satisfies $\dim A<1$.
+
+**Role.** The proof uses the first part of (S3): each coordinate projection of $A$ is a semialgebraic subset of $\mathbb R$, hence a finite union of points and open intervals; if it has empty interior it is finite, and $A$ lies in the product of these finite sets. The result turns the dimension statements of (S4)(c) into finiteness of fibers. It is used in the proof of Lemma 3.1 (`exists_closed_finite_fibers`) and in the proof of Lemma 4.1 (`box_or_finite_fibers`).
+=== ITEM ClassSep.FO.exists_pos_forall_notMem_Ioo
+TITLE: Finitely many reals avoid some interval $(a,a+e)$
+TAGS: real-analysis, semialgebraic-geometry
+STATEMENT:
+**Statement.** Let $F\subseteq\mathbb R$ be a finite set and let $a\in\mathbb R$. Then there is a real number $e>0$ such that
+$$f\notin(a,a+e)\qquad\text{for every } f\in F .$$
+
+Here $(a,a+e)$ is the open interval. The point $a$ itself may belong to $F$.
+
+**Role.** This is the elementary step in the proof of `germ_right`. By (S3) a semialgebraic subset of $\mathbb R$ is a finite union of points and open intervals; the lemma is applied to the finite set of these points and of the finite endpoints of the intervals. On the resulting interval $(a,a+e)$ the set contains every point or no point.
+=== ITEM ClassSep.germ_right
+TITLE: (S3): right germs of semialgebraic subsets of $\mathbb R$
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+A set $A\subseteq\mathbb R$ is *semialgebraic* (`IsSA₁ A`) if it is defined by a first-order formula in one free variable over $(\mathbb R,+,\times,<)$ with real parameters. In Lean, $\mathbb R$ is identified with the functions from a one-element type to $\mathbb R$, and `IsSA₁` is the general notion `IsSA` under this identification.
+
+**Statement.** Let $A\subseteq\mathbb R$ be semialgebraic and let $a\in\mathbb R$. Then
+$$\bigl(\exists\,e>0:\ (a,a+e)\subseteq A\bigr)\quad\text{or}\quad\bigl(\exists\,e>0:\ (a,a+e)\cap A=\varnothing\bigr).$$
+
+**Role.** This is a consequence of the first part of (S3), the field `finite_union_intervals` of `SAFacts`: a semialgebraic subset of $\mathbb R$ is a finite union of points and open intervals. By `FO.exists_pos_forall_notMem_Ioo` some interval $(a,a+e)$ contains none of the points and none of the endpoints, so it lies in $A$ or misses $A$. The result is used in the proof of Theorem 5.1 (`one_cell`), where for each $x$ it is applied at $a=f(x)$ to the set of $y$ that have a certificate in a given cell, and in the proof of Lemma 6.7 (`SLData.Good.tilt`), where it is applied at $a=0$.
+=== ITEM ClassSep.exists_tendsto_of_bdd
+TITLE: (S3): a bounded semialgebraic function on $(0,\delta)$ has a limit at $0^+$
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+For $D\subseteq\mathbb R$, a function $g\colon\mathbb R\to\mathbb R$ is *semialgebraic on* $D$ (`IsSAFun₁₁ D g`) if $D$ and the graph $\lbrace (x,g(x)) : x\in D\rbrace\subseteq\mathbb R^2$ are defined by first-order formulas over $(\mathbb R,+,\times,<)$ with real parameters. In Lean, $\mathbb R$ is identified with the functions from a one-element type to $\mathbb R$, and the notion is `IsSAFunOn` under this identification.
+
+**Statement.** Let $\delta>0$, let $g\colon\mathbb R\to\mathbb R$ be semialgebraic on the open interval $(0,\delta)$, and let $M\in\mathbb R$ be such that $|g(x)|\le M$ for every $x\in(0,\delta)$. Then there is $L\in\mathbb R$ such that
+$$g(x)\longrightarrow L\qquad\text{as}\ x\to 0^+ .$$
+
+The limit is taken along $x>0$ (the filter `𝓝[>] 0`).
+
+**Role.** Fact (S3) of §2.3 says that a semialgebraic function on $(0,\delta)$ has a limit in $[-\infty,\infty]$ at $0^+$; this is the case of a bounded function, where the limit is finite. It is derived from the monotonicity theorem, the field `monotonicity` of `SAFacts`: on some interval $(0,\delta')$ the function is constant or strictly monotone, and a bounded monotone function has a one-sided limit. The result is used in the proof of Lemma 3.1 (`exists_ball_tendstoUniformlyOn`), where it gives the limit $\tilde\ell(\xi)=\lim_{\varepsilon\to 0}\tilde{\mathcal D}(\xi,\varepsilon)$ of the bounded function $\tilde{\mathcal D}=\theta\circ\mathcal D$.

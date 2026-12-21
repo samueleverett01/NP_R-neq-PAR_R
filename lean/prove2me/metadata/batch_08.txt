@@ -1,0 +1,448 @@
+=== ITEM ClassSep_Universal_Onesided
+TITLE: One-sided certificates (§5.1–5.5): margin value function, level data, composite circuit
+TAGS: real-computation, semialgebraic-geometry, border-complexity, arithmetic-circuits
+STATEMENT:
+This bundle holds the definitions used in the proof of Theorem 5.1 (one-sided certificates) of the paper. Throughout, $\sigma$ and $\kappa$ are finite index sets, $x\in\mathbb R^{\sigma}$, $y\in\mathbb R$, $\xi=(x,y)$, and $Q$ is a real polynomial in $(\xi,s,\nu)$ with $s\in\mathbb R$ and $\nu\in\mathbb R^{\kappa}$. The letter $f$ denotes a real polynomial in $x$, and $B(x_0,r)$ is the open ball of $\mathbb R^{\sigma}$ in the sup norm.
+
+**Main definitions.**
+
+- `xy x y` is the point $\xi=(x,y)\in\mathbb R^{\sigma}\times\mathbb R$.
+- *Solution values and value function.* `solS Q ξ` is the set $S(\xi)=\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\in\mathbb R^{\kappa}\}$, and `vM Q ξ` is $v(\xi)=\sup S(\xi)$ (Mathlib's `sSup`, which is $0$ if the set is empty or unbounded above). When $Q$ is the margin polynomial of §5.3, $v$ is the margin.
+- *Margin hypothesis* (`MarginHyp Q f x₀ r₀ e₀`). The conjunction of: $r_0>0$; $e_0>0$; $Q\ge 0$ everywhere; for every $x\in B(x_0,r_0)$ and every $y$ with $f(x) < y < f(x)+e_0$, the number $v(x,y)$ is the greatest element of $S(x,y)$ and $0 < v(x,y)\le 1$; for every $x\in B(x_0,r_0)$, $v(x,y)\to 0$ as $y\to f(x)$ from above. These are the conclusions of Lemma 5.2 (b) and (c) on a ball.
+- *The set $A$ of §5.2* (`Aset f x₀ r₀ e₀`): $A=\{(x,y):\ x\in B(x_0,r_0),\ f(x) < y < f(x)+e_0\}$.
+- *Monotonicity in first-order form* (`GoodP Q f e₀ x e`): $0 < e\le e_0$, and on $(f(x),f(x)+e)$ the greatest element of $S(x,y)$ is strictly increasing in $y$ and continuous in $y$. Both conditions quantify over all $y$ in the interval and all greatest elements $s$ of $S(x,y)$; continuity is the usual $\varepsilon$–$\eta$ condition. Under `MarginHyp` and for $x\in B(x_0,r_0)$ this says that $v(x,\cdot)$ is continuous and strictly increasing on the interval.
+- *Level data* (`LevelData Q f d x₀ r₀ F xs rs e₂ δ₁`). For a function $F$, written $f_\delta(x)=F(x,\delta)$, a ball $V^{\ast}=B(x^{\ast},r^{\ast})$ and reals $e_2$, $\delta_1$, the conjunction of: $r^{\ast}>0$, $V^{\ast}\subseteq B(x_0,r_0)$, $e_2>0$, $\delta_1>0$; for every $x\in V^{\ast}$, $v(x,\cdot)$ is strictly increasing on $(f(x),f(x)+e_2)$; for every $x\in V^{\ast}$ and $0 < \delta < \delta_1$, $f(x) < f_\delta(x) < f(x)+e_2$ and $v(x,f_\delta(x))=\delta$; for every $0 < \delta < \delta_1$, $f_\delta$ is of class $C^d$ on $V^{\ast}$; for every $j\le d$, the $j$-th iterated Fréchet derivatives $D^jf_\delta$ converge to $D^jf$ uniformly on $V^{\ast}$ as $\delta\to 0^+$. This is the output of §5.4, including formula (7) of the paper.
+- *Rejecting outcomes* (`rejecting`): the two outcomes "rejecting leaf" and "division by zero" of a tree. Marking the rejecting leaves in the sense of §5.1 means taking this set as the set of marked outcomes.
+- *A circuit graph as a program graph* (`gateInstr`, `shapeProg`, `shiftC`). `shapeProg Γ` is a straight-line program with one instruction for each gate of the circuit graph $\Gamma$ and with every constant slot shifted by one. `shiftC δ a` puts $\delta$ in slot $0$ and $a_k$ in slot $k+1$. With these constants the instructions have the values of the gates of $\Gamma$ with constants $a$.
+
+Two auxiliary predicates serve to verify instances of fact (S1): `Dfn P` says that a predicate $P$ on $\mathbb R^{\alpha}$ defines a semialgebraic set, and `PT t` says that $t$ is a polynomial function. The bundle embeds no lemmas and states no cited result. `MarginHyp` and `LevelData` record properties that are proved in one step and passed to the next.
+
+**Role.** These definitions carry the statements of the steps of the proof of Theorem 5.1 (`onesided`): the choice of one cell (§5.2), Lemma 5.2 (b) and (c), the level functions $f_\delta$ of the margin (§5.4), and the composite circuit that performs the Newton iteration of Lemma 3.4 on a circuit graph of Proposition 4.5 (§5.5). The set `rejecting` is used when Theorem 5.1 is applied to trees that verify in the universal sense, in Theorem 5.3, Corollary 5.5 and Theorem F.
+=== ITEM ClassSep.OnesidedAux.one_cell
+TITLE: §5.2: one cell covers a one-sided neighbourhood of the graph of $f$
+TAGS: semialgebraic-geometry, real-computation, complexity-theory
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\sigma$ be a finite index set, $k\in\mathbb N$, and $f$ a real polynomial in the variables $x\in\mathbb R^{\sigma}$. Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty. Let $L$ be a finite list of cells in the variables $(x,y,z)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}$. A cell (`Cell`) consists of a straight-line program and two finite lists of polynomials $p_1,\dots,p_r$ and $q_1,\dots,q_m$; its set of points (`Cell.carrier`) is $\{p_1=\dots=p_r=0,\ q_1>0,\dots,q_m>0\}$. Only the sets of points enter this statement. The point $(x,y,z)$ is `inp3 x y z`.
+
+Suppose that for every $x\in U$ there is $\rho>0$ such that for every $y$ with $f(x) < y < f(x)+\rho$ there are a cell $B\in L$ and a point $z\in\mathbb R^{k}$ with $(x,y,z)\in B$.
+
+**Statement.** There are a cell $B\in L$, a point $x_0\in\mathbb R^{\sigma}$ and reals $r_0>0$ and $e_0>0$ such that the open ball $B(x_0,r_0)$ in the sup norm is contained in $U$ and
+$$\forall\,x\in B(x_0,r_0)\ \ \forall\,y\in\bigl(f(x),\,f(x)+e_0\bigr)\ \ \exists\,z\in\mathbb R^{k}:\quad (x,y,z)\in B .$$
+
+**Role.** This is the argument of §5.2 of the paper. With $U_1=B(x_0,r_0)$ it says that the set $A=\{(x,y): x\in U_1,\ f(x) < y < f(x)+e_0\}$ lies in the projection $\Pi_B$ of a single cell. In the proof of Theorem 5.1 (`onesided`) it is applied to the cells of the marked triples given by Lemma 2.6, and its hypothesis is condition (ii) of the theorem. The margin of §5.3 is then defined for the chosen cell.
+=== ITEM ClassSep.OnesidedAux.restrict_cell
+TITLE: §5.2: a cell restricted to the at most $2t$ certificate coordinates that occur in it
+TAGS: real-computation, arithmetic-circuits, polynomials
+STATEMENT:
+Let $\sigma$ be a finite index set, let $k,t\in\mathbb N$, and let $K\subseteq\mathbb R$. Let $B$ be a cell (`Cell`) in the variables $(x,y,z)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}$: a straight-line program over $\mathbb R$ together with equations $p_1,\dots,p_r$ and positivity conditions $q_1,\dots,q_m$, with set of points $\{p_i=0\ \text{for all }i,\ q_j>0\ \text{for all }j\}$ (`Cell.carrier`). A program computes a polynomial (`SLP.Computes`) if the polynomial is an input coordinate, a constant, or the value of one of its instructions.
+
+Assume that $B$ satisfies the bounds of the cell lemma for depth $t$ and constants in $K$ (`Cell.Bounded B t K`):
+
+- $r\le 2t$ and $m\le 2t$;
+- the program of $B$ has at most $8t$ operations and computes every $p_i$ and every $q_j$;
+- every constant used as an operand of the program lies in $K\cup\{0,1,-1\}$;
+- there is a set $I$ of at most $2t$ input coordinates that contains every input coordinate used as an operand of the program and every variable that occurs in some $p_i$ or $q_j$.
+
+**Statement.** There are a finite index set $\zeta$ with $|\zeta|\le 2t$ and a cell $B'$ in the variables $(x,y,z')\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{\zeta}$ such that the program of $B'$ has at most $8t$ operations, $B'$ has at most $2t$ equations and at most $2t$ positivity conditions, the program of $B'$ computes every equation and every positivity polynomial of $B'$, and
+$$\forall\,x\in\mathbb R^{\sigma}\ \ \forall\,y\in\mathbb R:\qquad\bigl(\exists\,z\in\mathbb R^{k},\ (x,y,z)\in B\bigr)\iff\bigl(\exists\,z'\in\mathbb R^{\zeta},\ (x,y,z')\in B'\bigr).$$
+
+**Role.** This is the step of §5.2 in which the certificate coordinates that do not occur in the polynomials of the chosen cell are fixed to $0$; at most $2t$ coordinates remain by Lemma 2.6, and the projection $\Pi_B$ to $(x,y)$-space does not change. The cell $B'$ is the one whose margin system is formed in §5.3, so the number of unknowns of that system is at most $4t+2$. The result is used in the proof of Theorem 5.1 (`onesided`).
+=== ITEM ClassSep.OnesidedAux.lemma_5_2_b
+TITLE: Lemma 5.2 (b): on $A$ the margin is attained and lies in $(0,1]$
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\zeta$ be finite index sets. Write $\xi=(x,y)$ with $x\in\mathbb R^{\sigma}$ and $y\in\mathbb R$ (`xy`). Let $B$ be a cell (`Cell`) in the variables $(\xi,z)$ with $z\in\mathbb R^{\zeta}$, given by equations $p_1,\dots,p_r$ and positivity conditions $q_1,\dots,q_m$; its set of points (`Cell.carrier`) consists of the $(\xi,z)$ with $p_i(\xi,z)=0$ for all $i$ and $q_j(\xi,z)>0$ for all $j$.
+
+Let $p_i^\sharp$ and $q_j^\sharp$ be real polynomials in $(\xi,u_0,\tilde u)$, with $u_0\in\mathbb R$ and $\tilde u\in\mathbb R^{\zeta}$, that homogenize the polynomials of $B$ (`Margin.IsHomog`): for every $i$ there is $a_i\in\mathbb N$, and for every $j$ there is $b_j\in\mathbb N$, with $p_i^\sharp(\xi,u_0,\tilde u)=u_0^{a_i}p_i(\xi,\tilde u/u_0)$ and $q_j^\sharp(\xi,u_0,\tilde u)=u_0^{b_j}q_j(\xi,\tilde u/u_0)$ whenever $u_0\ne 0$. Let $Q$ be the margin polynomial (`Margin.marginPoly`),
+$$Q(\xi,s,\nu)=\Bigl(u_0^2+\sum_{i\in\zeta}\tilde u_i^2-1\Bigr)^2+\sum_{i=1}^{r}\bigl(p_i^\sharp\bigr)^2+\bigl(u_0-s-\sigma_0^2\bigr)^2+\sum_{j=1}^{m}\bigl(q_j^\sharp-s-\sigma_j^2\bigr)^2 ,$$
+in the unknowns $s\in\mathbb R$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots,\sigma_m)$. Its zeros at $\xi$ are the solutions of the margin system (6) of the paper. Put
+$$S(\xi)=\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\},\qquad v(\xi)=\sup S(\xi),$$
+in Lean `solS Q ξ` and `vM Q ξ` (the supremum is Mathlib's `sSup`).
+
+Let $f$ be a real polynomial in $x$, let $U_1\subseteq\mathbb R^{\sigma}$ be any set and $e_0$ any real number. Assume that for every $x\in U_1$ and every $y$ with $f(x) < y < f(x)+e_0$ there is $z\in\mathbb R^{\zeta}$ with $(x,y,z)\in B$.
+
+**Statement.** For every $x\in U_1$ and every $y$ with $f(x) < y < f(x)+e_0$,
+$$v(x,y)=\max S(x,y)\qquad\text{and}\qquad 0 < v(x,y)\le 1 .$$
+That is, $v(x,y)$ belongs to $S(x,y)$ and is an upper bound of it.
+
+**Role.** This is Lemma 5.2 (b) of the paper: on $A=\{(x,y): x\in U_1,\ f(x) < y < f(x)+e_0\}$ the coordinate $s$ attains a maximum on the solutions of system (6), the margin $v(x,y)$. It follows from `Margin.margin_attains`. In the proof of Theorem 5.1 it supplies one field of the margin hypothesis `MarginHyp`, and attainment is what Proposition 4.5 on value functions requires of $v$.
+=== ITEM ClassSep.OnesidedAux.lemma_5_2_c
+TITLE: Lemma 5.2 (c): the margin $v(x,y)$ tends to $0$ as $y$ decreases to $f(x)$
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\zeta$ be finite index sets. Write $\xi=(x,y)$ with $x\in\mathbb R^{\sigma}$ and $y\in\mathbb R$ (`xy`). Let $B$ be a cell (`Cell`) in the variables $(\xi,z)$ with $z\in\mathbb R^{\zeta}$, given by equations $p_1,\dots,p_r$ and positivity conditions $q_1,\dots,q_m$; its set of points (`Cell.carrier`) consists of the $(\xi,z)$ with $p_i(\xi,z)=0$ for all $i$ and $q_j(\xi,z)>0$ for all $j$.
+
+Let $p_i^\sharp$ and $q_j^\sharp$ be real polynomials in $(\xi,u_0,\tilde u)$, with $u_0\in\mathbb R$ and $\tilde u\in\mathbb R^{\zeta}$, that homogenize the polynomials of $B$ (`Margin.IsHomog`): for every $i$ there is $a_i\in\mathbb N$, and for every $j$ there is $b_j\in\mathbb N$, with $p_i^\sharp(\xi,u_0,\tilde u)=u_0^{a_i}p_i(\xi,\tilde u/u_0)$ and $q_j^\sharp(\xi,u_0,\tilde u)=u_0^{b_j}q_j(\xi,\tilde u/u_0)$ whenever $u_0\ne 0$. Let $Q$ be the margin polynomial (`Margin.marginPoly`),
+$$Q(\xi,s,\nu)=\Bigl(u_0^2+\sum_{i\in\zeta}\tilde u_i^2-1\Bigr)^2+\sum_{i=1}^{r}\bigl(p_i^\sharp\bigr)^2+\bigl(u_0-s-\sigma_0^2\bigr)^2+\sum_{j=1}^{m}\bigl(q_j^\sharp-s-\sigma_j^2\bigr)^2 ,$$
+in the unknowns $s\in\mathbb R$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots,\sigma_m)$, and put
+$$v(\xi)=\sup\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\}$$
+(`vM Q ξ`; the supremum is Mathlib's `sSup`, which is $0$ if the set is empty or unbounded above).
+
+Let $f$ be a real polynomial in $x$, let $x_0\in\mathbb R^{\sigma}$, let $r_0$ be a real number and $e_0>0$, and let $B(x_0,r_0)$ be the open ball in the sup norm. Assume:
+
+1. for every $x\in B(x_0,r_0)$ and every $y$ with $f(x) < y < f(x)+e_0$ there is $z\in\mathbb R^{\zeta}$ with $(x,y,z)\in B$;
+2. for every $x\in B(x_0,r_0)$ there is no $z\in\mathbb R^{\zeta}$ with $(x,f(x),z)\in B$.
+
+**Statement.** For every $x\in B(x_0,r_0)$,
+$$\lim_{y\to f(x)^+}v(x,y)=0 .$$
+
+**Role.** This is Lemma 5.2 (c) of the paper. Assumption 1 says that $A$ lies in the projection $\Pi_B$ of the cell, and assumption 2 is what condition (i) of Theorem 5.1 gives: no point of the graph of $f$ lies in $\Pi_B$. In the formal proof, for $\varepsilon>0$ the parameters in a compact set that admit a solution of system (6) with $s\ge\varepsilon$ form a closed set (`Margin.margin_isClosed_proj`), and by Lemma 5.2 (a) this set does not contain $(x,f(x))$; so $v(x,y) < \varepsilon$ for $y$ close to $f(x)$. In the proof of Theorem 5.1 the result supplies the last field of `MarginHyp`; §5.4 uses it to show that $v(x,\cdot)$ is increasing near $f(x)$ and that the level sets of $v$ converge to the graph of $f$.
+=== ITEM ClassSep.OnesidedAux.hasDerivAt_eval_line
+TITLE: The derivative of a polynomial along a coordinate line
+TAGS: polynomials, real-analysis
+STATEMENT:
+Let $\iota$ be a finite index set, let $p\in\mathbb R[X_i : i\in\iota]$, let $\xi\in\mathbb R^{\iota}$ and let $i\in\iota$. Write $e_i\in\mathbb R^{\iota}$ for the $i$-th unit vector (`Pi.single i 1`) and $\partial p/\partial X_i$ for the formal partial derivative of $p$ (`MvPolynomial.pderiv`).
+
+**Statement.** The function $t\mapsto p(\xi+te_i)$ of one real variable is differentiable at $t=0$, and
+$$\frac{d}{dt}\Big|_{t=0}\,p(\xi+te_i)=\frac{\partial p}{\partial X_i}(\xi).$$
+
+**Role.** This identifies the formal partial derivative of a polynomial with its analytic one. It is used for `eval_pderiv_taylorPoly`, which compares the partial derivatives of a Taylor polynomial at its base point with those of the function, and through it in the Newton step of §5.5 in the proof of Theorem 5.1.
+=== ITEM ClassSep.OnesidedAux.eval_pderiv_taylorPoly
+TITLE: First partial derivatives of a Taylor polynomial at its base point
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\iota$ be a finite index set, $g:\mathbb R^{\iota}\to\mathbb R$ a function and $\xi_1\in\mathbb R^{\iota}$. The Taylor polynomial of order $D$ of $g$ at $\xi_1$ (`taylorPoly D g ξ₁`) is the polynomial
+$$T_Dg=\sum_{j=0}^{D}\frac{1}{j!}\,D^jg(\xi_1)\bigl(X-\xi_1,\dots,X-\xi_1\bigr)\ \in\mathbb R[X_i : i\in\iota],$$
+where $D^jg(\xi_1)$ is the $j$-th iterated Fréchet derivative of $g$ at $\xi_1$ (`iteratedFDeriv`), expanded in the monomial basis.
+
+**Statement.** Let $D\ge 1$ and suppose that $g$ is of class $C^D$ at $\xi_1$ (`ContDiffAt ℝ D g ξ₁`). Then for every $i\in\iota$,
+$$\frac{\partial (T_Dg)}{\partial X_i}(\xi_1)=Dg(\xi_1)(e_i),$$
+where the left side is the formal partial derivative of the polynomial $T_Dg$ evaluated at $\xi_1$, $Dg(\xi_1)$ is the Fréchet derivative of $g$ at $\xi_1$ (`fderiv`), and $e_i$ is the $i$-th unit vector. The right side is the partial derivative $\partial g/\partial\xi_i(\xi_1)$.
+
+**Role.** In §5.5 of the paper, $P$ is the Taylor polynomial of order $d$ of the margin $v$ at a point $\xi_1$, and the Newton iteration uses $b=\bigl(\partial P/\partial y(\xi_1)\bigr)^{-1}$. This result gives $\partial P/\partial y(\xi_1)=\partial v/\partial y(\xi_1)$, which is nonzero at a nondegenerate point. It is used in `taylor_level`, a step of the proof of Theorem 5.1.
+=== ITEM ClassSep.OnesidedAux.tendsto_coeff_taylorPoly_var
+TITLE: Taylor coefficients depend continuously on the derivatives and on the base point
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\iota$ be a finite index set. For a function $g:\mathbb R^{\iota}\to\mathbb R$ and a point $\xi_1\in\mathbb R^{\iota}$, the Taylor polynomial of order $D$ of $g$ at $\xi_1$ (`taylorPoly D g ξ₁`) is
+$$T_D[g,\xi_1]=\sum_{j=0}^{D}\frac{1}{j!}\,D^jg(\xi_1)\bigl(X-\xi_1,\dots,X-\xi_1\bigr)\ \in\mathbb R[X_i : i\in\iota],$$
+where $D^jg(\xi_1)$ is the $j$-th iterated Fréchet derivative (Mathlib's `iteratedFDeriv`, a continuous $j$-linear form), expanded in the monomial basis.
+
+Let $D\in\mathbb N$. Let $\beta$ be a set with a filter $l$, let $(G_b)_{b\in\beta}$ be a family of functions $\mathbb R^{\iota}\to\mathbb R$ and $(\xi_b)_{b\in\beta}$ a family of points of $\mathbb R^{\iota}$. Assume that
+
+1. $\xi_b\to\xi_1$ along $l$, and
+2. for every $j\le D$, $D^jG_b(\xi_b)\to D^jg(\xi_1)$ along $l$, in the normed space of continuous $j$-linear forms.
+
+No differentiability of $G_b$ or $g$ is assumed.
+
+**Statement.** For every monomial $X^m$, with $m$ a multi-index on $\iota$,
+$$\operatorname{coeff}_m\,T_D[G_b,\xi_b]\ \longrightarrow\ \operatorname{coeff}_m\,T_D[g,\xi_1]\qquad\text{along }l .$$
+
+**Role.** In §5.4–5.5 of the paper the derivatives of the level functions $f_\delta$ converge uniformly to those of $f$ (formula (7)), and the base points $x_1$ vary with $\delta$. This result turns that convergence into convergence of the coefficients of the Taylor polynomials of $f_\delta$ at $x_1$ to the coefficients of $f$, which is the estimate "every coefficient of $g-f$ is at most $C_1\eta$" in the proof of Theorem 5.1. It is used in `core`.
+=== ITEM ClassSep.OnesidedAux.newtonPoly_eq_taylorPoly_prime
+TITLE: Lemma 3.4 (b) with an approximate solution: Newton iteration gives the Taylor polynomial
+TAGS: real-analysis, polynomials, arithmetic-circuits
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets and let $E=(E_l)_{l\in\kappa}$ be real polynomials in $(\xi,w)\in\mathbb R^{\iota}\times\mathbb R^{\kappa}$. Let $\xi_1\in\mathbb R^{\iota}$, $w_1\in\mathbb R^{\kappa}$, let $A$ be a real $\kappa\times\kappa$ matrix and $D\in\mathbb N$.
+
+The Newton polynomials (`newtonPoly E ξ₁ w₁ A D`) are defined as follows. In $\mathbb R[\chi]^{\kappa}$, with $\chi=(\chi_i)_{i\in\iota}$, put $\Omega^{(0)}=w_1$ and
+$$\Omega^{(j+1)}=\operatorname{trunc}_D\Bigl(\Omega^{(j)}-A\,E\bigl(\xi_1+\chi,\ \Omega^{(j)}\bigr)\Bigr),$$
+where $\operatorname{trunc}_D$ discards all monomials of total degree above $D$. Then $g_k\in\mathbb R[\xi]$ is the $k$-th coordinate of $\Omega^{(D)}$ with $\chi=\xi-\xi_1$ substituted. The matrix $\partial_wE(\xi_1,w_1)$ has entries $\partial E_k/\partial w_l(\xi_1,w_1)$ (`jacW`).
+
+Assume:
+
+1. $A\cdot\partial_wE(\xi_1,w_1)$ is the identity matrix;
+2. $\omega:\mathbb R^{\iota}\to\mathbb R^{\kappa}$ is a map with $\omega(\xi_1)=w_1$ that is of class $C^D$ at $\xi_1$ (`ContDiffAt`);
+3. for every $l\in\kappa$,
+$$E_l\bigl(\xi,\omega(\xi)\bigr)=o\bigl(\|\xi-\xi_1\|^{D}\bigr)\qquad(\xi\to\xi_1).$$
+
+**Statement.** For every $k\in\kappa$, the polynomial $g_k$ is the Taylor polynomial of order $D$ of the coordinate function $\omega_k$ at $\xi_1$:
+$$g_k=\sum_{j=0}^{D}\frac{1}{j!}\,D^j\omega_k(\xi_1)\bigl(\xi-\xi_1,\dots,\xi-\xi_1\bigr)$$
+(`taylorPoly D ω_k ξ₁`).
+
+**Role.** Lemma 3.4 (b) of the paper assumes $E(\xi,\omega(\xi))=0$ near $\xi_1$. This variant asks only that $E(\xi,\omega(\xi))$ vanish to order above $D$ at $\xi_1$. In §5.5 it is applied with one unknown, $E=P-\delta$ and $\omega=f_\delta$, where $P$ is the Taylor polynomial of the margin $v$ and $v(x,f_\delta(x))=\delta$. It replaces the appeal to the analytic implicit function theorem in the paper's proof of Theorem 5.1 and yields `taylor_level`.
+=== ITEM ClassSep.OnesidedAux.mono_germ
+TITLE: §5.4: the margin $v(x,\cdot)$ is continuous and strictly increasing near $f(x)$
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\sigma$ and $\kappa$ be finite index sets. Write $\xi=(x,y)$ with $x\in\mathbb R^{\sigma}$ and $y\in\mathbb R$ (`xy`). Let $Q$ be a real polynomial in $(\xi,s,\nu)$ with $s\in\mathbb R$ and $\nu\in\mathbb R^{\kappa}$, and let $f$ be a real polynomial in $x$. Put
+$$S(\xi)=\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\in\mathbb R^{\kappa}\},\qquad v(\xi)=\sup S(\xi),$$
+in Lean `solS Q ξ` and `vM Q ξ` (the supremum is Mathlib's `sSup`). Let $x_0\in\mathbb R^{\sigma}$ and $r_0,e_0\in\mathbb R$, and let $B(x_0,r_0)$ be the open ball in the sup norm.
+
+Assume the margin hypothesis (`MarginHyp Q f x₀ r₀ e₀`):
+
+- $r_0>0$ and $e_0>0$;
+- $Q\ge 0$ at every point;
+- for every $x\in B(x_0,r_0)$ and every $y$ with $f(x) < y < f(x)+e_0$, the number $v(x,y)$ is the greatest element of $S(x,y)$, and $0 < v(x,y)\le 1$;
+- for every $x\in B(x_0,r_0)$, $v(x,y)\to 0$ as $y\to f(x)$ from above.
+
+**Statement.** For every $x\in B(x_0,r_0)$ there is a real number $e$ with $0 < e\le e_0$ such that
+$$y\mapsto v(x,y)\ \text{ is continuous and strictly increasing on }\bigl(f(x),\,f(x)+e\bigr).$$
+
+**Role.** This is the first step of §5.4 of the paper. The function $v(x,\cdot)$ is semialgebraic by (S1), so by the monotonicity theorem (S3) it is continuous and either constant or strictly monotone near $f(x)$; since it is positive and tends to $0$ (Lemma 5.2), it is strictly increasing. The result is made uniform in $x$ in `uniform_mono`, on the way to the level functions $f_\delta$ in the proof of Theorem 5.1.
+=== ITEM ClassSep.OnesidedAux.uniform_mono
+TITLE: §5.4: a ball $U_2$ and $e_2>0$ on which the margin is uniformly monotone
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\sigma$ and $\kappa$ be finite index sets. Write $\xi=(x,y)$ with $x\in\mathbb R^{\sigma}$ and $y\in\mathbb R$ (`xy`). Let $Q$ be a real polynomial in $(\xi,s,\nu)$ with $s\in\mathbb R$ and $\nu\in\mathbb R^{\kappa}$, and let $f$ be a real polynomial in $x$. Put
+$$S(\xi)=\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\in\mathbb R^{\kappa}\},\qquad v(\xi)=\sup S(\xi),$$
+in Lean `solS Q ξ` and `vM Q ξ` (the supremum is Mathlib's `sSup`). Let $x_0\in\mathbb R^{\sigma}$ and $r_0,e_0\in\mathbb R$. Balls are open balls in the sup norm.
+
+Assume the margin hypothesis (`MarginHyp Q f x₀ r₀ e₀`):
+
+- $r_0>0$ and $e_0>0$;
+- $Q\ge 0$ at every point;
+- for every $x\in B(x_0,r_0)$ and every $y$ with $f(x) < y < f(x)+e_0$, the number $v(x,y)$ is the greatest element of $S(x,y)$, and $0 < v(x,y)\le 1$;
+- for every $x\in B(x_0,r_0)$, $v(x,y)\to 0$ as $y\to f(x)$ from above.
+
+**Statement.** There are a point $x_2\in\mathbb R^{\sigma}$ and reals $r_2>0$ and $e_2$ with $0 < e_2\le e_0$ such that $B(x_2,r_2)\subseteq B(x_0,r_0)$ and
+$$\forall\,x\in B(x_2,r_2):\qquad y\mapsto v(x,y)\ \text{ is continuous and strictly increasing on }\bigl(f(x),\,f(x)+e_2\bigr).$$
+
+**Role.** This is the ball $U_2\subseteq U_1$ and the number $e_2$ of §5.4 of the paper. For each $x$ an interval of monotonicity exists by `mono_germ`; its largest length $e_1(x)\le e_0$ is a positive semialgebraic function of $x$ by (S1), and (S5) gives a ball on which it is bounded below. The formal proof uses (S2) and (S5). The result feeds `uniform_level` and `level_fun`, and through `level_data` the proof of Theorem 5.1.
+=== ITEM ClassSep.OnesidedAux.uniform_level
+TITLE: §5.4: a ball $U_3$ on which the margin exceeds a fixed level $\delta_0>0$
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\sigma$ and $\kappa$ be finite index sets. Write $\xi=(x,y)$ with $x\in\mathbb R^{\sigma}$ and $y\in\mathbb R$ (`xy`). Let $Q$ be a real polynomial in $(\xi,s,\nu)$ with $s\in\mathbb R$ and $\nu\in\mathbb R^{\kappa}$, and let $f$ be a real polynomial in $x$. Put
+$$S(\xi)=\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\in\mathbb R^{\kappa}\},\qquad v(\xi)=\sup S(\xi),$$
+in Lean `solS Q ξ` and `vM Q ξ` (the supremum is Mathlib's `sSup`). Let $x_0\in\mathbb R^{\sigma}$ and $r_0,e_0\in\mathbb R$. Balls are open balls in the sup norm.
+
+Assume the margin hypothesis (`MarginHyp Q f x₀ r₀ e₀`):
+
+- $r_0>0$ and $e_0>0$;
+- $Q\ge 0$ at every point;
+- for every $x\in B(x_0,r_0)$ and every $y$ with $f(x) < y < f(x)+e_0$, the number $v(x,y)$ is the greatest element of $S(x,y)$, and $0 < v(x,y)\le 1$;
+- for every $x\in B(x_0,r_0)$, $v(x,y)\to 0$ as $y\to f(x)$ from above.
+
+Let $x_2\in\mathbb R^{\sigma}$ and let $r_2$, $e_2$ be reals with $r_2>0$, $B(x_2,r_2)\subseteq B(x_0,r_0)$ and $0 < e_2\le e_0$.
+
+**Statement.** There are a point $x_3\in\mathbb R^{\sigma}$ and reals $r_3>0$ and $\delta_0>0$ such that $B(x_3,r_3)\subseteq B(x_2,r_2)$ and
+$$\forall\,x\in B(x_3,r_3)\ \ \exists\,y:\qquad f(x) < y < f(x)+e_2\quad\text{and}\quad v(x,y)>\delta_0 .$$
+
+**Role.** This is the ball $U_3\subseteq U_2$ and the level $\delta_0$ of §5.4 of the paper: the supremum of $v(x,\cdot)$ on $(f(x),f(x)+e_2)$ is a positive semialgebraic function of $x$, so by (S5) it is bounded below on a ball. Together with the monotonicity from `uniform_mono` it shows, by the intermediate value theorem, that every level $\delta\in(0,\delta_0)$ is attained exactly once on the interval. This gives the level functions $f_\delta$ in `level_fun`, a step of the proof of Theorem 5.1.
+=== ITEM ClassSep.OnesidedAux.level_fun
+TITLE: §5.4: level functions $f_\delta$ of the margin: existence, limit, semialgebraicity
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets. Write $\xi=(x,y)$ with $x\in\mathbb R^{\sigma}$ and $y\in\mathbb R$ (`xy`). Let $Q$ be a real polynomial in $(\xi,s,\nu)$ with $s\in\mathbb R$ and $\nu\in\mathbb R^{\kappa}$, and let $f$ be a real polynomial in $x$. Put
+$$S(\xi)=\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\in\mathbb R^{\kappa}\},\qquad v(\xi)=\sup S(\xi),$$
+in Lean `solS Q ξ` and `vM Q ξ` (the supremum is Mathlib's `sSup`). Let $x_0\in\mathbb R^{\sigma}$ and $r_0,e_0\in\mathbb R$. Balls are open balls in the sup norm.
+
+Assume the margin hypothesis (`MarginHyp Q f x₀ r₀ e₀`):
+
+- $r_0>0$ and $e_0>0$;
+- $Q\ge 0$ at every point;
+- for every $x\in B(x_0,r_0)$ and every $y$ with $f(x) < y < f(x)+e_0$, the number $v(x,y)$ is the greatest element of $S(x,y)$, and $0 < v(x,y)\le 1$;
+- for every $x\in B(x_0,r_0)$, $v(x,y)\to 0$ as $y\to f(x)$ from above.
+
+Let $x_3\in\mathbb R^{\sigma}$ and let $r_3$, $e_2$, $\delta_0$ be reals with $B(x_3,r_3)\subseteq B(x_0,r_0)$, $0 < e_2\le e_0$ and $\delta_0>0$. Assume further that for every $x\in B(x_3,r_3)$:
+
+- $y\mapsto v(x,y)$ is continuous and strictly increasing on $(f(x),f(x)+e_2)$;
+- there is $y$ with $f(x) < y < f(x)+e_2$ and $v(x,y)>\delta_0$.
+
+**Statement.** There is a function $F:\mathbb R^{\sigma}\times\mathbb R\to\mathbb R$, written $f_\delta(x)=F(x,\delta)$, such that:
+
+1. for every $x\in B(x_3,r_3)$ and every $\delta$ with $0 < \delta < \delta_0$,
+$$f(x) < f_\delta(x) < f(x)+e_2\qquad\text{and}\qquad v\bigl(x,f_\delta(x)\bigr)=\delta ;$$
+2. for every $x\in B(x_3,r_3)$, $f_\delta(x)\to f(x)$ as $\delta\to 0^+$;
+3. the map $(x,\delta)\mapsto f_\delta(x)$ is semialgebraic on $B(x_3,r_3)\times(0,\delta_0)$ (`IsSAFunOn`): this domain and the graph of the map over it are defined by first-order formulas over $(\mathbb R,+,\times, < )$ with real parameters (`IsSA`).
+
+The facts (S2)–(S8) are not assumed here.
+
+**Role.** These are the level functions of §5.4 of the paper: $f_\delta(x)$ is the unique $y\in(f(x),f(x)+e_2)$ with $v(x,y)=\delta$, so the level sets of the margin converge pointwise to the graph of $f$. Property 3 is an instance of (S1). The three properties are the hypotheses of Corollary 3.2, which is applied to $(x,\delta)\mapsto f_\delta(x)$ in `level_data`, a step of the proof of Theorem 5.1.
+=== ITEM ClassSep.OnesidedAux.level_data
+TITLE: §5.4: derivatives of the level functions $f_\delta$ converge uniformly to those of $f$
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\sigma$ and $\kappa$ be finite index sets. Write $\xi=(x,y)$ with $x\in\mathbb R^{\sigma}$ and $y\in\mathbb R$ (`xy`). Let $Q$ be a real polynomial in $(\xi,s,\nu)$ with $s\in\mathbb R$ and $\nu\in\mathbb R^{\kappa}$, and let $f$ be a real polynomial in $x$. Put
+$$S(\xi)=\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\in\mathbb R^{\kappa}\},\qquad v(\xi)=\sup S(\xi),$$
+in Lean `solS Q ξ` and `vM Q ξ` (the supremum is Mathlib's `sSup`). Let $x_0\in\mathbb R^{\sigma}$ and $r_0,e_0\in\mathbb R$. Balls are open balls in the sup norm.
+
+Assume the margin hypothesis (`MarginHyp Q f x₀ r₀ e₀`):
+
+- $r_0>0$ and $e_0>0$;
+- $Q\ge 0$ at every point;
+- for every $x\in B(x_0,r_0)$ and every $y$ with $f(x) < y < f(x)+e_0$, the number $v(x,y)$ is the greatest element of $S(x,y)$, and $0 < v(x,y)\le 1$;
+- for every $x\in B(x_0,r_0)$, $v(x,y)\to 0$ as $y\to f(x)$ from above.
+
+Let $d\ge 1$ be an integer.
+
+**Statement.** There are a function $F:\mathbb R^{\sigma}\times\mathbb R\to\mathbb R$, written $f_\delta(x)=F(x,\delta)$, a point $x^{\ast}\in\mathbb R^{\sigma}$ and reals $r^{\ast}$, $e_2$, $\delta_1$ such that $e_2\le e_0$ and, with $V^{\ast}=B(x^{\ast},r^{\ast})$, the following hold (`LevelData`):
+
+1. $r^{\ast}>0$, $V^{\ast}\subseteq B(x_0,r_0)$, $e_2>0$ and $\delta_1>0$;
+2. for every $x\in V^{\ast}$, $y\mapsto v(x,y)$ is strictly increasing on $(f(x),f(x)+e_2)$;
+3. for every $x\in V^{\ast}$ and every $\delta$ with $0 < \delta < \delta_1$, $f(x) < f_\delta(x) < f(x)+e_2$ and $v(x,f_\delta(x))=\delta$;
+4. for every $\delta$ with $0 < \delta < \delta_1$, $f_\delta$ is of class $C^d$ on $V^{\ast}$;
+5. for every $j\le d$,
+$$\sup_{x\in V^{\ast}}\bigl\|D^jf_\delta(x)-D^jf(x)\bigr\|\longrightarrow 0\qquad(\delta\to 0^+),$$
+where $D^j$ is the $j$-th iterated Fréchet derivative in $x$ (`iteratedFDeriv`), whose components are the partial derivatives of order $j$.
+
+**Role.** This is the outcome of §5.4 of the paper, including formula (7). It combines `uniform_mono`, `uniform_level` and `level_fun` with Corollary 3.2 (`derivatives_cor`), applied with $W(x,\delta)=f_\delta(x)$, $\varphi=f$ and $D=d$. The hypersurfaces $y=f_\delta(x)$ are level sets of the margin that converge to the graph of $f$ together with their derivatives. The result is the first step of `core` in the proof of Theorem 5.1.
+=== ITEM ClassSep.OnesidedAux.dense_good
+TITLE: §5.5: nondegenerate points of the margin in every open subset of $A'$
+TAGS: real-analysis, semialgebraic-geometry, real-computation
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets. Write $\xi=(x,y)$ with $x\in\mathbb R^{\sigma}$ and $y\in\mathbb R$ (`xy`). Let $Q$ be a real polynomial in $(\xi,s,\nu)$ with $s\in\mathbb R$ and $\nu\in\mathbb R^{\kappa}$, let $f$ be a real polynomial in $x$, and put
+$$v(\xi)=\sup\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\in\mathbb R^{\kappa}\}$$
+(`vM Q ξ`; the supremum is Mathlib's `sSup`). Let $x_0\in\mathbb R^{\sigma}$, $r_0,e_0\in\mathbb R$ and $d\ge 1$. Balls are open balls in the sup norm.
+
+Let $F:\mathbb R^{\sigma}\times\mathbb R\to\mathbb R$, written $f_\delta(x)=F(x,\delta)$, let $V^{\ast}=B(x^{\ast},r^{\ast})$ and let $e_2,\delta_1\in\mathbb R$ with $e_2\le e_0$. Assume that these form level data (`LevelData Q f d x₀ r₀ F xs rs e₂ δ₁`):
+
+- $r^{\ast}>0$, $V^{\ast}\subseteq B(x_0,r_0)$, $e_2>0$ and $\delta_1>0$;
+- for every $x\in V^{\ast}$, $y\mapsto v(x,y)$ is strictly increasing on $(f(x),f(x)+e_2)$;
+- for every $x\in V^{\ast}$ and $0 < \delta < \delta_1$, $f(x) < f_\delta(x) < f(x)+e_2$ and $v(x,f_\delta(x))=\delta$;
+- for every $0 < \delta < \delta_1$, $f_\delta$ is of class $C^d$ on $V^{\ast}$;
+- for every $j\le d$, the iterated Fréchet derivatives $D^jf_\delta$ converge to $D^jf$ uniformly on $V^{\ast}$ as $\delta\to 0^+$.
+
+Let $A=\{(x,y):\ x\in B(x_0,r_0),\ f(x) < y < f(x)+e_0\}$ (`Aset`). Let $A^{\circ}\subseteq\mathbb R^{\sigma}\times\mathbb R$ be a set such that $A\subseteq\overline{A^{\circ}}$ and $v$ is of class $C^d$ at every point of $A^{\circ}$ (`ContDiffAt`). Let $N\subseteq\mathbb R^{\sigma}\times\mathbb R$ be open and nonempty, with $x\in V^{\ast}$ and $f(x) < y < f(x)+e_2$ for every $(x,y)\in N$.
+
+**Statement.** There is a point $\xi\in N\cap A^{\circ}$ with
+$$\frac{\partial v}{\partial y}(\xi)\ne 0 ,$$
+where $\partial v/\partial y(\xi)$ is the Fréchet derivative of $v$ at $\xi$ applied to the unit vector of the $y$-coordinate (`fderiv`).
+
+**Role.** This is the step "nondegenerate points" of §5.5 of the paper, for $A'=\{(x,y): x\in V^{\ast},\ f(x) < y < f(x)+e_2\}$ and the dense set $A^{\circ}$ of Proposition 4.5: if $\partial v/\partial y$ vanished on $A^{\circ}\cap N'$ for a ball $N'\subseteq N$, then $v$ would be constant on vertical segments, contrary to strict monotonicity. The formalization uses this density statement in place of the paper's argument that only finitely many levels are exceptional. It is used in `good_points`, a step of the proof of Theorem 5.1.
+=== ITEM ClassSep.OnesidedAux.good_points
+TITLE: §5.5: a nondegenerate point on a level set $y=f_\delta(x)$ with $\delta$ arbitrarily small
+TAGS: real-analysis, semialgebraic-geometry, real-computation
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets. Write $\xi=(x,y)$ with $x\in\mathbb R^{\sigma}$ and $y\in\mathbb R$ (`xy`). Let $Q$ be a real polynomial in $(\xi,s,\nu)$ with $s\in\mathbb R$ and $\nu\in\mathbb R^{\kappa}$, let $f$ be a real polynomial in $x$, and put
+$$v(\xi)=\sup\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\in\mathbb R^{\kappa}\}$$
+(`vM Q ξ`; the supremum is Mathlib's `sSup`). Let $x_0\in\mathbb R^{\sigma}$, $r_0,e_0\in\mathbb R$ and $d\ge 1$. Balls and distances are taken in the sup norm.
+
+Let $F:\mathbb R^{\sigma}\times\mathbb R\to\mathbb R$, written $f_\delta(x)=F(x,\delta)$, let $V^{\ast}=B(x^{\ast},r^{\ast})$ and let $e_2,\delta_1\in\mathbb R$ with $e_2\le e_0$. Assume that these form level data (`LevelData Q f d x₀ r₀ F xs rs e₂ δ₁`):
+
+- $r^{\ast}>0$, $V^{\ast}\subseteq B(x_0,r_0)$, $e_2>0$ and $\delta_1>0$;
+- for every $x\in V^{\ast}$, $y\mapsto v(x,y)$ is strictly increasing on $(f(x),f(x)+e_2)$;
+- for every $x\in V^{\ast}$ and $0 < \delta < \delta_1$, $f(x) < f_\delta(x) < f(x)+e_2$ and $v(x,f_\delta(x))=\delta$;
+- for every $0 < \delta < \delta_1$, $f_\delta$ is of class $C^d$ on $V^{\ast}$;
+- for every $j\le d$, the iterated Fréchet derivatives $D^jf_\delta$ converge to $D^jf$ uniformly on $V^{\ast}$ as $\delta\to 0^+$.
+
+Let $A=\{(x,y):\ x\in B(x_0,r_0),\ f(x) < y < f(x)+e_0\}$ (`Aset`), and let $A^{\circ}\subseteq\mathbb R^{\sigma}\times\mathbb R$ be a set such that $A\subseteq\overline{A^{\circ}}$ and $v$ is of class $C^d$ at every point of $A^{\circ}$ (`ContDiffAt`).
+
+**Statement.** For every $\varepsilon>0$ there are a real number $\delta$ and a point $x_1\in\mathbb R^{\sigma}$ such that
+$$0 < \delta < \min(\varepsilon,\delta_1),\qquad \|x_1-x^{\ast}\| < \varepsilon,\qquad x_1\in V^{\ast},$$
+and the point $\xi_1=(x_1,f_\delta(x_1))$ satisfies
+$$\xi_1\in A^{\circ}\qquad\text{and}\qquad\frac{\partial v}{\partial y}(\xi_1)\ne 0 ,$$
+where $\partial v/\partial y(\xi_1)$ is the Fréchet derivative of $v$ at $\xi_1$ applied to the unit vector of the $y$-coordinate (`fderiv`).
+
+**Role.** This is the step "a level set near the graph" of §5.5 of the paper. It chooses a level $\delta$ and a base point $x_1$ such that $\xi_1$ lies on the level set $v=\delta$, the margin is of class $C^d$ there, and $\partial v/\partial y(\xi_1)\ne 0$. Letting $\varepsilon\to 0$ gives levels $\delta\to 0$ and base points that converge to the centre of $V^{\ast}$. The result follows from `dense_good` and is used in `core`, where `taylor_level` is applied at $\xi_1$ in the proof of Theorem 5.1.
+=== ITEM ClassSep.OnesidedAux.taylor_level
+TITLE: §5.5: Taylor polynomial of a level function $f_\delta$ by Newton iteration on $P-\delta$
+TAGS: real-analysis, polynomials, real-computation
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets. Write $\xi=(x,y)$ with $x\in\mathbb R^{\sigma}$ and $y\in\mathbb R$ (`xy`). Let $Q$ be a real polynomial in $(\xi,s,\nu)$ with $s\in\mathbb R$ and $\nu\in\mathbb R^{\kappa}$, let $f$ be a real polynomial in $x$, and put
+$$v(\xi)=\sup\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\in\mathbb R^{\kappa}\}$$
+(`vM Q ξ`; the supremum is Mathlib's `sSup`). Let $x_0\in\mathbb R^{\sigma}$, $r_0\in\mathbb R$ and $d\ge 1$. Balls are open balls in the sup norm.
+
+Let $F:\mathbb R^{\sigma}\times\mathbb R\to\mathbb R$, written $f_\delta(x)=F(x,\delta)$, let $V^{\ast}=B(x^{\ast},r^{\ast})$ and let $e_2,\delta_1\in\mathbb R$. Assume that these form level data (`LevelData Q f d x₀ r₀ F xs rs e₂ δ₁`):
+
+- $r^{\ast}>0$, $V^{\ast}\subseteq B(x_0,r_0)$, $e_2>0$ and $\delta_1>0$;
+- for every $x\in V^{\ast}$, $y\mapsto v(x,y)$ is strictly increasing on $(f(x),f(x)+e_2)$;
+- for every $x\in V^{\ast}$ and $0 < \delta < \delta_1$, $f(x) < f_\delta(x) < f(x)+e_2$ and $v(x,f_\delta(x))=\delta$;
+- for every $0 < \delta < \delta_1$, $f_\delta$ is of class $C^d$ on $V^{\ast}$;
+- for every $j\le d$, the iterated Fréchet derivatives $D^jf_\delta$ converge to $D^jf$ uniformly on $V^{\ast}$ as $\delta\to 0^+$.
+
+Let $0 < \delta < \delta_1$ and $x_1\in V^{\ast}$, and put $y_1=f_\delta(x_1)$ and $\xi_1=(x_1,y_1)$. Assume that $v$ is of class $C^d$ at $\xi_1$ (`ContDiffAt`) and that $\partial v/\partial y(\xi_1)\ne 0$, where $\partial v/\partial y(\xi_1)$ is the Fréchet derivative of $v$ at $\xi_1$ applied to the unit vector of the $y$-coordinate.
+
+Let $P\in\mathbb R[x,y]$ be the Taylor polynomial of order $d$ of $v$ at $\xi_1$ (`taylorPoly`), and let $b=\bigl(\partial P/\partial y(\xi_1)\bigr)^{-1}$, with the formal partial derivative of $P$. Define polynomials $Y^{(j)}\in\mathbb R[\chi]$, $\chi=(\chi_i)_{i\in\sigma}$, by $Y^{(0)}=y_1$ and
+$$Y^{(j+1)}=\operatorname{trunc}_d\Bigl(Y^{(j)}-b\,\bigl(P(x_1+\chi,\,Y^{(j)})-\delta\bigr)\Bigr),$$
+where $\operatorname{trunc}_d$ discards the monomials of total degree above $d$.
+
+**Statement.** The Taylor polynomial of order $d$ of $f_\delta$ at $x_1$ is $Y^{(d)}$ with $\chi=x-x_1$ substituted:
+$$\sum_{j=0}^{d}\frac{1}{j!}\,D^jf_\delta(x_1)\bigl(x-x_1,\dots,x-x_1\bigr)=Y^{(d)}(x-x_1).$$
+In Lean the right side is `newtonPoly` for the single equation $E=P-\delta$ in the unknown $y$, at the point $(x_1,y_1)$, with the $1\times 1$ matrix $b$ and order $d$.
+
+**Role.** This is formula (8) of §5.5 of the paper together with the paragraph "The circuit": the Taylor polynomial $g$ of $f_\delta$ at $x_1$ depends only on $P$ and is produced by the Newton iteration of Lemma 3.4 with one unknown. The formal proof uses `newtonPoly_eq_taylorPoly_prime` with $\omega=f_\delta$, since $P(x,f_\delta(x))-\delta=o(\|x-x_1\|^d)$, in place of the implicit function theorem. The result is used in `core` in the proof of Theorem 5.1.
+=== ITEM ClassSep.OnesidedAux.core
+TITLE: §5.4–5.5, analytic core: Newton iteration on circuits for the margin approximates $f$
+TAGS: border-complexity, arithmetic-circuits, real-analysis, semialgebraic-geometry
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+**Setting.** Let $\sigma$ and $\kappa$ be finite index sets. Write $\xi=(x,y)$ with $x\in\mathbb R^{\sigma}$ and $y\in\mathbb R$. Let $Q$ be a real polynomial in $(\xi,s,\nu)$ with $s\in\mathbb R$ and $\nu\in\mathbb R^{\kappa}$. Put $S(\xi)=\{s:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\}$ (`solS`) and $v(\xi)=\sup S(\xi)$ (`vM`; Mathlib's `sSup`). Let $d\ge 1$ and let $f$ be a real polynomial in $x$ of total degree at most $d$. Let $x_0\in\mathbb R^{\sigma}$ and $r_0,e_0\in\mathbb R$, and let $B(x_0,r_0)$ be the open ball in the sup norm.
+
+**Margin hypothesis** (`MarginHyp Q f x₀ r₀ e₀`). Assume: $r_0>0$ and $e_0>0$; $Q\ge 0$ at every point; for every $x\in B(x_0,r_0)$ and every $y$ with $f(x) < y < f(x)+e_0$, $v(x,y)$ is the greatest element of $S(x,y)$ and $0 < v(x,y)\le 1$; for every $x\in B(x_0,r_0)$, $v(x,y)\to 0$ as $y\to f(x)$ from above.
+
+**Circuit graphs.** A circuit graph (`Shape`) is a list of gates; a gate is a variable, a constant slot $k\in\mathbb N$, or the sum or product of two gates referred to by position. Given constants $a:\mathbb N\to\mathbb R$ for the slots, every gate has a polynomial value. Let $\mathcal G$ be a finite list of pairs $(\Gamma,o)$, with $\Gamma$ a circuit graph in the variables $(x,y)$ and $o\in\mathbb N$. Write $\Psi_{\Gamma,o,a}\in\mathbb R[x,y]$ for the value of gate $o$ of $\Gamma$ with constants $a$, and $0$ if $\Gamma$ has no gate $o$.
+
+**Value-function hypothesis** (the conclusion of Proposition 4.5 for $Q$). Assume that for every set $A\subseteq\mathbb R^{\sigma}\times\mathbb R$ and every function $w:\mathbb R^{\sigma}\times\mathbb R\to\mathbb R$ such that $A$ is open, nonempty and semialgebraic (`IsSA`) and $w(\xi)$ is the greatest element of $S(\xi)$ for every $\xi\in A$, there is a semialgebraic set $A^{\circ}\subseteq A$ with $A\subseteq\overline{A^{\circ}}$ such that for every $\xi_1\in A^{\circ}$:
+
+- $w$ is of class $C^d$ at $\xi_1$, and
+- there is $(\Gamma,o)\in\mathcal G$ such that for every $\eta>0$ there are constants $a$ for which $\Psi_{\Gamma,o,a}$ has total degree at most $d$ and each of its coefficients differs by less than $\eta$ from the corresponding coefficient of the Taylor polynomial of order $d$ of $w$ at $\xi_1$ (`taylorPoly`).
+
+**Newton iteration.** For $\Psi\in\mathbb R[x,y]$, $x_1\in\mathbb R^{\sigma}$ and $y_1,\delta,b\in\mathbb R$, define $Y^{(j)}\in\mathbb R[\chi]$, $\chi=(\chi_i)_{i\in\sigma}$, by $Y^{(0)}=y_1$ and
+$$Y^{(j+1)}=\operatorname{trunc}_d\Bigl(Y^{(j)}-b\,\bigl(\Psi(x_1+\chi,\,Y^{(j)})-\delta\bigr)\Bigr),$$
+where $\operatorname{trunc}_d$ discards the monomials of total degree above $d$. Let $N_d(\Psi;x_1,y_1,\delta,b)\in\mathbb R[x]$ be $Y^{(d)}$ with $\chi=x-x_1$ substituted. In Lean this is `newtonPoly` for the single equation $E=\Psi-\delta$ in the unknown $y$.
+
+**Statement.** For every $\eta>0$ there are a pair $(\Gamma,o)\in\mathcal G$, constants $a:\mathbb N\to\mathbb R$, a point $x_1\in\mathbb R^{\sigma}$ and reals $y_1$, $\delta$, $b$ such that for every monomial $x^m$
+$$\Bigl|\operatorname{coeff}_m N_d\bigl(\Psi_{\Gamma,o,a};\,x_1,y_1,\delta,b\bigr)-\operatorname{coeff}_m f\Bigr| < \eta .$$
+
+**Role.** This is the analytic part of the proof of Theorem 5.1 (§5.4–5.5 of the paper), stated for any $Q$ with the properties of Lemma 5.2. It chains `level_data`, the value-function hypothesis on the set $A$ of §5.2, `good_points`, `taylor_level`, and the continuity of Taylor and Newton coefficients. In `onesided` it is applied to the margin polynomial, with the hypothesis supplied by Proposition 4.5 (`value_functions`); the composite circuit (`composite`) and Lemma 3.3 then give the bound on the border complexity.
+=== ITEM ClassSep.OnesidedAux.composite
+TITLE: §5.5: the composite circuit graph for the Newton iteration with one unknown
+TAGS: arithmetic-circuits, algebraic-complexity, polynomials
+STATEMENT:
+A circuit graph (`Shape`) in variables indexed by a set $\iota$ is a list of gates; a gate is a variable, a constant slot $k\in\mathbb N$, or the sum or product of two gates referred to by position. Its size is its length. Given constants $a:\mathbb N\to\mathbb R$ for the slots, every gate has a value in $\mathbb R[X_i : i\in\iota]$. The circuit computes a polynomial (`Shape.Computes`) if the polynomial is the value of one of its gates.
+
+Let $\sigma$ be a finite index set, $n=|\sigma|$, and write $x\in\mathbb R^{\sigma}$, $y\in\mathbb R$. For a circuit graph $\Gamma$ in the variables $(x,y)$, a number $o\in\mathbb N$ and constants $a$, let $\Psi_{\Gamma,o,a}\in\mathbb R[x,y]$ be the value of gate $o$ of $\Gamma$, and $0$ if $\Gamma$ has no gate $o$. For $\Psi\in\mathbb R[x,y]$, $x_1\in\mathbb R^{\sigma}$, $y_1,\delta,b\in\mathbb R$ and $d\in\mathbb N$, define $Y^{(j)}\in\mathbb R[\chi]$, $\chi=(\chi_i)_{i\in\sigma}$, by $Y^{(0)}=y_1$ and
+$$Y^{(j+1)}=\operatorname{trunc}_d\Bigl(Y^{(j)}-b\,\bigl(\Psi(x_1+\chi,\,Y^{(j)})-\delta\bigr)\Bigr),$$
+where $\operatorname{trunc}_d$ discards the monomials of total degree above $d$, and let $N_d(\Psi;x_1,y_1,\delta,b)\in\mathbb R[x]$ be $Y^{(d)}$ with $\chi=x-x_1$ substituted. In Lean this is `newtonPoly` for the single equation $E=\Psi-\delta$ in the unknown $y$.
+
+**Statement.** There is a constant $K\in\mathbb N$ such that for every finite index set $\sigma$, every pair $(\Gamma,o)$ as above and every $d\in\mathbb N$ there is a circuit graph $\Gamma_c$ in the variables $x$ with
+$$|\Gamma_c|\le K\Bigl((d+1)^3\bigl(|\Gamma|+2\bigr)+(d+1)^2+n\Bigr)+1$$
+such that for all constants $a:\mathbb N\to\mathbb R$, all $x_1\in\mathbb R^{\sigma}$ and all $y_1,\delta,b\in\mathbb R$ there are constants $c:\mathbb N\to\mathbb R$ for which $\Gamma_c$ with constants $c$ computes
+$$N_d\bigl(\Psi_{\Gamma,o,a};\,x_1,y_1,\delta,b\bigr).$$
+The graph $\Gamma_c$ depends only on $\Gamma$, $o$, $\sigma$ and $d$; only its constants depend on $a$, $x_1$, $y_1$, $\delta$ and $b$.
+
+**Role.** This is the paragraph "The circuit" of §5.5 of the paper. The circuit graph $\Gamma$ is turned into a program graph (`shapeProg`), and Lemma 3.4 (a) (`newton_circuit`) is applied with one unknown and $E=\Psi-\delta$. In the proof of Theorem 5.1 (`onesided`), $\Gamma$ ranges over the finitely many circuit graphs of Proposition 4.5, and the composite graphs $\Gamma_c$ are the candidates to which Lemma 3.3 is applied. Their size is bounded in `size_bound`.
+=== ITEM ClassSep.OnesidedAux.size_bound
+TITLE: The arithmetic of the size bound $C(d+1)^6((t+1)^2+n)$ in Theorem 5.1
+TAGS: combinatorics, arithmetic-circuits, border-complexity
+STATEMENT:
+Let $C_c$, $C_v$, $d$, $t$, $n$ and $g$ be natural numbers.
+
+**Statement.** If
+$$g\le C_v\Bigl((d+1)^3\,(50t+12)+(d+1)^2\,(4t+3)^2+(n+1)\Bigr),$$
+then
+$$C_c\Bigl((d+1)^3\,(g+2)+(d+1)^2+n\Bigr)+1\ \le\ \bigl(C_c\,(68\,C_v+4)+1\bigr)\,(d+1)^6\,\bigl((t+1)^2+n\bigr).$$
+In the Lean statement the factor $50t+12$ is written $50t+11+1$.
+
+**Role.** This is the computation in the paragraph "Conclusion" of the proof of Theorem 5.1. Here $C_v$ is the constant of Proposition 4.5 and $g$ is the size of one of its circuit graphs for the margin polynomial $Q$: the program for $Q$ has at most $50t+11$ operations, the system has at most $4t+2$ unknowns besides $s$, and there are $n+1$ parameters $(x,y)$. The left side of the conclusion is the size of the composite circuit graph of `composite`, with constant $C_c$. The result shows that Theorem 5.1 (`onesided`) holds with $C=C_c(68C_v+4)+1$.
+=== ITEM ClassSep.onesided
+TITLE: Theorem 5.1 (one-sided certificates): border complexity at most $C(d+1)^6((t+1)^2+n)$
+TAGS: border-complexity, real-computation, complexity-theory, semialgebraic-geometry
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+**Notions.** An algebraic computation tree (`Tree`, Definition 2.1) takes a real input vector. A computation node applies $+$, $-$, $\times$ or $/$ to two operands, each an earlier value, an input coordinate or a real constant. A test node branches on $v\ge 0$ or on $v=0$. A leaf accepts or rejects. The outcome of a run (`Tree.run`) is one of three: an accepting leaf, a rejecting leaf, or a division by zero. The depth (`Tree.depth`) is the largest number of nodes, leaves included, on a path from the root to a leaf.
+
+The border complexity of a polynomial $f\in\mathbb R[X_i : i\in\sigma]$ is at most $s$ (`BorderLE f s`, Definition 2.2) if there is an arithmetic circuit with at most $s$ gates and constants in the field $\mathbb R((\varepsilon))$ of formal Laurent series that computes a polynomial $f+\varepsilon g$ in which every coefficient of $g$ lies in $\mathbb R[[\varepsilon]]$. The gates are variables, constants, sums and products, and all gates are counted.
+
+**Statement.** There is a constant $C\in\mathbb N$ such that the following holds. Let $\sigma$ be a finite index set with $n=|\sigma|$, and let $d,t,k\in\mathbb N$ with $d\ge 1$. Let $f$ be a real polynomial in the variables $x\in\mathbb R^{\sigma}$ of total degree at most $d$. Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty. Let $T$ be a tree on inputs $(x,y,z)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}$ of depth at most $t$, and let $M$ be any set of outcomes, the *marked* outcomes. Call a triple $(x,y,z)$ marked if the outcome of $T$ on it lies in $M$. Suppose that for every $x\in U$:
+
+- (i) no triple $(x,f(x),z)$ with $z\in\mathbb R^{k}$ is marked, and
+- (ii) there is $\rho>0$ such that for every $y$ with $f(x) < y < f(x)+\rho$ some triple $(x,y,z)$ is marked.
+
+Then
+$$\text{the border complexity of } f \text{ is at most}\quad C\,(d+1)^6\,\bigl((t+1)^2+n\bigr).$$
+The constant $C$ does not depend on $\sigma$, $d$, $t$, $k$, $f$, $U$, $T$ or $M$.
+
+**Remark on the model.** A set of marked outcomes replaces the marked leaves of the paper. Marking the rejecting leaves corresponds to $M=\{\text{rejecting leaf},\ \text{division by zero}\}$ (`rejecting`), in line with the convention of §2.1 that an input reaching a division by zero is rejected.
+
+**Role.** This is Theorem 5.1 of the paper. Its proof occupies §5.2–5.5: one cell of marked triples covers a one-sided neighbourhood of the graph (`one_cell`, `restrict_cell`), the margin of that cell satisfies Lemma 5.2, and the level sets of the margin yield approximations of $f$ by circuits of the stated size (`core`, `composite`, `size_bound`, Lemma 3.3). The theorem is applied in the proof of Theorem 5.3 (b) on the complex field (`complex_field`), in the lower bounds for trees that decide the graph or a threshold of the permanent in the universal sense (Corollary 5.5, and through it Theorems B and C), and, through `onesided_universal_eq`, in case (ii) of Theorem F.
+=== ITEM ClassSep.onesided_universal_eq
+TITLE: Theorem 5.1 for a tree that accepts $(x,y,z)$ for every $z$ exactly when $y=f(x)$
+TAGS: border-complexity, real-computation, complexity-theory
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+**Notions.** An algebraic computation tree (`Tree`, Definition 2.1) takes a real input vector, applies $+$, $-$, $\times$, $/$ at computation nodes, branches on tests $v\ge 0$ and $v=0$, and ends in accepting or rejecting leaves. It accepts an input (`Tree.Accepts`) if the run reaches an accepting leaf; a run that reaches a rejecting leaf or divides by zero does not accept. The depth (`Tree.depth`) is the largest number of nodes, leaves included, on a path from the root to a leaf.
+
+The border complexity of a polynomial $f$ is at most $s$ (`BorderLE f s`, Definition 2.2) if there is an arithmetic circuit with at most $s$ gates and constants in the field $\mathbb R((\varepsilon))$ of formal Laurent series that computes a polynomial $f+\varepsilon g$ in which every coefficient of $g$ lies in $\mathbb R[[\varepsilon]]$.
+
+**Statement.** There is a constant $C\in\mathbb N$ such that the following holds. Let $\sigma$ be a finite index set with $n=|\sigma|$, and let $d,t,k\in\mathbb N$ with $d\ge 1$. Let $f$ be a real polynomial in the variables $x\in\mathbb R^{\sigma}$ of total degree at most $d$. Let $U\subseteq\mathbb R^{\sigma}$ be open and nonempty, and let $T$ be a tree on inputs $(x,y,z)\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{k}$ of depth at most $t$. Suppose that
+$$\forall\,x\in U\ \ \forall\,y\in\mathbb R:\qquad\bigl(\forall\,z\in\mathbb R^{k},\ T\text{ accepts }(x,y,z)\bigr)\iff y=f(x).$$
+Then
+$$\text{the border complexity of } f \text{ is at most}\quad C\,(d+1)^6\,\bigl((t+1)^2+n\bigr).$$
+
+**Role.** This is the first application named after Theorem 5.1 in the paper: the tree verifies the graph of $f$ over $U$ in the universal sense. It follows from `onesided` with the rejecting outcomes marked (`rejecting`): every certificate of a point $(x,f(x))$ is accepted, which is condition (i), and every point $(x,y)$ with $y>f(x)$ has a certificate that is not accepted, which is condition (ii) with $\rho=1$. The result is case (ii) of Theorem F (`theorem_F`).

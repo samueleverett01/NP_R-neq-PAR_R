@@ -1,0 +1,272 @@
+=== ITEM ClassSep_Core_Derivatives
+TITLE: Semialgebraic families on a box $V\times(0,\varepsilon_0)$: notation for §3.1
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+This bundle fixes the notation for §3.1 of the paper (derivatives of semialgebraic families), which contains Lemma 3.1 and Corollary 3.2. Throughout, $\iota$ and $\kappa$ are finite index sets and $\mathbb R^\iota$ is the space of functions $\iota\to\mathbb R$ with the sup norm. A *family* is a function $g(\xi,\varepsilon)$ of a point $\xi\in\mathbb R^\iota$ and a parameter $\varepsilon\in\mathbb R$. A pair $(\xi,\varepsilon)$ is encoded as a point $v$ of $\mathbb R^{\iota\sqcup\{*\}}$ (index type `Option ι`): the restriction of $v$ to $\iota$ is $\xi$, and the extra coordinate $v_*$ (`none`) is $\varepsilon$.
+
+**Main definitions.**
+
+- `boxDomain V ε₀` is the box $V\times(0,\varepsilon_0)$, that is, the set of $v$ with $v|_\iota\in V$ and $0<v_*<\varepsilon_0$.
+- `uncurryOpt g` turns a family $g\colon\mathbb R^\iota\to\mathbb R\to X$ into the function $v\mapsto g(v|_\iota,v_*)$ on $\mathbb R^{\iota\sqcup\{*\}}$.
+- `Deriv.theta` is $\theta(v)=v/(1+\lvert v\rvert)$, a semialgebraic homeomorphism of $\mathbb R$ onto $(-1,1)$, and `Deriv.thetaInv` is $w\mapsto w/(1-\lvert w\rvert)$, its inverse on $(-1,1)$. The paper uses $v/\sqrt{1+v^2}$ for the same purpose.
+- `Deriv.graphSet U e F` is the graph of $F\colon\mathbb R^\iota\to\mathbb R\to\mathbb R$ over the box,
+$$\Gamma=\{(\xi,\varepsilon,y):\ \xi\in U,\ 0<\varepsilon<e,\ y=F(\xi,\varepsilon)\},$$
+a set of functions on the index type `Option ι ⊕ Unit`. `Deriv.gpt ε ξ y` is the point $(\xi,\varepsilon,y)$ of that space.
+- `Deriv.embedCLM` is the continuous linear map $\xi\mapsto(\xi,0)$ from $\mathbb R^\iota$ to $\mathbb R^{\iota\sqcup\{*\}}$.
+- `Deriv.iterPartial H j m`, for $H\colon\mathbb R^{\iota\sqcup\{*\}}\to\mathbb R$ and $m=(m_0,\dots,m_{j-1})\in\iota^j$, is the iterated partial derivative
+$$\partial_{\xi_{m_0}}\partial_{\xi_{m_1}}\cdots\partial_{\xi_{m_{j-1}}}H .$$
+It is defined by recursion on $j$: order $0$ is $H$, and order $j+1$ is the Fréchet derivative (`fderiv`) of the order-$j$ function for $(m_1,\dots,m_j)$, applied to the basis vector of the coordinate $\xi_{m_0}$.
+- `Deriv.evalCLM j` is the continuous linear map that sends a continuous $j$-multilinear map $L\colon(\mathbb R^\iota)^j\to\mathbb R^\kappa$ to the vector of its values on basis vectors,
+$$L\ \longmapsto\ \bigl(L(e_{m_0},\dots,e_{m_{j-1}})_k\bigr)_{k\in\kappa,\ m\in\iota^j}\ \in\ \mathbb R^{\kappa\times\iota^j}.$$
+
+The bundle contains no embedded lemmas and assumes no cited result. Its header comment states Lemma 3.1 and Corollary 3.2 and outlines the proof.
+
+**Role.** These definitions carry the statements of `derivatives` (Lemma 3.1), `derivatives_cor` (Corollary 3.2) and the lemmas of the namespace `Deriv` that prove them. The box and `uncurryOpt` appear in every hypothesis "the family is semialgebraic on $V\times(0,\varepsilon_0)$", also where Corollary 3.2 is applied (Theorem 3.5, §5.4, §6). The map $\theta$ makes the partial derivatives bounded. `graphSet` and `gpt` express the set of limit values of a family as $\varepsilon\to0$. `iterPartial` and `evalCLM` reduce iterated Fréchet derivatives to scalar partial derivatives in the proof of Corollary 3.2.
+=== ITEM ClassSep.Deriv.isSAFunOn1_slice
+TITLE: A slice $\varepsilon\mapsto h(\xi,\varepsilon)$ of a semialgebraic family is semialgebraic
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+Let $\iota$ be a finite index set and $\mathbb R^\iota$ the space of functions $\iota\to\mathbb R$. A set is *semialgebraic* (`IsSA`) if a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters defines it.
+
+Let $U\subseteq\mathbb R^\iota$ be any set, let $e\in\mathbb R$, and let $h\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ be a function. Assume that $h$ is semialgebraic on the box $U\times(0,e)$: the box and the graph
+$$\{(\xi,\varepsilon,y):\ \xi\in U,\ 0<\varepsilon<e,\ y=h(\xi,\varepsilon)\}$$
+are semialgebraic. In Lean this is `IsSAFunOn₁ (boxDomain U e) (uncurryOpt h)`; a pair $(\xi,\varepsilon)$ is a point of $\mathbb R^{\iota\sqcup\{*\}}$ (index type `Option ι`), `boxDomain U e` is the box, and `uncurryOpt h` is $h$ as a function of that point.
+
+**Statement.** For every $\xi\in U$ the function $\varepsilon\mapsto h(\xi,\varepsilon)$ is semialgebraic on $(0,e)$ (`IsSAFun₁₁ (Ioo 0 e) (h ξ)`): the interval $(0,e)$ is a semialgebraic subset of $\mathbb R$, and
+$$\{(\varepsilon,y)\in\mathbb R^2:\ 0<\varepsilon<e,\ y=h(\xi,\varepsilon)\}$$
+is a semialgebraic subset of $\mathbb R^2$.
+
+No sign condition on $e$ and no cited fact is assumed. In the source the theorem is named `isSAFunOn₁_slice`.
+
+**Role.** This is an instance of fact (S1) of §2.3. It is used in the proof of `exists_ball_tendstoUniformlyOn`: for fixed $\xi$ the slice is a bounded semialgebraic function of one variable, so by the monotonicity theorem (S3) it has a limit as $\varepsilon\to0^+$. This is the step "the limit exists by (S3)" in the proof of Lemma 3.1.
+=== ITEM ClassSep.Deriv.exists_closed_finite_fibers
+TITLE: Semialgebraic sets with empty interior have finite fibers off a closed nowhere dense set
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Let $\iota$ be a finite index set and $\mathbb R^\iota$ the space of functions $\iota\to\mathbb R$. A set is *semialgebraic* (`IsSA`) if a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters defines it. A point of $\mathbb R^\iota\times\mathbb R$ is written $(\xi,y)$; in Lean it is `extendVal y ξ`, a function on the index type `Option ι` whose extra coordinate is $y$.
+
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Let $A\subseteq\mathbb R^\iota\times\mathbb R$ be a semialgebraic set with empty interior. Then there is a closed set $T\subseteq\mathbb R^\iota$ with empty interior such that every fiber of $A$ over a point outside $T$ is finite:
+$$\forall\,\xi\in\mathbb R^\iota\setminus T:\qquad \{y\in\mathbb R:\ (\xi,y)\in A\}\ \text{ is finite}.$$
+
+**Role.** This is the dimension count in the proof of Lemma 3.1. Let $T_0$ be the set of $\xi$ whose fiber has dimension at least $1$. Since $A$ has empty interior, $T_0$ has dimension less than that of $\mathbb R^\iota$ by (S4)(c), and so does its closure $T$ by (S4)(a). A semialgebraic subset of $\mathbb R$ of dimension less than $1$ is finite by (S3). The result is used twice. In `exists_box_analytic`, $A$ is the set $Z$ off which the family is analytic. In `exists_ball_tendstoUniformlyOn`, $A$ is the set $\Lambda$ of limit values of the family as $\varepsilon\to0$.
+=== ITEM ClassSep.Deriv.iterate_boxes
+TITLE: Iterating a shrinking step for balls over a finite index set
+TAGS: real-analysis, combinatorics
+STATEMENT:
+Let $\iota$ be a finite index set, let $\mathbb R^\iota$ be the space of functions $\iota\to\mathbb R$ with the sup norm, and write $B(x,r)$ for the open ball of radius $r$ about $x$ (`Metric.ball x r`). Let $\gamma$ be a finite set. Let $P(c,S,e)$ be a property of an element $c\in\gamma$, a set $S\subseteq\mathbb R^\iota$ and a real number $e$. Let $x_0\in\mathbb R^\iota$, $r_0>0$ and $e_0>0$. Assume:
+
+1. *Monotonicity.* For all $c\in\gamma$, all sets $t\subseteq s\subseteq\mathbb R^\iota$ and all reals $e,e'$ with $0<e'\le e$: if $P(c,s,e)$ holds, then $P(c,t,e')$ holds.
+2. *Shrinking step.* For all $c\in\gamma$, $x\in\mathbb R^\iota$, $r>0$ and $e$ with $B(x,r)\subseteq B(x_0,r_0)$ and $0<e\le e_0$, there are $x'\in\mathbb R^\iota$, $r'>0$ and $e'$ with
+$$B(x',r')\subseteq B(x,r),\qquad 0<e'\le e,\qquad P\bigl(c,B(x',r'),e'\bigr).$$
+
+Then one ball and one number serve all $c$ at once: there are $x\in\mathbb R^\iota$, $r>0$ and $e$ with
+$$B(x,r)\subseteq B(x_0,r_0),\qquad 0<e\le e_0,\qquad P\bigl(c,B(x,r),e\bigr)\ \text{ for every }c\in\gamma .$$
+
+**Role.** This is the finite induction behind the phrases "we treat $i=1,\dots,N$ in turn" in the proof of Lemma 3.1 and "finitely many applications suffice" in the proof of Corollary 3.2. It is used in `exists_ball_C1_limit` with $\gamma=\iota$ (the coordinate directions), in `cor_step` with $\gamma=\kappa\times\iota^j$ (the components of the $j$-th derivative), and in `derivatives_cor` with $\gamma=\kappa$ (the coordinates of $W$).
+=== ITEM ClassSep.Deriv.exists_box_analytic
+TITLE: Step 1 of Lemma 3.1: a semialgebraic family is analytic on a box
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Let $\iota$ be a finite index set, let $\mathbb R^\iota$ be the space of functions $\iota\to\mathbb R$ with the sup norm, and write $B(x,r)$ for the open ball of radius $r$ about $x$. A set is *semialgebraic* (`IsSA`) if a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters defines it. A function $h\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ is *semialgebraic on the box* $U\times(0,e)$ if the box and the graph $\{(\xi,\varepsilon,y):\xi\in U,\ 0<\varepsilon<e,\ y=h(\xi,\varepsilon)\}$ are semialgebraic. In Lean this is `IsSAFunOn₁ (boxDomain U e) (uncurryOpt h)`, where a pair $(\xi,\varepsilon)$ is a point of $\mathbb R^{\iota\sqcup\{*\}}$ (index type `Option ι`).
+
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Let $U\subseteq\mathbb R^\iota$ be open and nonempty, let $e>0$, and let $h$ be semialgebraic on $U\times(0,e)$. Then there are $x\in\mathbb R^\iota$, $r>0$ and $e'$ with
+$$B(x,r)\subseteq U,\qquad 0<e'\le e,\qquad h\ \text{ is real-analytic at every point of }B(x,r)\times(0,e').$$
+Analyticity is joint in $(\xi,\varepsilon)$ (`AnalyticAt ℝ (uncurryOpt h) v` for every $v$ in `boxDomain (Metric.ball x r) e'`).
+
+**Role.** This is the first step of the proof of Lemma 3.1. The paper finds a box on which $g$ is $C^1$ by cell decomposition (S5). The formalization uses (S8): $h$ is analytic off a semialgebraic set $Z$ of smaller dimension. By `exists_closed_finite_fibers` the fibers of $Z$ are finite off a closed nowhere dense set, and the last part of (S5) gives a positive lower bound for these fibers on a ball. The result is the starting point of `derivatives` and `derivatives_cor`.
+=== ITEM ClassSep.Deriv.closure_graphSet_le
+TITLE: Closed conditions pass to limit points of the graph over $\varepsilon=0$
+TAGS: real-analysis, semialgebraic-geometry
+STATEMENT:
+Let $\iota$ be a finite index set and $\mathbb R^\iota$ the space of functions $\iota\to\mathbb R$ with the sup norm. Let $U\subseteq\mathbb R^\iota$ be any set, let $e\in\mathbb R$, and let $F\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ be any function. The graph of $F$ over the box $U\times(0,e)$ (`graphSet U e F`) is
+$$\Gamma=\{(\xi,\varepsilon,F(\xi,\varepsilon)):\ \xi\in U,\ 0<\varepsilon<e\}\ \subseteq\ \mathbb R^\iota\times\mathbb R\times\mathbb R .$$
+In Lean the point $(\xi,\varepsilon,y)$ is `gpt ε ξ y`.
+
+Let $y\in\mathbb R^\iota$ and $v\in\mathbb R$ be such that $(y,0,v)$ lies in the closure of $\Gamma$. Let $S$ be a neighborhood of $y$ in $\mathbb R^\iota$, let $\delta>0$, and let $\psi\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ be a function that is continuous at the point $(y,v)$. Assume that
+$$\psi\bigl(\xi,F(\xi,\varepsilon)\bigr)\le 0\qquad\text{for all }\xi\in S\cap U\text{ and all }\varepsilon\in(0,\delta)\cap(0,e).$$
+Then
+$$\psi(y,v)\le 0 .$$
+
+**Role.** This lemma is used in `exists_ball_tendstoUniformlyOn`, in the step of the proof of Lemma 3.1 that shows that the set of limit values is a single graph. There $\psi(\xi,t)=t-\beta(\xi)$ or $\beta(\xi)-t$ with $\beta=(\lambda_1+\lambda_2)/2$: if the family stays on one side of $\beta$ near $y$, then so does every limit value at $y$, which contradicts $\lambda_1<\beta<\lambda_2$.
+=== ITEM ClassSep.Deriv.exists_ball_eventually_le_or_ge
+TITLE: Baire category: a family eventually on one side of $\beta$ stays there on a ball
+TAGS: real-analysis, semialgebraic-geometry
+STATEMENT:
+Let $\iota$ be a finite index set, let $\mathbb R^\iota$ be the space of functions $\iota\to\mathbb R$ with the sup norm, and write $B(x,r)$ for the open ball of radius $r$ about $x$ (`Metric.ball x r`).
+
+Let $x\in\mathbb R^\iota$, $r>0$ and $e>0$. Let $F\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ and $\beta\colon\mathbb R^\iota\to\mathbb R$ be functions. Assume:
+
+1. $\beta$ is continuous on $B(x,r)$;
+2. for every $\varepsilon\in(0,e)$ the function $\xi\mapsto F(\xi,\varepsilon)$ is continuous on $B(x,r)$;
+3. for every $\xi\in B(x,r)$, either $F(\xi,\varepsilon)<\beta(\xi)$ for all sufficiently small $\varepsilon>0$, or $\beta(\xi)<F(\xi,\varepsilon)$ for all sufficiently small $\varepsilon>0$. The bound on $\varepsilon$ may depend on $\xi$.
+
+Then there are $y\in\mathbb R^\iota$, $\delta>0$ and $\varepsilon_1>0$ with $B(y,\delta)\subseteq B(x,r)$ such that one of the following holds:
+$$\begin{aligned}
+&F(\xi,\varepsilon)\le\beta(\xi)\quad\text{for all }\xi\in B(y,\delta)\text{ and all }\varepsilon\in(0,\varepsilon_1),\quad\text{or}\\
+&\beta(\xi)\le F(\xi,\varepsilon)\quad\text{for all }\xi\in B(y,\delta)\text{ and all }\varepsilon\in(0,\varepsilon_1).
+\end{aligned}$$
+
+No semialgebraicity is assumed.
+
+**Role.** This lemma is used in `exists_ball_tendstoUniformlyOn` with $\beta=(\lambda_1+\lambda_2)/2$, in the step of the proof of Lemma 3.1 that shows that the set of limit values is a single graph. The paper obtains the ball from the fact that a semialgebraic function is continuous on an open dense set; the formalization uses the Baire category theorem instead.
+=== ITEM ClassSep.Deriv.tendstoUniformlyOn_of_closure_graph
+TITLE: Uniform convergence on a compact set when the limit values form a continuous graph
+TAGS: real-analysis, semialgebraic-geometry
+STATEMENT:
+Let $\iota$ be a finite index set and $\mathbb R^\iota$ the space of functions $\iota\to\mathbb R$ with the sup norm. Let $U\subseteq\mathbb R^\iota$ be any set, let $e>0$, and let $F\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ be a function with
+$$-1\le F(\xi,\varepsilon)\le 1\qquad\text{for all }\xi\in U\text{ and }\varepsilon\in(0,e).$$
+The graph of $F$ over the box $U\times(0,e)$ (`graphSet U e F`) is $\Gamma=\{(\xi,\varepsilon,F(\xi,\varepsilon)):\xi\in U,\ 0<\varepsilon<e\}\subseteq\mathbb R^\iota\times\mathbb R\times\mathbb R$. In Lean the point $(\xi,\varepsilon,y)$ is `gpt ε ξ y`.
+
+Let $K\subseteq U$ be compact and let $\ell\colon\mathbb R^\iota\to\mathbb R$ be continuous on $K$. Assume that over $K$ the only limit values of $F$ at $\varepsilon=0$ are the values of $\ell$: for every $\xi\in K$ and every $v\in\mathbb R$,
+$$(\xi,0,v)\in\overline{\Gamma}\ \Longrightarrow\ v=\ell(\xi).$$
+Then $F(\cdot,\varepsilon)\to\ell$ uniformly on $K$ as $\varepsilon\to0^+$ (`TendstoUniformlyOn` along the filter `𝓝[>] 0`): for every $\eta>0$ there is $\delta>0$ such that
+$$\lvert F(\xi,\varepsilon)-\ell(\xi)\rvert<\eta\qquad\text{for all }\xi\in K\text{ and all }\varepsilon\in(0,\delta).$$
+
+No semialgebraicity and no continuity of $F$ is assumed.
+
+**Role.** This is the step "uniform convergence" in the proof of Lemma 3.1, a compactness argument: a sequence that violates uniform convergence has a subsequence whose graph points converge to some $(\xi,0,v)$ with $v\ne\ell(\xi)$. It is used at the end of `exists_ball_tendstoUniformlyOn` with $K$ a closed ball.
+=== ITEM ClassSep.Deriv.exists_ball_tendstoUniformlyOn
+TITLE: A bounded continuous semialgebraic family converges uniformly on some ball
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Let $\iota$ be a finite index set, let $\mathbb R^\iota$ be the space of functions $\iota\to\mathbb R$ with the sup norm, and write $B(x,r)$ for the open ball of radius $r$ about $x$. A set is *semialgebraic* (`IsSA`) if a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters defines it. A function $F\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ is *semialgebraic on the box* $U\times(0,e)$ if the box and the graph $\{(\xi,\varepsilon,y):\xi\in U,\ 0<\varepsilon<e,\ y=F(\xi,\varepsilon)\}$ are semialgebraic. In Lean this is `IsSAFunOn₁ (boxDomain U e) (uncurryOpt F)`, where a pair $(\xi,\varepsilon)$ is a point of $\mathbb R^{\iota\sqcup\{*\}}$ (index type `Option ι`).
+
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Let $U\subseteq\mathbb R^\iota$ be open and nonempty and let $e>0$. Let $F\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ be such that
+
+1. $F$ is semialgebraic on $U\times(0,e)$;
+2. $F$ is continuous on $U\times(0,e)$, jointly in $(\xi,\varepsilon)$;
+3. $-1\le F(\xi,\varepsilon)\le 1$ for all $\xi\in U$ and $\varepsilon\in(0,e)$.
+
+Then there are $x\in\mathbb R^\iota$, $r>0$ with $B(x,r)\subseteq U$, and a function $\ell\colon\mathbb R^\iota\to\mathbb R$ that is continuous on $B(x,r)$, such that $F(\cdot,\varepsilon)\to\ell$ uniformly on $B(x,r)$ as $\varepsilon\to0^+$ (`TendstoUniformlyOn` along `𝓝[>] 0`):
+$$\forall\,\eta>0\ \ \exists\,\delta>0\ \ \forall\,\xi\in B(x,r)\ \ \forall\,\varepsilon\in(0,\delta):\qquad \lvert F(\xi,\varepsilon)-\ell(\xi)\rvert<\eta .$$
+
+**Role.** This is the core of the proof of Lemma 3.1, stated for a general bounded family. It covers three steps of the paper's proof: the set $\Lambda$ of limit values has finite fibers over a ball and is a union of graphs $\lambda_1<\dots<\lambda_q$; $q=1$; and convergence is uniform. It uses `exists_closed_finite_fibers`, `isSAFunOn₁_slice`, `exists_ball_eventually_le_or_ge`, `closure_graphSet_le` and `tendstoUniformlyOn_of_closure_graph`. It is applied in `exists_ball_partial` to $F=\theta\circ\partial h/\partial\xi_i$.
+=== ITEM ClassSep.Deriv.norm_le_sum_single
+TITLE: A linear functional $T$ on $\mathbb R^\iota$ has norm at most $\sum_i\lvert T(e_i)\rvert$
+TAGS: real-analysis, semialgebraic-geometry
+STATEMENT:
+Let $\iota$ be a finite index set and let $\mathbb R^\iota$ be the space of functions $\iota\to\mathbb R$ with the sup norm $\lVert\xi\rVert=\max_{i\in\iota}\lvert\xi_i\rvert$. For $i\in\iota$ let $e_i\in\mathbb R^\iota$ be the $i$-th standard basis vector (`Pi.single i 1`). Let $T\colon\mathbb R^\iota\to\mathbb R$ be a continuous linear map, and let $\lVert T\rVert$ be its operator norm with respect to the sup norm. Then
+$$\lVert T\rVert\ \le\ \sum_{i\in\iota}\lvert T(e_i)\rvert .$$
+
+**Role.** This inequality is used in `exists_ball_C1_limit`, the strong form of Lemma 3.1. There each partial derivative $\partial h/\partial\xi_i(\cdot,\varepsilon)$ converges uniformly on a ball. The inequality, applied to the difference of the derivative of $h(\cdot,\varepsilon)$ and the candidate limit, shows that the Fréchet derivatives $D_\xi h(\cdot,\varepsilon)$ converge uniformly in operator norm. Uniform convergence in operator norm is the hypothesis of the Mathlib theorem `hasFDerivAt_of_tendstoUniformlyOn`, which identifies the limit with the derivative of the limit function $h_0$.
+=== ITEM ClassSep.Deriv.false_of_deriv_ge
+TITLE: Mean value argument: derivatives cannot tend uniformly to $+\infty$ when values converge
+TAGS: real-analysis, semialgebraic-geometry
+STATEMENT:
+Let $\rho>0$ and let $a,b\in\mathbb R$. Let $\varphi$ and $\varphi'$ be functions $\mathbb R\times\mathbb R\to\mathbb R$, written $\varphi_\varepsilon(t)$ and $\varphi'_\varepsilon(t)$. The following four conditions cannot hold together.
+
+1. There is $\varepsilon_1>0$ such that for every $\varepsilon\in(0,\varepsilon_1)$ and every $t\in(-\rho,\rho)$ the function $\varphi_\varepsilon$ is differentiable at $t$ with derivative $\varphi'_\varepsilon(t)$.
+2. The derivatives tend to $+\infty$ uniformly on $(-\rho,\rho)$:
+$$\forall\,M\in\mathbb R\ \ \exists\,\varepsilon_M>0\ \ \forall\,\varepsilon\in(0,\varepsilon_M)\ \ \forall\,t\in(-\rho,\rho):\qquad \varphi'_\varepsilon(t)\ge M .$$
+3. $\varphi_\varepsilon(0)\to a$ as $\varepsilon\to0^+$.
+4. $\varphi_\varepsilon(\rho/2)\to b$ as $\varepsilon\to0^+$.
+
+In Lean the four conditions are hypotheses and the conclusion is `False`. The limits $a$ and $b$ are finite real numbers; this is what makes the conditions contradictory.
+
+**Role.** This is the step "the limit is finite" in the proof of Lemma 3.1. By the mean value theorem, conditions 1 and 2 give $\varphi_\varepsilon(\rho/2)-\varphi_\varepsilon(0)\ge M\rho/2$ for small $\varepsilon$, hence $b-a\ge M\rho/2$ for every $M$. The lemma is used in `exists_ball_partial` with $\varphi_\varepsilon(s)=h(x_1+s\,e_i,\varepsilon)$ to exclude that $\theta\circ\partial h/\partial\xi_i$ tends to $1$ on a ball. The mirror statement, with $\varphi'_\varepsilon(t)\le M$, excludes the limit $-1$.
+=== ITEM ClassSep.Deriv.exists_ball_partial
+TITLE: Lemma 3.1 for one coordinate: uniform convergence of $\partial h/\partial\xi_i$ on a ball
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Let $\iota$ be a finite index set, let $\mathbb R^\iota$ be the space of functions $\iota\to\mathbb R$ with the sup norm, and write $B(x,r)$ for the open ball of radius $r$ about $x$. A set is *semialgebraic* (`IsSA`) if a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters defines it. A function $h\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ is *semialgebraic on the box* $U\times(0,e)$ if the box and the graph of $h$ over it are semialgebraic (`IsSAFunOn₁ (boxDomain U e) (uncurryOpt h)`; a pair $(\xi,\varepsilon)$ is a point of $\mathbb R^{\iota\sqcup\{*\}}$, index type `Option ι`). Write $\partial_i h(\xi,\varepsilon)$ for the derivative of $\xi\mapsto h(\xi,\varepsilon)$ at $\xi$ in the direction of the $i$-th standard basis vector (`fderiv ℝ (fun ξ => h ξ ε) ξ (Pi.single i 1)`).
+
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Let $U\subseteq\mathbb R^\iota$ be open and nonempty, let $e>0$, and let $h\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ be such that
+
+1. $h$ is semialgebraic on $U\times(0,e)$;
+2. $h$ is of class $C^1$ on $U\times(0,e)$, jointly in $(\xi,\varepsilon)$;
+3. there is a function $h_0\colon\mathbb R^\iota\to\mathbb R$ with $h(\xi,\varepsilon)\to h_0(\xi)$ as $\varepsilon\to0^+$ for every $\xi\in U$.
+
+Let $i\in\iota$. Then there are $x\in\mathbb R^\iota$, $r>0$ with $B(x,r)\subseteq U$, and a function $\ell\colon\mathbb R^\iota\to\mathbb R$ continuous on $B(x,r)$, such that $\partial_i h(\cdot,\varepsilon)\to\ell$ uniformly on $B(x,r)$ as $\varepsilon\to0^+$:
+$$\forall\,\eta>0\ \ \exists\,\delta>0\ \ \forall\,\xi\in B(x,r)\ \ \forall\,\varepsilon\in(0,\delta):\qquad \lvert\partial_i h(\xi,\varepsilon)-\ell(\xi)\rvert<\eta .$$
+
+The function $h_0$ is not assumed continuous, and the statement does not identify $\ell$ with $\partial_i h_0$.
+
+**Role.** This is the proof of Lemma 3.1 for one direction $i$. `exists_ball_tendstoUniformlyOn` is applied to $\theta\circ\partial_i h$ with $\theta(v)=v/(1+\lvert v\rvert)$; `false_of_deriv_ge` and its mirror show that the limit is not $\pm1$ on a whole ball; and $\theta^{-1}$ is uniformly continuous on compact subsets of $(-1,1)$. The result is used once for each coordinate in `exists_ball_C1_limit`.
+=== ITEM ClassSep.Deriv.exists_ball_C1_limit
+TITLE: Lemma 3.1, strong form: a $C^1$ limit and uniform convergence of first derivatives
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Let $\iota$ be a finite index set, let $\mathbb R^\iota$ be the space of functions $\iota\to\mathbb R$ with the sup norm, and write $B(x,r)$ for the open ball of radius $r$ about $x$. A set is *semialgebraic* (`IsSA`) if a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters defines it. A function $h\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ is *semialgebraic on the box* $U\times(0,e)$ if the box and the graph of $h$ over it are semialgebraic (`IsSAFunOn₁ (boxDomain U e) (uncurryOpt h)`; a pair $(\xi,\varepsilon)$ is a point of $\mathbb R^{\iota\sqcup\{*\}}$, index type `Option ι`). For a function $f$ of $\xi$, write $\partial_i f(\xi)$ for the derivative of $f$ at $\xi$ in the direction of the $i$-th standard basis vector (`fderiv ℝ f ξ (Pi.single i 1)`); $\partial_i h(\xi,\varepsilon)$ is this derivative for $f=h(\cdot,\varepsilon)$.
+
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Let $U\subseteq\mathbb R^\iota$ be open and nonempty, let $e>0$, and let $h\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ be such that
+
+1. $h$ is semialgebraic on $U\times(0,e)$;
+2. $h$ is of class $C^1$ on $U\times(0,e)$, jointly in $(\xi,\varepsilon)$;
+3. there is a function $h_0\colon\mathbb R^\iota\to\mathbb R$ with $h(\xi,\varepsilon)\to h_0(\xi)$ as $\varepsilon\to0^+$ for every $\xi\in U$.
+
+Then there are $x\in\mathbb R^\iota$ and $r>0$ with $B=B(x,r)\subseteq U$ such that $h_0$ is of class $C^1$ on $B$ and, as $\varepsilon\to0^+$,
+$$\sup_{\xi\in B}\lvert h(\xi,\varepsilon)-h_0(\xi)\rvert\longrightarrow0
+\qquad\text{and}\qquad
+\sup_{\xi\in B}\lvert\partial_i h(\xi,\varepsilon)-\partial_i h_0(\xi)\rvert\longrightarrow0\quad\text{for every }i\in\iota .$$
+Both limits are uniform convergence on $B$ in the sense of `TendstoUniformlyOn` along the filter `𝓝[>] 0`. Continuity of $h_0$ is not assumed; it is part of the conclusion.
+
+**Role.** This is Lemma 3.1 on a box where the family is already $C^1$, with uniform convergence of the family itself added. The proof applies `exists_ball_partial` to each coordinate in turn (`iterate_boxes`), passes to the operator norm with `norm_le_sum_single`, and identifies the limit of the derivatives with the derivative of $h_0$. The result gives `derivatives` (Lemma 3.1) after `exists_box_analytic`, and it is the tool of `cor_step`, the induction step of Corollary 3.2.
+=== ITEM ClassSep.Deriv.cor_step
+TITLE: Induction step of Corollary 3.2: derivatives of orders $j$ and $j+1$ converge uniformly
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, let $\mathbb R^\iota$ and $\mathbb R^\kappa$ carry the sup norm, and write $B(x,r)$ for the open ball of radius $r$ about $x\in\mathbb R^\iota$. A set is *semialgebraic* (`IsSA`) if a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters defines it. For a map $f\colon\mathbb R^\iota\to\mathbb R^\kappa$ let $D^jf(\xi)$ be its $j$-th iterated Fréchet derivative at $\xi$ (`iteratedFDeriv ℝ j f ξ`), a continuous $j$-multilinear map $(\mathbb R^\iota)^j\to\mathbb R^\kappa$; these maps carry the operator norm. For a family $W\colon\mathbb R^\iota\times\mathbb R\to\mathbb R^\kappa$ write $D_\xi^jW(\xi,\varepsilon)$ for $D^j$ of $y\mapsto W(y,\varepsilon)$ at $\xi$.
+
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Let $U\subseteq\mathbb R^\iota$ be open, let $e>0$, and let $W\colon\mathbb R^\iota\times\mathbb R\to\mathbb R^\kappa$ be such that
+
+1. for every $k\in\kappa$ the coordinate $W_k$ is semialgebraic on the box $U\times(0,e)$: the box and the graph of $W_k$ over it are semialgebraic (`IsSAFunOn₁ (boxDomain U e)`);
+2. $W$ is real-analytic on $U\times(0,e)$, jointly in $(\xi,\varepsilon)$. In Lean this is `ContDiffOn ℝ ⊤ (uncurryOpt W) (boxDomain U e)`, where `⊤` is the largest smoothness exponent of Mathlib, the analytic class $C^\omega$.
+
+Let $\varphi\colon\mathbb R^\iota\to\mathbb R^\kappa$, let $j\in\mathbb N$, and let $B=B(x,r)\subseteq U$ with $r>0$. Assume that $\varphi$ is of class $C^j$ on $B$ and that
+$$D_\xi^jW(\xi,\varepsilon)\longrightarrow D^j\varphi(\xi)\quad(\varepsilon\to0^+)\qquad\text{for every }\xi\in B .$$
+
+Then there are $x'\in\mathbb R^\iota$ and $r'>0$ with $B'=B(x',r')\subseteq B$ such that $\varphi$ is of class $C^{j+1}$ on $B'$ and, as $\varepsilon\to0^+$,
+$$\sup_{\xi\in B'}\bigl\lVert D_\xi^{j}W(\xi,\varepsilon)-D^{j}\varphi(\xi)\bigr\rVert\longrightarrow0
+\qquad\text{and}\qquad
+\sup_{\xi\in B'}\bigl\lVert D_\xi^{j+1}W(\xi,\varepsilon)-D^{j+1}\varphi(\xi)\bigr\rVert\longrightarrow0 .$$
+Both limits are uniform convergence on $B'$ (`TendstoUniformlyOn` along `𝓝[>] 0`).
+
+**Role.** This is one step of the induction on the order of the derivatives in the proof of Corollary 3.2. The components of $D_\xi^jW$ on basis vectors are iterated partial derivatives (`iterPartial`), which are semialgebraic and $C^1$ on the box. `exists_ball_C1_limit` is applied to each of them in turn (`iterate_boxes`), and `evalCLM` recovers the multilinear maps from their components. `derivatives_cor` applies this step for $j=0,1,\dots,D$.
+=== ITEM ClassSep.derivatives
+TITLE: Lemma 3.1: derivatives of semialgebraic families converge uniformly on a ball
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Let $\iota$ be a finite index set, let $\mathbb R^\iota$ be the space of functions $\iota\to\mathbb R$ with the sup norm, and write $B(x,r)$ for the open ball of radius $r$ about $x$ (`Metric.ball x r`). In the paper, $\mathbb R^\iota$ is $\mathbb R^N$.
+
+A set is *semialgebraic* (`IsSA`) if a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters defines it. A function $g\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ is *semialgebraic on the box* $V\times(0,\varepsilon_0)$ if the box and the graph
+$$\{(\xi,\varepsilon,y):\ \xi\in V,\ 0<\varepsilon<\varepsilon_0,\ y=g(\xi,\varepsilon)\}$$
+are semialgebraic. In Lean this is `IsSAFunOn₁ (boxDomain V ε₀) (uncurryOpt g)`: a pair $(\xi,\varepsilon)$ is a point of $\mathbb R^{\iota\sqcup\{*\}}$ (index type `Option ι`), `boxDomain` is the box, and `uncurryOpt g` is $g$ as a function of that point. For a function $f$ of $\xi$, write $\partial f/\partial\xi_i(\xi)$ for the derivative of $f$ at $\xi$ in the direction of the $i$-th standard basis vector (`fderiv ℝ f ξ (Pi.single i 1)`); $\partial g/\partial\xi_i(\xi,\varepsilon)$ is this derivative for $f=g(\cdot,\varepsilon)$.
+
+**Statement.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Let $V\subseteq\mathbb R^\iota$ be open and nonempty and let $\varepsilon_0>0$. Let $g\colon\mathbb R^\iota\times\mathbb R\to\mathbb R$ be semialgebraic on $V\times(0,\varepsilon_0)$. Let $g_0\colon\mathbb R^\iota\to\mathbb R$ be continuous on $V$ with
+$$g(\xi,\varepsilon)\longrightarrow g_0(\xi)\quad(\varepsilon\to0^+)\qquad\text{for every }\xi\in V .$$
+Then there are $\xi'\in\mathbb R^\iota$, $r'>0$ and $\varepsilon'$ with $V'=B(\xi',r')\subseteq V$ and $0<\varepsilon'\le\varepsilon_0$ such that:
+
+1. $g$ is of class $C^1$ on $V'\times(0,\varepsilon')$, as a function of $(\xi,\varepsilon)$;
+2. $g_0$ is of class $C^1$ on $V'$;
+3. for every $i\in\iota$,
+$$\sup_{\xi\in V'}\Bigl\lvert\frac{\partial g}{\partial\xi_i}(\xi,\varepsilon)-\frac{\partial g_0}{\partial\xi_i}(\xi)\Bigr\rvert\longrightarrow0\qquad(\varepsilon\to0^+).$$
+
+The convergence in 3 is uniform convergence on $V'$ (`TendstoUniformlyOn` along the filter `𝓝[>] 0`): for every $\eta>0$ there is $\delta>0$ such that the absolute value is less than $\eta$ for all $\xi\in V'$ and all $\varepsilon\in(0,\delta)$.
+
+**Role.** This is Lemma 3.1 of the paper, the first tool of §3: for semialgebraic families, pointwise convergence implies convergence of the first derivatives on some open ball. The proof combines `exists_box_analytic` (a box on which $g$ is analytic) with `exists_ball_C1_limit` (the strong form). The paper derives Corollary 3.2 from this lemma; the formalization proves Corollary 3.2 (`derivatives_cor`) from the same two ingredients through `cor_step`.
+=== ITEM ClassSep.derivatives_cor
+TITLE: Corollary 3.2: uniform convergence of all $\xi$-derivatives up to order $D$
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, let $\mathbb R^\iota$ and $\mathbb R^\kappa$ carry the sup norm, and write $B(x,r)$ for the open ball of radius $r$ about $x\in\mathbb R^\iota$ (`Metric.ball x r`). In the paper, $\mathbb R^\iota$ is $\mathbb R^N$.
+
+A set is *semialgebraic* (`IsSA`) if a first-order formula over $(\mathbb R,+,\times,<)$ with real parameters defines it. A map $W\colon\mathbb R^\iota\times\mathbb R\to\mathbb R^\kappa$ is *semialgebraic on the box* $V\times(0,\varepsilon_0)$ if the box and the graph
+$$\{(\xi,\varepsilon,w):\ \xi\in V,\ 0<\varepsilon<\varepsilon_0,\ w=W(\xi,\varepsilon)\}$$
+are semialgebraic. In Lean this is `IsSAFunOn (boxDomain V ε₀) (uncurryOpt W)`: a pair $(\xi,\varepsilon)$ is a point of $\mathbb R^{\iota\sqcup\{*\}}$ (index type `Option ι`), `boxDomain` is the box, and `uncurryOpt W` is $W$ as a function of that point.
+
+For a map $f\colon\mathbb R^\iota\to\mathbb R^\kappa$ let $D^jf(\xi)$ be its $j$-th iterated Fréchet derivative at $\xi$ (`iteratedFDeriv ℝ j f ξ`), a continuous $j$-multilinear map $(\mathbb R^\iota)^j\to\mathbb R^\kappa$ with the operator norm. Its components on basis vectors are the partial derivatives $\partial^\alpha f_k$ with $\lvert\alpha\rvert=j$. Write $D_\xi^jW(\xi,\varepsilon)$ for $D^j$ of $W(\cdot,\varepsilon)$ at $\xi$.
+
+**Statement.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Let $V\subseteq\mathbb R^\iota$ be open and nonempty and let $\varepsilon_0>0$. Let $W\colon\mathbb R^\iota\times\mathbb R\to\mathbb R^\kappa$ be semialgebraic on $V\times(0,\varepsilon_0)$. Let $\varphi\colon\mathbb R^\iota\to\mathbb R^\kappa$ be continuous on $V$ with
+$$W(\xi,\varepsilon)\longrightarrow\varphi(\xi)\quad(\varepsilon\to0^+)\qquad\text{for every }\xi\in V .$$
+Let $D\ge1$ be an integer. Then there are $\xi'\in\mathbb R^\iota$, $r'>0$ and $\varepsilon'$ with $V^*=B(\xi',r')\subseteq V$ and $0<\varepsilon'\le\varepsilon_0$ such that:
+
+1. $W$ is of class $C^1$ on $V^*\times(0,\varepsilon')$, as a function of $(\xi,\varepsilon)$;
+2. for every $\varepsilon\in(0,\varepsilon')$ the map $\xi\mapsto W(\xi,\varepsilon)$ is of class $C^D$ on $V^*$;
+3. for every $j\le D$ the map $(\xi,\varepsilon)\mapsto D_\xi^jW(\xi,\varepsilon)$ is continuous on $V^*\times(0,\varepsilon')$;
+4. $\varphi$ is of class $C^D$ on $V^*$;
+5. for every $j\le D$,
+$$\sup_{\xi\in V^*}\bigl\lVert D_\xi^{j}W(\xi,\varepsilon)-D^{j}\varphi(\xi)\bigr\rVert\longrightarrow0\qquad(\varepsilon\to0^+).$$
+
+The convergence in 5 is uniform convergence on $V^*$ (`TendstoUniformlyOn` along the filter `𝓝[>] 0`): for every $\eta>0$ there is $\delta>0$ such that the norm is less than $\eta$ for all $\xi\in V^*$ and all $\varepsilon\in(0,\delta)$. The case $j=0$ is uniform convergence of $W(\cdot,\varepsilon)$ to $\varphi$.
+
+**Role.** This is Corollary 3.2 of the paper, stated with iterated Fréchet derivatives in place of the partial derivatives $\partial_\xi^\alpha$. The proof finds a box on which every coordinate of $W$ is analytic (`exists_box_analytic`, `iterate_boxes`) and then applies `cor_step` for $j=0,\dots,D$. The corollary is used three times: in the local theorem (Theorem 3.5, `local_theorem`), for the family of minimizers $W(\xi,\varepsilon)$; in §5.4, for the level functions $f_\delta$ in the proof of Theorem 5.1; and in §6, for the semialgebraic choice of minimizers $\Theta(x,\vartheta)$ in the proof of Theorem 6.1. In each case it turns pointwise convergence into convergence of Taylor polynomials of order $D$.

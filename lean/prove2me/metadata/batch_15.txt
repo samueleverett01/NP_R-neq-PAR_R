@@ -1,0 +1,441 @@
+=== ITEM ClassSep_Machines_Gather
+TITLE: The gather-count program: run a machine at every leaf and count acceptances (§7.2)
+TAGS: machine-models, real-computation, interactive-proofs, complexity-theory
+STATEMENT:
+This bundle defines the program behind the inclusion $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ of Theorem 7.6, together with the predicates and time bounds used to specify it. The setting is a machine $M$ (`Machine`), an input $x\in\mathbb R^n$ and a certificate $S\in\mathbb R^q$. For each input size there is a list of *leaves*; a leaf is a list $\ell$ of positions. The program runs $M$ once for each leaf, on an input gathered from $x$, $S$ and the constants $0$, $1$, and accepts when at least $K$ of the runs accept. Everything that depends on $n$ (the leaves, $K$, the block sizes of $M$) is advice. It is stored in one real constant $\alpha$ and read by doubling and comparing (`readNum`).
+
+**Main definitions.**
+
+- *Gathered inputs.* `srcVal x S k` is $\operatorname{src}(k)=(x,S)_k$ for $k<n+q$, $\operatorname{src}(n+q+1)=1$, and $\operatorname{src}(k)=0$ otherwise. `gather x S N ℓ` is the vector $\bigl(\operatorname{src}(\ell_j)\bigr)_{j<N}\in\mathbb R^N$ (with $\ell_j=0$ for $j\ge|\ell|$).
+- *Advice for the leaves.* `leafNums LV` is the list of numbers $1,\ell^{(0)},1,\ell^{(1)},\dots,0$: the marker $1$ before each leaf, then $0$.
+- *Phases of the program* (structured programs `Prog.Stmt`; $b$ is the first index register of the host, and $H$, in Lean `Hm`, is the high-water mark: the simulated machine uses the real registers below $H$). `rdN b k` reads a unary number from the advice and adds it to $I_k$. `initS b α` copies $n$ to $I_{b+4}$, sets the pointers $I_{b+7}=n+q+1$, $I_{b+6}=n+q+2$, $I_{b+8}=n+q+3$, and stores $1$ and $\alpha$ in $R_{n+q+1}$ and $R_{n+q+2}$. `skipS b` skips the advice blocks of the sizes $m<n$, one block at a time (`skipBlockS`). `headerS b` reads the header of the block of size $n$: its length, which is discarded, and then $H,s_1,s_2,N,K$ into $I_{b+14},\dots,I_{b+18}$. `relocS b` copies $R_0,\dots,R_{n+q+3}$ to $R_H,\dots,R_{H+n+q+3}$ and moves the pointers. `leafS M b` treats one leaf: it fills $R_0,\dots,R_{H-1}$ with $0$, gathers the input of $M$ (`gatherS`), resets the index registers of $M$ (`resetS`), runs $M$ by the interpreter `simStmt`, and decrements $I_{b+18}$ if $M$ accepted. `leavesS M b` repeats `leafS` while the leaf marker $I_{b+20}$ is nonzero.
+- *The program.* `gStmt M α` runs these phases in order with $b=\mathrm{idxBd}(M)+3$ and then accepts if $I_{b+18}=0$ and rejects otherwise.
+- *Layout predicates.* `HostEq b st F` says $I_k=F(k)$ for all $k\ge b$. `FOk b n q Hm s₁ s₂ N F` lists the values of the host registers during the leaf loop: $F(b+4)=n$, $F(b+6)=H+n+q+2$, $F(b+7)=H+n+q+1$, $F(b+8)=H+n+q+3$, $F(b+14)=F(b+19)=H$, $F(b+15)=s_1$, $F(b+16)=s_2$, $F(b+17)=N$, and $F(k)=0$ for $k\in\{b,b+1,b+2,b+3,b+9,b+21,b+22,b+24,b+25\}$.
+- *Counting.* `accCount M T n s₁ s₂ N x S LV` is the number of leaves $\ell$ in the list $LV$ for which $M$ accepts within $T$ steps on block sizes $(n,s_1,s_2)$ and contents `gather x S N ℓ`.
+- *Time bounds.* `gTime n q Hm` $=6H+11(n+q)+30$ bounds one gather step; `leafTime` bounds one leaf; `gTotal` is the sum of the bounds of all phases.
+
+The auxiliary functions `markAt` and `restAt` give the marker read before leaf $j$ and the advice that follows it. The bundle contains no embedded lemma and assumes no cited result.
+
+**Role.** These definitions carry the specifications `gather_spec`, `leaf_spec`, `leaves_spec`, `init_spec`, `skipBlock_spec`, `header_spec`, `reloc_spec` and `gmain_spec`, which give the machine `gather_count`. In the proof of Theorem 7.6 that machine is the uniform form of the tree $T$ that runs the verifier on every sampled leaf and counts the accepting runs; the leaves come from the coin strings of Lemma 7.7, and the certificate $S$ is a strategy tree.
+=== ITEM ClassSep.AMNPAux.gather_spec
+TITLE: The gather loop `gatherS` copies the input of one leaf into $R_0,\dots,R_{N-1}$
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+**Setting.** A *state* (`Prog.St`) consists of real registers $R_0,R_1,\dots\in\mathbb R$ and index registers $I_0,I_1,\dots\in\mathbb N$. For a structured program $s$ (`Prog.Stmt`), `Runs s σ Q τ` means: started in the state $\sigma$, the program $s$ reaches its end after at most $\tau$ machine steps, without halting, in a state that satisfies $Q$. A bit stream is a map $\beta:\mathbb N\to\{0,1\}$; its value from position $k$ is $\operatorname{tail}_\beta(k)=\sum_{j\ge0}\beta(k+j)\,2^{-(j+1)}$ (`tailVal`). The unary code of $v\in\mathbb N$ is $1^v0$, and $\operatorname{enc}(l)$ (`encList`) is the concatenation of the codes of the entries of a list $l$. The stream *contains* a bit list $w$ at position $k$ (`Has`) if $\beta(k+i)=w_i$ for all $i<|w|$. For $x\in\mathbb R^n$ and $S\in\mathbb R^q$ put $\operatorname{src}(k)=(x,S)_k$ for $k<n+q$, $\operatorname{src}(n+q+1)=1$, and $\operatorname{src}(k)=0$ otherwise (`srcVal`).
+
+The program `gatherS b` is the loop that, while $I_{b+21}\ne I_{b+17}$, reads a number $v$ from the advice, copies $R_{I_{b+19}+v}$ to $R_{I_{b+21}}$, and increments $I_{b+21}$.
+
+**Hypotheses.** Let $b,n,q,H,s_1,s_2,N\in\mathbb N$ (in Lean $H$ is `Hm`), $x\in\mathbb R^n$, $S\in\mathbb R^q$, and let $\beta$ have infinitely many zeros. Let $F:\mathbb N\to\mathbb N$ satisfy the layout conditions `FOk`:
+$$\begin{aligned}&F(k)=0\ \text{ for }k\in\{b,\,b+1,\,b+2,\,b+3,\,b+9,\,b+21,\,b+22,\,b+24,\,b+25\},\\&F(b+4)=n,\quad F(b+6)=H+n+q+2,\quad F(b+7)=H+n+q+1,\quad F(b+8)=H+n+q+3,\\&F(b+14)=H,\quad F(b+15)=s_1,\quad F(b+16)=s_2,\quad F(b+17)=N,\quad F(b+19)=H.\end{aligned}$$
+Let $\ell$ and $\ell'$ be lists of natural numbers with $|\ell|=N$ and every entry of $\ell$ at most $n+q+1$. Assume $N\le H$. Let $p\in\mathbb N$ and let $\sigma=(R,I)$ be a state such that $I_k=F(k)$ for all $k\ge b$ (`HostEq`), $R_{H+i}=\operatorname{src}(i)$ for all $i\le n+q+1$, $R_{H+n+q+2}=\operatorname{tail}_\beta(p)$, $R_i=0$ for all $i<H$, and $\beta$ contains $\operatorname{enc}(\ell\cdot\ell')$ at position $p$, where $\ell\cdot\ell'$ is the concatenation.
+
+**Conclusion.** With $g=6H+11(n+q)+30$ (`gTime`), the program `gatherS b`, started in $\sigma$, reaches its end without halting after at most
+$$N\,(g+2)+1$$
+steps, in a state $(R',I')$ such that
+
+- $I'_k=F(k)$ for all $k\ge b$ with $k\ne b+21$, and $I'_{b+21}=N$;
+- $I'_k=I_k$ for all $k<b$;
+- $R'_{H+i}=\operatorname{src}(i)$ for all $i\le n+q+1$;
+- $R'_{H+n+q+2}=\operatorname{tail}_\beta\bigl(p+|\operatorname{enc}(\ell)|\bigr)$;
+- $R'_i=\operatorname{src}(\ell_i)$ for all $i<N$, and $R'_i=0$ for $N\le i<H$.
+
+**Role.** After the loop the registers $R_0,\dots,R_{N-1}$ hold the vector `gather x S N ℓ`, the input of the simulated machine at the leaf $\ell$. The result is the gather step of `leaf_spec`, in the machine construction for $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ (Theorem 7.6).
+=== ITEM ClassSep.AMNPAux.leaf_spec
+TITLE: One leaf of the gather-count program: gather the input, run $M$, update the counter
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+**Setting.** A *state* (`Prog.St`) consists of real registers $R_i\in\mathbb R$ and index registers $I_k\in\mathbb N$ ($i,k\in\mathbb N$). `Runs s σ Q τ` means: started in the state $\sigma$, the structured program $s$ reaches its end after at most $\tau$ machine steps, without halting, in a state that satisfies $Q$. A bit stream $\beta:\mathbb N\to\{0,1\}$ has value $\operatorname{tail}_\beta(k)=\sum_{j\ge0}\beta(k+j)2^{-(j+1)}$ from position $k$ (`tailVal`); $\operatorname{enc}(l)$ (`encList`) is the concatenation of the unary codes $1^v0$ of the entries $v$ of a list $l$; and $\beta$ *contains* a bit list $w$ at position $k$ (`Has`) if $\beta(k+i)=w_i$ for $i<|w|$. For $x\in\mathbb R^n$, $S\in\mathbb R^q$: $\operatorname{src}(k)=(x,S)_k$ for $k<n+q$, $\operatorname{src}(n+q+1)=1$, $\operatorname{src}(k)=0$ otherwise (`srcVal`), and `gather x S N ℓ` is the vector $(\operatorname{src}(\ell_j))_{j<N}$.
+
+For a machine $M$, the program `leafS M b` fills $R_0,\dots,R_{I_{b+14}-1}$ with $0$, runs the gather loop `gatherS b`, resets the index registers below $b$ to the block sizes $(I_{b+4},I_{b+15},I_{b+16})$ and $0$, runs $M$ by the interpreter `simStmt`, and decrements $I_{b+18}$ if $M$ accepted.
+
+**Hypotheses.** Let $M$ be a machine and $b=\mathrm{idxBd}(M)+3$, where `idxBd M` is a number, computed from the program of $M$, that exceeds every index register named by $M$. Let $n,q,H,s_1,s_2,N,T\in\mathbb N$ (in Lean $H$ is `Hm`) with $N=n+s_1+s_2$ and $N+T\le H$, let $x\in\mathbb R^n$, $S\in\mathbb R^q$, and let $\beta$ have infinitely many zeros. Let $F:\mathbb N\to\mathbb N$ satisfy `FOk`:
+$$\begin{aligned}&F(k)=0\ \text{ for }k\in\{b,\,b+1,\,b+2,\,b+3,\,b+9,\,b+21,\,b+22,\,b+24,\,b+25\},\\&F(b+4)=n,\quad F(b+6)=H+n+q+2,\quad F(b+7)=H+n+q+1,\quad F(b+8)=H+n+q+3,\\&F(b+14)=H,\quad F(b+15)=s_1,\quad F(b+16)=s_2,\quad F(b+17)=N,\quad F(b+19)=H.\end{aligned}$$
+Let $\ell,\ell'$ be lists of natural numbers with $|\ell|=N$ and all entries of $\ell$ at most $n+q+1$. Let $o$ be an outcome (accept, reject, or division by zero) such that $M$ halts within $T$ steps with outcome $o$ on the input with block sizes $(n,s_1,s_2)$ and contents `gather x S N ℓ`. Let $p\in\mathbb N$ and let $\sigma=(R,I)$ be a state with $I_k=F(k)$ for $k\ge b$ (`HostEq`), $I_k\le H$ for $k<b$, $R_{H+i}=\operatorname{src}(i)$ for $i\le n+q+1$, $R_{H+n+q+2}=\operatorname{tail}_\beta(p)$, and such that $\beta$ contains $\operatorname{enc}(\ell\cdot\ell')$ at position $p$.
+
+**Conclusion.** The program `leafS M b`, started in $\sigma$, reaches its end without halting after at most
+$$\tau_{\mathrm{leaf}}=11H+N\,(g+2)+3N+b\,(3H+1)+3\,(n+s_1+s_2)+\operatorname{simTime}(M,T)+20$$
+steps (`leafTime`), where $g=6H+11(n+q)+30$ and $\operatorname{simTime}(M,T)=T(4\pi+10)+3\pi+3$ with $\pi$ = `pcMax M`, the length of the program of $M$ plus the sum of its jump targets. The final state $(R',I')$ satisfies
+
+- $I'_k=F(k)$ for $k\ge b$, $k\ne b+18$, and $I'_{b+18}=F(b+18)-\varepsilon$ (truncated subtraction), where $\varepsilon=1$ if $o$ is "accept" and $\varepsilon=0$ otherwise;
+- $I'_k\le H$ for $k<b$;
+- $R'_{H+i}=\operatorname{src}(i)$ for $i\le n+q+1$;
+- $R'_{H+n+q+2}=\operatorname{tail}_\beta\bigl(p+|\operatorname{enc}(\ell)|\bigr)$.
+
+**Role.** This is the body of the leaf loop. It combines `gather_spec` with the specification `sim_spec` of the interpreter, and it is applied once for each leaf in `leaves_spec`. It belongs to the machine construction for $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ (Theorem 7.6).
+=== ITEM ClassSep.AMNPAux.leaves_spec
+TITLE: The leaf loop subtracts the number of accepting leaves from the counter
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+**Setting.** A *state* (`Prog.St`) consists of real registers $R_i\in\mathbb R$ and index registers $I_k\in\mathbb N$. `Runs s σ Q τ` means: started in $\sigma$, the structured program $s$ reaches its end after at most $\tau$ machine steps, without halting, in a state that satisfies $Q$. A bit stream $\beta:\mathbb N\to\{0,1\}$ has value $\operatorname{tail}_\beta(k)=\sum_{j\ge0}\beta(k+j)2^{-(j+1)}$ from position $k$ (`tailVal`); $\operatorname{enc}(l)$ (`encList`) is the concatenation of the unary codes $1^v0$ of the entries of a list $l$; and $\beta$ *contains* a bit list $w$ at position $k$ (`Has`) if $\beta(k+i)=w_i$ for $i<|w|$. For $x\in\mathbb R^n$, $S\in\mathbb R^q$: $\operatorname{src}(k)=(x,S)_k$ for $k<n+q$, $\operatorname{src}(n+q+1)=1$, $\operatorname{src}(k)=0$ otherwise (`srcVal`), and `gather x S N ℓ` $=(\operatorname{src}(\ell_j))_{j<N}$.
+
+The program `leavesS M b` repeats, while $I_{b+20}\ne I_b$: run `leafS M b` (one leaf), clear $I_{b+20}$, and read the next leaf marker from the advice into $I_{b+20}$.
+
+**Hypotheses.** Let $M$ be a machine and $b=\mathrm{idxBd}(M)+3$ (`idxBd M` exceeds every index register named by $M$). Let $n,q,H,s_1,s_2,N,T,K\in\mathbb N$ (in Lean $H$ is `Hm`) with $N=n+s_1+s_2$ and $N+T\le H$, let $x\in\mathbb R^n$, $S\in\mathbb R^q$, and let $\beta$ have infinitely many zeros. Let $F:\mathbb N\to\mathbb N$ satisfy `FOk`:
+$$\begin{aligned}&F(k)=0\ \text{ for }k\in\{b,\,b+1,\,b+2,\,b+3,\,b+9,\,b+21,\,b+22,\,b+24,\,b+25\},\\&F(b+4)=n,\quad F(b+6)=H+n+q+2,\quad F(b+7)=H+n+q+1,\quad F(b+8)=H+n+q+3,\\&F(b+14)=H,\quad F(b+15)=s_1,\quad F(b+16)=s_2,\quad F(b+17)=N,\quad F(b+19)=H.\end{aligned}$$
+Let $LV=(\ell^{(0)},\dots,\ell^{(P-1)})$ be a list of leaves, each a list of $N$ natural numbers that are at most $n+q+1$, such that for every leaf $\ell$ of $LV$ the machine $M$ halts within $T$ steps on block sizes $(n,s_1,s_2)$ and contents `gather x S N ℓ`. Let $p\in\mathbb N$ and let $\sigma=(R,I)$ be a state such that
+
+- $I_{b+18}=K$; $I_{b+20}=1$ if $P\ge1$ and $I_{b+20}=0$ if $P=0$ (`markAt LV 0`); $I_k=F(k)$ for all other $k\ge b$;
+- $I_k\le H$ for $k<b$;
+- $R_{H+i}=\operatorname{src}(i)$ for $i\le n+q+1$, and $R_{H+n+q+2}=\operatorname{tail}_\beta(p)$;
+- $\beta$ contains at position $p$ the code $\operatorname{enc}$ of the list `restAt LV 0`, which is empty if $P=0$ and otherwise is $\ell^{(0)},1,\ell^{(1)},\dots,1,\ell^{(P-1)},0$.
+
+**Conclusion.** Let $A$ (`accCount`) be the number of leaves $\ell$ of $LV$ for which $M$ accepts within $T$ steps on block sizes $(n,s_1,s_2)$ and contents `gather x S N ℓ`. Then `leavesS M b`, started in $\sigma$, reaches its end without halting after at most
+$$P\,(\tau_{\mathrm{leaf}}+24)+1$$
+steps, where $\tau_{\mathrm{leaf}}$ is `leafTime M b n q Hm s₁ s₂ N T`, in a state $(R',I')$ with
+$$I'_{b+18}=K-A\quad(\text{truncated subtraction}),\qquad I'_b=0 .$$
+
+**Role.** The result is proved by a loop invariant from `leaf_spec`. In `gmain_spec` it shows that the final test $I_{b+18}=0$ of the gather-count program holds exactly when $K\le A$. It belongs to the machine construction for $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ (Theorem 7.6).
+=== ITEM ClassSep.AMNPAux.init_spec
+TITLE: Initialization phase `initS` of the gather-count program
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+A *state* (`Prog.St`) consists of real registers $R_i\in\mathbb R$ and index registers $I_k\in\mathbb N$ ($i,k\in\mathbb N$). `Runs s σ Q τ` means: started in the state $\sigma$, the structured program $s$ (`Prog.Stmt`) reaches its end after at most $\tau$ machine steps, without halting, in a state that satisfies $Q$.
+
+The program `initS b α` copies $I_0$ to $I_{b+4}$, sets $I_{b+7}=I_0+I_1+1$, $I_{b+6}=I_{b+7}+1$ and $I_{b+8}=I_{b+6}+1$, and then stores the constant $1$ in $R_{I_{b+7}}$ and the real constant $\alpha$ in $R_{I_{b+6}}$.
+
+**Statement.** Let $b,n,q\in\mathbb N$ with $b\ge3$, let $\alpha\in\mathbb R$, and let $R^0:\mathbb N\to\mathbb R$ be arbitrary. Let $\sigma$ be the state with real registers $R^0$ and index registers $I_0=n$, $I_1=q$, $I_k=0$ for $k\ge2$. Then `initS b α`, started in $\sigma$, reaches its end without halting after at most
+$$20\,(n+q+2)$$
+steps, in the state $(R',I')$ given by
+$$R'_{n+q+1}=1,\qquad R'_{n+q+2}=\alpha,\qquad R'_i=R^0_i\ \text{ for all other }i,$$
+$$I'_{b+4}=n,\quad I'_{b+6}=n+q+2,\quad I'_{b+7}=n+q+1,\quad I'_{b+8}=n+q+3,\qquad I'_k=I_k\ \text{ for all other }k .$$
+
+**Role.** This is phase 0 of the program `gStmt` and the first step of `gmain_spec`. The input $(x,S)$ occupies $R_0,\dots,R_{n+q-1}$; the phase places the constant $1$, the advice constant and a scratch register right after it, with $R_{n+q}$ left for the constant $0$. The program is part of the machine construction for $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ (Theorem 7.6).
+=== ITEM ClassSep.AMNPAux.skipBlock_spec
+TITLE: Skipping one block of unary advice (`skipBlockS`)
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+**Setting.** A *state* (`Prog.St`) consists of real registers $R_i\in\mathbb R$ and index registers $I_k\in\mathbb N$. `Runs s σ Q τ` means: started in $\sigma$, the structured program $s$ reaches its end after at most $\tau$ machine steps, without halting, in a state that satisfies $Q$. A bit stream $\beta:\mathbb N\to\{0,1\}$ has value $\operatorname{tail}_\beta(k)=\sum_{j\ge0}\beta(k+j)2^{-(j+1)}$ from position $k$ (`tailVal`). The unary code of $v\in\mathbb N$ is $1^v0$, $\operatorname{enc}(l)$ (`encList`) is the concatenation of the codes of the entries of a list $l$, and $\beta$ *contains* a bit list $w$ at position $k$ (`Has`) if $\beta(k+i)=w_i$ for $i<|w|$.
+
+The program `skipBlockS b` reads a number into $I_{b+12}$ and then, while $I_{b+12}\ne I_b$, reads a number into $I_{b+13}$, clears $I_{b+13}$ and decrements $I_{b+12}$. Numbers are read from the stream value held in $R_{I_{b+6}}$, with the constant $1$ in $R_{I_{b+7}}$ and the scratch register $R_{I_{b+8}}$.
+
+**Hypotheses.** Let $b\in\mathbb N$ and let $\beta$ have infinitely many zeros. Let $l$ be a list of natural numbers and $V\in\mathbb N$ with every entry of $l$ at most $V$ and $|l|\le V$. Let $p\in\mathbb N$ be such that $\beta$ contains $\operatorname{enc}(|l|,l)$ at position $p$: the code of the length of $l$ followed by the codes of its entries. Let $\sigma=(R,I)$ be a state and put $a=I_{b+6}$, $o=I_{b+7}$, $t=I_{b+8}$. Assume $a,o,t$ are pairwise distinct, $R_o=1$, $R_a=\operatorname{tail}_\beta(p)$, and $I_b=I_{b+9}=I_{b+12}=I_{b+13}=0$.
+
+**Conclusion.** The program `skipBlockS b`, started in $\sigma$, reaches its end without halting after at most
+$$(8V+10)+\bigl(V\,(11V+14)+1\bigr)$$
+steps, in a state $(R',I')$ with
+$$I'=I,\qquad R'_a=\operatorname{tail}_\beta\bigl(p+|\operatorname{enc}(|l|,l)|\bigr),\qquad R'_i=R_i\ \text{ for all }i\notin\{a,t\}.$$
+
+**Role.** The advice stream consists of one block $\operatorname{enc}(|l_m|,l_m)$ for each input size $m$. The skip loop `skipS` applies this result to the blocks of the sizes $m<n$, so that the program reaches the block of its own input size in time polynomial in $n$ and $V$. It is used in `gmain_spec`, in the machine construction for $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ (Theorem 7.6).
+=== ITEM ClassSep.AMNPAux.header_spec
+TITLE: Reading the advice header $H,s_1,s_2,N,K$ of the block for size $n$ (`headerS`)
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+**Setting.** A *state* (`Prog.St`) consists of real registers $R_i\in\mathbb R$ and index registers $I_k\in\mathbb N$. `Runs s σ Q τ` means: started in $\sigma$, the structured program $s$ reaches its end after at most $\tau$ machine steps, without halting, in a state that satisfies $Q$. A bit stream $\beta:\mathbb N\to\{0,1\}$ has value $\operatorname{tail}_\beta(k)=\sum_{j\ge0}\beta(k+j)2^{-(j+1)}$ from position $k$ (`tailVal`). The unary code of $v\in\mathbb N$ is $1^v0$, $\operatorname{enc}(l)$ (`encList`) is the concatenation of the codes of the entries of a list $l$, and $\beta$ *contains* a bit list $w$ at position $k$ (`Has`) if $\beta(k+i)=w_i$ for $i<|w|$.
+
+The program `headerS b` reads a number into $I_{b+13}$ and clears it, and then reads five numbers into $I_{b+14},I_{b+15},I_{b+16},I_{b+17},I_{b+18}$. Numbers are read from the stream value held in $R_{I_{b+6}}$, with the constant $1$ in $R_{I_{b+7}}$ and the scratch register $R_{I_{b+8}}$.
+
+**Hypotheses.** Let $b\in\mathbb N$ and let $\beta$ have infinitely many zeros. Let $\sigma=(R,I)$ be a state and put $a=I_{b+6}$, $o=I_{b+7}$, $t=I_{b+8}$. Assume $a,o,t$ are pairwise distinct, $R_o=1$, $I_b=I_{b+9}=0$, and $I_k=0$ for $b+13\le k\le b+18$. Let $p,L,H,s_1,s_2,N,K\in\mathbb N$ (in Lean $H$ is `Hm`) and let $\rho$ be a list of natural numbers such that $R_a=\operatorname{tail}_\beta(p)$ and $\beta$ contains $\operatorname{enc}(L,H,s_1,s_2,N,K,\rho)$ at position $p$.
+
+**Conclusion.** The program `headerS b`, started in $\sigma$, reaches its end without halting after at most
+$$(8L+10)+(3L+1)+(8H+10)+(8s_1+10)+(8s_2+10)+(8N+10)+(8K+10)$$
+steps, in a state $(R',I')$ such that
+$$I'_{b+14}=H,\quad I'_{b+15}=s_1,\quad I'_{b+16}=s_2,\quad I'_{b+17}=N,\quad I'_{b+18}=K,\qquad I'_k=I_k\ \text{ for all other }k,$$
+and there is a position $p'$ with $R'_a=\operatorname{tail}_\beta(p')$, such that $\beta$ contains $\operatorname{enc}(\rho)$ at position $p'$ and $R'_i=R_i$ for all $i\notin\{a,t\}$.
+
+**Role.** This is phase 2 of the program `gStmt`. The block of advice for the input size $n$ begins with its length $L$, which is discarded, the high-water mark $H$, the block sizes $s_1,s_2$ and the input length $N$ of the simulated machine, and the threshold $K$; the rest $\rho$ describes the leaves. The result is used in `gmain_spec`, in the machine construction for $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ (Theorem 7.6).
+=== ITEM ClassSep.AMNPAux.reloc_spec
+TITLE: Relocation phase `relocS`: input and stream registers move above the mark $H$
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+A *state* (`Prog.St`) consists of real registers $R_i\in\mathbb R$ and index registers $I_k\in\mathbb N$ ($i,k\in\mathbb N$). `Runs s σ Q τ` means: started in the state $\sigma$, the structured program $s$ (`Prog.Stmt`) reaches its end after at most $\tau$ machine steps, without halting, in a state that satisfies $Q$.
+
+The program `relocS b` sets $I_{b+26}=I_{b+8}+1$, copies the $I_{b+26}$ real registers that start at address $I_b$ to those that start at address $I_{b+14}$ (`copyRange`), adds $I_{b+14}$ to each of $I_{b+6},I_{b+7},I_{b+8}$, and copies $I_{b+14}$ to $I_{b+19}$.
+
+**Hypotheses.** Let $b,n,q,H\in\mathbb N$ (in Lean $H$ is `Hm`) with $n+q+4\le H$. Let $\sigma=(R,I)$ be a state with
+$$I_{b+6}=n+q+2,\quad I_{b+7}=n+q+1,\quad I_{b+8}=n+q+3,\quad I_{b+14}=H,$$
+$$I_b=I_{b+10}=I_{b+19}=I_{b+23}=I_{b+24}=I_{b+25}=I_{b+26}=0 .$$
+
+**Conclusion.** The program `relocS b`, started in $\sigma$, reaches its end without halting after at most
+$$\bigl(3(n+q+3)+1\bigr)+1+\bigl(15(n+q+4)+6H+6\bigr)+3\,(7H+2)+(3H+1)$$
+steps, in the state $(R',I')$ given by
+$$R'_k=R_{k-H}\ \text{ for }H\le k<H+n+q+4,\qquad R'_k=R_k\ \text{ otherwise}$$
+(`copyR R 0 Hm (n+q+4)`), and
+$$I'_{b+26}=n+q+4,\quad I'_{b+6}=H+n+q+2,\quad I'_{b+7}=H+n+q+1,\quad I'_{b+8}=H+n+q+3,\quad I'_{b+19}=H,$$
+with $I'_k=I_k$ for all other $k$.
+
+**Role.** This is phase 3 of the program `gStmt`. The simulated machine uses the real registers below the high-water mark $H$. The phase moves the host data, namely $x$, $S$, the constants $0$ and $1$, the advice stream value and a scratch register, to $R_H,\dots,R_{H+n+q+3}$, which is the layout `FOk` assumed during the leaf loop. The result is used in `gmain_spec`, in the machine construction for $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ (Theorem 7.6).
+=== ITEM ClassSep.AMNPAux.gmain_spec
+TITLE: The gather-count program at one input size: outcome and running time
+TAGS: machine-models, real-computation, interactive-proofs, complexity-theory
+STATEMENT:
+**Setting.** Let $M$ be a machine (`Machine`), $x\in\mathbb R^n$ and $S\in\mathbb R^q$. Put $\operatorname{src}(k)=(x,S)_k$ for $k<n+q$, $\operatorname{src}(n+q+1)=1$ and $\operatorname{src}(k)=0$ otherwise (`srcVal`); for a list $\ell$ of positions, `gather x S N ℓ` is the vector $(\operatorname{src}(\ell_j))_{j<N}\in\mathbb R^N$. The unary code of $v\in\mathbb N$ is $1^v0$, and $\operatorname{enc}(l)$ (`encList`) is the concatenation of the codes of the entries of a list $l$.
+
+The advice is a family of lists $\mathit{bl}(m)$ of natural numbers, one for each input size $m\in\mathbb N$. The advice stream $\beta$ (`streamOf`) is the concatenation, for $m=0,1,2,\dots$, of the blocks $\operatorname{enc}\bigl(|\mathit{bl}(m)|,\mathit{bl}(m)\bigr)$, and the advice constant is
+$$\alpha=\sum_{j\ge0}\beta(j)\,2^{-(j+1)}$$
+(`tailVal β 0`). The program `gStmt M α` initializes, skips the blocks of the sizes $m<n$, reads the header of block $n$, relocates its data, runs $M$ at every leaf, and accepts when the counter reaches $0$.
+
+**Hypotheses.** Let $H,s_1,s_2,N,K,T,V\in\mathbb N$ (in Lean $H$ is `Hm`) and let $LV$ be a list of leaves, each a list of natural numbers. Assume
+
+- $\mathit{bl}(n)=(H,s_1,s_2,N,K)$ followed by `leafNums LV`, the list $1,\ell^{(0)},1,\ell^{(1)},\dots,0$;
+- $N=n+s_1+s_2$ and $N+T+q+4\le H$;
+- every leaf of $LV$ has length $N$ and entries at most $n+q+1$;
+- for every leaf $\ell$ of $LV$, the machine $M$ halts within $T$ steps on block sizes $(n,s_1,s_2)$ and contents `gather x S N ℓ`;
+- for every $m<n$, every entry of $\mathit{bl}(m)$ is at most $V$ and $|\mathit{bl}(m)|\le V$.
+
+**Conclusion.** Let $A$ (`accCount`) be the number of leaves $\ell$ of $LV$ for which $M$ accepts within $T$ steps on block sizes $(n,s_1,s_2)$ and contents `gather x S N ℓ`. Start `gStmt M α` in the state with real registers $R_i=(x,S)_i$ for $i<n+q$ and $R_i=0$ otherwise, and index registers $I_0=n$, $I_1=q$, $I_k=0$ for $k\ge2$. Then the program halts (`Prog.Halts`) after at most $\tau$ steps, the halting step not counted, and
+$$\text{it accepts if }K\le A\quad\text{and rejects if }K>A .$$
+Here $\tau$ is `gTotal`: with $b=\mathrm{idxBd}(M)+3$, $L=|\mathit{bl}(n)|$, $P=|LV|$, and $\mu=1$ if $P\ge1$, $\mu=0$ if $P=0$,
+$$\begin{aligned}\tau={}&20(n+q+2)+\Bigl(n\bigl((8V+10)+(V(11V+14)+1)+3\bigr)+1\Bigr)\\&+(8L+10)+(3L+1)+(8H+10)+(8s_1+10)+(8s_2+10)+(8N+10)+(8K+10)\\&+\bigl(3(n+q+3)+1\bigr)+1+\bigl(15(n+q+4)+6H+6\bigr)+3(7H+2)+(3H+1)\\&+(8\mu+10)+\bigl(P\,(\tau_{\mathrm{leaf}}+24)+1\bigr)+2,\end{aligned}$$
+where $\tau_{\mathrm{leaf}}$ is `leafTime M b n q Hm s₁ s₂ N T`.
+
+**Role.** The docstring calls this "the machine at one input size". It chains `init_spec`, the skip loop, `header_spec`, `reloc_spec` and `leaves_spec`. With polynomial bounds on all the data it gives `gather_count`, the machine used for $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ in Theorem 7.6.
+=== ITEM ClassSep.AMNPAux.gather_count
+TITLE: The gather-count machine: polynomial-time counting of accepting leaves
+TAGS: machine-models, real-computation, interactive-proofs, complexity-theory
+STATEMENT:
+**Setting.** Machines (`Machine`) are real random-access machines. An input consists of a list of block sizes and the concatenated blocks. `M.HaltsWithin T sizes w` says that $M$ halts within $T$ steps on the input with block sizes `sizes` and contents $w$, and `M.HaltsWith T sizes w (some true)` says that it does so and accepts. A function $f:\mathbb N\to\mathbb N$ is polynomially bounded (`PolyBounded`) if $f(n)\le C(n+1)^e$ for some $C,e\in\mathbb N$ and all $n$.
+
+For $x\in\mathbb R^n$ and $S\in\mathbb R^q$ put $\operatorname{src}(k)=(x,S)_k$ for $k<n+q$, $\operatorname{src}(n+q+1)=1$ and $\operatorname{src}(k)=0$ otherwise (`srcVal`). For a list $\ell$ of positions, `gather x S N ℓ` is the vector $(\operatorname{src}(\ell_j))_{j<N}\in\mathbb R^N$: each coordinate is a coordinate of $x$ or $S$, or one of the constants $0$, $1$.
+
+**Hypotheses.** Let $M$ be a machine. Let $s_1,s_2,T,q,K:\mathbb N\to\mathbb N$, and for each $n$ let $\mathrm{leaves}(n)$ be a list of lists of natural numbers. Assume
+
+- $s_1$, $s_2$, $T$, $q$ and $n\mapsto|\mathrm{leaves}(n)|$ are polynomially bounded;
+- every $\ell\in\mathrm{leaves}(n)$ has length $n+s_1(n)+s_2(n)$ and entries at most $n+q(n)+1$;
+- $K(n)\le|\mathrm{leaves}(n)|$ for all $n$;
+- for all $n$, $x\in\mathbb R^n$, $S\in\mathbb R^{q(n)}$ and $\ell\in\mathrm{leaves}(n)$, the machine $M$ halts within $T(n)$ steps on block sizes $(n,s_1(n),s_2(n))$ and contents `gather x S (n + s₁ n + s₂ n) ℓ`.
+
+**Conclusion.** There are a machine $N$ and a polynomially bounded $p:\mathbb N\to\mathbb N$ such that for all $n$, $x\in\mathbb R^n$ and $S\in\mathbb R^{q(n)}$, the machine $N$ halts within $p(n)$ steps on block sizes $(n,q(n))$ and contents $(x,S)$, and
+$$N\text{ accepts }(x,S)\text{ within }p(n)\text{ steps}\iff K(n)\le\#\bigl\{\ell\in\mathrm{leaves}(n)\ :\ M\text{ accepts }\operatorname{gather}(x,S,\ell)\text{ within }T(n)\text{ steps}\bigr\},$$
+where $\operatorname{gather}(x,S,\ell)$ stands for `gather x S (n + s₁ n + s₂ n) ℓ`, the machine $M$ runs on block sizes $(n,s_1(n),s_2(n))$, and the leaves are counted as entries of the list $\mathrm{leaves}(n)$, with repetitions.
+
+**Role.** This is the machine-construction lemma behind $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ (Theorem 7.6, `AMNPAux.am_sub_np`). There $M$ is the verifier of a $c$-round protocol, the leaves are the sampled leaves given by the coin strings of Lemma 7.7, $S$ is a strategy tree, and $K(n)$ is half the number of sampled leaves, rounded up. The machine $N$ stores the leaves for all input sizes in one real constant and reads them by doubling and comparing; it is the uniform form of the tree $T$ of the paper that runs the verifier on every sampled leaf and counts the accepting runs. The proof applies `gmain_spec` at each input size.
+=== ITEM ClassSep_Machines_Glue
+TITLE: From machines to tree families: encodings, renamings and the case $m=0$
+TAGS: complexity-theory, real-computation, machine-models, permanent
+STATEMENT:
+This bundle contains the definitions that connect the machine classes with the tree corollaries. A machine that places a language in $\mathrm{NP}_{\mathbb R}$, $\Sigma_2^{\mathbb R}$, $\mathrm{NP}_{\mathbb C}$, $\mathrm{coNP}_{\mathbb C}$ or $\mathrm{BIP}_{\mathbb R}$ unrolls, at the input size $n=m^2+1$, into a tree whose inputs are numbered $0,\dots,n+q-1$. The corollaries speak of trees on inputs $(X,Y,z)$ with $X$ an $m\times m$ matrix. The definitions translate between the two.
+
+**Encodings.**
+
+- `permEnc m X Y` is the vector of length $m^2+1$ that lists the matrix $X$ row by row and then $Y$.
+- `encMap m β` sends the position $j<m^2+1$ of that vector to the corresponding coordinate of $(X,Y,\cdot)$, an element of `(Fin m × Fin m) ⊕ Unit ⊕ β`.
+- `npMap m K`, on positions $j<m^2+1+K$, extends `encMap` by sending the last $K$ positions to the certificate coordinates $z_0,\dots,z_{K-1}$.
+- `s2Map m k l`, on positions $j<m^2+1+k+l$, does the same for two blocks $z\in\mathbb R^k$ and $u\in\mathbb R^l$.
+- `bipMap m` sends $j<m^2+1$ to the corresponding entry of $X$ (`some (i, j)`) or to $Y$ (`none`), for verifier trees on inputs indexed by `Option (Fin m × Fin m)`.
+
+**Renaming.** `CArg.rename f` and `CTree.rename f` replace each input coordinate $i$ of a complex tree by $f(i)$; `TArg.ren f` and `VTree.rename f` do the same for operands and verifier trees. The two embedded lemmas `CTree.depth_rename` and `VTree.depth_rename` state that renaming does not change the depth.
+
+**Complement of a complex tree.** `CTree.neg T` exchanges the accepting and rejecting leaves of $T$ and inserts before each division a test of the divisor that accepts when the divisor is $0$. It accepts exactly the inputs that $T$ does not accept, including those on which $T$ divides by zero.
+
+**The case $m=0$.** Since $\operatorname{per}_0=1$, the slices at $m=0$ are conditions on $Y$ alone.
+
+- `zeroTree y bn bz bp` computes $v=w_y-1$ and ends at a leaf labelled `bz` if $v=0$, `bp` if $v>0$, and `bn` if $v<0$. Its depth is $4$.
+- `czeroTree y` is the complex tree that computes $w_y-1$ and accepts exactly when it is $0$.
+- `vzeroTree` is the verifier tree on the inputs `Option (Fin 0 × Fin 0)` that computes $Y-1$ and accepts exactly when it is $0$.
+
+The bundle assumes no cited result.
+
+**Role.** These definitions are used in `np_family`, `sigma2_family`, `npc_perm_family`, `conpc_perm_family` and `bip_perm_family`, which turn a membership in a class into a family of trees of polynomial depth. Together with `not_superPolyLB`, those results derive the class statements of Theorems A–D in `Main.lean` from Corollaries 4.7, 5.5, 6.8 and Theorem 7.3.
+=== ITEM ClassSep.not_superPolyLB
+TITLE: A polynomially bounded sequence is not $\ge 2^{c(\log_2 m)^{4/3}}$ for all large $m$
+TAGS: complexity-theory, real-analysis
+STATEMENT:
+A function $t:\mathbb N\to\mathbb N$ is *polynomially bounded* (`PolyBounded`) if there are $C,e\in\mathbb N$ with $t(m)\le C\,(m+1)^e$ for all $m$. A sequence $s:\mathbb N\to\mathbb R$ satisfies the *super-polynomial lower bound* (`SuperPolyLB`) if there is a real $c>0$ such that
+$$2^{\,c\,(\log_2 m)^{4/3}}\le s(m)\qquad\text{for all sufficiently large }m .$$
+This is the formal meaning of $s(m)\ge 2^{\Omega((\log m)^{4/3})}$.
+
+**Statement.** If $t:\mathbb N\to\mathbb N$ is polynomially bounded, then $t$, regarded as a real sequence, does not satisfy the super-polynomial lower bound:
+$$\neg\ \exists\,c>0\ \ \exists\,m_0\ \ \forall\,m\ge m_0:\quad 2^{\,c\,(\log_2 m)^{4/3}}\le t(m).$$
+
+**Role.** The tree corollaries (Corollaries 4.7, 5.5, 6.8 and Theorem 7.3) show that the depth $t_m$ of trees deciding the permanent languages satisfies the super-polynomial lower bound. A polynomial-time machine unrolls into trees of polynomially bounded depth. This lemma gives the contradiction between the two, and it is the last step of the class statements of Theorems A–D in `Main.lean`. The proof bounds $t(m)\le C(m+1)^e\le 2^{\,C+(1+\log_2 m)e}$ and notes that this exponent is eventually smaller than $c\,(\log_2 m)^{4/3}$.
+=== ITEM ClassSep.perLang_zero_trees
+TITLE: Trees of depth at most $4$ decide $Y\mathrel{r}\operatorname{per}_0(X)$ (the case $m=0$)
+TAGS: permanent, complexity-theory, real-computation
+STATEMENT:
+A *tree* (`Tree`, Definition 2.1) is an algebraic computation tree over $\mathbb R$: computation nodes apply $+,-,\times,/$, test nodes branch on $v\ge0$ or $v=0$, and leaves accept or reject. Its depth is the largest number of nodes on a path from the root to a leaf, leaves included. Let $r$ be one of the five relations $=,\le,\ge,<,>$ (`PerRel`). For $m\in\mathbb N$, $X\in\mathbb R^{m\times m}$ and $Y\in\mathbb R$, the predicate `perLang r m X Y` is $Y\mathrel{r}\operatorname{per}_m(X)$, where $\operatorname{per}_m$ is the permanent.
+
+For $m=0$ the matrix $X$ has no entries; its index set `Fin 0 × Fin 0` is empty, and $\operatorname{per}_0(X)=1$.
+
+**Statement.** For every relation $r$ and every index type $\gamma$ there is a tree $T_0$ on inputs $(X,Y,z)$, with $X$ the empty matrix, $Y\in\mathbb R$ and $z\in\mathbb R^{\gamma}$, such that $T_0$ has depth at most $4$ and
+$$T_0\text{ accepts }(X,Y,z)\iff Y\mathrel{r}\operatorname{per}_0(X)\qquad\text{for all }X,\ Y,\ z .$$
+In Lean the input set is `(Fin 0 × Fin 0) ⊕ Unit ⊕ γ` and the input $(X,Y,z)$ is `inp3 X Y z`.
+
+**Role.** The language PERM and its variants are defined for $m\ge1$, while the tree corollaries quantify over all $m\ge0$. This lemma supplies the trees for $m=0$: the tree `zeroTree` computes $Y-1$ and branches on its sign. It is the hypothesis `h0` of `np_family` and `sigma2_family` when these are applied to the permanent languages in the proofs of Theorems A and B.
+=== ITEM ClassSep.np_family
+TITLE: An $\mathrm{NP}_{\mathbb R}$ machine unrolls into trees of polynomial depth
+TAGS: complexity-theory, real-computation, machine-models
+STATEMENT:
+**Notions.** A *language* (`Lang`) is a family of sets $L_n\subseteq\mathbb R^n$. It is in $\mathrm{NP}_{\mathbb R}$ (`NP_R`) if there are a machine $M$ and polynomially bounded $p,q:\mathbb N\to\mathbb N$ such that for all $n$ and $x\in\mathbb R^n$ the machine halts within $p(n)$ steps on $(x,z)$ for every $z\in\mathbb R^{q(n)}$, and $x\in L_n$ exactly when $M$ accepts $(x,z)$ within $p(n)$ steps for some $z$. A function $t$ is polynomially bounded (`PolyBounded`) if $t(m)\le C(m+1)^e$ for some $C,e\in\mathbb N$ and all $m$. Trees are the algebraic computation trees of Definition 2.1 (`Tree`), with depth counted in nodes on a path, leaves included. For $X\in\mathbb R^{m\times m}$ and $Y\in\mathbb R$, `permEnc m X Y` $\in\mathbb R^{m^2+1}$ lists $X$ row by row and then $Y$.
+
+**Hypotheses.** Let $L\in\mathrm{NP}_{\mathbb R}$. For each $m\in\mathbb N$ let $Q_m$ be a relation between a matrix $X\in\mathbb R^{m\times m}$ and a number $Y\in\mathbb R$. Assume:
+
+1. for every $m\ge1$ and all $X,Y$: $\ \operatorname{permEnc}_m(X,Y)\in L_{m^2+1}\iff Q_m(X,Y)$;
+2. for every index type $\gamma$ there is a tree $T_0$ of depth at most $4$ on inputs $(X,Y,z)$, with $X$ the empty $0\times0$ matrix, $Y\in\mathbb R$ and $z\in\mathbb R^{\gamma}$, such that $T_0$ accepts $(X,Y,z)$ exactly when $Q_0(X,Y)$, for all $X,Y,z$.
+
+**Conclusion.** There are functions $t,k:\mathbb N\to\mathbb N$ and, for each $m$, a tree $T_m$ on inputs $(X,Y,z)\in\mathbb R^{m\times m}\times\mathbb R\times\mathbb R^{k(m)}$ such that $t$ is polynomially bounded, $T_m$ has depth at most $t(m)$ for all $m$, and $T_m$ decides $Q_m$ in the existential sense (`ExDecides`) for all $m$:
+$$\forall\,X\ \forall\,Y:\qquad\bigl(\exists\,z\in\mathbb R^{k(m)}:\ T_m\text{ accepts }(X,Y,z)\bigr)\iff Q_m(X,Y).$$
+
+**Role.** This is the step "a machine witnessing membership in $\mathrm{NP}_{\mathbb R}$ unrolls into trees of polynomial depth" in the proofs of Corollaries 4.7 and 5.5. The tree $T_m$ is the unrolling (`Machine.unroll`) of the machine at input size $m^2+1$, with its inputs renamed by `npMap`; for $m=0$ it is the tree of hypothesis 2. The result is applied in `Main.lean` to the permanent languages and their complements, and `not_superPolyLB` then contradicts the depth bounds of the corollaries (Theorems A and B).
+=== ITEM ClassSep.sigma2_family
+TITLE: A $\Sigma_2^{\mathbb R}$ machine unrolls into trees of polynomial depth
+TAGS: complexity-theory, polynomial-hierarchy, real-computation, machine-models
+STATEMENT:
+**Notions.** A *language* (`Lang`) is a family of sets $L_n\subseteq\mathbb R^n$. It is in $\Sigma_2^{\mathbb R}$ (`Sigma2_R`) if there are a machine $M$ and polynomially bounded $p,q_1,q_2:\mathbb N\to\mathbb N$ such that for all $n$ and $x\in\mathbb R^n$ the machine halts within $p(n)$ steps on $(x,z,u)$ for all $z\in\mathbb R^{q_1(n)}$ and $u\in\mathbb R^{q_2(n)}$, and
+$$x\in L_n\iff\exists\,z\ \forall\,u:\ M\text{ accepts }(x,z,u)\text{ within }p(n)\text{ steps}.$$
+A function $f$ is polynomially bounded (`PolyBounded`) if $f(m)\le C(m+1)^e$ for some $C,e\in\mathbb N$ and all $m$. Trees are the algebraic computation trees of Definition 2.1 (`Tree`). For $X\in\mathbb R^{m\times m}$ and $Y\in\mathbb R$, `permEnc m X Y` $\in\mathbb R^{m^2+1}$ lists $X$ row by row and then $Y$.
+
+**Hypotheses.** Let $L\in\Sigma_2^{\mathbb R}$. For each $m\in\mathbb N$ let $Q_m$ be a relation between $X\in\mathbb R^{m\times m}$ and $Y\in\mathbb R$. Assume:
+
+1. for every $m\ge1$ and all $X,Y$: $\ \operatorname{permEnc}_m(X,Y)\in L_{m^2+1}\iff Q_m(X,Y)$;
+2. for every index type $\gamma$ there is a tree $T_0$ of depth at most $4$ on inputs $(X,Y,z)$, with $X$ the empty $0\times0$ matrix, $Y\in\mathbb R$ and $z\in\mathbb R^{\gamma}$, such that $T_0$ accepts $(X,Y,z)$ exactly when $Q_0(X,Y)$, for all $X,Y,z$.
+
+**Conclusion.** There are functions $t,k,l:\mathbb N\to\mathbb N$ and, for each $m$, a tree $T_m$ on inputs $(X,Y,z,u)\in\mathbb R^{m\times m}\times\mathbb R\times\mathbb R^{k(m)}\times\mathbb R^{l(m)}$ such that $m\mapsto t(m)+k(m)+l(m)$ is polynomially bounded, $T_m$ has depth at most $t(m)$ for all $m$, and for all $m$ (`ExAllDecides`)
+$$\forall\,X\ \forall\,Y:\qquad\bigl(\exists\,z\in\mathbb R^{k(m)}\ \forall\,u\in\mathbb R^{l(m)}:\ T_m\text{ accepts }(X,Y,z,u)\bigr)\iff Q_m(X,Y).$$
+
+**Role.** This is the sentence "a $\Sigma_2^{\mathbb R}$ machine unrolls into trees with polynomial $t_m,k_m,l_m$" in the proof of Corollary 6.8. The tree $T_m$ is the unrolling of the machine at input size $m^2+1$ with inputs renamed by `s2Map`. In `Main.lean` the result is applied to the graph and the thresholds of the permanent; Corollary 6.8 (`cor_second`) and `not_superPolyLB` then give the second part of Theorem B.
+=== ITEM ClassSep.npc_perm_family
+TITLE: $\mathrm{NP}_{\mathbb C}$ membership of the complex permanent gives complex tree families
+TAGS: complexity-theory, permanent, machine-models
+STATEMENT:
+**Notions.** A language over $\mathbb C$ (`LangC`) is a family of sets $L_n\subseteq\mathbb C^n$. Machines over $\mathbb C$ (`CMachine`) branch only on $v=0$. A language is in $\mathrm{NP}_{\mathbb C}$ (`NP_C`) if there are such a machine $M$ and polynomially bounded $p,q:\mathbb N\to\mathbb N$, with $q$ given by a fixed arithmetic expression in $n$ (`UniformNat`), such that for all $n$ and $x\in\mathbb C^n$ the machine halts within $p(n)$ steps on $(x,z)$ for every $z\in\mathbb C^{q(n)}$, and $x\in L_n$ exactly when $M$ accepts $(x,z)$ within $p(n)$ steps for some $z$. The language `cpermLang` is the graph of the complex permanent: its slice at length $n$ consists of the $w\in\mathbb C^n$ such that $n=m^2+1$ for some $m\ge1$ and the last coordinate of $w$ equals the permanent of the $m\times m$ matrix formed by the first $m^2$ coordinates, row by row.
+
+A *complex tree* (`CTree`, §5.6) is a tree as in Definition 2.1 with complex inputs and constants and with tests $v=0$ only; an input that reaches a division by zero is rejected. A function $t$ is polynomially bounded (`PolyBounded`) if $t(m)\le C(m+1)^e$ for some $C,e\in\mathbb N$ and all $m$.
+
+**Statement.** Suppose `cpermLang` $\in\mathrm{NP}_{\mathbb C}$. Then there are functions $t,k:\mathbb N\to\mathbb N$ and, for each $m\in\mathbb N$, a complex tree $T_m$ on inputs $(X,Y,z)\in\mathbb C^{m\times m}\times\mathbb C\times\mathbb C^{k(m)}$ such that $t$ is polynomially bounded, $T_m$ has depth at most $t(m)$ for all $m$, and for all $m$, $X$ and $Y$
+$$\bigl(\exists\,z\in\mathbb C^{k(m)}:\ T_m\text{ accepts }(X,Y,z)\bigr)\iff Y=\operatorname{per}_m(X).$$
+The right-hand side is `cperLang m X Y`; the input $(X,Y,z)$ is `cinp3 X Y z`. The equivalence holds for $m=0$ as well, where $\operatorname{per}_0=1$.
+
+**Role.** This is the step "a machine that places the graph of the complex permanent in $\mathrm{NP}_{\mathbb C}$ unrolls into complex trees of polynomial depth that decide it in the existential sense" in the proof of Corollary 5.5 (b). The tree is the unrolling `CMachine.unroll` with inputs renamed by `npMap`, and `czeroTree` for $m=0$. With `cor_conp_complex` and `not_superPolyLB` it gives the first half of Theorem C.
+=== ITEM ClassSep.conpc_perm_family
+TITLE: $\mathrm{coNP}_{\mathbb C}$ membership of the complex permanent gives universal trees
+TAGS: complexity-theory, permanent, machine-models
+STATEMENT:
+**Notions.** A language over $\mathbb C$ (`LangC`) is a family of sets $L_n\subseteq\mathbb C^n$. Machines over $\mathbb C$ (`CMachine`) branch only on $v=0$. A language is in $\mathrm{NP}_{\mathbb C}$ (`NP_C`) if there are such a machine $M$ and polynomially bounded $p,q:\mathbb N\to\mathbb N$, with $q$ given by a fixed arithmetic expression in $n$ (`UniformNat`), such that for all $n$ and $x\in\mathbb C^n$ the machine halts within $p(n)$ steps on $(x,z)$ for every $z\in\mathbb C^{q(n)}$, and $x\in L_n$ exactly when $M$ accepts $(x,z)$ within $p(n)$ steps for some $z$. A language is in $\mathrm{coNP}_{\mathbb C}$ (`coNP_C`) if its complement $(\mathbb C^n\setminus L_n)_n$ is in $\mathrm{NP}_{\mathbb C}$. The language `cpermLang` is the graph of the complex permanent: its slice at length $n$ consists of the $w\in\mathbb C^n$ such that $n=m^2+1$ for some $m\ge1$ and the last coordinate of $w$ equals the permanent of the $m\times m$ matrix formed by the first $m^2$ coordinates, row by row.
+
+A *complex tree* (`CTree`, §5.6) is a tree as in Definition 2.1 with complex inputs and constants and with tests $v=0$ only; an input that reaches a division by zero is rejected. A function $t$ is polynomially bounded (`PolyBounded`) if $t(m)\le C(m+1)^e$ for some $C,e\in\mathbb N$ and all $m$.
+
+**Statement.** Suppose `cpermLang` $\in\mathrm{coNP}_{\mathbb C}$. Then there are functions $t,k:\mathbb N\to\mathbb N$ and, for each $m\in\mathbb N$, a complex tree $T_m$ on inputs $(X,Y,z)\in\mathbb C^{m\times m}\times\mathbb C\times\mathbb C^{k(m)}$ such that $t$ is polynomially bounded, $T_m$ has depth at most $t(m)$ for all $m$, and for all $m$, $X$ and $Y$
+$$\bigl(\forall\,z\in\mathbb C^{k(m)}:\ T_m\text{ accepts }(X,Y,z)\bigr)\iff Y=\operatorname{per}_m(X).$$
+The right-hand side is `cperLang m X Y`; the input $(X,Y,z)$ is `cinp3 X Y z`. The equivalence holds for $m=0$ as well, where $\operatorname{per}_0=1$.
+
+**Role.** This is the step of the proof of Corollary 5.5 (b) that exchanges the accepting and rejecting leaves of the complex trees for the complement. In Lean the unrolled tree of the $\mathrm{NP}_{\mathbb C}$ machine for the complement is complemented by `CTree.neg`, which also tests each divisor, so that a division by zero in the original tree becomes an acceptance. With `cor_conp_complex` and `not_superPolyLB` the result gives the second half of Theorem C.
+=== ITEM ClassSep.bip_perm_family
+TITLE: $\mathrm{BIP}_{\mathbb R}$ membership of PERM gives verifier trees of polynomial depth
+TAGS: interactive-proofs, complexity-theory, permanent, machine-models
+STATEMENT:
+**Notions.** The language PERM (`permLang .eq`) has as its slice at length $n$ the set of $w\in\mathbb R^n$ such that $n=m^2+1$ for some $m\ge1$ and the last coordinate of $w$ equals the permanent of the $m\times m$ matrix formed by the first $m^2$ coordinates, row by row.
+
+An *interactive machine* (`IMachine`) is a machine with further instructions to flip a coin, to send a message and to receive a message. A language $L$ is in $\mathrm{BIP}_{\mathbb R}$ (`BIP_R`) if there are an interactive machine $M$ and a polynomially bounded $p$ such that, with all messages Boolean (the verifier sends the bit $[v\ne0]$ of a register value $v$; the prover's messages lie in $\{0,1\}$), for all $n$ and $x\in\mathbb R^n$: the machine halts within $p(n)$ steps for every coin tape and every prover; if $x\in L_n$, some prover has acceptance probability at least $2/3$; and if $x\notin L_n$, every prover has acceptance probability at most $1/3$. The probability is over uniform coin tapes of length $p(n)$.
+
+A *verifier tree* (`VTree`, Definition 7.1) is a tree with additional coin, send and receive nodes. A prover assigns a bit to every input and every transcript. The acceptance probability of a prover at an input $w$ (`VTree.accProb`) is the fraction of coin tapes $r\in\{0,1\}^{d}$, $d$ the depth of the tree, on which the path ends at an accepting leaf. A function $t$ is polynomially bounded (`PolyBounded`) if $t(m)\le C(m+1)^e$ for some $C,e\in\mathbb N$ and all $m$.
+
+**Statement.** Suppose PERM $\in\mathrm{BIP}_{\mathbb R}$. Then there are a polynomially bounded $t:\mathbb N\to\mathbb N$ and, for each $m\in\mathbb N$, a verifier tree $V_m$ on inputs $w=(X,Y)\in\mathbb R^{m\times m}\times\mathbb R$ such that $V_m$ has depth at most $t(m)$ and the protocol given by $V_m$ decides $\{Y=\operatorname{per}_m(X)\}$ on all of $\mathbb R^{m\times m}\times\mathbb R$ (`VTree.DecidesOn`): for every $m$ and every $w=(X,Y)$,
+$$\begin{aligned}Y=\operatorname{per}_m(X)\ &\Longrightarrow\ \text{some prover has acceptance probability}\ge 2/3\text{ at }w,\\ Y\ne\operatorname{per}_m(X)\ &\Longrightarrow\ \text{every prover has acceptance probability}\le 1/3\text{ at }w.\end{aligned}$$
+In Lean the inputs are indexed by `Option (Fin m × Fin m)`, with $Y$ the coordinate `none`.
+
+**Role.** This is the step "a verifier running in time $T$ unrolls into verifier trees of depth $O(T)$" in the proof of Theorem 7.3. For $m\ge1$ the tree is the unrolling `IMachine.unroll_bool` at input size $m^2+1$, of depth at most $2p(m^2+1)+1$, with inputs renamed by `bipMap`; for $m=0$ it is `vzeroTree`. With the depth bound `bip_lower` of Theorem 7.3 and `not_superPolyLB`, the result gives PERM $\notin\mathrm{BIP}_{\mathbb R}$ in Theorem D.
+=== ITEM ClassSep_Machines_Interactive
+TITLE: Interactive machines and the classes BIP, IP and AM[c] over $\mathbb R$ (§7)
+TAGS: interactive-proofs, machine-models, real-computation, complexity-theory
+STATEMENT:
+This bundle defines interactive machines over $\mathbb R$ and the classes of §7 of the paper.
+
+**Interactive machines.**
+
+- `IInstr`, `IMachine`. An interactive machine is a finite program whose instructions are those of a machine (`MInstr`) and three more: `coin t` (go to address $t$ if the next coin is $1$), `send a` (send the value of $R_{I_a}$) and `recv d` (receive a message into $R_{I_d}$).
+- `RTranscript` is a list of real messages, each marked with its direction. `RProver n` is a map that assigns a real message to an input $x\in\mathbb R^n$ and a transcript.
+- `IConfig`, `IMachine.step`, `IMachine.run`. A configuration consists of a machine configuration, the transcript and the number of coins used. A step depends on a map `sendMap` $:\mathbb R\to\mathbb R$ that turns a register value into the message sent, on the prover's reply map `msg`, and on a coin tape $r:\mathbb N\to\{0,1\}$. `run` executes at most a given number of steps and returns the outcome if the machine has halted. `IMachine.baseStep` executes an ordinary machine instruction.
+- `IMachine.init x` is the initial configuration: block size $n$, contents $x$, empty transcript, no coins used.
+- `IMachine.accProb M sendMap T x msg` is the fraction of coin tapes $r\in\{0,1\}^T$ for which $M$ halts and accepts within $T$ steps.
+- `IMachine.HaltsWithin M sendMap Msg T x` says that $M$ halts within $T$ steps for every coin tape and every reply map with values in the set `Msg`.
+
+**Classes.** Throughout, $p$ is polynomially bounded and the conditions hold for all $n$ and $x\in\mathbb R^n$.
+
+- $\mathrm{BIP}_{\mathbb R}$ (`BIP_R`, Ivanov–de Rougemont [IdR99]): Boolean messages. The verifier sends $0$ if the register value is $0$ and $1$ otherwise, and the prover replies in $\{0,1\}$. The machine halts within $p(n)$ steps for all coins and all such provers; if $x\in L_n$ some such prover has acceptance probability at least $2/3$; if $x\notin L_n$ every such prover has acceptance probability at most $1/3$.
+- $\mathrm{IP}_{\mathbb R}$ (`IP_R`, Baartse–Meer [BM16]): the same with real messages, sent unchanged.
+- `amValFrom` is the value of Definition 7.5 for an acceptance predicate on $c$ rounds of $\rho$ coins and replies in $\mathbb R^{\mu}$: $\operatorname{val}_i=\mathbb E_{r_i}\sup_{z_i}\operatorname{val}_{i+1}$, and after the last round the value is $1$ if the predicate holds and $0$ otherwise.
+- `amVec x r z` is the verifier's input as one vector: $x$, then all coins as reals $0,1$ round by round, then all replies round by round.
+- `AMProtocolFor L c M ρ μ p`: for every $n$ and $x\in\mathbb R^n$ the machine $M$ halts within $p(n)$ steps on every input `amVec x r z` (block sizes $n$, $c(n)\rho(n)$, $c(n)\mu(n)$), and the value $v$ of the protocol whose acceptance predicate is "$M$ accepts within $p(n)$ steps" satisfies $v\ge2/3$ if $x\in L_n$ and $v\le1/3$ if $x\notin L_n$.
+- $\mathrm{AM}_{\mathbb R}[c]$ (`AM_R c`): such a protocol exists with $c$ constant rounds and polynomially bounded $\rho,\mu,p$. `AM_R_const` is $\bigcup_{c\ge1}\mathrm{AM}_{\mathbb R}[c]$, and `AM_R_poly` allows a polynomially bounded number of rounds.
+
+**Unrolling.** `ivUnroll M n fuel pc R I m` follows the program of $M$ symbolically for at most `fuel` steps and produces a verifier tree (`VTree`, Definition 7.1). A coin instruction becomes a coin node; `send a` becomes the test $R_{I_a}=0$ followed by a send node labelled with the bit; `recv d` becomes a receive node whose branches store the constant $0$ or $1$ in the destination register. `boolToReal` converts a Boolean transcript into a real one.
+
+The bundle has no embedded lemma and assumes no cited result.
+
+**Role.** These are the class definitions of Theorems D and E. `ivUnroll` is the construction behind `IMachine.unroll_bool`, which connects $\mathrm{BIP}_{\mathbb R}$ with the verifier trees of Theorem 7.3. The classes $\mathrm{AM}_{\mathbb R}[c]$, $\mathrm{AM}_{\mathbb R}[\mathrm{poly}]$ and $\mathrm{IP}_{\mathbb R}$ appear in Theorem 7.6.
+=== ITEM ClassSep.ivUnroll_run
+TITLE: Correctness of the symbolic unrolling of a Boolean-message verifier
+TAGS: interactive-proofs, machine-models, real-computation
+STATEMENT:
+**Setting.** Let $M$ be an interactive machine (`IMachine`): a machine with instructions to flip a coin, to send the value of a register, and to receive a message into a register. Messages are Boolean: the machine sends $0$ if the register value is $0$ and $1$ otherwise. A configuration $c$ (`IConfig`) consists of a program counter, real registers $R^c_i$, index registers $I^c_k$, a transcript (the list of messages so far, each marked with its direction) and the number of coins used.
+
+A *symbolic register assignment* is a map $\varrho$ from register numbers to operands (`TArg (Fin n)`). An operand is an input coordinate, a real constant, or a reference `val j` to the $j$-th value computed so far. Given an input $x\in\mathbb R^n$ and a list $\mathit{vals}$ of real numbers, an operand evaluates to $x_i$, to the constant, or to the $j$-th entry of $\mathit{vals}$ (`TArg.eval`). The verifier tree `ivUnroll M n f pc ϱ I m` follows the program of $M$ for at most $f$ steps from the program counter `pc`, with symbolic real registers $\varrho$, concrete index registers $I$, and $m$ values computed so far.
+
+**Statement.** Let $x\in\mathbb R^n$, let $\mathit{msg}$ be a map from real transcripts to $\{0,1\}$ (the prover's replies), let $r:\mathbb N\to\{0,1\}$ be a coin tape, and let $f\in\mathbb N$. Let $c$ be a configuration, $\varrho$ a symbolic register assignment, $\mathit{vals}$ a list of reals, $s$ a Boolean transcript and $o$ an outcome (accept, reject, or division by zero). Suppose that
+
+1. $\varrho(i)$ evaluates to $R^c_i$ at $(x,\mathit{vals})$ for every $i$;
+2. whenever $\varrho(i)$ is `val j`, then $j<|\mathit{vals}|$;
+3. the transcript of $c$ is $s$ with its bits read as the reals $0,1$ (`boolToReal s`);
+4. $M$, started at $c$ with replies $\mathit{msg}$ and coins $r$, halts within $f$ steps with outcome $o$.
+
+Let $P$ be the Boolean prover that answers a transcript $s'$ with the bit $[\mathit{msg}(s')\ne0]$, whatever the input. Then the run of the verifier tree on $x$ with prover $P$ and coin tape $r$, started from the values $\mathit{vals}$, the transcript $s$ and the coin counter of $c$ (`VTree.runFrom`), has the same outcome:
+$$\operatorname{ivUnroll}\bigl(M,n,f,\mathrm{pc}_c,\varrho,I^c,|\mathit{vals}|\bigr).\operatorname{runFrom}\bigl(x,P,r,\mathit{vals},s,\mathrm{coins}_c\bigr)=o .$$
+
+**Role.** This is the induction on the number of steps behind `IMachine.unroll_bool`: the tree and the machine stay in step, with the invariant that the symbolic registers evaluate to the real registers. It formalizes the statement of §7.1 that a verifier unrolls into a verifier tree.
+=== ITEM ClassSep.IMachine.unroll_bool
+TITLE: Unrolling a Boolean-message verifier into a verifier tree of depth $\le 2T+1$
+TAGS: interactive-proofs, machine-models, real-computation, complexity-theory
+STATEMENT:
+**Notions.** An *interactive machine* (`IMachine`) is a machine with instructions to flip a coin, to send the value of a register, and to receive a message into a register. Here messages are Boolean: the machine sends $0$ if the register value is $0$ and $1$ otherwise, and the replies lie in $\{0,1\}$. A prover (`RProver n`) assigns a real message $P(x,s)$ to an input $x\in\mathbb R^n$ and a transcript $s$. For $T\in\mathbb N$, the acceptance probability `M.accProb` of the machine at $x$ against the replies $P(x,\cdot)$ is the fraction of coin tapes $r\in\{0,1\}^T$ for which $M$, started on $x$, halts and accepts within $T$ steps.
+
+A *verifier tree* (`VTree`, Definition 7.1) has computation, test, coin, send and receive nodes; its depth is the largest number of nodes on a path, leaves included. A Boolean prover assigns a bit to every input and every Boolean transcript. The acceptance probability `V.accProb` of a Boolean prover at $x$ is the fraction of coin tapes $r\in\{0,1\}^{d}$, $d$ the depth of $V$, on which the path ends at an accepting leaf.
+
+**Statement.** Let $M$ be an interactive machine and $n,T\in\mathbb N$. There is a verifier tree $V$ on inputs in $\mathbb R^n$ with
+$$\operatorname{depth}(V)\le 2T+1$$
+and with the following property. Let $x\in\mathbb R^n$ be such that $M$ halts within $T$ steps on $x$ for every coin tape and every reply map with values in $\{0,1\}$ (`HaltsWithin`). Let $P$ be a prover with $P(x,s)\in\{0,1\}$ for every transcript $s$, and let $P'$ be the Boolean prover that answers a Boolean transcript $s$ with the bit $[P(x,\tilde s)\ne0]$, where $\tilde s$ is $s$ with its bits read as the reals $0,1$; the answer of $P'$ does not depend on its input argument. Then
+$$V.\operatorname{accProb}(x,P')=M.\operatorname{accProb}_T\bigl(x,P(x,\cdot)\bigr).$$
+
+**Role.** This is the unrolling of verifiers stated after Definition 7.1: a verifier that runs in time $t$ unrolls into a verifier tree of depth $O(t)$, and sending a computed bit costs a test followed by a send node, which at most doubles the depth. The tree is `ivUnroll` with fuel $T$, and the proof uses `ivUnroll_run`. The result is used in `bip_perm_family` to pass from $\mathrm{BIP}_{\mathbb R}$ to the verifier trees of Theorem 7.3 (Theorem D).
+=== ITEM ClassSep_Machines_Machine
+TITLE: Real random-access machines (BSS model) and their symbolic unrolling (§2.1)
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+This bundle defines the machine model of the formalization. The machines are real random-access machines: a finite program acts on real registers $R_0,R_1,\dots$ and index registers $I_0,I_1,\dots\in\mathbb N$, and real registers are addressed through index registers. Every instruction costs one step. This model and the Blum–Shub–Smale machines of [BSS89, BCSS98] simulate each other with polynomial overhead, so they define the same polynomial-time classes.
+
+**Main definitions.**
+
+- `MInstr`, the instructions: $R_{I_d}:=R_{I_a}\circ R_{I_b}$ for $\circ\in\{+,-,\times,/\}$; $R_{I_d}:=c$ for a real constant $c$; $R_{I_d}:=R_{I_a}$; jump if $R_{I_a}\ge0$; jump if $R_{I_a}=0$; $I_k:=I_k+1$; $I_k:=I_k-1$ (truncated at $0$); jump if $I_k=I_l$; accept; reject.
+- `Machine` is a finite list of instructions. `MConfig` is a configuration: a program counter, the real registers and the index registers.
+- `Machine.step` performs one step. It returns the next configuration or a halting outcome in `Option Bool`: `some true` for accept, `some false` for reject, and `none` for a division by zero. A program counter beyond the end of the program rejects. `TOp.apply?` applies an arithmetic operation and returns `none` on a division by zero.
+- `Machine.run M n c` runs for at most $n$ steps from $c$ and returns the outcome if the machine has halted. `Machine.runFinal` returns in addition the configuration at which the machine halts.
+- `initConfig sizes w` is the initial configuration for an input with block sizes `sizes` and contents $w$: program counter $0$, the block sizes in $I_0,I_1,\dots$, the concatenated blocks in $R_0,R_1,\dots$, and all other registers $0$. `vecReg x` extends a vector $x\in\mathbb R^n$ by zeros to all registers.
+- `Machine.consts` is the set of real constants that occur in the program.
+- `unrollAux M N fuel pc R I m` is the symbolic unrolling into a tree (`Tree`, Definition 2.1) on inputs in $\mathbb R^N$. Along a path the program counter `pc` and the index registers `I` are concrete, and the real registers `R` are symbolic operands: an input coordinate, a constant, or the $j$-th computed value. An arithmetic instruction becomes a computation node whose result is stored in the destination register; a jump on a real register becomes a test node; the other instructions change only the symbolic configuration; `accept` and `reject` become leaves, and so does the exhaustion of the fuel (a rejecting leaf). The number $m$ counts the values computed so far.
+
+The bundle has no embedded lemma and assumes no cited result.
+
+**Role.** The complexity classes $\mathrm{P}_{\mathbb R}$, $\mathrm{NP}_{\mathbb R}$, $\mathrm{coNP}_{\mathbb R}$, $\Sigma_2^{\mathbb R}$ and $\mathrm{PAR}_{\mathbb R}$ are defined from these machines. `unrollAux` gives `Machine.unroll`, the statement of §2.1 that a machine running in time $T$ unrolls into a tree of depth $O(T)$ whose constants are those of the machine. This is how the lower bounds for trees are transferred to machines in Theorems A–E.
+=== ITEM ClassSep.unrollAux_run
+TITLE: Correctness of the symbolic unrolling of a machine
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+**Setting.** Let $M$ be a machine (`Machine`): a finite program on real registers and index registers. A configuration $c$ (`MConfig`) consists of a program counter $\mathrm{pc}_c$, real registers $R^c_i$ and index registers $I^c_k$. `M.run f c = some o` means that $M$, started at $c$, halts within $f$ steps with outcome $o$; an outcome is accept, reject, or division by zero.
+
+A *symbolic register assignment* is a map $\varrho$ from register numbers to operands (`TArg (Fin N)`). An operand is an input coordinate, a real constant, or a reference `val j` to the $j$-th value computed so far. Given an input $x\in\mathbb R^N$ and a list $\mathit{vals}$ of real numbers, an operand evaluates to $x_i$, to the constant, or to the $j$-th entry of $\mathit{vals}$, which is taken to be $0$ if $j\ge|\mathit{vals}|$ (`TArg.eval`). The tree `unrollAux M N f pc ϱ I m` follows the program of $M$ for at most $f$ steps from the program counter `pc`, with symbolic real registers $\varrho$, concrete index registers $I$, and $m$ values computed so far.
+
+**Statement.** Let $N,Z,f\in\mathbb N$ and $x\in\mathbb R^N$. Let $c$ be a configuration, $\varrho$ a symbolic register assignment, $\mathit{vals}$ a list of reals and $o$ an outcome. Suppose that
+
+1. $|\mathit{vals}|+f\le Z$;
+2. $\varrho(i)$ evaluates to $R^c_i$ at $(x,\mathit{vals})$ for every $i$;
+3. whenever $\varrho(i)$ is `val j`, then $j<|\mathit{vals}|$ or $j\ge Z$;
+4. $M$, started at $c$, halts within $f$ steps with outcome $o$.
+
+Then the tree, run on the input $x$ from the list $\mathit{vals}$ of computed values (`Tree.runFrom`), has outcome $o$:
+$$\operatorname{unrollAux}\bigl(M,N,f,\mathrm{pc}_c,\varrho,I^c,|\mathit{vals}|\bigr).\operatorname{runFrom}(x,\mathit{vals})=o .$$
+
+**Role.** This is the induction on the number of steps behind `Machine.unroll`, the unrolling of §2.1. The index $Z$ serves the registers that are $0$ initially: they are represented by `val Z`, which evaluates to $0$ because the computed values never reach the index $Z$. Thus no constant $0$ enters the tree, and the constants of the tree are constants of the machine.
+=== ITEM ClassSep.Machine.unroll
+TITLE: Unrolling: a machine running in time $T$ gives a tree of depth $\le T+1$ (§2.1)
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+**Notions.** A *machine* (`Machine`) is a real random-access machine: a finite program on real registers and index registers, in which every arithmetic operation, comparison and index operation costs one step. An input consists of a list of block sizes, placed in the index registers, and a vector $x\in\mathbb R^N$, placed in the real registers $R_0,\dots,R_{N-1}$; all other registers are $0$ (`initConfig sizes (vecReg x)`). An *outcome* is accept, reject, or division by zero. `M.run T c = some o` means that $M$, started at the configuration $c$, halts within $T$ steps with outcome $o$. `M.consts` is the set of real constants in the program of $M$.
+
+A *tree* (`Tree`, Definition 2.1) is an algebraic computation tree on inputs in $\mathbb R^N$. Its depth is the largest number of nodes on a path from the root to a leaf, leaves included; `τ.consts` is the set of real constants that occur in it; and `τ.run x` is its outcome on $x$.
+
+**Statement.** Let $M$ be a machine, let `sizes` be a list of block sizes, and let $N,T\in\mathbb N$. There is a tree $\tau$ on inputs in $\mathbb R^N$ such that
+$$\operatorname{depth}(\tau)\le T+1,\qquad \operatorname{consts}(\tau)\subseteq\operatorname{consts}(M),$$
+and for every $x\in\mathbb R^N$ and every outcome $o$:
+$$M\text{ halts within }T\text{ steps on }(\mathit{sizes},x)\text{ with outcome }o\ \Longrightarrow\ \tau.\operatorname{run}(x)=o .$$
+No relation between `sizes` and $N$ is assumed, and nothing is claimed about inputs on which $M$ does not halt within $T$ steps.
+
+**Role.** This is the unrolling of §2.1: for inputs of a given size, a machine that runs in time $T$ unrolls into a tree of depth $O(T)$ whose constants are those of the machine. The tree is `unrollAux` with fuel $T$, and the proof is `unrollAux_run`. The result is used in `np_family` and `sigma2_family` to turn $\mathrm{NP}_{\mathbb R}$ and $\Sigma_2^{\mathbb R}$ machines into tree families (Theorems A and B), and in the proof of $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$ (Theorem 7.6) to turn the verifier machine into the verifier tree of Definition 7.5.

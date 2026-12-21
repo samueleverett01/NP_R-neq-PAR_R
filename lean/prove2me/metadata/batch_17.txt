@@ -1,0 +1,335 @@
+=== ITEM ClassSep_Machines_RyserCircuit
+TITLE: Ryser circuits for $\operatorname{per}_m$: gate numbering (Lemma 4.6)
+TAGS: arithmetic-circuits, permanent, real-computation, complexity-theory
+STATEMENT:
+This bundle defines, for each $m$, the gates of the circuit that evaluates $\operatorname{per}_m(X)$ by Ryser's formula and compares the result with $Y$. A gate (`AGate`) is an input gate, a constant, an arithmetic gate on two earlier gates, or a sign gate, which outputs $1$ if its operand is $\ge 0$ and $0$ otherwise.
+
+**Indices.** A gate index packs five fields, a kind $k<8$, fields $J,I,F<2^m$ and a tag $t$:
+$$\mathrm{idx}_m(t,F,I,J,k)=k+8\bigl(J+2^m\bigl(I+2^m(F+2^m t)\bigr)\bigr)$$
+(`Ryser.idx`). The functions `kindOf`, `jOf`, `iOf`, `fOf`, `tagOf` recover the fields of an index by division and remainder.
+
+**Auxiliary functions.** Write $x_q$ for binary digit $q$ of $x$.
+
+- `pc q x`: the number of ones among $x_0,\dots,x_{q-1}$.
+- `look q F J`: the digit $F_p$, where $p<q$ is the highest position with $J_p=1$; false if there is none.
+- `sgn q F`: the real number $\prod_{j<q}\varepsilon_j$, with $\varepsilon_j=1$ if $F_j=1$ and $\varepsilon_j=-1$ otherwise.
+
+**Gates.** `Ryser.gate m i` is defined from the fields $(t,F,I,J,k)$ of $i$. Below, $[\dots]$ abbreviates the gate with index $\mathrm{idx}_m(\dots)$.
+
+- $t=0$, $k=0$ (row sums): if $J$ is odd, the sum of $[0,F,I,\lfloor J/2\rfloor,0]$ and a second operand, which is $[0,F,I,\lfloor J/2\rfloor,1]$ if `look m F J` holds and gate $0$ otherwise; if $J$ is even, the constant $0$.
+- $t=0$, $k=1$: the input with number $\mathrm{pc}_m(I)\cdot m+\mathrm{pc}_m(J)$.
+- $t=0$, $k=2$ (products): if $I$ is odd, the product of $[0,F,\lfloor I/2\rfloor,J,2]$ and $[0,F,\lfloor I/2\rfloor,J,0]$; if $I$ is even, the constant $\mathrm{sgn}_m(F)$.
+- $t=0$, $k\ge 3$: the constant $0$.
+- $t=1$ (addition tree, level $I$, position $J$): if $I$ is odd, the sum of $[1,0,\lfloor I/2\rfloor,(2J\bmod 2^m)+1,0]$ and $[1,0,\lfloor I/2\rfloor,2J\bmod 2^m,0]$; if $I$ is even, the sum of $[0,J,2^m-1,2^m-1,2]$ and gate $0$.
+- $t=2$ (comparison): $k=0$: $\mathrm{root}-y$; $k=1$: $y-\mathrm{root}$; $k=2$: the sign gate on $\mathrm{fin}(0)$; $k=3$: the sign gate on $\mathrm{fin}(1)$; $k=4$: the product of $\mathrm{fin}(2)$ and $\mathrm{fin}(3)$; $k\ge 5$: the constant $0$.
+- $t\ge 3$: the constant $0$.
+
+Here $\mathrm{root}=\mathrm{idx}_m(1,0,2^m-1,0,0)$ (`Ryser.root`) is the root of the addition tree, $y=\mathrm{idx}_m(0,0,2^m-1,0,1)$ (`Ryser.yIdx`) is the input gate with number $m^2$, which holds $Y$, and $\mathrm{fin}(k)=\mathrm{idx}_m(2,0,0,0,k)$ (`Ryser.fin`).
+
+**Circuits.** `Ryser.circ m last` is the list of the gates with indices $0,\dots,\mathrm{fin}(\mathrm{last})$. The choices $\mathrm{last}=2,3,4$ are the circuits for $Y\le\operatorname{per}_m(X)$, $Y\ge\operatorname{per}_m(X)$ and $Y=\operatorname{per}_m(X)$.
+
+**Role.** This is the circuit family in the proof of Lemma 4.6: one block of gates for each subset $S=\{q:F_q=1\}$ of the columns, a binary tree of additions of depth $m$, and one comparison with $Y$. The fields are aligned on bit boundaries so that a machine can compute the description of a gate from its index by copying bit fields.
+
+=== ITEM ClassSep.Ryser.idx_lt_of_F
+TITLE: Ryser gate indices are increasing in the subset field $F$
+TAGS: arithmetic-circuits, permanent, combinatorics
+STATEMENT:
+For natural numbers $m$, $t$, $F$, $I$, $J$, $k$, the index of a gate of the Ryser circuit with tag $t$, subset field $F$, fields $I$, $J$ and kind $k$ is
+$$\mathrm{idx}_m(t,F,I,J,k)=k+8\bigl(J+2^m\bigl(I+2^m(F+2^m t)\bigr)\bigr)$$
+(`Ryser.idx`).
+
+**Statement.** Let $m,t,F,I,J,k,F',I',J',k'$ be natural numbers with
+$$F<F',\qquad I<2^m,\qquad J<2^m,\qquad k<8.$$
+Then
+$$\mathrm{idx}_m(t,F,I,J,k)<\mathrm{idx}_m(t,F',I',J',k').$$
+The tag $t$ is the same on both sides. Nothing is assumed about $I'$, $J'$, $k'$.
+
+**Role.** The lemma compares the positions of gates that lie in different blocks of the same tag. It is used to show that the operands of the gates of the Ryser circuit refer to earlier gates (`Ryser.gate_valid`) and in the depth bound for the circuit, both parts of the proof of Lemma 4.6.
+
+=== ITEM ClassSep.Ryser.idx_lt_of_tag
+TITLE: Ryser gate indices are increasing in the tag
+TAGS: arithmetic-circuits, permanent, combinatorics
+STATEMENT:
+For natural numbers $m$, $t$, $F$, $I$, $J$, $k$, the index of a gate of the Ryser circuit with tag $t$, fields $F$, $I$, $J$ and kind $k$ is
+$$\mathrm{idx}_m(t,F,I,J,k)=k+8\bigl(J+2^m\bigl(I+2^m(F+2^m t)\bigr)\bigr)$$
+(`Ryser.idx`).
+
+**Statement.** Let $m,t,F,I,J,k,t',F',I',J',k'$ be natural numbers with
+$$t<t',\qquad F<2^m,\qquad I<2^m,\qquad J<2^m,\qquad k<8.$$
+Then
+$$\mathrm{idx}_m(t,F,I,J,k)<\mathrm{idx}_m(t',F',I',J',k').$$
+Nothing is assumed about $F'$, $I'$, $J'$, $k'$.
+
+**Role.** Gates with a smaller tag come first: the blocks of the subsets (tag $0$) precede the addition tree (tag $1$), which precedes the comparison gates (tag $2$). The lemma gives the bound $\mathrm{idx}_m(t,F,I,J,k)<2^{3m+5}$ for $t<4$, and it is used to prove that the gates of the Ryser circuit refer to earlier gates (`Ryser.gate_valid`), to bound the depth (`Ryser.dp_le`) and to compute the values in the addition tree (`Ryser.V_T`). These are steps in the proof of Lemma 4.6.
+
+=== ITEM ClassSep.Ryser.idx_testBit
+TITLE: The binary digits of a Ryser gate index
+TAGS: arithmetic-circuits, permanent, combinatorics
+STATEMENT:
+For natural numbers $m$, $t$, $F$, $I$, $J$, $k$, the index of a gate of the Ryser circuit is
+$$\mathrm{idx}_m(t,F,I,J,k)=k+8\bigl(J+2^m\bigl(I+2^m(F+2^m t)\bigr)\bigr)$$
+(`Ryser.idx`). Write $\operatorname{bit}_q(x)$ for binary digit $q$ of the natural number $x$, digit $0$ being the least significant.
+
+**Statement.** Let $k<8$, $J<2^m$, $I<2^m$ and $F<2^m$. Then for every natural number $q$,
+$$\operatorname{bit}_q\bigl(\mathrm{idx}_m(t,F,I,J,k)\bigr)=\begin{cases}\operatorname{bit}_q(k), & q<3,\\ \operatorname{bit}_{q-3}(J), & 3\le q<3+m,\\ \operatorname{bit}_{q-(3+m)}(I), & 3+m\le q<3+2m,\\ \operatorname{bit}_{q-(3+2m)}(F), & 3+2m\le q<3+3m,\\ \operatorname{bit}_{q-(3+3m)}(t), & q\ge 3+3m.\end{cases}$$
+No bound on the tag $t$ is assumed.
+
+**Role.** The index is the concatenation of the bit fields of $k$ ($3$ bits), $J$, $I$, $F$ ($m$ bits each) and $t$. The machine that describes the gates of the Ryser circuit writes operand indices field by field; this lemma, through `Ryser.bits_idx`, shows that the bits it writes are those of the intended index. This gives the uniformity required in Lemma 4.6.
+
+=== ITEM ClassSep_Machines_RyserEval
+TITLE: Evaluation and depth of circuits given by a gate function; Ryser terms
+TAGS: arithmetic-circuits, permanent, real-computation
+STATEMENT:
+This bundle defines how a circuit given by a gate function $g:\mathbb N\to$ `AGate` is evaluated and how its depth is measured, uniformly over $\mathbb R$ and $\mathbb C$. A gate is an input gate, a constant, an arithmetic gate with an operation and two operand indices, or a sign gate with one operand index.
+
+- **Validity** (`AGate.ValidAt`). A gate is valid at position $i$ if it is an input gate or a constant, or an arithmetic gate whose operation is not division and whose operands $j,k$ satisfy $j<i$ and $k<i$, or a sign gate whose operand $j$ satisfies $j<i$.
+- **Complex gates** (`AGate.toC`). The complex gate of a real gate: input and arithmetic gates are unchanged, a constant $c$ becomes the complex number $c$, and a sign gate on $j$ becomes a zero-test gate on $j$.
+- **Values** (`GateEval.eval1`, `GateEval.vlist`, `GateEval.val`). Let $K$ be a commutative ring, $e:\mathbb R\to K$ a map that interprets the constants, $\tau:K\to K$ a map that interprets the test gates, and $x:\mathbb N\to K$ an input. The value $v_i\in K$ of gate $i$ is defined by recursion on $i$: an input gate with number $t$ has value $x_t$; a constant $c$ has value $e(c)$; an addition, subtraction or multiplication gate on $j,k$ has value $v_j+v_k$, $v_j-v_k$ or $v_jv_k$; a division gate has value $0$; a sign gate on $j$ has value $\tau(v_j)$. A reference to a gate $j\ge i$ is read as $0$. `vlist g N` is the list $(v_0,\dots,v_{N-1})$ and `val g i` is $v_i$.
+- **Tests.** `signTest` is the map $v\mapsto 1$ if $v\ge 0$, $0$ otherwise, on $\mathbb R$. `zeroTest` is the map $v\mapsto 1$ if $v=0$, $0$ otherwise, on $\mathbb C$.
+- **Depths** (`GateDepth.dep1`, `GateDepth.dlist`, `GateDepth.dep`). The depth of gate $i$: $0$ for inputs and constants, one more than the larger operand depth for an arithmetic gate, one more than the operand depth for a sign gate; a reference to a gate $j\ge i$ counts as depth $0$.
+- **Ryser circuits.** `Ryser.dp m i` is the depth of gate $i$ of the Ryser gate function `Ryser.gate m`. `Ryser.blen J` is the number of binary digits of $J$. With $F_q$ binary digit $q$ of $F$,
+$$\mathrm{rowSum}(x,m,F,s)=\sum_{q<m,\ F_q=1}x_{sm+q},\qquad \mathrm{term}(e,x,m,F)=e\bigl(\mathrm{sgn}_m(F)\bigr)\prod_{s<m}\mathrm{rowSum}(x,m,F,s),$$
+where $\mathrm{sgn}_m(F)=\prod_{q<m}(\pm1)$ with sign $+$ exactly when $F_q=1$ (`Ryser.rowSum`, `Ryser.term`).
+
+Two embedded lemmas state that `vlist g N` and `dlist g N` have length $N$.
+
+**Role.** These definitions let the values and depths of the Ryser circuits be computed once, for all coefficient rings, and then specialised to $\mathbb R$ with sign tests and to $\mathbb C$ with zero tests. They carry the correctness and depth parts of Lemma 4.6.
+
+=== ITEM ClassSep.ACircuit.values_range
+TITLE: Evaluating a real circuit given by a valid gate function
+TAGS: arithmetic-circuits, real-computation, complexity-theory
+STATEMENT:
+A gate of an algebraic circuit with sign gates (`AGate`) is an input gate, a real constant, an arithmetic gate with an operation in $\{+,-,\times,/\}$ and two operand indices, or a sign gate with one operand index. A circuit is a list of gates. The evaluation `ACircuit.values` on an input $x:\mathbb N\to\mathbb R$ processes the gates in order and returns the list of their values; it fails if a gate divides by zero or refers to a gate that has not been evaluated. A sign gate outputs $1$ if its operand value is $\ge 0$ and $0$ otherwise.
+
+A gate is *valid at position* $i$ (`AGate.ValidAt`) if it is an input gate or a constant, or an arithmetic gate that is not a division and whose operands are $<i$, or a sign gate whose operand is $<i$.
+
+For a gate function $g:\mathbb N\to$ `AGate` define $v_i\in\mathbb R$ by recursion on $i$: $v_i=x_t$ for an input gate with number $t$; $v_i=c$ for a constant $c$; $v_i=v_j+v_k$, $v_j-v_k$, $v_jv_k$ for an addition, subtraction, multiplication gate on $j,k$; $v_i=0$ for a division gate; $v_i=1$ or $0$ according as $v_j\ge 0$ or not, for a sign gate on $j$. A reference to a gate $j\ge i$ is read as $0$. In Lean, $(v_0,\dots,v_{N-1})$ is `GateEval.vlist id signTest x g N`.
+
+**Statement.** Let $g:\mathbb N\to$ `AGate`, let $N$ be a natural number and let $x:\mathbb N\to\mathbb R$. If $g(i)$ is valid at position $i$ for every $i<N$, then the evaluation of the circuit $(g(0),\dots,g(N-1))$ on $x$ succeeds and
+$$\mathrm{values}\bigl((g(0),\dots,g(N-1)),\,x\bigr)=(v_0,\dots,v_{N-1}).$$
+
+**Role.** The lemma replaces the list-based evaluation used in the definition of $\mathrm{PAR}_{\mathbb R}$ by the recursive gate values, for which the Ryser circuits are analysed. It is applied to the Ryser circuits in the proof that the permanent languages lie in $\mathrm{PAR}_{\mathbb R}$ (Lemma 4.6).
+
+=== ITEM ClassSep.CCircuit.values_range
+TITLE: Evaluating the complex version of a circuit given by a valid gate function
+TAGS: arithmetic-circuits, algebraic-complexity, complexity-theory
+STATEMENT:
+A real gate (`AGate`) is an input gate, a real constant, an arithmetic gate with an operation in $\{+,-,\times,/\}$ and two operand indices, or a sign gate with one operand index. Its complex version (`AGate.toC`) keeps input and arithmetic gates, reads a real constant as a complex number, and replaces a sign gate on $j$ by a zero-test gate on $j$, which outputs $1$ if the value of gate $j$ is $0$ and $0$ otherwise. The evaluation `CCircuit.values` of a list of complex gates on an input $x:\mathbb N\to\mathbb C$ processes the gates in order and returns the list of their values; it fails if a gate divides by zero or refers to a gate that has not been evaluated.
+
+A real gate is *valid at position* $i$ (`AGate.ValidAt`) if it is an input gate or a constant, or an arithmetic gate that is not a division and whose operands are $<i$, or a sign gate whose operand is $<i$.
+
+For a gate function $g:\mathbb N\to$ `AGate` define $v_i\in\mathbb C$ by recursion on $i$: $v_i=x_t$ for an input gate with number $t$; $v_i=c$ for a constant $c\in\mathbb R\subseteq\mathbb C$; $v_i=v_j+v_k$, $v_j-v_k$, $v_jv_k$ for an addition, subtraction, multiplication gate on $j,k$; $v_i=0$ for a division gate; $v_i=1$ or $0$ according as $v_j=0$ or not, for a sign gate on $j$. A reference to a gate $j\ge i$ is read as $0$. In Lean, $(v_0,\dots,v_{N-1})$ is `GateEval.vlist` with the inclusion $\mathbb R\to\mathbb C$ for constants and `zeroTest` for tests.
+
+**Statement.** Let $g:\mathbb N\to$ `AGate`, let $N$ be a natural number and let $x:\mathbb N\to\mathbb C$. If $g(i)$ is valid at position $i$ for every $i<N$, then the evaluation of the complex circuit $\bigl(g(0)^{\mathbb C},\dots,g(N-1)^{\mathbb C}\bigr)$ on $x$, where $g(i)^{\mathbb C}$ is the complex version of $g(i)$, succeeds and
+$$\mathrm{values}\bigl((g(0)^{\mathbb C},\dots,g(N-1)^{\mathbb C}),\,x\bigr)=(v_0,\dots,v_{N-1}).$$
+
+**Role.** This is the complex counterpart of `ACircuit.values_range`. It is applied to the Ryser circuit ending in the equality test to show that $\{Y=\operatorname{per}_m(X)\}$ lies in $\mathrm{PAR}_{\mathbb C}$ (Lemma 4.6).
+
+=== ITEM ClassSep.Ryser.gate_valid
+TITLE: Every gate of the Ryser circuit refers only to earlier gates
+TAGS: arithmetic-circuits, permanent, real-computation
+STATEMENT:
+For $m\ge 1$, `Ryser.gate m i` is gate number $i$ of the circuit that evaluates $\operatorname{per}_m(X)$ by Ryser's formula and compares it with $Y$. The index $i$ is read as five bit fields: a kind ($3$ bits), three fields $J$, $I$, $F$ ($m$ bits each) and a tag. The gate is an input gate, a constant, an addition, subtraction or multiplication of two gates given by their indices, or a sign gate on one gate.
+
+A gate is *valid at position* $i$ (`AGate.ValidAt`) if it is an input gate or a constant, or an arithmetic gate that is not a division and whose two operand indices are $<i$, or a sign gate whose operand index is $<i$.
+
+**Statement.** Let $m\ge 1$ and $i<2^{3m+5}$. Then
+$$\texttt{gate}\ m\ i\ \text{ is valid at position } i.$$
+
+**Role.** Validity is the hypothesis of `ACircuit.values_range` and `CCircuit.values_range`. With it, the evaluation of the Ryser circuits never fails and agrees with the recursive gate values, which are then computed by Ryser's formula. This is part of the proof of Lemma 4.6, which places the permanent languages in $\mathrm{PAR}_{\mathbb R}$ and $\{Y=\operatorname{per}_m(X)\}$ in $\mathrm{PAR}_{\mathbb C}$.
+
+=== ITEM ClassSep.Ryser.dp_le
+TITLE: The Ryser circuit for $\operatorname{per}_m$ has depth at most $3m+4$
+TAGS: arithmetic-circuits, permanent, complexity-theory
+STATEMENT:
+For $m\ge 1$, `Ryser.gate m i` is gate number $i$ of the circuit that evaluates $\operatorname{per}_m(X)$ by Ryser's formula and compares it with $Y$; indices have $3m+5$ bits.
+
+The depth $\mathrm{dp}_m(i)$ of gate $i$ (`Ryser.dp`, an instance of `GateDepth.dep`) is defined by recursion on $i$: it is $0$ for an input gate or a constant, one more than the larger of the depths of the two operands for an arithmetic gate, and one more than the depth of the operand for a sign gate. An operand index $j\ge i$ counts as depth $0$.
+
+**Statement.** Let $m\ge 1$ and $i<2^{3m+5}$. Then
+$$\mathrm{dp}_m(i)\le 3m+4.$$
+
+**Role.** This is the depth bound $O(m)$ in the proof of Lemma 4.6. The circuit for inputs of length $n=m^2+1$ therefore has depth polynomial in $n$, as the definition of $\mathrm{PAR}_{\mathbb R}$ and $\mathrm{PAR}_{\mathbb C}$ requires.
+
+=== ITEM ClassSep.Ryser.V_A
+TITLE: Row-sum gates of the Ryser circuit compute partial row sums
+TAGS: arithmetic-circuits, permanent, polynomials
+STATEMENT:
+Let $K$ be a commutative ring, $e:\mathbb R\to K$ and $\tau:K\to K$ arbitrary maps, and $x:\mathbb N\to K$ an input. For the Ryser gate function `Ryser.gate m`, let $\operatorname{val}(i)\in K$ be the value of gate $i$ (`GateEval.val e τ x (gate m) i`): input gates read $x$, a constant $c$ has value $e(c)$, arithmetic gates are evaluated in $K$, and a sign gate applies $\tau$. Gate indices are
+$$\mathrm{idx}_m(t,F,I,J,k)=k+8\bigl(J+2^m\bigl(I+2^m(F+2^m t)\bigr)\bigr)$$
+(`Ryser.idx`). Write $F_q$ for binary digit $q$ of $F$, and $\mathrm{pc}_m(I)$ for the number of ones among the digits $I_0,\dots,I_{m-1}$ (`Ryser.pc`).
+
+**Statement.** Assume $e(0)=0$. Let $I<2^m$ and $F<2^m$. Then for every $j\le m$,
+$$\operatorname{val}\bigl(\mathrm{idx}_m(0,F,I,2^j-1,0)\bigr)=\sum_{\substack{q<j\\ F_q=1}}x_{\mathrm{pc}_m(I)\cdot m+q}.$$
+
+**Role.** With the input read as an $m\times m$ matrix in row-major order, the gate with tag $0$, kind $0$ and $J=2^j-1$ holds the sum of the entries of row $\mathrm{pc}_m(I)$ in the columns $q<j$ that belong to $S=\{q:F_q=1\}$. For $j=m$ this is the row sum $\sum_{q\in S}X_{s,q}$ in Ryser's formula. The lemma feeds the product gates (`Ryser.V_P`) in the correctness proof for Lemma 4.6.
+
+=== ITEM ClassSep.Ryser.V_P
+TITLE: Product gates of the Ryser circuit compute signed products of row sums
+TAGS: arithmetic-circuits, permanent, polynomials
+STATEMENT:
+Let $K$ be a commutative ring, $e:\mathbb R\to K$ and $\tau:K\to K$ arbitrary maps, and $x:\mathbb N\to K$ an input. For the Ryser gate function `Ryser.gate m`, let $\operatorname{val}(i)\in K$ be the value of gate $i$ (`GateEval.val e τ x (gate m) i`): input gates read $x$, a constant $c$ has value $e(c)$, arithmetic gates are evaluated in $K$, and a sign gate applies $\tau$. Gate indices are
+$$\mathrm{idx}_m(t,F,I,J,k)=k+8\bigl(J+2^m\bigl(I+2^m(F+2^m t)\bigr)\bigr)$$
+(`Ryser.idx`). Write $F_q$ for binary digit $q$ of $F$. Let
+$$\mathrm{sgn}_m(F)=\prod_{q<m}\varepsilon_q\in\mathbb R,\qquad \varepsilon_q=\begin{cases}1,&F_q=1,\\-1,&F_q=0,\end{cases}\qquad \mathrm{rowSum}(x,m,F,s)=\sum_{\substack{q<m\\ F_q=1}}x_{sm+q}$$
+(`Ryser.sgn`, `Ryser.rowSum`).
+
+**Statement.** Assume $e(0)=0$ and let $F<2^m$. Then for every $r\le m$,
+$$\operatorname{val}\bigl(\mathrm{idx}_m(0,F,2^r-1,2^m-1,2)\bigr)=e\bigl(\mathrm{sgn}_m(F)\bigr)\prod_{s<r}\mathrm{rowSum}(x,m,F,s).$$
+
+**Role.** For $r=m$ the right-hand side is the term of Ryser's formula for the subset $S=\{q:F_q=1\}$, with sign $\mathrm{sgn}_m(F)=(-1)^{m-|S|}$ (`Ryser.term`). These gates are the leaves of the addition tree (`Ryser.V_T`). The lemma is a step in the correctness proof for Lemma 4.6.
+
+=== ITEM ClassSep.Ryser.V_T
+TITLE: The addition tree of the Ryser circuit sums blocks of Ryser terms
+TAGS: arithmetic-circuits, permanent, polynomials
+STATEMENT:
+Let $K$ be a commutative ring, $e:\mathbb R\to K$ and $\tau:K\to K$ arbitrary maps, and $x:\mathbb N\to K$ an input. For the Ryser gate function `Ryser.gate m`, let $\operatorname{val}(i)\in K$ be the value of gate $i$ (`GateEval.val e τ x (gate m) i`): input gates read $x$, a constant $c$ has value $e(c)$, arithmetic gates are evaluated in $K$, and a sign gate applies $\tau$. Gate indices are
+$$\mathrm{idx}_m(t,F,I,J,k)=k+8\bigl(J+2^m\bigl(I+2^m(F+2^m t)\bigr)\bigr)$$
+(`Ryser.idx`). For a natural number $F$ with binary digits $F_q$, the Ryser term of $F$ (`Ryser.term`) is
+$$\mathrm{term}_m(F)=e\bigl(\mathrm{sgn}_m(F)\bigr)\prod_{s<m}\ \sum_{\substack{q<m\\ F_q=1}}x_{sm+q},$$
+where $\mathrm{sgn}_m(F)\in\mathbb R$ is the product over $q<m$ of $+1$ if $F_q=1$ and $-1$ if $F_q=0$.
+
+**Statement.** Assume $m\ge 1$ and $e(0)=0$. Then for every $l\le m$ and every $p<2^{m-l}$,
+$$\operatorname{val}\bigl(\mathrm{idx}_m(1,0,2^l-1,p,0)\bigr)=\sum_{t<2^l}\mathrm{term}_m\bigl(p\cdot 2^l+t\bigr).$$
+
+**Role.** The gate with tag $1$, level field $2^l-1$ and position $p$ is the node of the binary addition tree that sums the $2^l$ terms whose subset numbers lie in $[p\,2^l,(p+1)2^l)$. For $l=m$, $p=0$ it is the root, whose value is the sum of all $2^m$ terms. Together with `Ryser.ryser_sum` this gives `Ryser.V_root_eq`, the correctness of the circuit in Lemma 4.6.
+
+=== ITEM ClassSep.Ryser.ryser_sum
+TITLE: Ryser's formula as a sum over the numbers $t<2^m$
+TAGS: permanent, combinatorics, polynomials
+STATEMENT:
+Let $K$ be a commutative ring, let $m$ be a natural number, and let $X=(X_{s,q})_{s,q<m}$ be an $m\times m$ matrix over $K$ (a function `Fin m × Fin m → K`). Write $t_q$ for binary digit $q$ of a natural number $t$.
+
+**Statement.**
+$$\sum_{t=0}^{2^m-1}\Bigl(\prod_{q<m}\varepsilon_q(t)\Bigr)\prod_{s<m}\ \sum_{\substack{q<m\\ t_q=1}}X_{s,q}\;=\;\sum_{S\subseteq\{0,\dots,m-1\}}(-1)^{m-|S|}\prod_{i<m}\ \sum_{j\in S}X_{i,j},$$
+where $\varepsilon_q(t)=1$ if $t_q=1$ and $\varepsilon_q(t)=-1$ if $t_q=0$.
+
+The identity re-indexes the sum: the number $t<2^m$ corresponds to the subset $S=\{q<m:t_q=1\}$, and $\prod_{q<m}\varepsilon_q(t)=(-1)^{m-|S|}$.
+
+**Role.** By Ryser's formula the right-hand side is $\operatorname{per}_m(X)$; this is the formula used in the proof of Lemma 4.6. The left-hand side is the quantity that the root of the addition tree of the Ryser circuit computes (`Ryser.V_T`). The lemma connects the two in `Ryser.V_root_eq`.
+
+=== ITEM ClassSep.Ryser.V_root_eq
+TITLE: The root of the Ryser circuit computes $\operatorname{per}_m$ over any $\mathbb R$-algebra
+TAGS: arithmetic-circuits, permanent, algebraic-complexity
+STATEMENT:
+Let $K$ be a commutative ring that is an $\mathbb R$-algebra, with structure map $\mathbb R\to K$. Let $e:\mathbb R\to K$ and $\tau:K\to K$ be maps and $x:\mathbb N\to K$ an input. For the Ryser gate function `Ryser.gate m`, let $\operatorname{val}(i)\in K$ be the value of gate $i$ (`GateEval.val e τ x (gate m) i`): input gates read $x$, a constant $c$ has value $e(c)$, arithmetic gates are evaluated in $K$, and a sign gate applies $\tau$. Let $\mathrm{root}_m$ be the index of the root of the addition tree (`Ryser.root`). Let
+$$\operatorname{per}_m=\sum_{\pi}\prod_{i<m}X_{i,\pi(i)}\in\mathbb R[X_{i,j}:i,j<m]$$
+be the permanent polynomial, the sum being over the permutations $\pi$ of $\{0,\dots,m-1\}$ (`per`).
+
+**Statement.** Assume that $e(c)$ is the image of $c$ under the structure map $\mathbb R\to K$, for every $c\in\mathbb R$. Let $m\ge 1$. Then
+$$\operatorname{val}(\mathrm{root}_m)=\operatorname{per}_m\bigl((x_{im+j})_{i,j<m}\bigr),$$
+where the right-hand side is the image of $\operatorname{per}_m$ in $K[X_{i,j}]$ evaluated at $X_{i,j}=x_{im+j}$. The map $\tau$ is arbitrary.
+
+**Role.** The root gate holds the permanent of the matrix formed by the first $m^2$ inputs in row-major order. Taking $K=\mathbb R$ gives the circuits for $Y\le\operatorname{per}_m(X)$, $Y\ge\operatorname{per}_m(X)$ and $Y=\operatorname{per}_m(X)$ in $\mathrm{PAR}_{\mathbb R}$; taking $K=\mathbb C$ gives $\{Y=\operatorname{per}_m(X)\}\in\mathrm{PAR}_{\mathbb C}$. This is the correctness part of Lemma 4.6.
+
+=== ITEM ClassSep_Machines_RyserMachine
+TITLE: The machine that describes the gates of the Ryser circuits (Lemma 4.6)
+TAGS: machine-models, real-computation, complexity-theory, permanent
+STATEMENT:
+This bundle defines a program for the real random-access machine (real registers $R_0,R_1,\dots$ addressed through index registers $I_0,I_1,\dots$) that computes the description of a gate of the Ryser circuit from its index. The input has block sizes $I_0=n$ and $I_1=b$, and the real registers hold the $b$ binary digits of the gate index $i$ as reals $0,1$. Here $b=3m+5$ if $n=m^2+1$ with $m\ge1$, and $b=0$ otherwise. Programs are structured statements (`Stmt`).
+
+- **Descriptions** (`Ryser.DescOK b g R`). The registers $R_0,\dots,R_{2b+1}$ hold the description of the gate $g$: $R_0$ is its type code, $R_1,\dots,R_b$ are the binary digits of its first operand, $R_{b+1},\dots,R_{2b}$ those of its second operand, and $R_{2b+1}$ is its constant.
+- **Registers.** The constants `rZ`, `rP`, …, `rSCR` name the index registers $2$ to $40$: a zero register, scratch registers, a setup counter, and registers for the addresses and lengths of the bit fields. `Ryser.regs n m` gives their values after the setup: $I_0=n$, $I_1=3m+5$, and each remaining register $k$ holds a value $\alpha_k+m\beta_k$ fixed by the lists `initList` and `stepList` (with $m-1$ in `rM1`). Embedded lemmas evaluate `regs` at each named register, for example $m$ at `rM` and $6m+12$ at `rSRC`.
+- **Setup** (`Ryser.setup`). Add the constants $\alpha_k$; add the increments $\beta_k$ in a loop until the counter equals $b$, which takes $m$ rounds; decrement `rM1`.
+- **Preparation** (`Ryser.prepOps`, `Ryser.R2`). Copy the input bits to the source area $[6m+12,\,9m+17)$ and clear the registers below it. `R2 m i` is the resulting content: binary digit $k-(6m+12)$ of $i$ in register $k$ of the source area, $0$ elsewhere.
+- **Leaves.** One statement for each shape of gate: `leafC0` (constant $0$), `leafF0`–`leafF4` (comparison gates), `leafTL`, `leafTN` (addition tree), `leafPM`, `leafP0` (products), `leafIn` (inputs), `leafAA` (row sums). Most copy or fill bit fields. Three use loops: `lookup` computes `look m F J`, `signScan` computes $\mathrm{sgn}_m(F)$, and `countUp` writes $\mathrm{pc}_m(I)\cdot m+\mathrm{pc}_m(J)$ in binary. `LeafPost n m i` is their common postcondition: the index registers equal `regs n m` and the description of `Ryser.gate m i` is written with $b=3m+5$.
+- **Dispatch** (`block`, `final`, `dispatch`). Branch on the tag bits, the kind bits and the lowest bits of $J$ and $I$ in the source area.
+- **The describer** (`Ryser.descProg`). If $I_1=0$, set $R_0:=1$ and accept. Otherwise run the setup, the preparation and the dispatch, and accept.
+- **Time bounds.** `leafTime m` is $2000(m+1)^3$ and `descTime m` is $2000(m+1)^3+1000m+1000$.
+
+**Role.** The class $\mathrm{PAR}_{\mathbb R}$ is defined by circuit families whose gates a machine describes in polynomial time. This program is that machine for the Ryser circuits; its correctness and running time give the uniformity claim of Lemma 4.6.
+
+=== ITEM ClassSep.Ryser.setup_spec
+TITLE: The setup of the Ryser describer computes the field addresses in $300+160m$ steps
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+The describer of the Ryser circuits is a program for a real random-access machine with real registers $R_0,R_1,\dots$ and index registers $I_0,I_1,\dots$. Its first phase, `Ryser.setup`, adds fixed constants to the index registers, then repeats a fixed list of increments until a counter register equals $I_1$, then decrements one register. The function `Ryser.regs n m` lists the intended result: $I_0=n$, $I_1=3m+5$, the scratch registers are $0$, and the other registers hold $m$, $m-1$, $2m$ and the addresses of the bit fields used later.
+
+A statement $s$ *runs* from a state to a set of states within $T$ steps (`Runs`) if, started in that state, it reaches its end without halting after at most $T$ machine steps, in a state of that set.
+
+**Statement.** Let $n$ and $m$ be natural numbers and let $R:\mathbb N\to\mathbb R$ be any content of the real registers. Start `setup` in the state with real registers $R$ and index registers $I_0=n$, $I_1=3m+5$, $I_k=0$ for $k\ge2$ (the initial state `St.init [n, 3m+5] R`). Then `setup` runs within
+$$300+160\,m$$
+steps and ends in exactly the state with real registers $R$ and index registers `regs n m`.
+
+**Role.** This is the first step in the correctness proof of the describer `Ryser.descProg` for index length $b=3m+5$. The later phases address all bit fields through the registers computed here. The result supports the uniformity claim of Lemma 4.6.
+
+=== ITEM ClassSep.Ryser.descOK_of
+TITLE: A gate description is correct if its four fields are correct
+TAGS: machine-models, real-computation, arithmetic-circuits
+STATEMENT:
+Let $g$ be a gate of an algebraic circuit with sign gates (`AGate`). It has a type code $\mathrm{code}(g)\in\mathbb R$ ($0$ input, $1$ constant, $2$–$5$ for $+,-,\times,/$, $6$ sign), a first operand $\mathrm{op}_1(g)\in\mathbb N$ (the input number for an input gate), a second operand $\mathrm{op}_2(g)\in\mathbb N$, and a constant $\mathrm{cst}(g)\in\mathbb R$; operands and constants that a gate does not have are $0$. For a bit $\beta$ let $[\beta]\in\{0,1\}\subseteq\mathbb R$ be its real value (`bitR`), and let $\operatorname{bit}_q(x)$ be binary digit $q$ of $x$.
+
+The description of $g$ with index length $b$ (`AGate.describe b g`) is the sequence $d_0,\dots,d_{2b+1}$ with $d_0=\mathrm{code}(g)$, $d_k=[\operatorname{bit}_{k-1}(\mathrm{op}_1(g))]$ for $1\le k\le b$, $d_k=[\operatorname{bit}_{k-1-b}(\mathrm{op}_2(g))]$ for $b<k\le 2b$, and $d_{2b+1}=\mathrm{cst}(g)$. The predicate `Ryser.DescOK b g R` says that $R_k=d_k$ for all $k\le 2b+1$.
+
+**Statement.** Let $b$ be a natural number, $g$ a gate and $R:\mathbb N\to\mathbb R$. Assume
+$$\begin{aligned}&R_0=\mathrm{code}(g),\\&R_{1+q}=[\operatorname{bit}_q(\mathrm{op}_1(g))]\ \text{ for all } q<b,\\&R_{b+1+q}=[\operatorname{bit}_q(\mathrm{op}_2(g))]\ \text{ for all } q<b,\\&R_{2b+1}=\mathrm{cst}(g).\end{aligned}$$
+Then `DescOK b g R` holds.
+
+**Role.** The lemma splits the postcondition of the describer of the Ryser circuits into its four fields. Each leaf of the describer's dispatch is verified by checking these fields separately. This supports the uniformity claim of Lemma 4.6.
+
+=== ITEM ClassSep.Ryser.bits_idx
+TITLE: Registers holding the fields of a Ryser gate index hold the bits of the index
+TAGS: machine-models, real-computation, arithmetic-circuits
+STATEMENT:
+The index of a gate of the Ryser circuit with tag $t$, fields $F$, $I$, $J$ and kind $k$ is
+$$\mathrm{idx}_m(t,F,I,J,k)=k+8\bigl(J+2^m\bigl(I+2^m(F+2^m t)\bigr)\bigr)$$
+(`Ryser.idx`). Let $\operatorname{bit}_q(x)$ be binary digit $q$ of $x$, and for a bit $\beta$ let $[\beta]\in\{0,1\}\subseteq\mathbb R$ be its real value (`bitR`).
+
+**Statement.** Let $R:\mathbb N\to\mathbb R$ and let $\mathrm{base},m,t,F,I,J,k$ be natural numbers with $k<8$, $J<2^m$, $I<2^m$, $F<2^m$. Assume
+$$\begin{aligned}&R_{\mathrm{base}+q}=[\operatorname{bit}_q(k)]&&\text{for } q<3,\\&R_{\mathrm{base}+3+q}=[\operatorname{bit}_q(J)]&&\text{for } q<m,\\&R_{\mathrm{base}+3+m+q}=[\operatorname{bit}_q(I)]&&\text{for } q<m,\\&R_{\mathrm{base}+3+2m+q}=[\operatorname{bit}_q(F)]&&\text{for } q<m,\\&R_{\mathrm{base}+3+3m+q}=[\operatorname{bit}_q(t)]&&\text{for } q<2.\end{aligned}$$
+Then
+$$R_{\mathrm{base}+q}=\bigl[\operatorname{bit}_q\bigl(\mathrm{idx}_m(t,F,I,J,k)\bigr)\bigr]\qquad\text{for all } q<3m+5.$$
+
+**Role.** The describer of the Ryser circuits writes an operand of a gate by copying or filling the five bit fields separately. This lemma, which follows from `Ryser.idx_testBit`, shows that the $3m+5$ registers then hold the binary digits of the operand index, as the description of a gate requires. It is used in the verification of every leaf that writes an operand, in support of the uniformity claim of Lemma 4.6.
+
+=== ITEM ClassSep.Ryser.countUp_spec
+TITLE: The loop `countUp` writes $\mathrm{pc}_m(I)\cdot m+\mathrm{pc}_m(J)$ in binary
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+The describer of the Ryser circuits is a program for a real random-access machine with real registers $R_0,R_1,\dots$ and index registers. After its setup the index registers hold the values `Ryser.regs n m`, among them $m$ and the addresses of the bit fields. The statement `Ryser.countUp` scans the $m$ registers from address $7m+15$ and, for each nonzero one, adds $m$ to the binary number stored from address $1$; it then scans the $m$ registers from address $6m+15$ and, for each nonzero one, adds $1$ to that number.
+
+Let $\operatorname{bit}_j(x)$ be binary digit $j$ of $x$, let $[\beta]\in\{0,1\}\subseteq\mathbb R$ be the real value of a bit $\beta$ (`bitR`), and let $\mathrm{pc}_m(x)$ be the number of ones among the digits $0,\dots,m-1$ of $x$ (`Ryser.pc`). A statement *runs* from a state to a set of states within $T$ steps (`Runs`) if, started in that state, it reaches its end without halting after at most $T$ machine steps, in a state of that set.
+
+**Statement.** Let $n$, $m$, $I$, $J$ be natural numbers with $m\ge 1$, and let $R:\mathbb N\to\mathbb R$ satisfy
+$$\begin{aligned}&R_{1+q}=0&&\text{for } q<3m+5,\\&R_{7m+15+j}=[\operatorname{bit}_j(I)]&&\text{for } j<m,\\&R_{6m+15+j}=[\operatorname{bit}_j(J)]&&\text{for } j<m.\end{aligned}$$
+Start `countUp` in the state with real registers $R$ and index registers `regs n m`. Then it runs within $300\,(m+1)^3$ steps and ends in exactly the state with index registers `regs n m` and real registers $R'$, where
+$$R'_{1+q}=\bigl[\operatorname{bit}_q\bigl(\mathrm{pc}_m(I)\cdot m+\mathrm{pc}_m(J)\bigr)\bigr]\ \text{ for } q<3m+5,\qquad R'_k=R_k\ \text{ otherwise}$$
+(`writeBits R 1 (3m+5) N` with $N=\mathrm{pc}_m(I)\cdot m+\mathrm{pc}_m(J)$).
+
+**Role.** An input gate of the Ryser circuit with fields $I$, $J$ reads the input with number $\mathrm{pc}_m(I)\cdot m+\mathrm{pc}_m(J)$. This lemma verifies the leaf `leafIn` of the describer, which must write that number as the first operand of the gate. It supports the uniformity claim of Lemma 4.6.
+
+=== ITEM ClassSep.Ryser.leafAA_spec
+TITLE: The describer leaf for row-sum gates with odd $J$ is correct
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+The describer of the Ryser circuits is a program for a real random-access machine with real registers $R_0,R_1,\dots$ and index registers. A gate index $i$ has fields $\mathrm{kind}(i)=i\bmod 8$, then $J(i)$, $I(i)$, $F(i)$ of $m$ bits each, and a tag $\mathrm{tag}(i)$ (`kindOf`, `jOf`, `iOf`, `fOf`, `tagOf`). After the setup and the preparation of the describer:
+
+- the index registers hold the values `Ryser.regs n m`;
+- the real registers are `Ryser.R2 m i`: register $k$ with $6m+12\le k<9m+17$ holds binary digit $k-(6m+12)$ of $i$ as a real $0$ or $1$, and all other registers are $0$.
+
+The statement `Ryser.leafAA` writes the type code of an addition, copies the fields of the first operand, computes by a scan the digit of $F(i)$ at the highest one of $J(i)$, and, if that digit is $1$, writes the fields of the second operand.
+
+The postcondition `Ryser.LeafPost n m i` holds in a state if its index registers equal `regs n m` and its real registers $R_0,\dots,R_{2b+1}$, with $b=3m+5$, hold the description of the gate `Ryser.gate m i`: the type code, the $b$ binary digits of each of the two operands, and the constant (`DescOK`). A statement *runs* from a state to a set of states within $T$ steps (`Runs`) if, started in that state, it reaches its end without halting after at most $T$ machine steps, in a state of that set.
+
+**Statement.** Let $n$, $m$, $i$ be natural numbers with
+$$\mathrm{tag}(i)=0,\qquad \mathrm{kind}(i)=0,\qquad J(i)\ \text{odd}.$$
+Started in the state with real registers `R2 m i` and index registers `regs n m`, the statement `leafAA` runs within
+$$2000\,m+2000$$
+steps and ends in a state satisfying `LeafPost n m i`.
+
+**Role.** For such $i$ the gate is the sum of the previous partial row sum and of either an input gate or gate $0$. This is one of the leaves of the dispatch of the describer `Ryser.descProg`; the lemma is combined with the other leaf specifications to prove the describer correct, which gives the uniformity claim of Lemma 4.6.
+
+=== ITEM ClassSep.Ryser.descProg_spec0
+TITLE: The Ryser describer on index length $0$ outputs the gate "constant $0$"
+TAGS: machine-models, real-computation, complexity-theory
+STATEMENT:
+The describer `Ryser.descProg` is a program for a real random-access machine with real registers $R_0,R_1,\dots$ and index registers $I_0,I_1,\dots$. Its input has block sizes $I_0=n$ and $I_1=b$, and the real registers hold the $b$ binary digits of a gate index $i$. If $I_1=0$ the program sets $R_0:=1$ and accepts; otherwise it computes the description of gate $i$ of the Ryser circuit.
+
+The description of a gate $g$ with index length $b$ occupies the registers $R_0,\dots,R_{2b+1}$: the type code, $b$ digits for each of the two operands, and the constant (`Ryser.DescOK b g R`). For $b=0$ and $g$ the constant gate with value $0$, this says $R_0=1$, the type code of a constant, and $R_1=0$.
+
+A statement *halts* from a state within $T$ steps with a given postcondition (`Halts`) if, started in that state, it halts after at most $T$ machine steps, not counting the halting step, and the final state and outcome satisfy the postcondition.
+
+**Statement.** Let $n$ and $i$ be natural numbers. Start `descProg` in the initial state for block sizes $[n,0]$ whose real registers hold the empty list of binary digits of $i$: all real registers are $0$, $I_0=n$, and all other index registers are $0$. Then `descProg` halts within $3$ steps, the outcome is acceptance, and the final real registers $R$ satisfy `DescOK 0 (const 0) R`, that is,
+$$R_0=1,\qquad R_1=0.$$
+
+**Role.** For input lengths $n$ that are not of the form $m^2+1$ with $m\ge1$, the circuit family of Lemma 4.6 is the single rejecting gate "constant $0$" and the index length is $0$. This lemma shows that the describer is correct on those lengths. With the specification for $b=3m+5$ it shows that the describer machine describes the whole family, as the definition of $\mathrm{PAR}_{\mathbb R}$ requires.

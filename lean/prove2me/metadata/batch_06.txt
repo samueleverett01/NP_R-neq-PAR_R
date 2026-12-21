@@ -1,0 +1,403 @@
+=== ITEM ClassSep_Cert_Isolate
+TITLE: Induction predicates for Lemma 4.1 (isolating a certificate)
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+This bundle defines the two predicates that carry the induction in the formal proof of Lemma 4.1 (§4.1 of the paper). Let $\alpha$ be a finite index set and $\beta$ an index set. Points of $\mathbb R^{\alpha}\times\mathbb R^{\beta}$ are written $(x,z)$; in Lean the point is `Sum.elim x z`. Balls $B(x,r)\subseteq\mathbb R^{\alpha}$ are open balls in the sup norm. A set is *semialgebraic* (`IsSA`) if it is defined by a first-order formula over $(\mathbb R,+,\times,<)$.
+
+- `IsoConcl α β xc rc F` is the conclusion of the lemma for a set $F\subseteq\mathbb R^{\alpha}\times\mathbb R^{\beta}$ and the ball $U_1=B(x_c,r_c)$. It asserts that there are a point $x_0\in\mathbb R^{\alpha}$, an open set $N\subseteq\mathbb R^{\alpha}\times\mathbb R^{\beta}$, a set $I\subseteq\beta$ of coordinates (in Lean a predicate $p$ on $\beta$), a radius $r_3>0$ with $U_3=B(x_0,r_3)\subseteq U_1$, and a map $\zeta\colon\mathbb R^{\alpha}\to\mathbb R^{\beta}$ each of whose coordinates $x\mapsto\zeta(x)_b$ is analytic at every point of $U_3$, such that for all $x\in U_3$ and all $z\in\mathbb R^{\beta}$
+$$\bigl((x,z)\in F\cap N\ \text{ and }\ z_i=\zeta(x_0)_i\ \text{for all } i\in I\bigr)\iff z=\zeta(x).$$
+The point $z_0$ of the paper is $\zeta(x_0)$.
+
+- `IsoP α β` is the lemma for the index set $\beta$: for every centre $x_c\in\mathbb R^{\alpha}$, every radius $r_c>0$ and every semialgebraic $F\subseteq\mathbb R^{\alpha}\times\mathbb R^{\beta}$ such that each $x\in B(x_c,r_c)$ has some $z$ with $(x,z)\in F$, the statement `IsoConcl α β xc rc F` holds.
+
+The bundle has no auxiliary definitions and no embedded lemmas, and it assumes no cited result.
+
+**Role.** The formal proof of Lemma 4.1 does not use Nash manifolds or tangent spaces. It proves `IsoP α β` by induction on the number of certificate coordinates, splitting off one coordinate at a time ($\beta$ becomes `Option β`). The two cases of the induction step are `isoConcl_option_box` and `isoConcl_option_graph`, and the final statement is `isolate`.
+=== ITEM ClassSep.isSA_fiberOver
+TITLE: Fibers of semialgebraic sets are semialgebraic
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+A subset of $\mathbb R^{\gamma}$, for an index set $\gamma$, is *semialgebraic* (`IsSA`) if it is defined by a first-order formula over $(\mathbb R,+,\times,<)$.
+
+Let $\gamma$ and $\delta$ be index sets; no finiteness is assumed. Let $A\subseteq\mathbb R^{\gamma}\times\mathbb R^{\delta}$ be semialgebraic and let $c\in\mathbb R^{\delta}$. Then the fiber of $A$ over $c$ (`fiberOver A c`),
+$$A_c=\{x\in\mathbb R^{\gamma}:\ (x,c)\in A\},$$
+is a semialgebraic subset of $\mathbb R^{\gamma}$.
+
+The statement takes no cited result as a hypothesis. It is an instance of fact (S1) of the paper, which holds by construction for the definition of `IsSA`: the fiber is the preimage of $A$ under the polynomial map $x\mapsto(x,c)$.
+
+**Role.** The lemma is used in `box_or_finite_fibers`, where a fiber of dimension less than $1$ must be known to be semialgebraic before it can be shown to be finite. It supports the formal proof of Lemma 4.1 (`isolate`).
+=== ITEM ClassSep.isSA_subst_const
+TITLE: Substituting a constant for one coordinate preserves semialgebraicity
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+A set is *semialgebraic* (`IsSA`) if it is defined by a first-order formula over $(\mathbb R,+,\times,<)$.
+
+Let $\alpha$ and $\beta$ be index sets; no finiteness is assumed. Write the points of $\mathbb R^{\alpha}\times\mathbb R\times\mathbb R^{\beta}$ as $(x,y,z')$. In Lean the last two blocks are indexed by `Option β`, the coordinate $y$ is `none`, and $(y,z')$ is `extendVal y z'`. Let $F\subseteq\mathbb R^{\alpha}\times\mathbb R\times\mathbb R^{\beta}$ be semialgebraic and let $c\in\mathbb R$. Then the slice
+$$F_c=\{(x,z')\in\mathbb R^{\alpha}\times\mathbb R^{\beta}:\ (x,c,z')\in F\}$$
+is semialgebraic.
+
+The statement takes no cited result as a hypothesis; it is an instance of fact (S1) of the paper.
+
+**Role.** The lemma is used in `isoConcl_option_box`, the first case of the induction step in the formal proof of Lemma 4.1. There the coordinate $y$ of the certificate is fixed to a constant $c$, and the induction hypothesis is applied to the slice $F_c$.
+=== ITEM ClassSep.isSA_subst_fun
+TITLE: Substituting a semialgebraic function for one coordinate preserves semialgebraicity
+TAGS: semialgebraic-geometry, logic
+STATEMENT:
+A set is *semialgebraic* (`IsSA`) if it is defined by a first-order formula over $(\mathbb R,+,\times,<)$. A function $g\colon\mathbb R^{\alpha}\to\mathbb R$ is *semialgebraic on* $D\subseteq\mathbb R^{\alpha}$ (`IsSAFunOn₁ D g`) if $D$ is semialgebraic and the graph $\{(x,g(x)):x\in D\}$ is semialgebraic.
+
+Let $\alpha$ and $\beta$ be index sets; no finiteness is assumed. Write the points of $\mathbb R^{\alpha}\times\mathbb R\times\mathbb R^{\beta}$ as $(x,y,z')$. In Lean the last two blocks are indexed by `Option β`, the coordinate $y$ is `none`, and $(y,z')$ is `extendVal y z'`. Let $F\subseteq\mathbb R^{\alpha}\times\mathbb R\times\mathbb R^{\beta}$ be semialgebraic, let $D\subseteq\mathbb R^{\alpha}$, and let $g\colon\mathbb R^{\alpha}\to\mathbb R$ be semialgebraic on $D$. Then the set
+$$\{(x,z')\in\mathbb R^{\alpha}\times\mathbb R^{\beta}:\ x\in D\ \text{ and }\ (x,g(x),z')\in F\}$$
+is semialgebraic.
+
+The statement takes no cited result as a hypothesis; it is an instance of fact (S1) of the paper.
+
+**Role.** The lemma is used in `isoConcl_option_graph`, the second case of the induction step in the formal proof of Lemma 4.1. There $g$ is the lowest of the functions $\lambda_i$ whose graphs cover the projection of $F$, restricted to a ball on which it is analytic, and the induction hypothesis is applied to the slice $y=g(x)$.
+=== ITEM ClassSep.box_or_finite_fibers
+TITLE: A semialgebraic set contains a box or has finite fibers over an open set
+TAGS: semialgebraic-geometry, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\alpha$ be a finite index set. Write the points of $\mathbb R^{\alpha}\times\mathbb R$ as $(x,y)$; in Lean the coordinates are indexed by `Option α`, the coordinate $y$ is `none`, and the point is `extendVal y x`. Balls $B(x_1,\varepsilon)\subseteq\mathbb R^{\alpha}$ are open balls in the sup norm. Let $E\subseteq\mathbb R^{\alpha}\times\mathbb R$ be semialgebraic (`IsSA`: defined by a first-order formula over $(\mathbb R,+,\times,<)$), and let $V\subseteq\mathbb R^{\alpha}$ be open and nonempty. Then at least one of the following holds.
+
+1. There are $x_1\in\mathbb R^{\alpha}$, $c\in\mathbb R$ and $\varepsilon>0$ such that
+$$(x,c)\in E\qquad\text{for all } x\in B(x_1,\varepsilon).$$
+2. There is a nonempty open set $V'\subseteq V$ such that for every $x\in V'$ the fiber
+$$\{y\in\mathbb R:\ (x,y)\in E\}$$
+is finite.
+
+**Role.** This is the dichotomy in the induction step of the formal proof of Lemma 4.1. It is applied to the projection $G$ of $F$ to the coordinates $(x,y)$, where $y$ is one coordinate of the certificate. If $G$ has nonempty interior, the first case holds and leads to `isoConcl_option_box`. Otherwise the facts (S3) and (S4) give the second case; with (S5) it leads to `isoConcl_option_graph`.
+=== ITEM ClassSep.isoConcl_option_box
+TITLE: Lemma 4.1, induction step, first case: the projection contains a box
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+Let $\alpha$ be a finite index set and $\beta$ an index set. Balls in $\mathbb R^{\alpha}$ are open balls in the sup norm, and "semialgebraic" (`IsSA`) means defined by a first-order formula over $(\mathbb R,+,\times,<)$. A certificate with one more coordinate is written $z=(y,z')\in\mathbb R\times\mathbb R^{\beta}$; in Lean its coordinates are indexed by `Option β`, with $y$ at `none`.
+
+**Hypotheses.**
+
+- The isolation lemma holds for $\beta$ (`IsoP α β`): for every ball $B(x,r)$ with $r>0$ and every semialgebraic $F'\subseteq\mathbb R^{\alpha}\times\mathbb R^{\beta}$ that has a point over each point of the ball, the conclusion below holds with $\beta$, $B(x,r)$ and $F'$ in place of `Option β`, $B(x_c,r_c)$ and $F$.
+- $x_c\in\mathbb R^{\alpha}$, $r_c\in\mathbb R$, and $F\subseteq\mathbb R^{\alpha}\times\mathbb R\times\mathbb R^{\beta}$ is semialgebraic.
+- $x_1\in\mathbb R^{\alpha}$, $c\in\mathbb R$ and $\varepsilon>0$ are such that every $x\in B(x_1,\varepsilon)$ lies in $B(x_c,r_c)$ and has some $z'\in\mathbb R^{\beta}$ with $(x,c,z')\in F$.
+
+**Conclusion** (`IsoConcl α (Option β) xc rc F`). There are $x_0\in\mathbb R^{\alpha}$, an open set $N\subseteq\mathbb R^{\alpha}\times\mathbb R\times\mathbb R^{\beta}$, a set $I$ of coordinates of $z$, a radius $r_3>0$ with $B(x_0,r_3)\subseteq B(x_c,r_c)$, and a map $\zeta\colon\mathbb R^{\alpha}\to\mathbb R\times\mathbb R^{\beta}$ whose coordinates are analytic at every point of $B(x_0,r_3)$, such that for all $x\in B(x_0,r_3)$ and all $z$
+$$\bigl((x,z)\in F\cap N\ \text{ and }\ z_i=\zeta(x_0)_i\ \text{for all } i\in I\bigr)\iff z=\zeta(x).$$
+
+**Role.** This is the first case of the induction step in the formal proof of Lemma 4.1 (`isolate`): the projection of $F$ to $(x,y)$ contains the box $B(x_1,\varepsilon)\times\{c\}$. The coordinate $y$ is fixed to $c$ and joins $I$, and the induction hypothesis is applied to the slice $y=c$, which is semialgebraic by `isSA_subst_const`.
+=== ITEM ClassSep.isoConcl_option_graph
+TITLE: Lemma 4.1, induction step, second case: the projection is a finite union of graphs
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\alpha$ be a finite index set and $\beta$ an index set. Balls in $\mathbb R^{\alpha}$ are open balls in the sup norm, and "semialgebraic" (`IsSA`) means defined by a first-order formula over $(\mathbb R,+,\times,<)$. A certificate with one more coordinate is written $z=(y,z')\in\mathbb R\times\mathbb R^{\beta}$; in Lean its coordinates are indexed by `Option β`, with $y$ at `none`.
+
+**Hypotheses.**
+
+- The isolation lemma holds for $\beta$ (`IsoP α β`): for every ball $B(x,r)$ with $r>0$ and every semialgebraic $F'\subseteq\mathbb R^{\alpha}\times\mathbb R^{\beta}$ that has a point over each point of the ball, the conclusion below holds with $\beta$, $B(x,r)$ and $F'$ in place of `Option β`, $B(x_c,r_c)$ and $F$.
+- $x_c\in\mathbb R^{\alpha}$, $r_c\in\mathbb R$, and $F\subseteq\mathbb R^{\alpha}\times\mathbb R\times\mathbb R^{\beta}$ is semialgebraic.
+- $B_2=B(x_2,r_2)$ is a ball with $r_2>0$ and $B_2\subseteq B(x_c,r_c)$.
+- $q\ge1$, and $\lambda_0,\dots,\lambda_{q-1}\colon\mathbb R^{\alpha}\to\mathbb R$ are functions, each continuous on $B_2$ and semialgebraic on $B_2$ (`IsSAFunOn₁`: its graph over $B_2$ is semialgebraic), with $\lambda_0(x)<\lambda_1(x)<\dots<\lambda_{q-1}(x)$ for every $x\in B_2$.
+- For every $x\in B_2$ and every $y\in\mathbb R$,
+$$\bigl(\exists\,z'\in\mathbb R^{\beta}:\ (x,y,z')\in F\bigr)\iff y=\lambda_i(x)\ \text{for some } i .$$
+
+**Conclusion** (`IsoConcl α (Option β) xc rc F`). There are $x_0\in\mathbb R^{\alpha}$, an open set $N\subseteq\mathbb R^{\alpha}\times\mathbb R\times\mathbb R^{\beta}$, a set $I$ of coordinates of $z$, a radius $r_3>0$ with $B(x_0,r_3)\subseteq B(x_c,r_c)$, and a map $\zeta\colon\mathbb R^{\alpha}\to\mathbb R\times\mathbb R^{\beta}$ whose coordinates are analytic at every point of $B(x_0,r_3)$, such that for all $x\in B(x_0,r_3)$ and all $z$
+$$\bigl((x,z)\in F\cap N\ \text{ and }\ z_i=\zeta(x_0)_i\ \text{for all } i\in I\bigr)\iff z=\zeta(x).$$
+
+**Role.** This is the second case of the induction step in the formal proof of Lemma 4.1 (`isolate`). By (S8) the ball is shrunk so that $\lambda_0$ is analytic. The induction hypothesis is applied to the slice $y=\lambda_0(x)$, which is semialgebraic by `isSA_subst_fun`, and the open condition $y<\lambda_i(x)$ for $i\ne0$ is added to $N$; it forces $y=\lambda_0(x)$ for points of $F$.
+=== ITEM ClassSep.isolate
+TITLE: Lemma 4.1: isolating a certificate
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+Let $\alpha$ and $\beta$ be finite index sets. Points of $\mathbb R^{\alpha}\times\mathbb R^{\beta}$ are written $(x,z)$; in Lean the point is `Sum.elim x z`. Balls in $\mathbb R^{\alpha}$ are open balls in the sup norm. A set is *semialgebraic* (`IsSA`) if it is defined by a first-order formula over $(\mathbb R,+,\times,<)$.
+
+Let $U_1=B(x_c,r_c)\subseteq\mathbb R^{\alpha}$ be a ball with $r_c>0$. Let $F\subseteq\mathbb R^{\alpha}\times\mathbb R^{\beta}$ be a semialgebraic set such that
+
+- $x\in U_1$ for every $(x,z)\in F$, and
+- every $x\in U_1$ has some $z\in\mathbb R^{\beta}$ with $(x,z)\in F$.
+
+Then there are a point $x_0\in\mathbb R^{\alpha}$, a point $z_0\in\mathbb R^{\beta}$, a set $N\subseteq\mathbb R^{\alpha}\times\mathbb R^{\beta}$, a set $I\subseteq\beta$ of coordinates, a radius $r_3$ and a map $\zeta\colon\mathbb R^{\alpha}\to\mathbb R^{\beta}$ such that
+
+- $(x_0,z_0)\in F$, the set $N$ is open, and $(x_0,z_0)\in N$;
+- $r_3>0$ and $U_3=B(x_0,r_3)\subseteq U_1$;
+- $\zeta(x_0)=z_0$, and $\zeta$ is analytic at every point of $U_3$;
+- for every $x\in U_3$ and every $z\in\mathbb R^{\beta}$,
+$$\bigl((x,z)\in F\cap N\ \text{ and }\ z_i=(z_0)_i\ \text{for all } i\in I\bigr)\iff z=\zeta(x).$$
+
+That is, for $x\in U_3$ the point $(x,\zeta(x))$ is the only point $(x,z)$ of $F\cap N$ whose coordinates $z_I$ equal those of $z_0$.
+
+**Role.** This is Lemma 4.1 of the paper. The formal proof is by induction on the number of coordinates of $z$ and uses cell decomposition in place of Nash manifolds and tangent spaces. The lemma is used in the proofs of the graph theorem and the threshold theorem (Theorems 4.2 and 4.4), of Proposition 4.5 (`value_functions`), and in the setup of Theorem 6.1.
+=== ITEM ClassSep_Cert_Permanent
+TITLE: Permanent languages and decision by trees in the existential and universal sense (§4.5)
+TAGS: complexity-theory, real-computation, permanent
+STATEMENT:
+This bundle fixes the vocabulary for the lower bounds on trees for the permanent. The permanent $\operatorname{per}_m=\sum_{\pi}\prod_{i=1}^m X_{i,\pi(i)}\in\mathbb R[X_{ij}]$ (`per`) and algebraic computation trees over $\mathbb R$ (`Tree`, Definition 2.1) come from earlier bundles.
+
+- `PerRel` is the set of five relations $=$, $\le$, $\ge$, $<$, $>$ (`eq`, `le`, `ge`, `lt`, `gt`). For a relation $r$ and reals $Y$, $P$, `PerRel.holds r Y P` is the statement $Y\mathrel r P$: respectively $Y=P$, $Y\le P$, $Y\ge P$, $Y<P$, $Y>P$.
+- `perLang r m` is the language
+$$\{(X,Y)\in\mathbb R^{m\times m}\times\mathbb R:\ Y\mathrel r\operatorname{per}_m(X)\}.$$
+- `ExDecides T L`: a tree $T$ on inputs $(X,Y,z)\in\mathbb R^{\alpha}\times\mathbb R\times\mathbb R^{\gamma}$ decides a relation $L$ on $\mathbb R^{\alpha}\times\mathbb R$ *in the existential sense* if for all $X$ and $Y$
+$$\bigl(\exists\,z:\ T\ \text{accepts}\ (X,Y,z)\bigr)\iff L(X,Y).$$
+- `AllDecides T L`: the tree decides $L$ *in the universal sense* if for all $X$ and $Y$
+$$\bigl(\forall\,z:\ T\ \text{accepts}\ (X,Y,z)\bigr)\iff L(X,Y).$$
+- `SuperPolyLB t`, for a sequence $t\colon\mathbb N\to\mathbb R$, is the precise form of $t_m\ge2^{\Omega((\log m)^{4/3})}$: there is $c>0$ such that
+$$t_m\ \ge\ 2^{\,c\,(\log_2 m)^{4/3}}\qquad\text{for all sufficiently large } m .$$
+
+The bundle has no embedded lemmas and assumes no cited result. Its module also contains Ryser's formula (`ryser`, Lemma 4.6) and the tree part of Corollary 4.7 (`cor_np`), which are separate theorem nodes.
+
+**Role.** These definitions state the lower bounds for the permanent: Corollary 4.7 (`cor_np`), Corollary 5.5 for universal certificates and strict thresholds, Corollary 6.8 for the second level, and through them Theorems A and B.
+=== ITEM ClassSep.sum_superset_neg_one_pow
+TITLE: Inclusion–exclusion: the alternating sum over the supersets of a set
+TAGS: combinatorics, permanent
+STATEMENT:
+Let $\alpha$ be a finite set, let $R$ be a commutative ring, and let $T\subseteq\alpha$. Then, in $R$,
+$$\sum_{\substack{S\subseteq\alpha\\ S\supseteq T}}(-1)^{|\alpha|-|S|}\;=\;\begin{cases}1,& T=\alpha,\\ 0,& T\ne\alpha.\end{cases}$$
+
+In Lean the sum runs over all subsets $S$ of $\alpha$ (`Finset α`), and the summand is $(-1)^{|\alpha|-|S|}$ if $T\subseteq S$ and $0$ otherwise.
+
+**Role.** This is the inclusion–exclusion step in the proof of Ryser's formula (`ryser`, Lemma 4.6). After the product $\prod_i\sum_{j\in S}X_{ij}$ is expanded as a sum over maps $\phi\colon[m]\to S$, the identity is applied with $T$ the image of $\phi$; only the surjective maps, which are the permutations, remain.
+=== ITEM ClassSep.ryser
+TITLE: Lemma 4.6: Ryser's formula for the permanent
+TAGS: permanent, polynomials, combinatorics, algebraic-complexity
+STATEMENT:
+For $m\in\mathbb N$ let $[m]=\{1,\dots,m\}$ and let
+$$\operatorname{per}_m=\sum_{\pi\in S_m}\ \prod_{i=1}^{m}X_{i,\pi(i)}\ \in\ \mathbb R[X_{ij}:\ i,j\in[m]]$$
+be the permanent of the $m\times m$ matrix of variables (`per`), where $S_m$ is the group of permutations of $[m]$.
+
+Then for every $m\in\mathbb N$, as an identity of polynomials,
+$$\operatorname{per}_m=\sum_{S\subseteq[m]}(-1)^{m-|S|}\ \prod_{i=1}^{m}\ \sum_{j\in S}X_{ij}.$$
+
+The statement takes no hypothesis. In Lean the index set $[m]$ is `Fin m`.
+
+**Role.** This is the formula in the proof of Lemma 4.6. It is proved from the inclusion–exclusion identity `sum_superset_neg_one_pow`. The machine part of the formalization uses it to show that the uniform circuits with one processor for each subset $S$ compute the permanent, which places the languages $\{Y=\operatorname{per}_m(X)\}$, $\{Y\le\operatorname{per}_m(X)\}$ and $\{Y\ge\operatorname{per}_m(X)\}$ in $\mathrm{PAR}_{\mathbb R}$ and the graph of the complex permanent in $\mathrm{PAR}_{\mathbb C}$ (`permLang_mem_PAR`, `cpermLang_mem_PAR`).
+=== ITEM ClassSep.cor_np
+TITLE: Corollary 4.7: existential trees for the permanent have depth $2^{\Omega((\log m)^{4/3})}$
+TAGS: complexity-theory, real-computation, permanent, border-complexity
+STATEMENT:
+A *tree* (`Tree`, Definition 2.1) is an algebraic computation tree over $\mathbb R$: computation nodes apply $+,-,\times,/$ to earlier values, input coordinates and arbitrary real constants; test nodes branch on $v\ge0$ or $v=0$; leaves accept or reject; an input that reaches a division by zero is rejected. Its depth is the largest number of nodes on a path from the root to a leaf. Let $\operatorname{per}_m$ be the permanent of an $m\times m$ matrix (`per`).
+
+**Hypotheses.**
+
+- Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+- Assume Theorem 2.3 of the paper, cited there from [Cla26] (`PermLowerBound`): there are $c_0>0$ and $m_0$ such that for every $m\ge m_0$, every $s\in\mathbb N$ for which the border complexity of $\operatorname{per}_m$ is at most $s$ satisfies $s>2^{c_0(\log_2 m)^{4/3}}$.
+- Let $R$ be one of the relations $=$, $\le$, $\ge$, and let $t,k\colon\mathbb N\to\mathbb N$.
+- For every $m\in\mathbb N$ let $T_m$ be a tree on inputs $(X,Y,z)\in\mathbb R^{m\times m}\times\mathbb R\times\mathbb R^{k_m}$ of depth at most $t_m$ that decides $\{Y\mathrel R\operatorname{per}_m(X)\}$ in the existential sense (`ExDecides`, `perLang`): for all $X$ and $Y$,
+$$\bigl(\exists\,z\in\mathbb R^{k_m}:\ T_m\ \text{accepts}\ (X,Y,z)\bigr)\iff Y\mathrel R\operatorname{per}_m(X).$$
+
+**Conclusion** (`SuperPolyLB`). There is $c>0$ such that
+$$t_m\ \ge\ 2^{\,c\,(\log_2 m)^{4/3}}\qquad\text{for all sufficiently large } m .$$
+
+**Role.** This is the tree part of Corollary 4.7. The proof applies the graph theorem and the threshold theorem (Theorems 4.2 and 4.4) with $n=m^2$, $d=m$ and $U=\mathbb R^{m^2}$, which bound the border complexity of $\operatorname{per}_m$ by $O(m^3(t_m+1)^2)$, and compares with Theorem 2.3. The result gives Theorem A (`theorem_A`): none of the three languages is in $\mathrm{NP}_{\mathbb R}$, and $\mathrm{NP}_{\mathbb R}\subsetneq\mathrm{PAR}_{\mathbb R}$.
+=== ITEM ClassSep_Cert_Value
+TITLE: Value functions (Proposition 4.5): Taylor coefficients, circuit outputs, fixed coordinates
+TAGS: real-computation, arithmetic-circuits, semialgebraic-geometry, polynomials
+STATEMENT:
+This bundle holds the definitions used to state and prove Proposition 4.5 (§4.4). The polynomial $Q$ has variables $(\xi,s,\nu)\in\mathbb R^{\iota}\times\mathbb R\times\mathbb R^{\kappa}$, indexed by `ι ⊕ Option κ` with $s$ at `none`. A *program graph* is a straight-line program whose constants are numbered slots; a *circuit graph* (`Shape`) is a list of gates (variable, constant slot, sum or product of two earlier gates).
+
+**Main definitions.**
+
+- `valξsν ξ s ν` is the point $(\xi,s,\nu)$.
+- `mdeg m` is the degree $|m|$ of an exponent vector $m\in\mathbb N^{\iota}$; `Sfin ι D` is the finite set of exponent vectors of degree at most $D$; for $t\in\mathbb R^{\mathrm{Sfin}}$, `Pt t` is the polynomial $P_t=\sum_{|m|\le D}t_mX^m$.
+- `IsLO A v D ξ₁ t` is a first-order form of $v-P_t=o(|\xi-\xi_1|^D)$ at $\xi_1$ along $A$: for every $\varepsilon>0$ there is $\delta>0$ such that for all $\xi\in A$ with $|\xi_i-\xi_{1,i}|<\delta$ for all $i$, and all $r\ge0$ with $|\xi_i-\xi_{1,i}|\le r$ for all $i$,
+$$|v(\xi)-P_t(\xi)|\le\varepsilon\,r^{D}.$$
+- `Pgen (Γ, o)` is the generic output of a circuit graph $\Gamma$ with output gate $o$: the polynomial at gate $o$ when slot $k<M$ holds a new variable $c_k$ (`cgen`), where $M$ is the bound `Shape.slotBound` on the slots used. It lies in $\mathbb R[c_0,\dots,c_{M-1}][X]$.
+- `ClosOK (Γ, o) D t`: for every $\eta>0$ there is $a'\in\mathbb R^{M}$ at which every coefficient of the generic output of degree greater than $D$ (`hiSupp`) vanishes and every coefficient of degree at most $D$ is within $\eta$ of $t_m$.
+- `Good (Γ, o) D P`: the polynomial $P$ is a coefficientwise limit of outputs of degree at most $D$. For every $\eta>0$ there are constants $a\colon\mathbb N\to\mathbb R$ such that the polynomial at gate $o$ of $\Gamma$ has total degree at most $D$ and each of its coefficients is within $\eta$ of that of $P$.
+- `substProg I prog`, with `substOp I`, fixes the coordinates $I\subseteq\kappa$ of $\nu$ in a program graph: each input $\nu_k$ with $k\in I$ becomes the constant slot $e(k)$, for a fixed bijection $e$ from $\kappa$ to $\{0,\dots,|\kappa|-1\}$, and each old slot $j$ becomes $j+|\kappa|$. With the constants `substConst cQ z₀` (the values $z_0$, then the old constants) this is the program graph of $\tilde Q(\xi,s,u)=Q(\xi,s,(a,u))$, where $a=(z_0)_I$ and $u=(\nu_k)_{k\notin I}$. `substVar I z₀` is the same substitution on polynomials.
+- `LocalConcl prog oQ D Γ out` is the conclusion of Theorem 3.5 for a fixed program graph and circuit graph. For all constants and all data $(\xi_0,\rho,w_0,r_0,\lambda,\varphi)$ that satisfy the hypotheses of Theorem 3.5 (`LocalHyp`) for the polynomial computed by the program, there are an open ball $V^\ast$ in the closed ball about $\xi_0$ of radius $\rho$ and a semialgebraic $E^\ast\subseteq V^\ast$ of dimension less than $|\iota|$ such that $\varphi$ is of class $C^D$ on $V^\ast$ and, for every $\xi_1\in V^\ast\setminus E^\ast$ and every $\eta>0$, some constants make each output `out k` a polynomial of degree at most $D$ whose coefficients are within $\eta$ of those of the Taylor polynomial of order $D$ of $\varphi_k$ at $\xi_1$.
+
+Auxiliary definitions are `IsPolyFun` (a function given by a polynomial), `Gate.slotBound` and `extA` (extension of constants by zero). The bundle has no embedded lemmas and assumes no cited result.
+
+**Role.** `IsLO` and `ClosOK` make the set $A^\circ$ of Proposition 4.5 first-order definable, hence semialgebraic. `substProg` gives one circuit graph for each set $I$ of coordinates fixed by Lemma 4.1, and `LocalConcl` passes Theorem 3.5 to `exists_good_point` and `value_functions`.
+=== ITEM ClassSep.isSA_graph_value
+TITLE: The graph of the value function of a polynomial program is semialgebraic
+TAGS: semialgebraic-geometry, real-computation, polynomials
+STATEMENT:
+A set is *semialgebraic* (`IsSA`) if it is defined by a first-order formula over $(\mathbb R,+,\times,<)$.
+
+Let $\iota$ be an index set and $\kappa$ a finite index set. Let $Q\in\mathbb R[\xi,s,\nu]$ be a polynomial in the variables $\xi\in\mathbb R^{\iota}$, $s\in\mathbb R$ and $\nu\in\mathbb R^{\kappa}$; in Lean the variables are indexed by `ι ⊕ Option κ`, with $s$ at `none`, and the point $(\xi,s,\nu)$ is `valξsν ξ s ν`. Let $A\subseteq\mathbb R^{\iota}$ be semialgebraic, and let $v\colon\mathbb R^{\iota}\to\mathbb R$ be a function such that for every $\xi\in A$ the number $v(\xi)$ is the greatest element of
+$$\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\in\mathbb R^{\kappa}\}.$$
+Then the graph of $v$ over $A$,
+$$\{(\xi,y)\in\mathbb R^{\iota}\times\mathbb R:\ \xi\in A\ \text{ and }\ v(\xi)=y\},$$
+is semialgebraic.
+
+The statement takes no cited result as a hypothesis. It is an instance of fact (S1) of the paper: $y=v(\xi)$ holds exactly when $Q(\xi,y,\nu)=0$ for some $\nu$ and no $s>y$ has this property.
+
+**Role.** This is the first step in the proof of Proposition 4.5 (`value_functions`): the value function $v$ is semialgebraic on $A$. It allows (S8) to be applied to $v$, and it is a hypothesis of `isSA_taylorGraph` and of `exists_good_point`.
+=== ITEM ClassSep.isSA_taylorGraph
+TITLE: The graph of the Taylor coefficients of a semialgebraic function is semialgebraic
+TAGS: semialgebraic-geometry, real-analysis, polynomials
+STATEMENT:
+A set is *semialgebraic* (`IsSA`) if it is defined by a first-order formula over $(\mathbb R,+,\times,<)$.
+
+Let $\iota$ be a finite index set and $D\in\mathbb N$. Let $\mathcal S_D$ (`Sfin ι D`) be the finite set of exponent vectors $m\in\mathbb N^{\iota}$ of degree $|m|\le D$, and for $t\in\mathbb R^{\mathcal S_D}$ let $P_t=\sum_{m\in\mathcal S_D}t_mX^m$ (`Pt`). For a set $A\subseteq\mathbb R^{\iota}$, a function $v\colon\mathbb R^{\iota}\to\mathbb R$, a point $\xi_1\in\mathbb R^{\iota}$ and $t\in\mathbb R^{\mathcal S_D}$, the condition `IsLO A v D ξ₁ t` says: for every $\varepsilon>0$ there is $\delta>0$ such that for every $\xi\in A$ with $|\xi_i-\xi_{1,i}|<\delta$ for all $i$, and every $r\ge0$ with $|\xi_i-\xi_{1,i}|\le r$ for all $i$,
+$$|v(\xi)-P_t(\xi)|\le\varepsilon\,r^{D}.$$
+
+Let $A,A'\subseteq\mathbb R^{\iota}$ with $A'$ semialgebraic, and let $v\colon\mathbb R^{\iota}\to\mathbb R$ be such that the graph $\{(\xi,y):\ \xi\in A,\ v(\xi)=y\}$ of $v$ over $A$ is semialgebraic. Then the set
+$$\{(\xi_1,t)\in\mathbb R^{\iota}\times\mathbb R^{\mathcal S_D}:\ \xi_1\in A'\ \text{ and }\ \texttt{IsLO}\ A\ v\ D\ \xi_1\ t\}$$
+is semialgebraic.
+
+The statement takes no cited result as a hypothesis; it is an instance of fact (S1) of the paper.
+
+**Role.** The lemma is used in the proof of Proposition 4.5 (`value_functions`) to show that the set $A^\circ$ is semialgebraic. If $A$ is open and $v$ is of class $C^D$ near $\xi_1\in A$, the condition `IsLO` holds exactly when $t$ is the vector of coefficients of the Taylor polynomial of order $D$ of $v$ at $\xi_1$. So the set above is the graph of the Taylor coefficients over $A'$.
+=== ITEM ClassSep.Shape.values_map_val
+TITLE: Circuit graphs commute with ring homomorphisms applied to the constants
+TAGS: arithmetic-circuits, polynomials, algebraic-complexity
+STATEMENT:
+A *circuit graph* (`Shape σ`) over a set $\sigma$ of variables is a finite list $\Gamma$ of gates. Each gate is a variable $X_i$, a constant slot $k\in\mathbb N$, or the sum or the product of two earlier gates given by their positions; a reference to a position that is out of range reads $0$. For a commutative ring $A$ and an assignment of constants $c\colon\mathbb N\to A$, the list $\Gamma.\mathrm{values}(c)$ (`Shape.values`) consists of the polynomials in $A[X_i:i\in\sigma]$ computed by the gates in order, where slot $k$ holds $c_k$.
+
+Let $A$ and $B$ be commutative rings, let $f\colon A\to B$ be a ring homomorphism, let $\Gamma$ be a circuit graph over $\sigma$, and let $c\colon\mathbb N\to A$. Write $f_\ast\colon A[X]\to B[X]$ for the map that applies $f$ to every coefficient (`MvPolynomial.map f`). Then
+$$\Gamma.\mathrm{values}(f\circ c)\;=\;\bigl(f_\ast(p)\bigr)_{p\,\in\,\Gamma.\mathrm{values}(c)} ,$$
+that is, the gates of $\Gamma$ with constants $f(c_k)$ compute the images under $f_\ast$ of the polynomials computed with constants $c_k$, gate by gate.
+
+**Role.** The lemma is applied with $A=\mathbb R[c_0,\dots,c_{M-1}]$, $B=\mathbb R$ and $f$ the evaluation at real constants. It shows that every output of a circuit graph with real constants is a specialization of its generic output (`out_eq`). So the coefficients of the outputs are polynomials in the constants, and "is a limit of outputs of the graph" is a first-order condition. This is used in the proof of Proposition 4.5 (`value_functions`).
+=== ITEM ClassSep.exists_good_point
+TITLE: Core of Proposition 4.5: a good point in every ball on which $v$ is continuous
+TAGS: real-computation, arithmetic-circuits, semialgebraic-geometry, real-analysis
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+**Setting.** Let $\iota$ and $\kappa$ be finite index sets, and write $\xi\in\mathbb R^{\iota}$, $s\in\mathbb R$, $\nu\in\mathbb R^{\kappa}$. Balls are taken in the sup norm. A *program graph* is a straight-line program whose constants are numbered slots; a *circuit graph* is a list of gates (variable, constant slot, sum or product of earlier gates). Let `prog` be a program graph in the variables $(\xi,s,\nu)$ with output operand `oQ`, and let $D\in\mathbb N$. For $I\subseteq\kappa$ let $\mathrm{prog}_I$ (`substProg I prog`, with output operand `substOp I oQ`) be the program graph in the variables $(\xi,w)$, $w=(s,u)$, $u=(\nu_k)_{k\notin I}$, obtained by replacing each input $\nu_k$ with $k\in I$ by a new constant slot.
+
+**Hypotheses.**
+
+1. For every $I\subseteq\kappa$ we are given a circuit graph $\Gamma_I$ in the variables $\xi$ and an output gate $\mathrm{out}_I(j)$ for each coordinate $j$ of $w$, such that the conclusion of Theorem 3.5 holds for $\mathrm{prog}_I$ and $\Gamma_I$ (`LocalConcl`). That is: let $Q'$ be the polynomial computed by $\mathrm{prog}_I$ with any real constants, and let $(\xi_0,\rho,w_0,r_0,\lambda,\varphi)$ satisfy the hypotheses of Theorem 3.5 (`LocalHyp`): $\rho,r_0>0$; with $K$ the closed ball about $\xi_0$ of radius $\rho$ and $\bar B$ the closed ball about $w_0$ of radius $r_0$, $Q'\ge0$ on $K\times\bar B$; $\varphi$ is continuous on $K$ with $|\varphi(\xi)-w_0|\le r_0/2$ and $Q'(\xi,\varphi(\xi))=0$ for $\xi\in K$; and $\langle\lambda,w\rangle<\langle\lambda,\varphi(\xi)\rangle$ for every $\xi\in K$ and every $w\in\bar B$ with $Q'(\xi,w)=0$ and $w\ne\varphi(\xi)$. Then there are an open ball $V^\ast\subseteq K$ of positive radius and a semialgebraic set $E^\ast\subseteq V^\ast$ of dimension less than $|\iota|$ (`DimLT`) such that $\varphi$ is of class $C^D$ on $V^\ast$, and for every $\xi_1\in V^\ast\setminus E^\ast$ and every $\eta>0$ there are constants $a\colon\mathbb N\to\mathbb R$ such that for every coordinate $j$ the polynomial at gate $\mathrm{out}_I(j)$ of $\Gamma_I$ has total degree at most $D$ and each of its coefficients is within $\eta$ of the corresponding coefficient of the Taylor polynomial of order $D$ of $\varphi_j$ at $\xi_1$.
+2. $c_Q\colon\mathbb N\to\mathbb R$ are constants, $Q\in\mathbb R[\xi,s,\nu]$ is the polynomial computed by `prog` at `oQ` with these constants (`progOutput`), and $Q\ge0$ at every point.
+3. $A'\subseteq A\subseteq\mathbb R^{\iota}$, and $v\colon\mathbb R^{\iota}\to\mathbb R$ is a function whose graph over $A$, $\{(\xi,y):\xi\in A,\ v(\xi)=y\}$, is semialgebraic, which is continuous on $A'$, and such that for every $\xi\in A$ the number $v(\xi)$ is the greatest element of $\{s:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\}$.
+4. $B(x_c,r_c)$ is an open ball with $r_c>0$ and $B(x_c,r_c)\subseteq A'$.
+
+**Conclusion.** There are a point $\xi_1\in B(x_c,r_c)$ and a set $I\subseteq\kappa$ such that the Taylor polynomial $T^D_{\xi_1}v$ of order $D$ of $v$ at $\xi_1$ (`taylorPoly`) is a coefficientwise limit of polynomials of degree at most $D$ computed at the gate $o=\mathrm{out}_I(s)$ of $\Gamma_I$ (`Good`):
+$$\forall\,\eta>0\ \ \exists\,a\colon\mathbb N\to\mathbb R:\quad \deg P_a\le D\ \text{ and }\ \bigl|\operatorname{coeff}_m(P_a)-\operatorname{coeff}_m(T^D_{\xi_1}v)\bigr|<\eta\ \text{ for every monomial } m,$$
+where $P_a$ is the polynomial at gate $o$ of $\Gamma_I$ with constants $a$.
+
+**Role.** This is the core of the proof of Proposition 4.5 (`value_functions`) and gives its density claim. In the ball, Lemma 4.1 (`isolate`) is applied to $F=\{(\xi,\nu):Q(\xi,v(\xi),\nu)=0\}$; the coordinates in $I$ are fixed, and Theorem 3.5 is applied to $\tilde Q(\xi,s,u)=Q(\xi,s,(a,u))$ with $\lambda$ the unit vector of $s$.
+=== ITEM ClassSep.value_functions
+TITLE: Proposition 4.5: Taylor polynomials of value functions are limits of small circuits
+TAGS: real-computation, arithmetic-circuits, border-complexity, semialgebraic-geometry
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+**Terms.** A *program graph* is a straight-line program (a list of instructions, each applying $+$, $-$ or $\times$ to two operands) whose constants are numbered slots; filling the slots with real numbers $c_Q\colon\mathbb N\to\mathbb R$ gives a program, and `progOutput prog cQ oQ` is the polynomial it computes at the operand `oQ`. A *circuit graph* (`Shape`) is a list of gates, each a variable, a constant slot, or the sum or product of two earlier gates; its size is the number of gates. A set is semialgebraic (`IsSA`) if it is defined by a first-order formula over $(\mathbb R,+,\times,<)$.
+
+**Statement.** There is an absolute constant $C\in\mathbb N$ with the following property. Let $\iota$ and $\kappa$ be finite index sets, and write $\xi\in\mathbb R^{\iota}$, $s\in\mathbb R$, $\nu\in\mathbb R^{\kappa}$. Let `prog` be a program graph in the variables $(\xi,s,\nu)$ with $\ell$ instructions, let `oQ` be an operand, and let $D\ge1$. Then there is a finite list of pairs $(\Gamma,o)$, each a circuit graph $\Gamma$ in the variables $\xi$ with an output gate $o$, such that every $\Gamma$ in the list has at most
+$$C\bigl((D+1)^3(\ell+1)+(D+1)^2(|\kappa|+1)^2+|\iota|\bigr)$$
+gates, and such that the following holds for all constants $c_Q\colon\mathbb N\to\mathbb R$, all sets $A\subseteq\mathbb R^{\iota}$ and all functions $v\colon\mathbb R^{\iota}\to\mathbb R$. Let $Q\in\mathbb R[\xi,s,\nu]$ be the polynomial computed by `prog` at `oQ` with the constants $c_Q$. Suppose that
+
+- $A$ is open, nonempty and semialgebraic;
+- $Q\ge0$ at every point of $\mathbb R^{\iota}\times\mathbb R\times\mathbb R^{\kappa}$;
+- for every $\xi\in A$, the number $v(\xi)$ is the greatest element of $\{s\in\mathbb R:\ Q(\xi,s,\nu)=0\ \text{for some }\nu\in\mathbb R^{\kappa}\}$.
+
+Then there is a semialgebraic set $A^\circ\subseteq A$ that is dense in $A$, that is $A\subseteq\overline{A^\circ}$, such that for every $\xi_1\in A^\circ$:
+
+- $v$ is of class $C^D$ at $\xi_1$ (`ContDiffAt`), and
+- there is a pair $(\Gamma,o)$ in the list such that the Taylor polynomial $T^D_{\xi_1}v$ of order $D$ of $v$ at $\xi_1$ (`taylorPoly`) is a coefficientwise limit of polynomials of degree at most $D$ computed at $o$:
+$$\forall\,\eta>0\ \ \exists\,a\colon\mathbb N\to\mathbb R:\quad \deg P_a\le D\ \text{ and }\ \bigl|\operatorname{coeff}_m(P_a)-\operatorname{coeff}_m(T^D_{\xi_1}v)\bigr|<\eta\ \text{ for every monomial } m,$$
+where $P_a$ is the polynomial computed at gate $o$ of $\Gamma$ when the slots hold the real constants $a$.
+
+The list depends only on `prog`, `oQ` and $D$; it does not depend on $c_Q$, $A$ or $v$. In Lean the variables of $Q$ are indexed by `ι ⊕ Option κ` with $s$ at `none`, and the point $(\xi,s,\nu)$ is `valξsν ξ s ν`.
+
+**Role.** This is Proposition 4.5, the form of the local theorem (Theorem 3.5) used for universal quantifiers; the bound has $\ell+1$ where the paper has $\ell$. There is one circuit graph for each set $I\subseteq\kappa$ of coordinates fixed by Lemma 4.1. The proposition is applied to the margin function in the proof of Theorem 5.1 (`onesided`) and to the envelope in Lemma 6.6 of §6.
+=== ITEM ClassSep_Universal_Complex
+TITLE: Complex computation trees and their simulation by real trees (§5.6)
+TAGS: complexity-theory, real-computation, machine-models
+STATEMENT:
+This bundle defines complex trees and the real trees that simulate them, for Theorem 5.3 and Remark 5.4.
+
+**Complex trees.**
+
+- `CTree ι` is a computation tree on inputs $w\in\mathbb C^{\iota}$, as in Definition 2.1 but over $\mathbb C$. A computation node applies $+,-,\times$ or $/$ to two operands (`CArg`): an input coordinate, a complex constant, or an earlier value. A test node branches on $v=0$; there are no order tests. A leaf accepts or rejects.
+- `CTree.depth` is the largest number of nodes on a path from the root to a leaf.
+- `CTree.runFrom w T vals` runs $T$ on $w$ given the list of values computed so far (`argEval` evaluates an operand). The outcome is `some b` if the leaf labelled $b$ is reached and `none` if a division by zero occurs. `CTree.Accepts T w` means that the run from the empty list has outcome `some true`.
+- `cinp3 x y z` is the input $(x,y,z)\in\mathbb C^{\alpha}\times\mathbb C\times\mathbb C^{\gamma}$.
+
+**Simulation.**
+
+- `CTree.toReal g T p` is the real tree (`Tree`) that simulates $T$. The map $g$ assigns to each complex input coordinate a pair of real operands for its real and imaginary parts, and $p$ is the number of real values computed so far. The $j$-th complex value is stored in a block of $11$ real values; its real and imaginary parts are the values $11j+9$ and $11j+10$ (`reArg`, `imArg`).
+- `CTree.block` is the list of $11$ real computation nodes for one complex operation (`cop`). Addition and subtraction use $9$ dummy nodes $0+0$ (`pad`) and two operations; multiplication uses $5$ dummy nodes and six operations; division by $y$ computes $(\operatorname{Re}y)^2+(\operatorname{Im}y)^2$ and divides by it twice. A complex test $v=0$ becomes the two real tests $\operatorname{Re}v=0$ and $\operatorname{Im}v=0$.
+- `CTree.Enc rv cv`: the real list $rv$ encodes the complex list $cv$, that is, $|rv|=11\,|cv|$ and the entries $11j+9$ and $11j+10$ of $rv$ are the real and imaginary parts of the $j$-th entry of $cv$.
+- `CTree.InpOK g w cw`: for every $i$, the operands $g(i)$ evaluate on the real input $w$ to $\operatorname{Re}cw_i$ and $\operatorname{Im}cw_i$, whatever values have been computed.
+- `zOf` and `zRe` translate between a complex certificate $z\in\mathbb C^{k}$ and the real certificate $z'\in\mathbb R^{2k}$ of its real parts followed by its imaginary parts.
+- `gOne σ k` is the choice of $g$ for the real tree on $(x,y,z')\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{2k}$: the imaginary parts of $x$ and $y$ are the constant $0$. `gTwo σ k` is the choice for the real tree on $(x,(y_1,y_2),z')\in\mathbb R^{\sigma}\times\mathbb R^{2}\times\mathbb R^{2k}$: both parts of $y$ are inputs.
+
+The bundle has no embedded lemmas and assumes no cited result.
+
+**Role.** The simulation turns a complex tree of depth $t$ into a real tree of depth at most $11t$ with the same outcome (`CTree.depth_toReal`, `CTree.runFrom_toReal`). With `gOne` it reduces Theorem 5.3 (`complex_field`) to Theorems 4.2 and 5.1, and with `gTwo` it reduces Remark 5.4 (`complex_coeff`) to Remark 4.3.
+=== ITEM ClassSep.CTree.depth_toReal
+TITLE: The real simulation of a complex tree has depth at most $11$ times the depth
+TAGS: complexity-theory, real-computation, machine-models
+STATEMENT:
+A *complex tree* (`CTree ι`) is a computation tree on inputs in $\mathbb C^{\iota}$ with complex constants, operations $+,-,\times,/$ and tests $v=0$. A *real tree* (`Tree ι'`) is an algebraic computation tree over $\mathbb R$ on inputs in $\mathbb R^{\iota'}$ (Definition 2.1). In both cases the depth is the largest number of nodes on a path from the root to a leaf, the leaf included.
+
+Let $\iota$ and $\iota'$ be index sets. Let $g$ assign to each $i\in\iota$ a pair of operands of real trees on $\mathbb R^{\iota'}$, meant to hold the real and the imaginary part of the $i$-th complex input. For a complex tree $T$ and $p\in\mathbb N$, let `toReal g T p` be the real tree that simulates $T$ when $p$ real values have been computed: each complex operation is replaced by a block of $11$ real computation nodes, and each complex test $v=0$ by the two real tests $\operatorname{Re}v=0$ and $\operatorname{Im}v=0$.
+
+Then for every $g$, every complex tree $T$ and every $p\in\mathbb N$,
+$$\operatorname{depth}\bigl(\mathtt{toReal}\ g\ T\ p\bigr)\ \le\ 11\cdot\operatorname{depth}(T).$$
+
+**Role.** This is the bound "depth at most $c_0t$" in the proof of Theorem 5.3, with $c_0=11$. It is used in `complex_field` and `complex_coeff` to bound the depth of the real tree to which Theorems 4.2 and 5.1 and Remark 4.3 are applied.
+=== ITEM ClassSep.CTree.runFrom_block
+TITLE: One complex operation is simulated by a block of $11$ real operations
+TAGS: complexity-theory, real-computation, machine-models
+STATEMENT:
+A real tree (`Tree ι'`, Definition 2.1) is run on an input $w\in\mathbb R^{\iota'}$ with a list of values computed so far; the outcome (`Tree.runFrom`) is a leaf label, or `none` if a division by zero occurs. An operand is an input coordinate, a real constant, or the value at a given position of the list.
+
+For an operation $\mathrm{op}\in\{+,-,\times,/\}$, real operands $a_r,a_i,b_r,b_i$, a real tree $N$ and $p\in\mathbb N$, the tree `block p ar ai br bi N op` consists of $11$ computation nodes followed by $N$. If $a_r,a_i$ hold the real and imaginary parts of $x\in\mathbb C$ and $b_r,b_i$ those of $y\in\mathbb C$, and $p$ values have been computed, the nodes compute $x\ \mathrm{op}\ y$ (`cop`): its real and imaginary parts are the values $p+9$ and $p+10$. For a division the block divides by $(\operatorname{Re}y)^2+(\operatorname{Im}y)^2$.
+
+**Statement.** Let $w\in\mathbb R^{\iota'}$, let $rv$ be a list of reals, and let $x,y\in\mathbb C$. Suppose that for every list $e$ of at most $9$ reals the operands $a_r$ and $b_r$ evaluate, on $w$ with the values $rv$ followed by $e$, to $\operatorname{Re}x$ and $\operatorname{Re}y$, and that for every list $e$ of at most $10$ reals the operands $a_i$ and $b_i$ evaluate to $\operatorname{Im}x$ and $\operatorname{Im}y$. Let $Q$ be an outcome such that
+
+- if $\mathrm{op}$ is division and $y=0$, then $Q$ is `none`;
+- if $\mathrm{op}$ is not division, or $y\ne0$, then for every list $b$ of $11$ reals whose entries $9$ and $10$ are $\operatorname{Re}(x\ \mathrm{op}\ y)$ and $\operatorname{Im}(x\ \mathrm{op}\ y)$, the tree $N$ run on $w$ with the values $rv$ followed by $b$ has outcome $Q$.
+
+Then
+$$\mathtt{block}\ |rv|\ a_r\ a_i\ b_r\ b_i\ N\ \mathrm{op}\quad\text{run on } w \text{ with the values } rv \text{ has outcome } Q .$$
+
+**Role.** This is the step for one computation node in the proof of `CTree.runFrom_toReal`: the block divides by zero exactly when the complex operation does, and otherwise it appends $11$ values that encode the result. It supports Theorem 5.3.
+=== ITEM ClassSep.CTree.runFrom_toReal
+TITLE: The real tree simulating a complex tree has the same outcome
+TAGS: complexity-theory, real-computation, machine-models
+STATEMENT:
+A *complex tree* $T$ (`CTree ι`) on inputs $cw\in\mathbb C^{\iota}$ has complex constants, operations $+,-,\times,/$ and tests $v=0$. Its run from a list $cv$ of complex values computed so far (`CTree.runFrom`) has as outcome a leaf label, or `none` if a division by zero occurs. Real trees (`Tree ι'`, Definition 2.1) on inputs $w\in\mathbb R^{\iota'}$ are run in the same way from a list of real values.
+
+Let $g$ assign to each $i\in\iota$ a pair of real operands. For a complex tree $T$ and $p\in\mathbb N$, `toReal g T p` is the real tree that simulates $T$ when $p$ real values have been computed: each complex operation becomes a block of $11$ real operations, and each test $v=0$ becomes the two tests $\operatorname{Re}v=0$ and $\operatorname{Im}v=0$.
+
+**Statement.** Let $w\in\mathbb R^{\iota'}$ and $cw\in\mathbb C^{\iota}$ be such that for every $i\in\iota$ the two operands $g(i)$ evaluate on $w$, with any list of computed values, to $\operatorname{Re}cw_i$ and $\operatorname{Im}cw_i$ (`InpOK g w cw`). Let $T$ be a complex tree. Let $rv$ be a list of reals and $cv$ a list of complex numbers such that $rv$ encodes $cv$ (`Enc rv cv`): $|rv|=11\,|cv|$, and for every $j<|cv|$ the entries $11j+9$ and $11j+10$ of $rv$ are the real and the imaginary part of the $j$-th entry of $cv$. Then
+$$\bigl(\mathtt{toReal}\ g\ T\ |rv|\bigr).\mathrm{runFrom}(w,\,rv)\;=\;T.\mathrm{runFrom}(cw,\,cv).$$
+
+In particular, with empty lists, the real tree `toReal g T 0` accepts $w$ exactly when $T$ accepts $cw$.
+
+**Role.** This is the correctness of the simulation in the proof of Theorem 5.3: the real tree accepts a real input exactly when the complex tree accepts the corresponding complex input. It is proved by induction on $T$ from `CTree.runFrom_block`. Through its special case `run_toReal` for empty lists it is used in the proofs of `complex_field` and `complex_coeff`.
+=== ITEM ClassSep.complex_field
+TITLE: Theorem 5.3: complex trees deciding the graph of $f$ bound the border complexity of $f$
+TAGS: complexity-theory, border-complexity, algebraic-complexity, real-computation
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+**Terms.** A *complex tree* (`CTree`) is a computation tree with complex inputs and complex constants: computation nodes apply $+,-,\times,/$, test nodes branch on $v=0$ only, leaves accept or reject, and an input that reaches a division by zero is rejected. Its depth is the largest number of nodes on a path from the root to a leaf. The border complexity of $f\in\mathbb R[X]$ is at most $s$ (`BorderLE f s`) if some arithmetic circuit with at most $s$ gates over the field $\mathbb R((\varepsilon))$ of formal Laurent series computes a polynomial $f+\varepsilon g$ in which every coefficient of $g$ lies in $\mathbb R[[\varepsilon]]$.
+
+**Statement.** There is an absolute constant $C\in\mathbb N$ with the following property. Let $\sigma$ be a finite index set with $n=|\sigma|$, let $d,t,k\in\mathbb N$ with $d\ge1$, and let $f\in\mathbb R[X_i:i\in\sigma]$ have total degree at most $d$. Let $T$ be a complex tree of depth at most $t$ on inputs $(x,y,z)\in\mathbb C^{\sigma}\times\mathbb C\times\mathbb C^{k}$. Suppose that one of the following holds:
+
+- (a) for all $(x,y)\in\mathbb C^{\sigma}\times\mathbb C$, the tree accepts $(x,y,z)$ for some $z\in\mathbb C^{k}$ if and only if $y=f(x)$;
+- (b) for all $(x,y)\in\mathbb C^{\sigma}\times\mathbb C$, the tree accepts $(x,y,z)$ for every $z\in\mathbb C^{k}$ if and only if $y=f(x)$.
+
+Then the border complexity of $f$ is at most
+$$C\,(d+1)^6\bigl((t+1)^2+n\bigr).$$
+
+Here $f(x)$ for $x\in\mathbb C^{\sigma}$ is the value of $f$ with its real coefficients read in $\mathbb C$.
+
+**Role.** This is Theorem 5.3. The complex tree is replaced by a real tree of depth at most $11t$ on $(x,y,z')\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{2k}$ (`CTree.toReal` with `gOne`). In case (a) the graph theorem (Theorem 4.2) applies, and in case (b) Theorem 5.1 applies with the rejecting outcomes marked. With Theorem 2.3 the result gives the lower bound for complex trees in Corollary 5.5 (`cor_conp_complex`) and Theorem C: the graph of the complex permanent is in neither $\mathrm{NP}_{\mathbb C}$ nor $\mathrm{coNP}_{\mathbb C}$.
+=== ITEM ClassSep.complex_coeff
+TITLE: Remark 5.4: complex coefficients, existential case
+TAGS: complexity-theory, border-complexity, algebraic-complexity, real-computation
+STATEMENT:
+Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`).
+
+**Terms.** A *complex tree* (`CTree`) is a computation tree with complex inputs and complex constants: computation nodes apply $+,-,\times,/$, test nodes branch on $v=0$ only, leaves accept or reject, and an input that reaches a division by zero is rejected. Its depth is the largest number of nodes on a path from the root to a leaf. The border complexity of a polynomial $h\in\mathbb R[X]$ is at most $s$ (`BorderLE h s`) if some arithmetic circuit with at most $s$ gates over the field $\mathbb R((\varepsilon))$ of formal Laurent series computes a polynomial $h+\varepsilon g$ in which every coefficient of $g$ lies in $\mathbb R[[\varepsilon]]$.
+
+**Statement.** There is an absolute constant $C\in\mathbb N$ with the following property. Let $\sigma$ be a finite index set with $n=|\sigma|$, let $d,t,k\in\mathbb N$ with $d\ge1$, and let $f_1,f_2\in\mathbb R[X_i:i\in\sigma]$ have total degree at most $d$. Let $T$ be a complex tree of depth at most $t$ on inputs $(x,y,z)\in\mathbb C^{\sigma}\times\mathbb C\times\mathbb C^{k}$ such that for all $(x,y)\in\mathbb C^{\sigma}\times\mathbb C$
+$$\bigl(\exists\,z\in\mathbb C^{k}:\ T\ \text{accepts}\ (x,y,z)\bigr)\iff y=f_1(x)+i\,f_2(x).$$
+Then the border complexity of $f_1$ and the border complexity of $f_2$ are each at most
+$$C\bigl((d+1)^3(t+1)+(d+1)^2(t+1)^2+n\bigr).$$
+
+Here $f_1(x)$ and $f_2(x)$ for $x\in\mathbb C^{\sigma}$ are the values of $f_1$ and $f_2$ with their real coefficients read in $\mathbb C$. So the tree decides, in the existential sense, the graph of the polynomial $f=f_1+if_2$ with complex coefficients.
+
+**Role.** This is case (a) of Remark 5.4. Both the real and the imaginary part of $y$ are kept as inputs (`CTree.toReal` with `gTwo`). The real tree, of depth at most $11t$, then decides in the existential sense the graph of the polynomial map $(f_1,f_2)\colon\mathbb R^{\sigma}\to\mathbb R^{2}$, and Remark 4.3 (`graph_theorem_vec`) with $\mu=2$ gives the bound. No later result of the formalization uses this statement.

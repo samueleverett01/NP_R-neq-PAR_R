@@ -1,0 +1,412 @@
+=== ITEM ClassSep_Second_ExProg
+TITLE: Arithmetic expressions and their compilation to straight-line programs
+TAGS: arithmetic-circuits, algebraic-complexity, polynomials
+STATEMENT:
+This bundle defines a small language of arithmetic expressions and a compiler from expressions to program graphs. A program graph on inputs $V$ (`SLP V ℕ`) is a list of instructions $a\circ b$ with $\circ\in\{+,-,\times\}$. Each operand (`Operand V ℕ`) is an input coordinate, a constant slot $m\in\mathbb N$, or a reference to an earlier instruction by its position. A choice of constants $c:\mathbb N\to\mathbb R$ fills the slots. By convention slot $0$ holds $0$ and slot $1$ holds $1$.
+
+**Main definitions.**
+
+- *Expressions* (`Ex V V₀`). A leaf (an operand on $V$); a sum, difference or product of two expressions; a square; a power $e^N$ with $N\in\mathbb N$; or an embedded program `prog P o ρ cm`, which consists of a program graph $P$ on other inputs $V_0$, an output operand $o$ of $P$, a map $\rho$ from $V_0$ to operands on $V$, and a renaming $cm:\mathbb N\to\mathbb N$ of the constant slots.
+- *Well-formed expressions* (`Closed`, `Ex.Ok`). An operand is closed if it is an input or a constant slot, not a reference. An expression is well formed if all its leaves and all operands $\rho(v)$ of its embedded programs are closed.
+- *Denotation* (`Ex.peval c e`). The polynomial in $\mathbb R[X_i:i\in V]$ denoted by $e$ for constants $c$. An input leaf $i$ denotes $X_i$ and a slot $m$ denotes $c(m)$. An embedded program denotes the polynomial that $P$ computes at $o$ with constants $c\circ cm$ (`progOutput`), with each variable $X_v$ replaced by the value of $\rho(v)$.
+- *Repeated squaring* (`pw u N n`, `powLen N`). `pw` returns instructions that compute $u^N$ from an operand $u$, and the operand that holds the result. The instructions are written for the offset $n$, the position of their first instruction in the surrounding program. For $N=0$ the result is slot $1$ and for $N=1$ it is $u$, with no instructions. For $N\ge2$ the program computes $r=u^{\lfloor N/2\rfloor}$, then $r\times r$, and for odd $N$ one more product with $u$. `powLen N` is the number of these instructions.
+- *Embedding* (`reloc n ρ cm P`, `relocOp`, `relocOut`). The copy of $P$ for use at offset $n$: an input $v$ becomes $\rho(v)$, a slot $m$ becomes $cm(m)$, and a reference to position $j$ becomes a reference to $n+j$. In the output operand, a reference beyond the end of $P$ becomes slot $0$, since such a reference reads $0$.
+- *Compilation* (`Ex.comp e n`, `Ex.size`). `Ex.comp` returns the instructions for $e$ at offset $n$ and the operand that holds its value. A leaf gives no instructions; a sum, difference or product gives the code of both arguments and one instruction; a square compiles its argument once and multiplies the result by itself; a power uses `pw`; an embedded program uses `reloc`. `Ex.size` counts the instructions: $0$ for a leaf, one for each sum, difference, product and square, $\operatorname{powLen}N$ for a power $e^N$, and the length of $P$ for an embedded program, each in addition to the sizes of the arguments.
+
+The bundle contains no embedded lemmas and assumes no cited result.
+
+**Role.** For a well-formed expression $e$ and constants with $c(0)=0$ and $c(1)=1$, the compiled program computes `Ex.peval c e` (`Ex.comp_spec`) and has exactly `Ex.size e` instructions (`Ex.comp_length`). The proof of Lemma 6.6 (`SLData.env_value`) uses these facts to write the straight-line program of the polynomial system that describes the envelope: the programs of the margin systems $Q_b$ are embedded once for each atom, and the powers $s_i^N$ are computed by repeated squaring with $O(\log N)$ operations.
+=== ITEM ClassSep.SecondAux.powLen_le
+TITLE: Repeated squaring to the power $N$ uses at most $2\lfloor\log_2 N\rfloor$ multiplications
+TAGS: arithmetic-circuits, algebraic-complexity, combinatorics
+STATEMENT:
+Define the function `powLen` on the natural numbers by
+$$\operatorname{powLen}(N)=\begin{cases}0,&N\le 1,\\ \operatorname{powLen}(\lfloor N/2\rfloor)+1,&N\ge 2\text{ even},\\ \operatorname{powLen}(\lfloor N/2\rfloor)+2,&N\ge 3\text{ odd}.\end{cases}$$
+It is the number of multiplications in the repeated-squaring program `pw`, which computes $u^N$ from $u$: one squaring for each halving of the exponent and one further multiplication by $u$ when the exponent is odd.
+
+**Statement.** For every natural number $N$,
+$$\operatorname{powLen}(N)\le 2\,\lfloor\log_2 N\rfloor .$$
+The right side is `2 * Nat.log 2 N`, and $\lfloor\log_2 0\rfloor$ is read as $0$.
+
+**Role.** The bound is used in the proof of Lemma 6.6 (`SLData.env_value`). There each power $s_i^N$ of the system that describes the envelope is computed by repeated squaring, and this bound shows that it costs at most $2\log_2 N$ operations. Hence the size of the program of Lemma 6.6 depends on $N$ only through $\log N$.
+=== ITEM ClassSep.SecondAux.pw_spec
+TITLE: Correctness of the repeated-squaring program for $u^N$
+TAGS: arithmetic-circuits, algebraic-complexity, polynomials
+STATEMENT:
+A program graph on inputs $V$ (`SLP V ℕ`) is a list of instructions $a\circ b$ with $\circ\in\{+,-,\times\}$. Each operand (`Operand V ℕ`) is an input coordinate $i\in V$, a constant slot $m\in\mathbb N$, or a reference to the value of an earlier instruction by its position $j$. Fix constants $c:\mathbb N\to\mathbb R$. For a program graph $P$, $\operatorname{vals}_c(P)$ (`vals c P`) is the list of polynomials in $\mathbb R[X_i:i\in V]$ computed by the instructions of $P$, in order, when the slot $m$ holds $c(m)$. For an operand $o$ and a list $W$ of polynomials, $\operatorname{ev}_c(W,o)$ (`ev c W o`) is the value of $o$: the variable $X_i$ for the input $i$, the constant $c(m)$ for the slot $m$, and the entry of $W$ at position $j$ for a reference to $j$ (or $0$ if $W$ has no such entry).
+
+An operand is *valid at length* $n$ (`Valid n o`) if it is an input, a constant slot, or a reference to a position $j<n$.
+
+For an operand $u$, a natural number $N$ and an offset $n$, `pw u N n` is a pair $(R,o)$ of a list of instructions and an operand, defined by recursion on $N$. For $N=0$, $R$ is empty and $o$ is slot $1$. For $N=1$, $R$ is empty and $o=u$. For $N\ge2$, let $(R',o')$ be the pair for $\lfloor N/2\rfloor$; then $R$ is $R'$ followed by the instruction $o'\times o'$ and, if $N$ is odd, by the product of the value of that instruction with $u$; and $o$ refers to the last instruction of $R$, counted from the offset $n$.
+
+**Statement.** Suppose $c(1)=1$. Let $u$ be an operand and $N$ a natural number. Let $\mathrm{Pre}$ be any program graph such that $u$ is valid at length $|\mathrm{Pre}|$, and let $(R,o)$ be the pair `pw u N |Pre|`. Then
+$$\operatorname{ev}_c\bigl(\operatorname{vals}_c(\mathrm{Pre}\mathbin{+\!\!+}R),\,o\bigr)=\operatorname{ev}_c\bigl(\operatorname{vals}_c(\mathrm{Pre}),\,u\bigr)^{N},$$
+and $o$ is valid at length $|\mathrm{Pre}|+|R|$. Here $\mathrm{Pre}\mathbin{+\!\!+}R$ is the program $\mathrm{Pre}$ followed by the instructions $R$.
+
+**Role.** This is the case of a power in `Ex.comp_spec`, the correctness theorem of the expression compiler `Ex.comp`. The compiler is used in the proof of Lemma 6.6 (`SLData.env_value`), where the powers $s_i^N$ in the system that describes the envelope are computed by repeated squaring.
+=== ITEM ClassSep.SecondAux.vals_reloc
+TITLE: Values of a program embedded in a larger program with renamed inputs and constants
+TAGS: arithmetic-circuits, algebraic-complexity, polynomials
+STATEMENT:
+A program graph on inputs $V$ (`SLP V ℕ`) is a list of instructions $a\circ b$ with $\circ\in\{+,-,\times\}$. Each operand (`Operand V ℕ`) is an input coordinate $i\in V$, a constant slot $m\in\mathbb N$, or a reference to the value of an earlier instruction by its position $j$. Fix constants $c:\mathbb N\to\mathbb R$. For a program graph $P$, $\operatorname{vals}_c(P)$ (`vals c P`) is the list of polynomials in $\mathbb R[X_i:i\in V]$ computed by the instructions of $P$, in order, when the slot $m$ holds $c(m)$. For an operand $o$ and a list $W$ of polynomials, $\operatorname{ev}_c(W,o)$ (`ev c W o`) is the value of $o$: the variable $X_i$ for the input $i$, the constant $c(m)$ for the slot $m$, and the entry of $W$ at position $j$ for a reference to $j$ (or $0$ if $W$ has no such entry).
+
+An operand is *closed* (`Closed`) if it is an input or a constant slot, not a reference. Let $V_0$ be a second set of inputs, let $\rho$ assign to each $v\in V_0$ an operand $\rho(v)$ on $V$, and let $cm:\mathbb N\to\mathbb N$. For a program graph $P$ on $V_0$ and an offset $n$, the embedded program $\operatorname{reloc}(n,\rho,cm,P)$ (`reloc n ρ cm P`) is the program graph on $V$ obtained from $P$ by replacing, in every instruction, each input $v$ by $\rho(v)$, each slot $m$ by the slot $cm(m)$, and each reference to position $j$ by a reference to position $n+j$.
+
+**Statement.** Let $c:\mathbb N\to\mathbb R$, let $\rho$ and $cm$ be as above with every $\rho(v)$ closed, and let $\mathrm{Pre}$ be a program graph on $V$. Let $\theta:\mathbb R[X_v:v\in V_0]\to\mathbb R[X_i:i\in V]$ be the substitution that sends $X_v$ to the value $\operatorname{ev}_c([\,],\rho(v))$ of $\rho(v)$, which is a variable $X_i$ or a constant $c(m)$. Then for every program graph $P$ on $V_0$,
+$$\operatorname{vals}_c\bigl(\mathrm{Pre}\mathbin{+\!\!+}\operatorname{reloc}(|\mathrm{Pre}|,\rho,cm,P)\bigr)=\operatorname{vals}_c(\mathrm{Pre})\mathbin{+\!\!+}\bigl[\theta(q):q\in\operatorname{vals}_{c\circ cm}(P)\bigr].$$
+That is, placed after $\mathrm{Pre}$, the embedded copy of $P$ computes, in order, the polynomials that $P$ computes with the constants $m\mapsto c(cm(m))$, with the inputs substituted by $\theta$. The symbol $\mathbin{+\!\!+}$ denotes concatenation of lists.
+
+**Role.** This is the case of an embedded program in `Ex.comp_spec`, the correctness theorem of the expression compiler `Ex.comp`. In the proof of Lemma 6.6 (`SLData.env_value`) it is applied to the programs of the margin systems $Q_b$, which are embedded once for each atom with the coordinates of that atom in place of the inputs.
+=== ITEM ClassSep_Second_Exponent
+TITLE: The quantifier-elimination bound and the atoms of a formula (Lemma 6.3 (d), core)
+TAGS: semialgebraic-geometry, logic, polynomials
+STATEMENT:
+A formula (`Fml α`) is a first-order formula of the ordered field $\mathbb R$ with free variables indexed by $\alpha$. Its atoms are the sign conditions $p>0$ and $p=0$ with $p\in\mathbb R[X_a:a\in\alpha]$, and it is built from them by negation, conjunction and existential quantification. `Fml.Holds φ v` says that the formula holds at the point $v\in\mathbb R^{\alpha}$.
+
+This bundle gives the two definitions needed to state and prove the core of Lemma 6.3 (d).
+
+- *The bound of quantifier elimination* (`qeBound C φ`). For $C\in\mathbb N$ and a formula $\varphi$ in two free variables,
+$$B_C(\varphi)=\bigl(\operatorname{size}\varphi+\operatorname{maxDeg}\varphi+2\bigr)^{(\operatorname{numBound}\varphi+4)^{\,C(\operatorname{blocks}\varphi+1)}} .$$
+Here $\operatorname{size}\varphi$ is the number of atom occurrences, $\operatorname{maxDeg}\varphi$ is the largest total degree of an atom polynomial, $\operatorname{numBound}\varphi$ is the number of quantified variables, and $\operatorname{blocks}\varphi$ is the number of quantifier blocks of a prenex form whose first block is existential. This is the bound on the number of atoms in the hypothesis `EffectiveQE` (effective quantifier elimination, [BPR06, Theorem 14.16], in the weakened form of the bundle `Second/Cited`), for a formula with two free variables. The bound on the degrees in `EffectiveQE`, which has base $\operatorname{maxDeg}\varphi+2$ and the same exponent, is at most $B_C(\varphi)$.
+- *Atoms* (`ExpAux.atoms φ`). The list of the atom polynomials of $\varphi$, in order and with repetitions. Atoms under a quantifier are omitted, so for a quantifier-free formula the list contains every atom polynomial.
+
+The bundle contains no embedded lemmas. It states no cited result itself; it imports the hypotheses `EffectiveQE` and `SAFacts`, which the theorem `exponent_bound` assumes.
+
+**Role.** The theorem `exponent_bound` is the core of Lemma 6.3 (d): if the graph of a nonnegative function $g$ on $(0,\sigma_0)$ with $g(\sigma)\to0$ is defined by a formula $\varphi$, then $g(\sigma)\le L\,\sigma^{1/B^2}$ near $0$ with $B=B_C(\varphi)$. In the proof a quantifier-free formula $\psi$ equivalent to $\varphi$ has at most $B$ atoms of degree at most $B$, and the product of the nonzero polynomials in `atoms ψ` vanishes on the graph and has degree at most $B^2$.
+=== ITEM ClassSep.ExpAux.holds_congr
+TITLE: A quantifier-free formula depends only on the signs of its atom polynomials
+TAGS: logic, semialgebraic-geometry, polynomials
+STATEMENT:
+A formula (`Fml α`) is a first-order formula of the ordered field $\mathbb R$ with free variables indexed by $\alpha$. Its atoms are the sign conditions $p>0$ and $p=0$ with $p\in\mathbb R[X_a:a\in\alpha]$, and it is built from them by negation, conjunction and existential quantification. `Fml.Holds φ v` says that the formula holds at the point $v\in\mathbb R^{\alpha}$. The formula is quantifier-free (`Fml.IsQF`) if it contains no quantifier. For such a formula, `atoms φ` is the list of all its atom polynomials.
+
+**Statement.** Let $\alpha$ be an index set, let $\varphi$ be a quantifier-free formula with free variables indexed by $\alpha$, and let $v,w\in\mathbb R^{\alpha}$. Suppose that every atom polynomial $p$ of $\varphi$ satisfies
+$$\bigl(p(v)>0\iff p(w)>0\bigr)\quad\text{and}\quad\bigl(p(v)=0\iff p(w)=0\bigr).$$
+Then
+$$\varphi\text{ holds at }v\iff\varphi\text{ holds at }w .$$
+
+**Role.** The lemma gives `eventually_holds_iff`: a quantifier-free formula has constant truth value near a point at which no nonzero atom polynomial vanishes. That result is used in the proof of Lemma 6.3 (d) to show that every point of a graph defined by a quantifier-free formula is a zero of a nonzero atom polynomial.
+=== ITEM ClassSep.ExpAux.eventually_holds_iff
+TITLE: A quantifier-free formula is locally constant where no nonzero atom polynomial vanishes
+TAGS: logic, semialgebraic-geometry, polynomials
+STATEMENT:
+A formula (`Fml α`) is a first-order formula of the ordered field $\mathbb R$ with free variables indexed by $\alpha$. Its atoms are the sign conditions $p>0$ and $p=0$ with $p\in\mathbb R[X_a:a\in\alpha]$, and it is built from them by negation, conjunction and existential quantification. `Fml.Holds φ v` says that the formula holds at the point $v\in\mathbb R^{\alpha}$. The formula is quantifier-free (`Fml.IsQF`) if it contains no quantifier. For such a formula, `atoms φ` is the list of all its atom polynomials.
+
+**Statement.** Let $\alpha$ be an index set, let $\varphi$ be a quantifier-free formula with free variables indexed by $\alpha$, and let $v_0\in\mathbb R^{\alpha}$. Suppose that every atom polynomial $p$ of $\varphi$ that is not the zero polynomial satisfies $p(v_0)\ne0$. Then there is a neighborhood $W$ of $v_0$ in $\mathbb R^{\alpha}$, for the product topology, such that
+$$\varphi\text{ holds at }v\iff\varphi\text{ holds at }v_0\qquad\text{for all }v\in W .$$
+
+**Role.** This is the step "otherwise the formula would hold on an open neighborhood" in the proof of Lemma 6.3 (d). It follows from `holds_congr`, since each nonzero atom polynomial keeps its sign near $v_0$ and tests on the zero polynomial have a fixed truth value. It gives `exists_atom_zero`: the graph of a function has empty interior, so each of its points is a zero of a nonzero atom polynomial.
+=== ITEM ClassSep.ExpAux.exists_atom_zero
+TITLE: Each point of a graph defined by a quantifier-free formula is a zero of a nonzero atom
+TAGS: semialgebraic-geometry, logic, polynomials
+STATEMENT:
+A formula in two free variables (`Fml (Fin 2)`) is a first-order formula of the ordered field $\mathbb R$ in the variables $(\sigma,y)$. Its atoms are the sign conditions $p>0$ and $p=0$ with $p\in\mathbb R[\sigma,y]$, and it is built from them by negation, conjunction and existential quantification. The formula is quantifier-free (`Fml.IsQF`) if it contains no quantifier, and `atoms ψ` is then the list of its atom polynomials.
+
+**Statement.** Let $\psi$ be a quantifier-free formula in the variables $(\sigma,y)$, let $g:\mathbb R\to\mathbb R$ be a function, and let $\sigma_0$ be a real number. Suppose that $\psi$ defines the graph of $g$ over $(0,\sigma_0)$:
+$$\psi\text{ holds at }(\sigma,y)\iff y=g(\sigma)\qquad\text{for all }\sigma\in(0,\sigma_0)\text{ and all }y\in\mathbb R .$$
+Then for every $\sigma\in(0,\sigma_0)$ there is an atom polynomial $p$ of $\psi$, not the zero polynomial, with
+$$p\bigl(\sigma,g(\sigma)\bigr)=0 .$$
+
+**Role.** This step belongs to the proof of Lemma 6.3 (d): "at each graph point some remaining polynomial vanishes". If no nonzero atom polynomial vanished at $(\sigma,g(\sigma))$, then by `eventually_holds_iff` the formula would hold at $(\sigma,g(\sigma)+t)$ for small $t>0$, which contradicts the hypothesis. The result gives `exists_poly`, the polynomial that vanishes on the graph.
+=== ITEM ClassSep.ExpAux.exists_poly
+TITLE: A nonzero polynomial of bounded degree vanishes on a graph defined without quantifiers
+TAGS: semialgebraic-geometry, polynomials, logic
+STATEMENT:
+A formula in two free variables (`Fml (Fin 2)`) is a first-order formula of the ordered field $\mathbb R$ in the variables $(\sigma,y)$. Its atoms are the sign conditions $p>0$ and $p=0$ with $p\in\mathbb R[\sigma,y]$, and it is built from them by negation, conjunction and existential quantification. The formula is quantifier-free (`Fml.IsQF`) if it contains no quantifier. Its size (`Fml.size`) is the number of its atom occurrences, and `Fml.maxDeg` is the largest total degree of its atom polynomials.
+
+**Statement.** Let $\psi$ be a quantifier-free formula in the variables $(\sigma,y)$, let $g:\mathbb R\to\mathbb R$ be a function, and let $\sigma_0$ be a real number. Suppose that $\psi$ defines the graph of $g$ over $(0,\sigma_0)$:
+$$\psi\text{ holds at }(\sigma,y)\iff y=g(\sigma)\qquad\text{for all }\sigma\in(0,\sigma_0)\text{ and all }y\in\mathbb R .$$
+Then there is a polynomial $P\in\mathbb R[\sigma,y]$ such that
+$$P\ne0,\qquad\deg P\le\operatorname{size}\psi\cdot\operatorname{maxDeg}\psi,\qquad P\bigl(\sigma,g(\sigma)\bigr)=0\ \text{ for all }\sigma\in(0,\sigma_0),$$
+where $\deg$ is the total degree.
+
+**Role.** This is the polynomial $P$ in the proof of Lemma 6.3 (d). In Lean $P$ is the product of all atom polynomials of $\psi$ that are not zero; it vanishes on the graph by `exists_atom_zero`. In `exponent_bound` the formula $\psi$ comes from effective quantifier elimination and has at most $B$ atoms of degree at most $B$, so $\deg P\le B^2$. The Newton polygon argument (`newton`, `puiseux_bound`) then bounds the leading exponent of $g$ from below by $1/B^2$.
+=== ITEM ClassSep.ExpAux.newton
+TITLE: Newton polygon bound: $P(s^M,s^ju(s))=0$ with $u(s)\to c\ne0$ gives $M\le j\deg P$
+TAGS: polynomials, real-analysis, semialgebraic-geometry
+STATEMENT:
+**Statement.** Let $P\in\mathbb R[x,y]$ be a nonzero polynomial in two variables, and let $M$ and $j$ be positive integers. Let $u:\mathbb R\to\mathbb R$ be a function and $c\ne0$ a real number with $u(s)\to c$ as $s\to0^+$. Suppose that
+$$P\bigl(s^{M},\,s^{j}u(s)\bigr)=0\qquad\text{for all sufficiently small }s>0 .$$
+Then
+$$M\le j\cdot\deg P ,$$
+where $\deg P$ is the total degree of $P$ (`totalDegree`).
+
+The proof gives the monomial $x^{a}y^{b}$ the weight $Ma+jb$. If the weight took different values at any two monomials of $P$ with different degrees in $y$, it would be injective on the monomials of $P$; then, after division by the power of $s$ of least weight, the left side of the equation would tend to $\lambda c^{b}\ne0$, where $\lambda$ is the coefficient of the monomial of least weight and $b$ is its degree in $y$. So two monomials $x^{a}y^{b}$ and $x^{a'}y^{b'}$ of $P$ with $b<b'$ have equal weight, and $M\le M(a-a')=j(b'-b)\le j\deg P$.
+
+**Role.** This is the Newton polygon step in the proof of Lemma 6.3 (d): the leading exponent $\gamma=j/M$ of $g$ is a ratio of exponent differences of $P$, so $\gamma\ge1/\deg P$. The lemma is applied in `puiseux_bound` with $s^{M}=\sigma$ and $g(s^{M})=s^{j}u(s)$, where $c$ is the leading coefficient of the Puiseux expansion of $g$.
+=== ITEM ClassSep.ExpAux.puiseux_bound
+TITLE: From a Puiseux expansion and $P(\sigma,g(\sigma))=0$ to $g(s^M)\le Ks^n$ with $M\le nD$
+TAGS: real-analysis, polynomials, semialgebraic-geometry
+STATEMENT:
+**Statement.** Let $g:\mathbb R\to\mathbb R$ be a function and let $\sigma_0>0$. Suppose that:
+
+1. $P\in\mathbb R[\sigma,y]$ is a nonzero polynomial with $P(\sigma,g(\sigma))=0$ for all $\sigma\in(0,\sigma_0)$;
+2. $g(\sigma)\to0$ as $\sigma\to0^+$;
+3. $M$ is a positive integer, $j_0$ is an integer and $(c_i)_{i\in\mathbb N}$ is a sequence of real numbers such that, for every $J\in\mathbb N$,
+$$g(s^{M})-\sum_{i<J}c_i\,s^{\,j_0+i}=O\bigl(s^{\,j_0+J}\bigr)\qquad\text{as }s\to0^+ ;$$
+4. $D$ is a positive integer with $\deg P\le D$, where $\deg$ is the total degree.
+
+Then there are a natural number $n$ and real numbers $K$ and $s_1>0$ such that
+$$M\le n\,D\qquad\text{and}\qquad g(s^{M})\le K\,s^{n}\quad\text{for all }s\in(0,s_1).$$
+
+Hypothesis 3 is the form in which fact (S7) (`SAFacts.puiseux`) gives the Puiseux expansion $g(\eta)=\sum_{i\ge0}c_i\,\eta^{(j_0+i)/M}$ of a semialgebraic function after the substitution $\eta=s^{M}$.
+
+**Role.** This is the main step of `exponent_bound`, the core of Lemma 6.3 (d). If every $c_i$ is zero, one takes $n=M$. Otherwise $n=j_0+i_0$ is the exponent of the first nonzero term; it is positive because $g\to0$, and `newton` gives $M\le n\deg P$. The conclusion says that $g(\sigma)\le K\sigma^{n/M}$ with $n/M\ge1/D$, and a last elementary step turns it into $g(\sigma)\le L\,\sigma^{1/D}$ for small $\sigma>0$.
+=== ITEM ClassSep.exponent_bound
+TITLE: Lemma 6.3 (d), core: the rate $g(\sigma)\le L\sigma^{1/B^2}$ from quantifier elimination
+TAGS: semialgebraic-geometry, real-analysis, logic, polynomials
+STATEMENT:
+A formula in two free variables (`Fml (Fin 2)`) is a first-order formula of the ordered field $\mathbb R$ in the variables $(\sigma,y)$. Its atoms are the sign conditions $p>0$ and $p=0$ with $p\in\mathbb R[\sigma,y]$, and it is built from them by negation, conjunction and existential quantification. For a formula $\varphi$, $\operatorname{size}\varphi$ is the number of atom occurrences, $\operatorname{maxDeg}\varphi$ the largest total degree of an atom polynomial, $\operatorname{numBound}\varphi$ the number of quantified variables, and $\operatorname{blocks}\varphi$ the number of quantifier blocks of a prenex form whose first block is existential. For $C\in\mathbb N$ put (`qeBound C φ`)
+$$B_C(\varphi)=\bigl(\operatorname{size}\varphi+\operatorname{maxDeg}\varphi+2\bigr)^{(\operatorname{numBound}\varphi+4)^{\,C(\operatorname{blocks}\varphi+1)}} .$$
+
+**Hypotheses taken from the literature.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`); the proof uses (S7), the Puiseux expansion of a semialgebraic function of one variable. Assume effective quantifier elimination (`EffectiveQE`), a weakened form of [BPR06, Theorem 14.16]: there is $C_0\in\mathbb N$ such that every formula $\varphi$ with free variables in a finite set $\alpha$ is equivalent to a quantifier-free formula $\psi$ with
+$$\operatorname{size}\psi\le\bigl(\operatorname{size}\varphi+\operatorname{maxDeg}\varphi+2\bigr)^{E},\qquad\operatorname{maxDeg}\psi\le\bigl(\operatorname{maxDeg}\varphi+2\bigr)^{E},\qquad E=(\operatorname{numBound}\varphi+|\alpha|+2)^{\,C_0(\operatorname{blocks}\varphi+1)} .$$
+
+**Statement.** Under these two hypotheses there is $C\in\mathbb N$ such that the following holds for every formula $\varphi$ in the variables $(\sigma,y)$, every function $g:\mathbb R\to\mathbb R$ and every real $\sigma_0>0$. Suppose that
+
+1. $\varphi$ holds at $(\sigma,y)$ if and only if $y=g(\sigma)$, for all $\sigma\in(0,\sigma_0)$ and all $y\in\mathbb R$;
+2. $g(\sigma)\ge0$ for all $\sigma\in(0,\sigma_0)$;
+3. $g(\sigma)\to0$ as $\sigma\to0^+$.
+
+Then there are real numbers $L$ and $\sigma_1>0$ such that
+$$g(\sigma)\le L\,\sigma^{1/B^{2}}\qquad\text{for all }\sigma\in(0,\sigma_1),\qquad\text{where }B=B_C(\varphi).$$
+
+**Role.** This is the analytic core of Lemma 6.3 (d): the leading exponent $\gamma$ of $g$ satisfies $\gamma\ge1/\deg P\ge1/B^2$, where $P$ is a polynomial of degree at most $B^2$ that vanishes on the graph of $g$. The theorem `SetupAux.lemma_6_3_d` applies it to the explicit formula `fGraph D` that defines the graph of the function $g$ of Lemma 6.3 (c). With `Pre.flat_of_rate` it obtains $v^{N}\le a\,|w-\varphi(x)|^2$ for $N=2B^2$, and it bounds $\log N$ by a polynomial in the parameters. This bound enters the size bound of Theorem 6.1.
+=== ITEM ClassSep_Second_Flatten
+TITLE: The properties `Pre` of the data of §6 and the function $g$ of Lemma 6.3
+TAGS: real-analysis, semialgebraic-geometry, real-computation
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets and let $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$, a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$, a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, and finitely many real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in the variables $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program. Write $|\cdot|$ for the Euclidean norm on $\mathbb R^{\kappa}$; the Lean `sqDist u u'` is $|u-u'|^2$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm (`SLData.K`), and let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (`SLData.Bbar`). Let $\mathcal Y$ be the set of points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$ (`SLData.InY`).
+
+This bundle fixes the hypotheses and the auxiliary sets for Lemma 6.3 (a)–(c) (§6.2 of the paper).
+
+**Main definitions.**
+
+- *The properties established before Lemma 6.3* (`SetupAux.Pre D`). The conjunction of:
+  1. $\rho>0$ and $r_0>0$;
+  2. $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le(r_0/2)^2$ for all $x\in K$;
+  3. every $Q_b$ is nonnegative at every real point;
+  4. there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le1$;
+  5. for all $x\in K$ and $w\in\bar B$, there are $b$, $\nu$ and $s>0$ with $Q_b(x,w,\nu,s)=0$ if and only if $w\ne\varphi(x)$.
+
+  The fields $N$ and $a$ of the data are not constrained. These properties are not cited results. The formalization proves them for the data built in the proof of Theorem 6.1 (`Second/Setup.lean`); property 5 comes from Lemma 6.2 and Lemma 5.2 (a).
+- *Points* (`Pt σ κ M`). The space $\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$ of points $(x,w,\nu,s)$.
+- *Solutions with margin at least* $\varepsilon$ (`Ysol D ε`). The set $\mathcal Y_{\ge\varepsilon}=\{(x,w,\nu,s)\in\mathcal Y:s\ge\varepsilon\}$.
+- *Fibers* (`fib D x w`). The set $\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$. The largest margin $v(x,w)$ (`SLData.v`) is its supremum.
+- *The function* $g$ (`gset D τ`, `gfun D τ`). For real $\tau$, `gset` is the set of $s$ such that $(x,w,\nu,s)\in\mathcal Y$ and $|w-\varphi(x)|^2\le\tau^2$ for some $x,w,\nu$, and $g(\tau)$ is its supremum. Under `Pre`, and for nonempty $\kappa$, this is $\sup\{v(x,w):x\in K,\ w\in\bar B,\ |w-\varphi(x)|\le|\tau|\}$.
+
+The bundle contains no embedded lemmas.
+
+**Role.** These definitions carry the statements of Lemma 6.3 (a), (b) and (c) (`lemma_6_3_a`, `lemma_6_3_b`, `lemma_6_3_c`) and of the lemmas behind them: $\mathcal Y_{\ge\varepsilon}$ is compact, the fibers over $K\times\bar B$ are nonempty, $v$ vanishes exactly on the graph of $\varphi$, $g(\tau)\to0$, and a rate $g(\tau)\le L\tau^{1/m}$ gives $v^{2m}\le a\,|w-\varphi(x)|^2$. Lemma 6.3 (d) (`lemma_6_3_d`) uses the same function $g$.
+=== ITEM ClassSep.SetupAux.isClosed_Ysol
+TITLE: The solutions $(x,w,\nu,s)\in\mathcal Y$ with $s\ge\varepsilon$ form a closed set
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets and let $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$, a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$, a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, and finitely many real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in the variables $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program. Write $|\cdot|$ for the Euclidean norm on $\mathbb R^{\kappa}$; the Lean `sqDist u u'` is $|u-u'|^2$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm (`SLData.K`), and let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (`SLData.Bbar`). Let $\mathcal Y$ be the set of points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$ (`SLData.InY`).
+
+For real $\varepsilon$ let $\mathcal Y_{\ge\varepsilon}=\{(x,w,\nu,s)\in\mathcal Y:s\ge\varepsilon\}$ (`Ysol D ε`), a subset of $\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$.
+
+**Statement.** For all data $D$, with no further assumption, and every real $\varepsilon$,
+$$\mathcal Y_{\ge\varepsilon}\ \text{is closed in}\ \mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R .$$
+
+**Role.** The set is defined by the closed conditions $x\in K$, $w\in\bar B$, $s\ge0$, $s\ge\varepsilon$ and by the vanishing of one of finitely many polynomials. This is the assertion of §6.2 that $\mathcal Y$ is closed. With the bound on the solutions it gives the compactness of $\mathcal Y_{\ge\varepsilon}$ (`Pre.isCompact_Ysol`), on which the proofs of Lemma 6.3 (a)–(c) rest.
+=== ITEM ClassSep.SetupAux.Pre.isCompact_Ysol
+TITLE: The solutions $(x,w,\nu,s)\in\mathcal Y$ with $s\ge\varepsilon$ form a compact set
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets and let $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$, a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$, a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, and finitely many real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in the variables $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program. Write $|\cdot|$ for the Euclidean norm on $\mathbb R^{\kappa}$; the Lean `sqDist u u'` is $|u-u'|^2$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm (`SLData.K`), and let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (`SLData.Bbar`). Let $\mathcal Y$ be the set of points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$ (`SLData.InY`).
+
+For real $\varepsilon$ let $\mathcal Y_{\ge\varepsilon}=\{(x,w,\nu,s)\in\mathcal Y:s\ge\varepsilon\}$ (`Ysol D ε`), a subset of $\mathbb R^{\sigma}\times\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$.
+
+Assume that $D$ has the properties established in §6.1–6.2 of the paper (`SetupAux.Pre`):
+
+1. $\rho>0$ and $r_0>0$;
+2. $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le(r_0/2)^2$ for all $x\in K$;
+3. every $Q_b$ is nonnegative at every real point;
+4. there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+5. for all $x\in K$ and $w\in\bar B$, there are $b$, $\nu$ and $s>0$ with $Q_b(x,w,\nu,s)=0$ if and only if $w\ne\varphi(x)$.
+
+**Statement.** Under these assumptions, for every real $\varepsilon$,
+$$\mathcal Y_{\ge\varepsilon}\ \text{is compact}.$$
+
+**Role.** The set is closed (`isClosed_Ysol`) and, by property 4, contained in the product of $K$, $\bar B$, a cube and $[0,1]$. This is the compactness used throughout §6.2. It gives the closedness of the projection to $(x,w)$ (`Pre.isClosed_proj`), which yields Lemma 6.3 (a) and (b), and it is used directly in `Pre.gfun_tendsto`, the first half of Lemma 6.3 (c).
+=== ITEM ClassSep.SetupAux.Pre.isClosed_proj
+TITLE: The $(x,w)$ over which $\mathcal Y$ has a point with $s\ge\varepsilon$ form a closed set
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets and let $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$, a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$, a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, and finitely many real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in the variables $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program. Write $|\cdot|$ for the Euclidean norm on $\mathbb R^{\kappa}$; the Lean `sqDist u u'` is $|u-u'|^2$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm (`SLData.K`), and let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (`SLData.Bbar`). Let $\mathcal Y$ be the set of points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$ (`SLData.InY`).
+
+Assume that $D$ has the properties established in §6.1–6.2 of the paper (`SetupAux.Pre`):
+
+1. $\rho>0$ and $r_0>0$;
+2. $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le(r_0/2)^2$ for all $x\in K$;
+3. every $Q_b$ is nonnegative at every real point;
+4. there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+5. for all $x\in K$ and $w\in\bar B$, there are $b$, $\nu$ and $s>0$ with $Q_b(x,w,\nu,s)=0$ if and only if $w\ne\varphi(x)$.
+
+**Statement.** Under these assumptions, for every real $\varepsilon$ the set
+$$\bigl\{(x,w)\in\mathbb R^{\sigma}\times\mathbb R^{\kappa}:\ (x,w,\nu,s)\in\mathcal Y\ \text{and}\ s\ge\varepsilon\ \text{for some }\nu\in\mathbb R^{M},\ s\in\mathbb R\bigr\}$$
+is closed.
+
+**Role.** The set is the image of the compact set $\mathcal Y_{\ge\varepsilon}$ (`Pre.isCompact_Ysol`) under the projection to $(x,w)$. It replaces the passage to a convergent subsequence of solutions in the paper's proof of Lemma 6.3. With $\varepsilon=0$ it shows that the fiber over a point of the graph of $\varphi$ is nonempty (`Pre.fiber_ne`, part of Lemma 6.3 (a)). With $\varepsilon>0$ it gives the upper semicontinuity of $v$ (`lemma_6_3_b`).
+=== ITEM ClassSep.SetupAux.Pre.fiber_ne
+TITLE: The fibers of $\mathcal Y$ over $K\times\bar B$ are nonempty (part of Lemma 6.3 (a))
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets and let $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$, a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$, a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, and finitely many real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in the variables $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program. Write $|\cdot|$ for the Euclidean norm on $\mathbb R^{\kappa}$; the Lean `sqDist u u'` is $|u-u'|^2$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm (`SLData.K`), and let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (`SLData.Bbar`). Let $\mathcal Y$ be the set of points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$ (`SLData.InY`).
+
+Assume that $D$ has the properties established in §6.1–6.2 of the paper (`SetupAux.Pre`):
+
+1. $\rho>0$ and $r_0>0$;
+2. $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le(r_0/2)^2$ for all $x\in K$;
+3. every $Q_b$ is nonnegative at every real point;
+4. there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+5. for all $x\in K$ and $w\in\bar B$, there are $b$, $\nu$ and $s>0$ with $Q_b(x,w,\nu,s)=0$ if and only if $w\ne\varphi(x)$.
+
+Assume also that $\kappa$ is nonempty.
+
+**Statement.** Under these assumptions,
+$$\text{for all }x\in K\text{ and }w\in\bar B\text{ there are }\nu\in\mathbb R^{M}\text{ and }s\in\mathbb R\text{ with }(x,w,\nu,s)\in\mathcal Y .$$
+
+**Role.** This is the first assertion of Lemma 6.3 (a). If $w\ne\varphi(x)$, property 5 gives a solution with $s>0$. If $w=\varphi(x)$, then $w$ is an interior point of $\bar B$ by properties 1 and 2, so there are points $w_j\ne\varphi(x)$ of $\bar B$ that converge to it, and the closedness of the projection (`Pre.isClosed_proj` with $\varepsilon=0$) gives a solution at the limit. The result is used in `Pre.zero_iff`, `lemma_6_3_a`, `lemma_6_3_b` and the lemmas on $g$, and it becomes the field `fiber_ne` of `SLData.Good`, the properties of the data used in §6.3–6.6.
+=== ITEM ClassSep.SetupAux.Pre.zero_iff
+TITLE: The largest margin $v(x,w)$ vanishes exactly when $w=\varphi(x)$ (part of Lemma 6.3 (a))
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets and let $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$, a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$, a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, and finitely many real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in the variables $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program. Write $|\cdot|$ for the Euclidean norm on $\mathbb R^{\kappa}$; the Lean `sqDist u u'` is $|u-u'|^2$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm (`SLData.K`), and let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (`SLData.Bbar`). Let $\mathcal Y$ be the set of points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$ (`SLData.InY`). Let $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ be the largest margin (`SLData.v`; in Lean the supremum of an empty or unbounded set of reals is $0$).
+
+Assume that $D$ has the properties established in §6.1–6.2 of the paper (`SetupAux.Pre`):
+
+1. $\rho>0$ and $r_0>0$;
+2. $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le(r_0/2)^2$ for all $x\in K$;
+3. every $Q_b$ is nonnegative at every real point;
+4. there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+5. for all $x\in K$ and $w\in\bar B$, there are $b$, $\nu$ and $s>0$ with $Q_b(x,w,\nu,s)=0$ if and only if $w\ne\varphi(x)$.
+
+Assume also that $\kappa$ is nonempty.
+
+**Statement.** Under these assumptions, for all $x\in K$ and $w\in\bar B$,
+$$v(x,w)=0\iff w=\varphi(x).$$
+
+**Role.** This is the last assertion of Lemma 6.3 (a). Off the graph of $\varphi$ property 5 gives a solution with $s>0$, so $v>0$. On the graph there is no solution with $s>0$, and the fiber is nonempty by `Pre.fiber_ne`, so $v=0$. The result is the third part of `lemma_6_3_a`, it is used in `Pre.flat_of_rate` for the points of the graph, and it becomes the field `zero_iff` of `SLData.Good`, from which Lemma 6.4 concludes that the envelope vanishes exactly at $\varphi(x)$.
+=== ITEM ClassSep.SetupAux.lemma_6_3_a
+TITLE: Lemma 6.3 (a): nonempty fibers, $0\le v\le1$, and $v(x,w)=0$ exactly when $w=\varphi(x)$
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets and let $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$, a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$, a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, and finitely many real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in the variables $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program. Write $|\cdot|$ for the Euclidean norm on $\mathbb R^{\kappa}$; the Lean `sqDist u u'` is $|u-u'|^2$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm (`SLData.K`), and let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (`SLData.Bbar`). Let $\mathcal Y$ be the set of points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$ (`SLData.InY`). Let $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ be the largest margin (`SLData.v`; in Lean the supremum of an empty or unbounded set of reals is $0$).
+
+Assume that $D$ has the properties established in §6.1–6.2 of the paper (`SetupAux.Pre`):
+
+1. $\rho>0$ and $r_0>0$;
+2. $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le(r_0/2)^2$ for all $x\in K$;
+3. every $Q_b$ is nonnegative at every real point;
+4. there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+5. for all $x\in K$ and $w\in\bar B$, there are $b$, $\nu$ and $s>0$ with $Q_b(x,w,\nu,s)=0$ if and only if $w\ne\varphi(x)$.
+
+Assume also that $\kappa$ is nonempty.
+
+**Statement.** Under these assumptions, the following three assertions hold for all $x\in K$ and $w\in\bar B$:
+$$\begin{aligned}
+&\text{(i)}\quad\text{there are }\nu\in\mathbb R^{M}\text{ and }s\in\mathbb R\text{ with }(x,w,\nu,s)\in\mathcal Y;\\
+&\text{(ii)}\quad 0\le v(x,w)\le 1;\\
+&\text{(iii)}\quad v(x,w)=0\iff w=\varphi(x).
+\end{aligned}$$
+
+**Role.** This is Lemma 6.3 (a) of the paper, for data that satisfy `SetupAux.Pre`. It combines `Pre.fiber_ne`, the bounds $0\le v\le1$ (from $s\ge0$ on $\mathcal Y$ and property 4) and `Pre.zero_iff`. In the proof of Theorem 6.1 (`Second/Setup.lean`) parts (i) and (iii) supply the fields `fiber_ne` and `zero_iff` of `SLData.Good`, the properties of the data from which §6.3–6.6 construct the envelope and bound the border complexity of $f$.
+=== ITEM ClassSep.SetupAux.lemma_6_3_b
+TITLE: Lemma 6.3 (b): the largest margin $v$ is upper semicontinuous on $K\times\bar B$
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets and let $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$, a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$, a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, and finitely many real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in the variables $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program. Write $|\cdot|$ for the Euclidean norm on $\mathbb R^{\kappa}$; the Lean `sqDist u u'` is $|u-u'|^2$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm (`SLData.K`), and let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (`SLData.Bbar`). Let $\mathcal Y$ be the set of points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$ (`SLData.InY`). Let $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ be the largest margin (`SLData.v`; in Lean the supremum of an empty or unbounded set of reals is $0$).
+
+Assume that $D$ has the properties established in §6.1–6.2 of the paper (`SetupAux.Pre`):
+
+1. $\rho>0$ and $r_0>0$;
+2. $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le(r_0/2)^2$ for all $x\in K$;
+3. every $Q_b$ is nonnegative at every real point;
+4. there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+5. for all $x\in K$ and $w\in\bar B$, there are $b$, $\nu$ and $s>0$ with $Q_b(x,w,\nu,s)=0$ if and only if $w\ne\varphi(x)$.
+
+Assume also that $\kappa$ is nonempty.
+
+**Statement.** Under these assumptions, the function $(x,w)\mapsto v(x,w)$ is upper semicontinuous on $K\times\bar B$ (`UpperSemicontinuousOn`): for every $(x,w)\in K\times\bar B$ and every real $\lambda>v(x,w)$ there is a neighborhood $W$ of $(x,w)$ in $\mathbb R^{\sigma}\times\mathbb R^{\kappa}$ such that
+$$v(x',w')<\lambda\qquad\text{for all }(x',w')\in W\cap(K\times\bar B).$$
+
+**Role.** This is Lemma 6.3 (b) of the paper, for data that satisfy `SetupAux.Pre`. The proof takes $\lambda'$ strictly between $v(x,w)$ and $\lambda$; the set of parameters that have a solution with $s\ge\lambda'$ is closed (`Pre.isClosed_proj`) and does not contain $(x,w)$. The paper uses part (b) to prove that $g(\tau)\to0$ in part (c). The Lean proof of that limit (`Pre.gfun_tendsto`) argues from the compactness of $\mathcal Y_{\ge\varepsilon}$ instead, so this theorem records the paper's statement.
+=== ITEM ClassSep.SetupAux.Pre.gfun_tendsto
+TITLE: The function $g$ of Lemma 6.3 (c) tends to $0$ as $\tau\to0^+$
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets and let $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$, a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$, a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, and finitely many real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in the variables $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program. Write $|\cdot|$ for the Euclidean norm on $\mathbb R^{\kappa}$; the Lean `sqDist u u'` is $|u-u'|^2$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm (`SLData.K`), and let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (`SLData.Bbar`). Let $\mathcal Y$ be the set of points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$ (`SLData.InY`).
+
+For real $\tau$ let
+$$g(\tau)=\sup\bigl\{s:\ (x,w,\nu,s)\in\mathcal Y\ \text{and}\ |w-\varphi(x)|^2\le\tau^2\ \text{for some }x,w,\nu\bigr\}$$
+(`gfun`, the supremum of the set `gset`; in Lean the supremum of an empty or unbounded set of reals is $0$).
+
+Assume that $D$ has the properties established in §6.1–6.2 of the paper (`SetupAux.Pre`):
+
+1. $\rho>0$ and $r_0>0$;
+2. $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le(r_0/2)^2$ for all $x\in K$;
+3. every $Q_b$ is nonnegative at every real point;
+4. there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+5. for all $x\in K$ and $w\in\bar B$, there are $b$, $\nu$ and $s>0$ with $Q_b(x,w,\nu,s)=0$ if and only if $w\ne\varphi(x)$.
+
+Assume also that $\kappa$ is nonempty.
+
+**Statement.** Under these assumptions,
+$$g(\tau)\to0\qquad\text{as }\tau\to0^+ .$$
+
+**Role.** This is the first half of Lemma 6.3 (c). Under the assumptions, $g(\tau)$ is the supremum of the largest margin $v(x,w)$ over $x\in K$ and $w\in\bar B$ with $|w-\varphi(x)|\le\tau$. For $\varepsilon>0$ the set $\mathcal Y_{\ge\varepsilon/2}$ is compact (`Pre.isCompact_Ysol`), and $|w-\varphi(x)|^2$ is continuous and positive on it by properties 2 and 5, so it has a positive lower bound $\delta$ there; hence $g(\tau)\le\varepsilon/2$ when $\tau^2<\delta$. The limit is part of `lemma_6_3_c`, and it is the hypothesis $g\to0$ under which `exponent_bound` gives the rate $g(\tau)\le L\tau^{1/B^2}$ in Lemma 6.3 (d).
+=== ITEM ClassSep.SetupAux.Pre.flat_of_rate
+TITLE: A rate $g(\tau)\le L\tau^{1/m}$ gives $v^{2m}\le a\,|w-\varphi(x)|^2$ on $K\times\bar B$
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets and let $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$, a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$, a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, and finitely many real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in the variables $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program. Write $|\cdot|$ for the Euclidean norm on $\mathbb R^{\kappa}$; the Lean `sqDist u u'` is $|u-u'|^2$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm (`SLData.K`), and let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (`SLData.Bbar`). Let $\mathcal Y$ be the set of points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$ (`SLData.InY`). Let $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ be the largest margin (`SLData.v`; in Lean the supremum of an empty or unbounded set of reals is $0$).
+
+For real $\tau$ let
+$$g(\tau)=\sup\bigl\{s:\ (x,w,\nu,s)\in\mathcal Y\ \text{and}\ |w-\varphi(x)|^2\le\tau^2\ \text{for some }x,w,\nu\bigr\}$$
+(`gfun`, the supremum of the set `gset`; in Lean the supremum of an empty or unbounded set of reals is $0$).
+
+Assume that $D$ has the properties established in §6.1–6.2 of the paper (`SetupAux.Pre`):
+
+1. $\rho>0$ and $r_0>0$;
+2. $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le(r_0/2)^2$ for all $x\in K$;
+3. every $Q_b$ is nonnegative at every real point;
+4. there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+5. for all $x\in K$ and $w\in\bar B$, there are $b$, $\nu$ and $s>0$ with $Q_b(x,w,\nu,s)=0$ if and only if $w\ne\varphi(x)$.
+
+Assume also that $\kappa$ is nonempty.
+
+**Statement.** Under these assumptions, let $m\ge1$ be an integer and let $L$ and $\sigma_1>0$ be real numbers such that
+$$g(\tau)\le L\,\tau^{1/m}\qquad\text{for all }\tau\in(0,\sigma_1).$$
+Then there is a real $a>0$ such that
+$$v(x,w)^{2m}\le a\,|w-\varphi(x)|^2\qquad\text{for all }x\in K,\ w\in\bar B .$$
+
+**Role.** This is the second half of Lemma 6.3 (c), with $N=2m$. Put $\tau=|w-\varphi(x)|$. If $0<\tau<\sigma_1$, then $v(x,w)\le g(\tau)\le L\tau^{1/m}$. If $\tau\ge\sigma_1$, then $v\le1\le\tau/\sigma_1$. If $\tau=0$, then $v=0$ by `Pre.zero_iff`. The proof takes $a=\max(L,0)^{2m}+1/\sigma_1^2$. In `lemma_6_3_d` the lemma is applied with $m=B^2$, where $B$ is the bound of effective quantifier elimination from `exponent_bound`. This gives the power bound $v^{N}\le a\,|w-\varphi(x)|^2$ (the field `flat` of `SLData.Good`) with $N=2B^2$, which Lemma 6.4 (c) uses to show that the envelope vanishes at $\varphi(x)$.
+=== ITEM ClassSep.SetupAux.lemma_6_3_c
+TITLE: Lemma 6.3 (c): $g\to0$, and $g\le L\tau^{1/m}$ gives $v^{2m}\le a|w-\varphi(x)|^2$
+TAGS: real-analysis, real-computation, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets and let $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a point $x_0\in\mathbb R^{\sigma}$ and a real $\rho$, a point $w_0\in\mathbb R^{\kappa}$ and a real $r_0$, a map $\varphi:\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, and finitely many real polynomials $Q_b(x,w,\nu,s)$, $1\le b\le B$, in the variables $x\in\mathbb R^{\sigma}$, $w\in\mathbb R^{\kappa}$, $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program. Write $|\cdot|$ for the Euclidean norm on $\mathbb R^{\kappa}$; the Lean `sqDist u u'` is $|u-u'|^2$. Let $K$ be the closed ball of radius $\rho$ about $x_0$ in the sup norm (`SLData.K`), and let $\bar B=\{w:|w-w_0|^2\le r_0^2\}$ (`SLData.Bbar`). Let $\mathcal Y$ be the set of points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge 0$ and $Q_b(x,w,\nu,s)=0$ for some $b$ (`SLData.InY`). Let $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$ be the largest margin (`SLData.v`; in Lean the supremum of an empty or unbounded set of reals is $0$).
+
+For real $\tau$ let
+$$g(\tau)=\sup\bigl\{s:\ (x,w,\nu,s)\in\mathcal Y\ \text{and}\ |w-\varphi(x)|^2\le\tau^2\ \text{for some }x,w,\nu\bigr\}$$
+(`gfun`, the supremum of the set `gset`; in Lean the supremum of an empty or unbounded set of reals is $0$).
+
+Assume that $D$ has the properties established in §6.1–6.2 of the paper (`SetupAux.Pre`):
+
+1. $\rho>0$ and $r_0>0$;
+2. $\varphi$ is continuous on $K$, and $|\varphi(x)-w_0|^2\le(r_0/2)^2$ for all $x\in K$;
+3. every $Q_b$ is nonnegative at every real point;
+4. there is a real $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le 1$;
+5. for all $x\in K$ and $w\in\bar B$, there are $b$, $\nu$ and $s>0$ with $Q_b(x,w,\nu,s)=0$ if and only if $w\ne\varphi(x)$.
+
+Assume also that $\kappa$ is nonempty.
+
+**Statement.** Under these assumptions, the following three assertions hold.
+
+1. $g(\tau)\ge0$ for every real $\tau$.
+2. $g(\tau)\to0$ as $\tau\to0^+$.
+3. For every integer $m\ge1$ and all real numbers $L$ and $\sigma_1>0$: if $g(\tau)\le L\,\tau^{1/m}$ for all $\tau\in(0,\sigma_1)$, then there is a real $a>0$ such that
+$$v(x,w)^{2m}\le a\,|w-\varphi(x)|^2\qquad\text{for all }x\in K,\ w\in\bar B .$$
+
+**Role.** This is the form of Lemma 6.3 (c) that the formalization proves without the facts on semialgebraic sets. The paper states that some $N\ge1$ and $a>0$ satisfy $v^{N}\le a\,|w-\varphi(x)|^2$, and obtains the rate $g(\tau)\le L\tau^{\gamma}$ from the Puiseux expansion (S7). Here the rate is a hypothesis; Lemma 6.3 (d) (`lemma_6_3_d`, through `exponent_bound`) supplies it with $m=B^2$ and so gives $N=2B^2$ with $\log N$ polynomially bounded. The three parts are `Pre.gfun_nonneg`, `Pre.gfun_tendsto` and `Pre.flat_of_rate`.

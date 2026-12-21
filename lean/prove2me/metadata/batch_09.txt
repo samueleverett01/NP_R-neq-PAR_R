@@ -1,0 +1,344 @@
+=== ITEM ClassSep_Universal_Separations
+TITLE: The graph of the complex permanent (§5.7, Corollary 5.5)
+TAGS: complexity-theory, permanent, real-computation
+STATEMENT:
+This bundle belongs to §5.7 of the paper, which proves the tree part of Corollary 5.5. It contains one definition.
+
+- *The complex permanent language* (`cperLang`). Let
+$$\operatorname{per}_m=\sum_{\pi\in S_m}\ \prod_{i=1}^{m}X_{i,\pi(i)}$$
+be the permanent of the $m\times m$ matrix of variables $X_{ij}$ (`per`). In the formalization it is a polynomial with real coefficients. For a complex matrix $X\in\mathbb C^{m\times m}$ and a complex number $Y$, `cperLang m X Y` is the proposition
+$$Y=\operatorname{per}_m(X),$$
+where $\operatorname{per}_m$ is first mapped to a polynomial over $\mathbb C$ along the inclusion $\mathbb R\subseteq\mathbb C$ and then evaluated at $X$. Thus `cperLang m` is the graph of the complex permanent, a subset of $\mathbb C^{m^2}\times\mathbb C$.
+
+The bundle has no auxiliary definitions and no embedded lemmas, and it assumes no cited result. It imports the bundle on complex trees (`CTree`) and the bundle of operations on trees.
+
+**Role.** The definition is needed to state the complex case of Corollary 5.5 (`cor_conp_complex`): complex trees that decide this language, in the existential or in the universal sense, have depth $2^{\Omega((\log m)^{4/3})}$. That bound gives Theorem C of the paper: the graph of the complex permanent is in neither $\mathrm{NP}_{\mathbb C}$ nor $\mathrm{coNP}_{\mathbb C}$.
+=== ITEM ClassSep.cor_conp_universal
+TITLE: Corollary 5.5, universal sense: tree depth for the permanent graph and closed thresholds
+TAGS: complexity-theory, real-computation, permanent, border-complexity
+STATEMENT:
+A *tree* (`Tree`, Definition 2.1 of the paper) takes a real input vector. A computation node applies $+$, $-$, $\times$ or $/$ to two operands, each an input coordinate, a real constant or an earlier value. A test node branches on $v\ge 0$ or on $v=0$. Leaves accept or reject, and an input that reaches a division by zero is rejected. The *depth* is the largest number of nodes on a path from the root to a leaf. A tree on inputs $(X,Y,z)$ *decides a language $L$ in the universal sense* (`AllDecides`) if, for all $(X,Y)$,
+$$(X,Y)\in L\iff\text{the tree accepts }(X,Y,z)\text{ for every }z .$$
+Let $\operatorname{per}_m$ be the permanent of an $m\times m$ real matrix (`per`).
+
+**Hypotheses.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Assume the lower bound of Theorem 2.3 of the paper (`PermLowerBound`): there are $c_0>0$ and $m_0$ such that for every $m\ge m_0$ the border complexity of $\operatorname{per}_m$ is greater than $2^{c_0(\log_2 m)^{4/3}}$.
+
+Let $\bowtie$ be one of the relations $=$, $\le$, $\ge$, the same for all $m$ (`PerRel`). Let $t,k\colon\mathbb N\to\mathbb N$. For every $m\in\mathbb N$ let $T_m$ be a tree on inputs $(X,Y,z)\in\mathbb R^{m\times m}\times\mathbb R\times\mathbb R^{k_m}$, of depth at most $t_m$, that decides the language
+$$L_m=\{(X,Y)\ :\ Y\bowtie\operatorname{per}_m(X)\}$$
+in the universal sense (`perLang`).
+
+**Conclusion.** $t_m\ge 2^{\Omega((\log m)^{4/3})}$ (`SuperPolyLB`): there is a real $c>0$ such that
+$$2^{\,c\,(\log_2 m)^{4/3}}\le t_m\qquad\text{for all sufficiently large }m .$$
+
+**Role.** This is the part of Corollary 5.5 on real trees in the universal sense. The proof marks the rejecting leaves and applies Theorem 5.1 (`onesided`) to $f=\operatorname{per}_m$ with $n=m^2$, $d=m$ and $U=\mathbb R^{m^2}$. For $\ge$ it first passes to $(X',-Y)$, where $X'$ is $X$ with one row negated. The result is the quantitative tree bound behind the statement of Theorem B that the graph and the closed thresholds of the real permanent are not in $\mathrm{coNP}_{\mathbb R}$.
+=== ITEM ClassSep.cor_conp_strict
+TITLE: Corollary 5.5, existential sense: tree depth for the strict thresholds of the permanent
+TAGS: complexity-theory, real-computation, permanent, border-complexity
+STATEMENT:
+A *tree* (`Tree`, Definition 2.1 of the paper) takes a real input vector. A computation node applies $+$, $-$, $\times$ or $/$ to two operands, each an input coordinate, a real constant or an earlier value. A test node branches on $v\ge 0$ or on $v=0$. Leaves accept or reject, and an input that reaches a division by zero is rejected. The *depth* is the largest number of nodes on a path from the root to a leaf. A tree on inputs $(X,Y,z)$ *decides a language $L$ in the existential sense* (`ExDecides`) if, for all $(X,Y)$,
+$$(X,Y)\in L\iff\text{the tree accepts }(X,Y,z)\text{ for some }z .$$
+Let $\operatorname{per}_m$ be the permanent of an $m\times m$ real matrix (`per`).
+
+**Hypotheses.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Assume the lower bound of Theorem 2.3 of the paper (`PermLowerBound`): there are $c_0>0$ and $m_0$ such that for every $m\ge m_0$ the border complexity of $\operatorname{per}_m$ is greater than $2^{c_0(\log_2 m)^{4/3}}$.
+
+Let $\bowtie$ be one of the strict relations $<$, $>$, the same for all $m$ (`PerRel`). Let $t,k\colon\mathbb N\to\mathbb N$. For every $m\in\mathbb N$ let $T_m$ be a tree on inputs $(X,Y,z)\in\mathbb R^{m\times m}\times\mathbb R\times\mathbb R^{k_m}$, of depth at most $t_m$, that decides the language
+$$L_m=\{(X,Y)\ :\ Y\bowtie\operatorname{per}_m(X)\}$$
+in the existential sense (`perLang`).
+
+**Conclusion.** $t_m\ge 2^{\Omega((\log m)^{4/3})}$ (`SuperPolyLB`): there is a real $c>0$ such that
+$$2^{\,c\,(\log_2 m)^{4/3}}\le t_m\qquad\text{for all sufficiently large }m .$$
+
+**Role.** This is the part of Corollary 5.5 on the languages $\{Y < \operatorname{per}_m(X)\}$ and $\{Y>\operatorname{per}_m(X)\}$. The proof marks the accepting leaves and applies Theorem 5.1 (`onesided`) to $f=\operatorname{per}_m$ with $n=m^2$, $d=m$ and $U=\mathbb R^{m^2}$. For $<$ it first passes to $(X',-Y)$, where $X'$ is $X$ with one row negated. The result shows that the strict thresholds are not in $\mathrm{NP}_{\mathbb R}$ (Corollary 5.5 (a), `strict_thresholds_not_NP`). Since the strict thresholds are the complements of the closed ones, it also shows in `theorem_B` that the closed thresholds are not in $\mathrm{coNP}_{\mathbb R}$.
+=== ITEM ClassSep.cor_conp_complex
+TITLE: Corollary 5.5, complex trees: depth lower bound for the graph of the complex permanent
+TAGS: complexity-theory, algebraic-complexity, permanent, border-complexity
+STATEMENT:
+A *complex tree* (`CTree`, §5.6 of the paper) takes a complex input vector. A computation node applies $+$, $-$, $\times$ or $/$ to two operands, each an input coordinate, a complex constant or an earlier value. A test node branches on $v=0$; there are no order tests. Leaves accept or reject, and an input that reaches a division by zero is rejected. The *depth* is the largest number of nodes on a path from the root to a leaf. Let $\operatorname{per}_m$ be the permanent of an $m\times m$ matrix (`per`); it has real coefficients and is evaluated here at complex matrices (`cperLang`).
+
+**Hypotheses.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Assume the lower bound of Theorem 2.3 of the paper (`PermLowerBound`): there are $c_0>0$ and $m_0$ such that for every $m\ge m_0$ the border complexity of $\operatorname{per}_m$ is greater than $2^{c_0(\log_2 m)^{4/3}}$.
+
+Let $t,k\colon\mathbb N\to\mathbb N$. For every $m\in\mathbb N$ let $T_m$ be a complex tree on inputs $(X,Y,z)\in\mathbb C^{m\times m}\times\mathbb C\times\mathbb C^{k_m}$ of depth at most $t_m$. Suppose that for every $m$ at least one of the following holds; the case may depend on $m$.
+
+- (a) For all $X$ and $Y$: $T_m$ accepts $(X,Y,z)$ for some $z\in\mathbb C^{k_m}$ if and only if $Y=\operatorname{per}_m(X)$.
+- (b) For all $X$ and $Y$: $T_m$ accepts $(X,Y,z)$ for every $z\in\mathbb C^{k_m}$ if and only if $Y=\operatorname{per}_m(X)$.
+
+**Conclusion.** $t_m\ge 2^{\Omega((\log m)^{4/3})}$ (`SuperPolyLB`): there is a real $c>0$ such that
+$$2^{\,c\,(\log_2 m)^{4/3}}\le t_m\qquad\text{for all sufficiently large }m .$$
+
+**Role.** This is the complex part of Corollary 5.5. It follows from Theorem 5.3 (`complex_field`) with $f=\operatorname{per}_m$, $n=m^2$ and $d=m$, which bounds the border complexity of $\operatorname{per}_m$ by a constant times $(m+1)^6\bigl((t_m+1)^2+m^2\bigr)$. Case (a) gives that the graph of the complex permanent is not in $\mathrm{NP}_{\mathbb C}$ and case (b) that it is not in $\mathrm{coNP}_{\mathbb C}$; both are used in `theorem_C`.
+=== ITEM ClassSep_Second_Cited
+TITLE: Effective quantifier elimination [BPR06, Theorem 14.16] as a hypothesis (Lemma 6.3 (d))
+TAGS: semialgebraic-geometry, logic, real-computation
+STATEMENT:
+This bundle states one cited result as a proposition, `EffectiveQE`. Nothing is assumed globally; a theorem that needs the result takes it as an explicit hypothesis.
+
+**Formulas.** A formula (`Fml`) with free variables indexed by a type $\alpha$ is built from the atoms $p>0$ and $p=0$, with $p\in\mathbb R[x_i:i\in\alpha]$, by negation, conjunction and existential quantification over one new real variable. Truth under a valuation $u\in\mathbb R^{\alpha}$ is `Fml.Holds`. For a formula $\Phi$:
+
+- $\operatorname{size}(\Phi)$ is the number of atom occurrences (`Fml.size`);
+- $\deg(\Phi)$ is the largest total degree of an atom polynomial (`Fml.maxDeg`);
+- $q(\Phi)$ is the number of quantified variables (`Fml.numBound`);
+- $\omega(\Phi)$ is the number of quantifier blocks of a prenex form of $\Phi$ whose first block is existential, where a leading block may be empty; it is computed by recursion on $\Phi$ (`Fml.blocks`);
+- $\Phi$ is quantifier-free if it contains no quantifier (`Fml.IsQF`).
+
+**The hypothesis `EffectiveQE`.** There is a constant $C\in\mathbb N$ with the following property. For every finite index type $\alpha$ and every formula $\Phi$ with free variables indexed by $\alpha$ there is a quantifier-free formula $\Psi$ with the same free variables such that $\Psi$ and $\Phi$ hold at the same valuations $u\in\mathbb R^{\alpha}$ and, with the exponent
+$$E=\bigl(q(\Phi)+|\alpha|+2\bigr)^{C(\omega(\Phi)+1)},$$
+the two bounds
+$$\operatorname{size}(\Psi)\le\bigl(\operatorname{size}(\Phi)+\deg(\Phi)+2\bigr)^{E},\qquad\deg(\Psi)\le\bigl(\deg(\Phi)+2\bigr)^{E}$$
+hold.
+
+**Source.** The paper cites Basu, Pollack and Roy [BPR06, Theorem 14.16]: a prenex formula with $\omega$ quantifier blocks of $k_1,\dots,k_\omega$ variables, $k$ free variables and $s$ atom polynomials of degree at most $d$ is equivalent to a quantifier-free formula with at most $s^{(k_\omega+1)\cdots(k_1+1)(k+1)}\,d^{O(k_\omega)\cdots O(k_1)O(k)}$ atom occurrences, whose polynomials have degree at most $d^{O(k_\omega)\cdots O(k_1)}$. The hypothesis is a weaker form of this bound. A formula in the sense above is brought into prenex form without changing its atoms, its number of quantified variables or its number of blocks, and every $k_i$ and $k$ is at most $q(\Phi)+|\alpha|$.
+
+**Role.** The hypothesis is used in Lemma 6.3 (d) (`lemma_6_3_d`, `exponent_bound`). There it bounds $\log N$ by a polynomial in $t$, $n$, $k$ and $l$, where $N$ is the exponent in the inequality $v^N\le a\,|w-\varphi(x)|^2$ of Lemma 6.3 (c). Through `sl_setup` it enters Theorem 6.1 (`second_level`), Corollary 6.8 and Theorem B.
+=== ITEM ClassSep_Second_Conclude
+TITLE: Programs for $E=\nabla_c\Psi-\vartheta\hat a$ and the tilted objective (§6.5–6.6)
+TAGS: arithmetic-circuits, real-computation, polynomials
+STATEMENT:
+This bundle collects the definitions used in the last part of the proof of Theorem 6.1 (§6.5–6.6). Programs and circuits are *graphs*: their constants are slots indexed by $\mathbb N$, and an assignment $\gamma\colon\mathbb N\to\mathbb R$ fills the slots. An operand of a program (`Operand`) is an input variable, a constant slot, or the value of an instruction, referred to by its position; a reference to a position that does not exist reads $0$.
+
+**Main definitions.**
+
+- *Derivative of a polynomial function* (`polyDeriv`). For $p\in\mathbb R[X_i:i\in\iota]$ and $x\in\mathbb R^{\iota}$, the linear functional $v\mapsto\sum_{j\in\iota}\partial_jp(x)\,v_j$ on $\mathbb R^{\iota}$.
+- *A circuit graph as a program graph* (`gateInstr`, `shapeProg`, `shapeConst`). Each gate of a circuit graph $\Gamma$ (`Shape`) becomes one instruction at the same position. A variable gate $X_i$ becomes $X_i+\gamma'_0$, a constant gate with slot $k$ becomes $\gamma'_{k+1}+\gamma'_0$, and an addition or a multiplication gate becomes the same operation on the same two positions. If $a$ assigns the constants of the circuit, the constants of the program are $\gamma'_0=0$ and $\gamma'_{k+1}=a_k$.
+- *The program for $E$* (`eProg`, `eOut`, `eConst`). The variables are $(x,c)$, indexed by $\iota\oplus\kappa$ with $\kappa$ finite, and $\epsilon\colon\kappa\to\{0,\dots,|\kappa|-1\}$ is the fixed enumeration of $\kappa$ (`Fintype.equivFin`). Let $P$ be a program graph and let $o_v$ be an operand for each variable $v$ (`od`); in the application $o_v$ holds $\partial_v\Psi$. Then `eProg P od` consists of $P$ with every constant slot $m$ replaced by $m+|\kappa|+1$, followed by $|\kappa|$ subtractions: the $j$-th subtracts the constant slot $j$ from the operand $o_{c_k}$ with $k=\epsilon^{-1}(j)$. The output for $k\in\kappa$ is the position $|P|+\epsilon(k)$ (`eOut`). For constants $\gamma$ of $P$ and $b\in\mathbb R^{\kappa}$, the constants `eConst` of the new program are
+$$\gamma'_m=\begin{cases}b_{\epsilon^{-1}(m)}&\text{if }m<|\kappa|,\\ 0&\text{if }m=|\kappa|,\\ \gamma_{m-|\kappa|-1}&\text{if }m>|\kappa| .\end{cases}$$
+The helpers `shOp` and `nOp` shift the constant slots of an operand; `nOp` also replaces a reference to a position $\ge|P|$ by the slot $|\kappa|$, which holds $0$.
+- *The tilted objective* (`SLData.tiltObj`). For data $D$ of §6 (`SLData`) with envelope $e(x;c)$ (`SLData.env`), a vector $\hat a\in\mathbb R^{\kappa}$ and a real $\vartheta$, the function
+$$c\ \longmapsto\ e(x;c)-\vartheta\sum_{k\in\kappa}\hat a_k\,c_k .$$
+
+The bundle has no embedded lemmas and assumes no cited result.
+
+**Role.** In §6.6 the Taylor polynomial $P$ of the envelope is replaced by the output $\Psi$ of a circuit graph of Lemma 6.6. `shapeProg` turns that graph into a program, the theorem of Baur and Strassen adds the partial derivatives, and `eProg` gives a program for $E_k=\partial_{c_k}\Psi-\vartheta\hat a_k$ (`progOutputs_eProg`). This program is the input of the Newton circuit of Lemma 3.4 (a). The minimizers of the tilted objective over $\bar B$ are the points $\Theta(x,\vartheta)$ of §6.5 (`minimizer_family`). All of this is used in `sl_conclude_proof`.
+=== ITEM ClassSep.SecondAux.newtonPoly_eq_of_isLittleO
+TITLE: Lemma 3.4 (b) for approximate solutions: Newton iteration returns the polynomial $\tau$
+TAGS: real-analysis, polynomials, arithmetic-circuits
+STATEMENT:
+Let $\iota$ and $\kappa$ be finite index sets, and let $E=(E_l)_{l\in\kappa}$ be real polynomials in the variables $(\xi,w)\in\mathbb R^{\iota}\times\mathbb R^{\kappa}$. Let $\xi_1\in\mathbb R^{\iota}$ and $w_1\in\mathbb R^{\kappa}$, let $A$ be a real $\kappa\times\kappa$ matrix, and let $D\in\mathbb N$.
+
+*Newton iteration* (`newtonPoly`). In $\mathbb R[\chi_i:i\in\iota]^{\kappa}$ put $\Omega^{(0)}=w_1$ and
+$$\Omega^{(j+1)}=\operatorname{trunc}_D\Bigl(\Omega^{(j)}-A\,E\bigl(\xi_1+\chi,\ \Omega^{(j)}\bigr)\Bigr),$$
+where $\operatorname{trunc}_D$ deletes the monomials of total degree greater than $D$. The output is the family of polynomials $g_k(\xi)=\Omega^{(D)}_k(\xi-\xi_1)\in\mathbb R[\xi]$, $k\in\kappa$.
+
+**Statement.** Suppose that
+
+- $A\cdot\partial_wE(\xi_1,w_1)=I$, where $\partial_wE=\bigl(\partial E_k/\partial w_l\bigr)_{k,l\in\kappa}$ is the Jacobian matrix (`jacW`);
+- $\tau=(\tau_k)_{k\in\kappa}$ are polynomials in $\xi$ of total degree at most $D$ with $\tau_k(\xi_1)=w_{1,k}$ for every $k$;
+- for every $l\in\kappa$,
+$$E_l\bigl(\xi,\tau(\xi)\bigr)=o\bigl(\|\xi-\xi_1\|^{D}\bigr)\qquad\text{as }\xi\to\xi_1 ,$$
+where $\|\cdot\|$ is the sup norm on $\mathbb R^{\iota}$.
+
+Then
+$$g_k=\tau_k\qquad\text{for every }k\in\kappa .$$
+
+**Role.** This is Lemma 3.4 (b) in the form used in §6.6. There $E=\nabla_cP-\vartheta\hat a$, where $P$ is the Taylor polynomial of order $d+1$ of the envelope, and $\tau$ is the Taylor polynomial of order $d$ of the map $\Theta(\cdot,\vartheta)$ of minimizers. The third hypothesis is supplied by `taylor_residual`. The lemma replaces the analytic implicit function theorem in the paper's argument. It is used in `sl_conclude_proof`.
+=== ITEM ClassSep.SecondAux.sum_update_iteratedFDeriv
+TITLE: Symmetry of iterated derivatives: differentiating a Taylor term of an analytic function
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\iota$ be a finite index set, and let $g\colon\mathbb R^{\iota}\to\mathbb R$ be analytic at a point $\xi_1\in\mathbb R^{\iota}$. For $j\in\mathbb N$ write $g^{(j)}(\xi_1)$ for the $j$-th iterated Fréchet derivative of $g$ at $\xi_1$, a $j$-linear form on $\mathbb R^{\iota}$ (`iteratedFDeriv`). For $v\in\mathbb R^{\iota}$ write $\partial_vg$ for the function $y\mapsto g'(y)\,v$, the derivative of $g$ in the direction $v$.
+
+Then for all $j\in\mathbb N$ and all $h,v\in\mathbb R^{\iota}$,
+$$\sum_{m=0}^{j}g^{(j+1)}(\xi_1)\bigl(h,\dots,h,v,h,\dots,h\bigr)=(j+1)\,(\partial_vg)^{(j)}(\xi_1)\bigl(h,\dots,h\bigr).$$
+In the $m$-th term on the left, $v$ is the argument in position $m$, counted from $0$, and the other $j$ arguments are $h$. On the right all $j$ arguments are $h$.
+
+**Role.** The identity expresses the symmetry of $g^{(j+1)}(\xi_1)$ in the form needed to differentiate one term of a Taylor expansion: the derivative in the direction $v$ of $y\mapsto\frac1{(j+1)!}\,g^{(j+1)}(\xi_1)(y-\xi_1,\dots,y-\xi_1)$ is the term of degree $j$ of the Taylor expansion of $\partial_vg$. It is used to prove `pderiv_taylorPoly`, which serves the assembly of §6.6 in the proof of Theorem 6.1.
+=== ITEM ClassSep.SecondAux.pderiv_taylorPoly
+TITLE: Partial derivatives commute with Taylor polynomials of analytic functions
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\iota$ be a finite index set and $g\colon\mathbb R^{\iota}\to\mathbb R$ a function. For $\xi_1\in\mathbb R^{\iota}$ and $D\in\mathbb N$, the Taylor polynomial of order $D$ of $g$ at $\xi_1$ (`taylorPoly`) is the polynomial
+$$T^{D}_{\xi_1}g=\sum_{j=0}^{D}\frac1{j!}\,g^{(j)}(\xi_1)\bigl(X-\xi_1,\dots,X-\xi_1\bigr)\ \in\ \mathbb R[X_i:i\in\iota],$$
+where $g^{(j)}(\xi_1)$ is the $j$-th iterated Fréchet derivative of $g$ at $\xi_1$. For $i\in\iota$ the partial derivative $\partial_ig$ (`pd`) is the function $y\mapsto g'(y)\,e_i$, with $e_i$ the $i$-th standard basis vector.
+
+**Statement.** If $g$ is analytic at $\xi_1$, then for every $D\in\mathbb N$ and every $i\in\iota$
+$$\frac{\partial}{\partial X_i}\,T^{D+1}_{\xi_1}g=T^{D}_{\xi_1}\bigl(\partial_ig\bigr).$$
+
+**Role.** The result is used in `sl_conclude_proof` (§6.6). Let $P$ be the Taylor polynomial of order $d+1$ of the envelope $e$ at $\xi_1=(x_1,c_1)$. The result gives $\partial_{c_k}P=T^{d}_{\xi_1}(\partial_{c_k}e)$, which is the form required by `taylor_residual`. Applied once more, it identifies the Jacobian in $c$ of $E=\nabla_cP-\vartheta\hat a$ at $\xi_1$ with the Hessian $\nabla_c^2e(\xi_1)$, which is invertible by Lemma 6.7.
+=== ITEM ClassSep.SecondAux.tendsto_coeff_taylorPoly_base
+TITLE: Taylor coefficients of an analytic function depend continuously on the base point
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\iota$ be a finite index set and $g\colon\mathbb R^{\iota}\to\mathbb R$ a function. For $\xi\in\mathbb R^{\iota}$ and $D\in\mathbb N$, the Taylor polynomial of order $D$ of $g$ at $\xi$ (`taylorPoly`) is
+$$T^{D}_{\xi}g=\sum_{j=0}^{D}\frac1{j!}\,g^{(j)}(\xi)\bigl(X-\xi,\dots,X-\xi\bigr)\ \in\ \mathbb R[X_i:i\in\iota],$$
+where $g^{(j)}(\xi)$ is the $j$-th iterated Fréchet derivative of $g$ at $\xi$. It is written in the monomials $X^m$, $m\in\mathbb N^{\iota}$; the powers of $X-\xi$ are expanded.
+
+**Statement.** Suppose that $g$ is analytic at $\xi_1\in\mathbb R^{\iota}$. Then for every $D\in\mathbb N$ and every exponent $m\in\mathbb N^{\iota}$, the coefficient of $X^m$ in $T^{D}_{\xi}g$ is continuous in $\xi$ at $\xi_1$:
+$$\lim_{\xi\to\xi_1}\operatorname{coeff}_{X^m}\bigl(T^{D}_{\xi}g\bigr)=\operatorname{coeff}_{X^m}\bigl(T^{D}_{\xi_1}g\bigr).$$
+
+**Role.** The result is used in `sl_conclude_proof` (§6.6). The envelope $e$ is analytic at $\xi_1=(x_1,c_1)$, so its Taylor polynomials of order $d+1$ at nearby points converge coefficientwise to the Taylor polynomial $P$ at $\xi_1$. The dense set $\mathcal O^{\circ}$ of Lemma 6.6 contains points arbitrarily close to $\xi_1$, and at those points the Taylor polynomial is a coefficientwise limit of outputs of the circuit graphs of that lemma. Hence $P$ is such a limit.
+=== ITEM ClassSep.SecondAux.getD_vals_append
+TITLE: Values of instructions appended to a program that read only the original program
+TAGS: arithmetic-circuits, polynomials
+STATEMENT:
+A *program graph* over variables $X_i$, $i\in\sigma'$ (`SLP σ' ℕ`) is a list of instructions. An instruction applies one of $+$, $-$, $\times$ to two operands. An operand (`Operand`) is a variable $X_i$, a constant slot $m\in\mathbb N$, or a reference to the instruction at a position $j$; positions count from $0$. Fix constants $\gamma\colon\mathbb N\to\mathbb R$. The value of an operand against a list $W$ of polynomials (`BaurStrassen.ev`) is $X_i$, the constant $\gamma_m$, or the entry of $W$ at position $j$, and $0$ if $W$ has no such entry. The values $\operatorname{vals}_\gamma(P)$ of a program $P$ (`BaurStrassen.vals`) are the polynomials in $\mathbb R[X_i:i\in\sigma']$ computed by its instructions in order, each instruction reading the values before it.
+
+**Statement.** Let $P$ and $T$ be program graphs. Suppose that every operand of every instruction of $T$ that is a reference refers to a position $j<|P|$ (`BaurStrassen.Valid`). Let $j<|T|$ and write the $j$-th instruction of $T$ as $a_j\circ_jb_j$ with operation $\circ_j$ and operands $a_j$, $b_j$. Then the value at position $|P|+j$ of the concatenated program $P\,\Vert\,T$ is
+$$\operatorname{vals}_\gamma\bigl(P\,\Vert\,T\bigr)_{|P|+j}=\operatorname{ev}_\gamma\bigl(\operatorname{vals}_\gamma(P),a_j\bigr)\ \circ_j\ \operatorname{ev}_\gamma\bigl(\operatorname{vals}_\gamma(P),b_j\bigr).$$
+In Lean the entry on the left is read with default value $0$ (`List.getD`).
+
+**Role.** The lemma describes a layer of instructions appended to a program when the layer reads only the program. It is used to prove `progOutputs_eProg`: the subtractions appended by `eProg` read only positions of the original program. That result is used in the assembly of §6.6 in the proof of Theorem 6.1.
+=== ITEM ClassSep.SecondAux.progOutputs_eProg
+TITLE: Correctness of the program for $E_k=\partial_{c_k}\Psi-b_k$
+TAGS: arithmetic-circuits, polynomials, real-computation
+STATEMENT:
+The variables are $(x,c)$, indexed by $\iota\oplus\kappa$ with $\kappa$ finite. A *program graph* is a list of instructions, each applying $+$, $-$ or $\times$ to two operands; an operand (`Operand`) is a variable, a constant slot $m\in\mathbb N$, or a reference to the instruction at a given position, and a reference to a position that does not exist reads $0$. For a program graph $P$, constants $\gamma\colon\mathbb N\to\mathbb R$ and an operand $o$, write $[P;\gamma]_o\in\mathbb R[x,c]$ for the polynomial computed by $P$ with constants $\gamma$ at $o$ (`progOutput`, `progOutputs`).
+
+Let $P$ be a program graph, let $o_v$ be an operand for each variable $v$ (`od`), and let $b\in\mathbb R^{\kappa}$. Let $\epsilon\colon\kappa\to\{0,\dots,|\kappa|-1\}$ be the fixed enumeration of $\kappa$. The bundle `ClassSep_Second_Conclude` defines
+
+- the program $P^{E}$ (`eProg P od`): $P$ with every constant slot $m$ replaced by $m+|\kappa|+1$, followed by $|\kappa|$ instructions, the $j$-th of which subtracts the constant slot $j$ from the operand $o_{c_k}$, $k=\epsilon^{-1}(j)$;
+- the constants $\gamma^{E}$ (`eConst c b`, where `c` is $\gamma$): $\gamma^{E}_m=b_{\epsilon^{-1}(m)}$ for $m<|\kappa|$, $\gamma^{E}_{|\kappa|}=0$, and $\gamma^{E}_m=\gamma_{m-|\kappa|-1}$ for $m>|\kappa|$;
+- the output operand $\mathrm{out}_k$ (`eOut P k`): the reference to position $|P|+\epsilon(k)$.
+
+**Statement.** For every $P$, every family $(o_v)$, every $\gamma$, every $b$ and every $k\in\kappa$,
+$$\bigl[P^{E};\gamma^{E}\bigr]_{\mathrm{out}_k}=\bigl[P;\gamma\bigr]_{o_{c_k}}-b_k .$$
+No condition is imposed on the operands $o_v$.
+
+**Role.** In §6.6, $P$ is the program obtained from a circuit graph of Lemma 6.6 by the theorem of Baur and Strassen, $o_{c_k}$ holds $\partial_{c_k}\Psi$, and $b=\vartheta\hat a$. The result shows that $P^{E}$ computes $E_k=\partial_{c_k}\Psi-\vartheta\hat a_k$. This program is the input of the Newton circuit of Lemma 3.4 (a) in `sl_conclude_proof`.
+=== ITEM ClassSep.SLData.Good.minimizer_family
+TITLE: §6.5: semialgebraic solutions of $\nabla_ce=\vartheta\hat a$ that converge to $\varphi$
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$, $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a closed sup-norm ball $K\subseteq\mathbb R^{\sigma}$ with centre $x_0$ and radius $\rho$, a closed Euclidean ball $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$, a map $\varphi\colon\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, finitely many polynomials $Q_b(x,w,\nu,s)$ with $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, an integer $N$ and a real $a$. Here $|\cdot|$ is the Euclidean norm. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge0$ and $Q_b(x,w,\nu,s)=0$ for some $b$, and $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$. The envelope (`SLData.env`) is
+$$e(x;c)=\sup\Bigl\{\sum_i\lambda_is_i^{N}-a\sum_i\lambda_i|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2\Bigr\},\qquad\bar\omega=\sum_i\lambda_i\omega_i ,$$
+the supremum over weights $\lambda_1,\dots,\lambda_r\ge0$ with $\sum_i\lambda_i=1$, $r=|\kappa|+3$, and pairs $(\omega_i,s_i)$ such that $(x,\omega_i,\nu_i,s_i)\in\mathcal Y$ for some $\nu_i$. Its gradient $\nabla_ce(x;c)$ (`SLData.grad`) is the vector of the partial derivatives of $c\mapsto e(x;c)$.
+
+**Hypotheses.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Let $f\in\mathbb R[X_i:i\in\sigma]$ and $\mathrm{yc}\in\kappa$, and assume that $D$ is good for them (`D.Good f yc`, the conclusions of Lemmas 6.2 and 6.3): $\rho>0$, $r_0>0$, $N\ge1$, $a>0$; $\varphi$ is continuous on $K$; for $x\in K$, $|\varphi(x)-w_0|^2\le(r_0/2)^2$ and $\varphi(x)_{\mathrm{yc}}=f(x)$; every $Q_b$ is nonnegative at every real point; for all $x\in K$ and $w\in\bar B$ some $(x,w,\nu,s)$ lies in $\mathcal Y$; there is $R$ such that $|\nu_i|\le R$ for all $i$ and $s\le1$ on $\mathcal Y$; and for all $x\in K$, $w\in\bar B$, $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+Let $K'$ be the closed sup-norm ball with centre $x'$ and radius $\rho'$. Assume that $K'$ lies in the open sup-norm ball with centre $x_0$ and radius $\rho$, and that for every $\eta>0$ there is $\mu>0$ with
+$$e(x;c)\ge\mu\qquad\text{for all }x\in K'\text{ and }c\in\bar B\text{ with }|c-\varphi(x)|^2\ge\eta .$$
+Let $\hat a\in\mathbb R^{\kappa}$, let $V$ be the open sup-norm ball with centre $x_V$ and radius $r_V>0$, assume that $V$ lies in the open sup-norm ball with centre $x'$ and radius $\rho'$, and let $\vartheta_1>0$.
+
+**Conclusion.** There are a map $W\colon\mathbb R^{\sigma}\times\mathbb R\to\mathbb R^{\kappa}$ and a real $\vartheta_2$ with $0 < \vartheta_2\le\vartheta_1$ such that:
+
+1. $W$ is semialgebraic on $V\times(0,\vartheta_2)$: this set and the graph of $W$ over it are defined by first-order formulas over $(\mathbb R,+,\times,<)$ (`IsSAFunOn`, `boxDomain`, `uncurryOpt`);
+2. for all $x\in V$ and $\vartheta\in(0,\vartheta_2)$, the point $W(x,\vartheta)$ lies in the open ball $\{c:|c-w_0|^2 < r_0^2\}$ (`Bo`), and
+$$\nabla_ce\bigl(x;W(x,\vartheta)\bigr)=\vartheta\,\hat a ;$$
+3. for every $x\in V$, $W(x,\vartheta)\to\varphi(x)$ as $\vartheta\to0^{+}$.
+
+**Role.** This is the construction of §6.5 that follows Lemma 6.7. The map $W$ is the semialgebraic choice $\Theta$, made by (S2), of minimizers of the tilted objective $c\mapsto e(x;c)-\vartheta\langle\hat a,c\rangle$ over $\bar B$ (`tiltObj`). The hypothesis on $\mu$ is the conclusion of Lemma 6.5 (`env_continuity`), and $\hat a$, $V$, $\vartheta_1$ come from Lemma 6.7 (`tilt`). In `sl_conclude_proof`, Corollary 3.2 (`derivatives_cor`) is applied to $W$.
+=== ITEM ClassSep.SLData.tendsto_taylor_W
+TITLE: Taylor coefficients of $W(\cdot,\varepsilon)_{\mathrm{yc}}$ converge to those of $f$
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets. For a function $g\colon\mathbb R^{\sigma}\to\mathbb R$, a point $x_1$ and $d\in\mathbb N$, let
+$$T^{d}_{x_1}g=\sum_{j=0}^{d}\frac1{j!}\,g^{(j)}(x_1)\bigl(X-x_1,\dots,X-x_1\bigr)\ \in\ \mathbb R[X_i:i\in\sigma]$$
+be the Taylor polynomial of order $d$ of $g$ at $x_1$ (`taylorPoly`), written in the monomials $X^m$; here $g^{(j)}$ is the $j$-th iterated Fréchet derivative.
+
+**Hypotheses.** Let $U\subseteq\mathbb R^{\sigma}$ be open and $x_1\in U$. Let $W\colon\mathbb R^{\sigma}\times\mathbb R\to\mathbb R^{\kappa}$ and $\varphi\colon\mathbb R^{\sigma}\to\mathbb R^{\kappa}$ be maps, let $d\in\mathbb N$ and $\varepsilon'>0$. Suppose that
+
+- for every $\varepsilon\in(0,\varepsilon')$ the map $W(\cdot,\varepsilon)$ is of class $C^{d}$ on $U$;
+- $\varphi$ is of class $C^{d}$ on $U$;
+- for every $j\le d$, the $j$-th iterated Fréchet derivative of $W(\cdot,\varepsilon)$ converges to that of $\varphi$ uniformly on $U$ as $\varepsilon\to0^{+}$;
+- $f\in\mathbb R[X_i:i\in\sigma]$ has total degree at most $d$, $\mathrm{yc}\in\kappa$, and $\varphi(x)_{\mathrm{yc}}=f(x)$ for all $x\in U$.
+
+**Conclusion.** For every exponent $m\in\mathbb N^{\sigma}$,
+$$\lim_{\varepsilon\to0^{+}}\operatorname{coeff}_{X^m}\Bigl(T^{d}_{x_1}\bigl(W(\cdot,\varepsilon)_{\mathrm{yc}}\bigr)\Bigr)=\operatorname{coeff}_{X^m}(f).$$
+
+**Role.** The hypotheses are the conclusions of Corollary 3.2 (`derivatives_cor`) for the family $W=\Theta$ of §6.5 on the ball $V^{*}$, with $\varepsilon=\vartheta$. The result shows that for small $\vartheta$ the Taylor polynomial $h$ of order $d$ at $x_1$ of the first coordinate of $\Theta(\cdot,\vartheta)$ has coefficients close to those of $f$. This is the first step of §6.6 in `sl_conclude_proof`.
+=== ITEM ClassSep.SLData.taylor_residual
+TITLE: $\nabla_cP=b$ holds along the Taylor polynomial of a solution up to $o(|x-x_1|^d)$
+TAGS: real-analysis, polynomials
+STATEMENT:
+Let $\sigma$ and $\kappa$ be finite index sets. Points of $\mathbb R^{\sigma}\times\mathbb R^{\kappa}$ are written $(x,c)$. For a real function $g$ on a space $\mathbb R^{\iota}$, a point $p$ and $d\in\mathbb N$, let $T^{d}_{p}g$ be the Taylor polynomial of order $d$ of $g$ at $p$ (`taylorPoly`), a polynomial in the coordinates of $\mathbb R^{\iota}$, and let $\partial_{c_l}g$ be the partial derivative in the coordinate $c_l$ (`pd`).
+
+**Hypotheses.** Let $e\colon\mathbb R^{\sigma}\times\mathbb R^{\kappa}\to\mathbb R$ and $W\colon\mathbb R^{\sigma}\to\mathbb R^{\kappa}$ be functions, let $x_1\in\mathbb R^{\sigma}$, $d\ge1$ and $b\in\mathbb R^{\kappa}$. Put $\xi_1=(x_1,W(x_1))$. Suppose that
+
+- $e$ is analytic at $\xi_1$;
+- $W$ is of class $C^{d}$ at $x_1$ (`ContDiffAt`);
+- for all $x$ in a neighborhood of $x_1$ and all $l\in\kappa$, $\ \partial_{c_l}e\bigl(x,W(x)\bigr)=b_l$.
+
+Let $\tau_k=T^{d}_{x_1}(W_k)\in\mathbb R[x]$ for $k\in\kappa$, and for $l\in\kappa$ let
+$$G_l=T^{d}_{\xi_1}\bigl(\partial_{c_l}e\bigr)-b_l\ \in\ \mathbb R[x,c].$$
+
+**Conclusion.** For every $l\in\kappa$,
+$$G_l\bigl(x,\tau(x)\bigr)=o\bigl(\|x-x_1\|^{d}\bigr)\qquad\text{as }x\to x_1 ,$$
+where $\|\cdot\|$ is the sup norm on $\mathbb R^{\sigma}$.
+
+**Role.** Here $e$ is any function; in §6.6 it is the envelope, $W=\Theta(\cdot,\vartheta)$ and $b=\vartheta\hat a$. By `pderiv_taylorPoly`, $G_l=\partial_{c_l}P-b_l$, where $P$ is the Taylor polynomial of order $d+1$ of $e$ at $\xi_1$. So the equation $\nabla_cP=\vartheta\hat a$ holds along $x\mapsto(x,\tau(x))$ up to $o(\|x-x_1\|^{d})$. This is the hypothesis of `newtonPoly_eq_of_isLittleO`, which then shows in `sl_conclude_proof` that Newton iteration returns $\tau$. The estimate replaces the implicit function argument of the paper.
+=== ITEM ClassSep.sl_conclude_proof
+TITLE: Theorem 6.1, Part 2 (§6.3–6.6): the data of §6 bound the border complexity of $f$
+TAGS: border-complexity, real-computation, semialgebraic-geometry, algebraic-complexity
+STATEMENT:
+**Setting.** Let $\sigma$, $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a closed sup-norm ball $K\subseteq\mathbb R^{\sigma}$ with centre $x_0$ and radius $\rho$, a closed Euclidean ball $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$, a map $\varphi\colon\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, finitely many polynomials $Q_b(x,w,\nu,s)$ with $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, each given by a straight-line program graph with constants and an output operand, an integer $N$ and a real $a$. Let $\ell$ be the largest length of these programs (`ℓmax`). The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge0$ and $Q_b(x,w,\nu,s)=0$ for some $b$, and
+$$v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}.$$
+
+For $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $\mathrm{yc}\in\kappa$, the data are *good* (`D.Good f yc`) if all of the following hold:
+
+- $\rho>0$, $r_0>0$, $N\ge1$ and $a>0$;
+- $\varphi$ is continuous on $K$, and for $x\in K$, $|\varphi(x)-w_0|^2\le(r_0/2)^2$ and $\varphi(x)_{\mathrm{yc}}=f(x)$;
+- every $Q_b$ is nonnegative at every real point;
+- for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+- there is $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le1$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$;
+- for all $x\in K$ and $w\in\bar B$: $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+The border complexity of $f$ is at most $S$ (`BorderLE`) if a circuit with at most $S$ gates over the field $\mathbb R((\varepsilon))$ of formal Laurent series computes a polynomial $f+\varepsilon g$ in which every coefficient of $g$ lies in $\mathbb R[[\varepsilon]]$. Gates are variables, constants, additions and multiplications.
+
+**Statement.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Then there are absolute constants $C,e\in\mathbb N$ such that for all finite $\sigma$, $\kappa$, all $M$, all data $D$, all $f$, all $\mathrm{yc}\in\kappa$ and all $d\in\mathbb N$: if $D$ is good for $f$ and $\mathrm{yc}$, $d\ge1$, and $f$ has total degree at most $d$, then the border complexity of $f$ is at most
+$$C\,\bigl(d+|\kappa|+M+\ell+\lfloor\log_2N\rfloor+|\sigma|+2\bigr)^{e}.$$
+
+**Role.** This is Part 2 of the proof of Theorem 6.1. Part 1 (`sl_setup`, Lemmas 6.2 and 6.3) produces good data from a tree that verifies $y=f(x)$ with quantifiers $\exists z\,\forall u$, with $|\kappa|\le k+1$, with $M$ and $\ell$ linear in the depth $t$, and with $\log_2N$ polynomial in $t,n,k,l$. The two parts give Theorem 6.1 (`second_level`). The proof uses Lemma 6.5 (`env_continuity`), Lemma 6.6 (`env_value`), Lemma 6.7 (`tilt`), the family of minimizers (`minimizer_family`), Corollary 3.2, the theorem of Baur and Strassen, Newton iteration (Lemma 3.4) and Lemma 3.3 (`borderLE_of_approx`).
+=== ITEM ClassSep.SLData.exists_Bo_near
+TITLE: Interior points of the ball $\bar B$ arbitrarily close to any point of $\bar B$
+TAGS: real-analysis, real-computation
+STATEMENT:
+Let $\kappa$ be a finite index set, and let $D$ be data of §6 (`SLData`). Only the centre $w_0\in\mathbb R^{\kappa}$ and the radius $r_0\in\mathbb R$ of $D$ enter. Write $|u-u'|^2=\sum_{k\in\kappa}(u_k-u'_k)^2$ for the squared Euclidean distance (`sqDist`). The closed ball `Bbar` and the open ball `Bo` are
+$$\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\},\qquad\operatorname{int}\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2 < r_0^2\}.$$
+
+**Statement.** Suppose that $r_0>0$. Then for every $c\in\bar B$ and every $\delta>0$ there is a point
+$$c'\in\operatorname{int}\bar B\qquad\text{with}\qquad|c'-c|^2 < \delta^2 .$$
+
+**Role.** The lemma is used in the proof of Lemma 6.5 (`env_continuity`). If the envelope is discontinuous at $(x^\circ,c^\circ)$ with $c^\circ\in\bar B$, the Lipschitz bound of Lemma 6.4 (a) makes it discontinuous at $(x^\circ,c)$ for all $c\in\bar B$ near $c^\circ$. By the lemma, the open set of points of $\operatorname{int}\bar B$ near $c^\circ$ is nonempty. Hence the fiber over $x^\circ$ of the exceptional set of the envelope has nonempty interior, which the dimension count of the proof excludes for $x^\circ\in K'$.
+=== ITEM ClassSep.SLData.Good.env_continuity
+TITLE: Lemma 6.5: continuity of the envelope on $K'\times\bar B$ and a positive lower bound
+TAGS: semialgebraic-geometry, real-analysis, real-computation
+STATEMENT:
+**Setting.** Let $\sigma$, $\kappa$ be finite index sets and $M\in\mathbb N$. The data $D$ of §6 (`SLData`) consist of a closed sup-norm ball $K\subseteq\mathbb R^{\sigma}$ with centre $x_0$ and radius $\rho$, a closed Euclidean ball $\bar B=\{w\in\mathbb R^{\kappa}:|w-w_0|^2\le r_0^2\}$, a map $\varphi\colon\mathbb R^{\sigma}\to\mathbb R^{\kappa}$, finitely many polynomials $Q_b(x,w,\nu,s)$ with $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$, an integer $N$ and a real $a$. Here $|\cdot|$ is the Euclidean norm. The set $\mathcal Y$ (`InY`) consists of the points $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$, $s\ge0$ and $Q_b(x,w,\nu,s)=0$ for some $b$, and $v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}$. The envelope (`SLData.env`, and `SLData.envξ` as a function of the pair $(x,c)$) is
+$$e(x;c)=\sup\Bigl\{\sum_i\lambda_is_i^{N}-a\sum_i\lambda_i|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2\Bigr\},\qquad\bar\omega=\sum_i\lambda_i\omega_i ,$$
+the supremum over weights $\lambda_1,\dots,\lambda_r\ge0$ with $\sum_i\lambda_i=1$, $r=|\kappa|+3$, and pairs $(\omega_i,s_i)$ such that $(x,\omega_i,\nu_i,s_i)\in\mathcal Y$ for some $\nu_i$.
+
+**Hypotheses.** Assume the facts (S2)–(S8) on semialgebraic sets (`SAFacts`). Let $f\in\mathbb R[X_i:i\in\sigma]$ and $\mathrm{yc}\in\kappa$, and assume that $D$ is good for them (`D.Good f yc`, the conclusions of Lemmas 6.2 and 6.3): $\rho>0$, $r_0>0$, $N\ge1$, $a>0$; $\varphi$ is continuous on $K$; for $x\in K$, $|\varphi(x)-w_0|^2\le(r_0/2)^2$ and $\varphi(x)_{\mathrm{yc}}=f(x)$; every $Q_b$ is nonnegative at every real point; for all $x\in K$ and $w\in\bar B$ some $(x,w,\nu,s)$ lies in $\mathcal Y$; there is $R$ such that $|\nu_i|\le R$ for all $i$ and $s\le1$ on $\mathcal Y$; and for all $x\in K$, $w\in\bar B$, $v(x,w)=0$ if and only if $w=\varphi(x)$, and $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+
+**Conclusion.** There are $x'\in\mathbb R^{\sigma}$ and $\rho'>0$ such that, with $K'$ the closed sup-norm ball with centre $x'$ and radius $\rho'$:
+
+1. $K'$ lies in the open sup-norm ball with centre $x_0$ and radius $\rho$, the interior of $K$;
+2. the function $(x,c)\mapsto e(x;c)$, restricted to $K'\times\bar B$, is continuous;
+3. for every $\eta>0$ there is $\mu>0$ such that
+$$e(x;c)\ge\mu\qquad\text{for all }x\in K'\text{ and }c\in\bar B\text{ with }|c-\varphi(x)|^2\ge\eta .$$
+
+**Role.** This is Lemma 6.5 of the paper. The formal statement places $K'$ in the interior of $K$ and measures the distance $|c-\varphi(x)|$ by its square. The proof uses (S8) and (S4) and the Lipschitz bound of Lemma 6.4 (a). In `sl_conclude_proof` the ball $K'$ is the domain for Lemma 6.7 (`tilt`), and part 3 is the hypothesis of `minimizer_family`: it forces the minimizers of the tilted objective to converge to $\varphi(x)$ as $\vartheta\to0^{+}$.
+=== ITEM ClassSep_Second_Data
+TITLE: The data of §6: balls, the map $\varphi$, the margin systems $Q_b$, and their properties
+TAGS: real-computation, semialgebraic-geometry, arithmetic-circuits, polynomials
+STATEMENT:
+This bundle fixes the interface between the two parts of the proof of Theorem 6.1. Part 1 (§6.1–6.2, Lemmas 6.2 and 6.3) produces the data from a tree that verifies $y=f(x)$ with quantifiers $\exists z\,\forall u$. Part 2 (§6.3–6.6) bounds the border complexity of $f$ from the data.
+
+**The data** (`SLData σ κ M`). Let $\sigma$, $\kappa$ be finite index sets and $M\in\mathbb N$. The variables are $x\in\mathbb R^{\sigma}$ and $w\in\mathbb R^{\kappa}$ (in the paper $w=(y,z')$), and the unknowns are $\nu\in\mathbb R^{M}$ and $s\in\mathbb R$. The structure consists of
+
+- a centre $x_0\in\mathbb R^{\sigma}$ and a real $\rho$; a centre $w_0\in\mathbb R^{\kappa}$ and a real $r_0$;
+- a map $\varphi\colon\mathbb R^{\sigma}\to\mathbb R^{\kappa}$;
+- a number $B$ of margin systems and, for each $b < B$, a straight-line program graph (`prog`), an output operand (`out`) and an assignment of constants (`cst`);
+- an integer $N$ and a real $a$.
+
+**Derived notions.**
+
+- `Q`: the polynomial $Q_b(x,w,\nu,s)$ computed by the $b$-th program with its constants at its output operand. The variables are indexed by `σ ⊕ κ ⊕ Option (Fin M)`; the unknown $s$ is `none`, and `pt` is the point $(x,w,\nu,s)$ as a valuation.
+- `K`: the closed sup-norm ball $K=\{x:\max_i|x_i-x_{0,i}|\le\rho\}$.
+- `Bbar`: the closed Euclidean ball $\bar B=\{w:\sum_{k}(w_k-w_{0,k})^2\le r_0^2\}$.
+- `InY`: the set $\mathcal Y$; $(x,w,\nu,s)\in\mathcal Y$ if $x\in K$, $w\in\bar B$, $s\ge0$ and $Q_b(x,w,\nu,s)=0$ for some $b$.
+- `v`: the largest margin
+$$v(x,w)=\sup\{s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\}.$$
+- `ℓmax`: the largest length of the programs.
+
+**Good data** (`SLData.Good D f yc`). For a polynomial $f\in\mathbb R[X_i:i\in\sigma]$ and a coordinate $\mathrm{yc}\in\kappa$, the coordinate $y$ of $w=(y,z')$, this is the conjunction of:
+
+1. $\rho>0$, $r_0>0$, $N\ge1$ and $a>0$;
+2. $\varphi$ is continuous on $K$, and for $x\in K$, $\sum_k(\varphi(x)_k-w_{0,k})^2\le(r_0/2)^2$ and $\varphi(x)_{\mathrm{yc}}=f(x)$;
+3. $Q_b(p)\ge0$ for every $b$ and every real point $p$;
+4. for all $x\in K$ and $w\in\bar B$ there are $\nu$ and $s$ with $(x,w,\nu,s)\in\mathcal Y$;
+5. there is $R$ such that every $(x,w,\nu,s)\in\mathcal Y$ has $|\nu_i|\le R$ for all $i$ and $s\le1$;
+6. for all $x\in K$ and $w\in\bar B$: $v(x,w)=0$ if and only if $w=\varphi(x)$ (Lemma 6.3 (a));
+7. for all $x\in K$ and $w\in\bar B$: $v(x,w)^N\le a\sum_k(w_k-\varphi(x)_k)^2$ (Lemma 6.3 (c)).
+
+The bundle has no embedded lemmas and assumes no cited result. Squared Euclidean distances are sums of squares (`sqDist`, from the bundle on the envelope).
+
+**Role.** In the paper the $Q_b$ are the sums of the squares of the margin systems (6) of the cells of rejecting leaves, with parameters $(x,w)$ and with the unknowns of all cells embedded in one space $\mathbb R^{M}$. `sl_setup` (Part 1) constructs good data with $|\kappa|\le k+1$, with $M$ and the program lengths linear in the depth $t$, and with $\log_2N$ polynomial in $t,n,k,l$ (Lemma 6.3 (d)). `sl_conclude_proof` (Part 2) derives the bound on the border complexity of $f$. The envelope and Lemmas 6.4–6.7 are stated in terms of these data.
