@@ -1,0 +1,581 @@
+=== MILESTONE ClassSep.baur_strassen_prime
+TITLE: Theorem 2.4: Baur–Strassen, a program for all first partial derivatives
+DESCRIPTION:
+A *straight-line program* computes polynomials from input variables and constants by a list of operations $+$, $-$, $\times$, each applied to inputs, constants or earlier results.
+
+**Theorem 2.4** (Baur and Strassen 1983, Theorem 2). If a polynomial has a straight-line program with $\ell$ operations, then the polynomial together with all its first partial derivatives has a straight-line program with $O(\ell)$ operations.
+
+**Formal statement.** `ClassSep.baur_strassen_prime` (named `baur_strassen'` in the source) takes no hypotheses: the paper cites this theorem, and the formalization proves it. It gives an absolute constant $C$ such that every real polynomial with a program of at most $\ell$ operations has, together with all its first partial derivatives, one program with at most $C(\ell+1)$ operations. This agrees with the paper, with $O(\ell)$ written as $C(\ell+1)$. The variant `ClassSep.baur_strassen` adds that the new program depends only on the graph of the old one; Theorem 3.5 uses that form.
+
+=== MILESTONE ClassSep.cells
+TITLE: Lemma 2.6: cells of a computation tree
+DESCRIPTION:
+A *tree* takes an input $w\in\mathbb{R}^N$. A computation node applies $+$, $-$, $\times$ or $/$ to two operands, each of which is an earlier value, an input coordinate or a real constant. A test node branches on $v\ge 0$ or on $v=0$ for an earlier value $v$. Leaves accept or reject, and an input that reaches a division by zero is rejected. The *depth* is the largest number of nodes on a path from the root to a leaf. A straight-line program is a list of operations $+$, $-$, $\times$ on inputs, constants and earlier results.
+
+**Lemma 2.6** (cells). Let a tree of depth $t$ be given, and let some of its leaves be called *marked*. The set of inputs that reach a marked leaf is a finite union of sets of the form
+
+$$B=Z\cap O,\qquad Z=\lbrace p_1=\dots=p_r=0\rbrace ,\qquad O=\lbrace q_1>0,\dots,q_m>0\rbrace ,$$
+
+called *cells*, where $r,m\le 2t$. For each cell, all the polynomials $p_i,q_j$ are computed by one straight-line program with at most $8t$ operations from the input coordinates and the constants on one path. The polynomials of a cell involve at most $2t$ input coordinates.
+
+**Formal statement.** `ClassSep.cells` takes no hypotheses. For a tree of depth at most $t$ it gives a finite list of cells whose union is the set of inputs with a marked outcome. Each cell has $r,m\le 2t$, one program with at most $8t$ operations that computes all $p_i,q_j$, and at most $2t$ input coordinates. Marked leaves are replaced by an arbitrary set of marked outcomes, where the outcome of a run is an accepting leaf, a rejecting leaf or a division by zero; this includes the paper's case. In one point the Lean statement is weaker than the paper: the constants of the program are taken from the constants of the whole tree together with $0$, $1$ and $-1$, not from the constants on one path.
+
+=== MILESTONE ClassSep.derivatives
+TITLE: Lemma 3.1: derivatives of a semialgebraic family converge on a ball
+DESCRIPTION:
+A set or a map is *semialgebraic* if it is defined by a first-order formula over $(\mathbb{R},+,\times, < )$.
+
+**Lemma 3.1.** Let $V\subseteq\mathbb{R}^N$ be open and nonempty, let $g\colon V\times(0,\epsilon_0)\to\mathbb{R}$ be semialgebraic, and let $g_0\colon V\to\mathbb{R}$ be continuous with $g(\xi,\epsilon)\to g_0(\xi)$ as $\epsilon\to 0$ for every $\xi\in V$. Then there are an open ball $V'\subseteq V$ and $\epsilon'>0$ such that $g$ is of class $C^1$ on $V'\times(0,\epsilon')$, $g_0$ is of class $C^1$ on $V'$, and for $i=1,\dots,N$
+
+$$\sup_{\xi\in V'}\Bigl|\frac{\partial g}{\partial\xi_i}(\xi,\epsilon)-\frac{\partial g_0}{\partial\xi_i}(\xi)\Bigr|\longrightarrow 0\qquad(\epsilon\to 0).$$
+
+**Formal statement.** `ClassSep.derivatives` takes the facts (S2)–(S8) on semialgebraic sets as the explicit hypothesis `SAFacts`. It agrees with the paper. Three points of form: "$g$ is semialgebraic" means that the domain $V\times(0,\epsilon_0)$ and the graph of $g$ are defined by first-order formulas, so $V$ is semialgebraic; the ball $V'$ is a ball in the sup norm; and the statement also records $\epsilon'\le\epsilon_0$.
+
+=== MILESTONE ClassSep.derivatives_cor
+TITLE: Corollary 3.2: uniform convergence of all derivatives up to order $D$
+DESCRIPTION:
+A map is *semialgebraic* if it is defined by a first-order formula over $(\mathbb{R},+,\times, < )$.
+
+**Corollary 3.2.** Let $V\subseteq\mathbb{R}^N$ be open and nonempty, let $W\colon V\times(0,\epsilon_0)\to\mathbb{R}^\kappa$ be semialgebraic, and let $\varphi\colon V\to\mathbb{R}^\kappa$ be continuous with $W(\xi,\epsilon)\to\varphi(\xi)$ for every $\xi$. Let $D\ge 1$. Then there are an open ball $V^{\ast}\subseteq V$ and $\epsilon^{\ast}>0$ with the following properties. The map $W$ is $C^1$ on $V^{\ast}\times(0,\epsilon^{\ast})$ and has continuous $\xi$-derivatives of all orders up to $D$ there. The map $\varphi$ is of class $C^D$ on $V^{\ast}$. For every multi-index $\alpha$ with $|\alpha|\le D$,
+
+$$\sup_{\xi\in V^{\ast}}\bigl|\partial_\xi^\alpha W(\xi,\epsilon)-\partial^\alpha\varphi(\xi)\bigr|\longrightarrow 0\qquad(\epsilon\to 0).$$
+
+**Formal statement.** `ClassSep.derivatives_cor` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. It agrees with the paper. It is stated with the iterated Fréchet derivatives in $\xi$ of orders $j\le D$, whose components are the partial derivatives $\partial^\alpha$ with $|\alpha|=j$: for each $\epsilon$ the map $W(\cdot,\epsilon)$ is $C^D$ on the ball, these derivatives are continuous on $V^{\ast}\times(0,\epsilon^{\ast})$, and they converge uniformly on $V^{\ast}$ to those of $\varphi$. The ball is a ball in the sup norm.
+
+=== MILESTONE ClassSep.closure_lemma
+TITLE: Lemma 3.3: from real approximations to approximating circuits
+DESCRIPTION:
+A *circuit* over a commutative ring $A$ is a finite list of polynomials over $A$, each of which is a variable, a constant from $A$, or the sum or the product of two earlier entries. Its *size* is the length of the list. The *graph* of a circuit is its list of gate types and wirings, without the values of the constants. A circuit over the field $\mathbb{R}((\epsilon))$ of formal Laurent series *approximates* $f\in\mathbb{R}[X]$ if it computes a polynomial $f+\epsilon g$ in which every coefficient of $g$ lies in $\mathbb{R}[[\epsilon]]$ (Definition 2.2).
+
+**Lemma 3.3.** Fix finitely many circuit graphs. Let $f\in\mathbb{R}[X]$, and suppose that for every $\eta>0$ one of the graphs computes, for suitable real values of its constants, a polynomial all of whose coefficients are within $\eta$ of the corresponding coefficients of $f$. Then one of the graphs, with suitable constants in $\mathbb{R}((\epsilon))$, approximates $f$ in the sense of Definition 2.2.
+
+**Formal statement.** `ClassSep.closure_lemma` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets; the proof uses definable choice (S2) and Puiseux expansions (S7). It agrees with the paper. The companion `ClassSep.borderLE_of_approx` restates the conclusion as a bound: if every graph has at most $s$ gates, the border complexity of $f$ is at most $s$.
+
+=== MILESTONE ClassSep.newton_circuit
+TITLE: Lemma 3.4 (a): Newton iteration as a circuit
+DESCRIPTION:
+For $D\ge 1$ and variables $\chi=(\chi_1,\dots,\chi_N)$ let $\mathcal{R}=\mathbb{R}[\chi][\tau]/(\tau^{D+1})$. An element of $\mathcal{R}$ is represented by its $D+1$ coefficients in $\mathbb{R}[\chi]$. A straight-line program is a list of operations $+$, $-$, $\times$ on inputs, constants and earlier results. A circuit is a list of gates, each a variable, a constant, or the sum or product of two earlier gates; its graph is the list of gate types and wirings without the values of the constants.
+
+**Lemma 3.4.** Let $E=(E_1,\dots,E_\kappa)$ be polynomials in $(\xi,w)\in\mathbb{R}^N\times\mathbb{R}^\kappa$ computed by a straight-line program with $\ell$ operations. Let $\xi_1\in\mathbb{R}^N$, $w_1\in\mathbb{R}^\kappa$ and a real $\kappa\times\kappa$ matrix $A$ be given. In $\mathcal{R}^\kappa$ put
+
+$$\Omega^{(0)}=w_1,\qquad \Omega^{(j+1)}=\Omega^{(j)}-A\,E\bigl(\xi_1+\tau\chi,\ \Omega^{(j)}\bigr),$$
+
+and let $g_i\in\mathbb{R}[\xi]$ be the sum of the $D+1$ coefficients of $\Omega^{(D)}_i$, with $\chi=\xi-\xi_1$ substituted.
+
+**(a)** The $g_i$ are computed by a circuit with at most $C\bigl((D+1)^3\ell+(D+1)^2\kappa^2+N\bigr)$ gates plus the constants of the program. The graph of this circuit depends only on the graph of the program and on $N$, $\kappa$ and $D$. Each $g_i$ has degree at most $D$. The coefficients of the $g_i$ are polynomial functions of the coefficients of $E$ and of $\xi_1$, $w_1$ and $A$.
+
+**Formal statement.** `ClassSep.newton_circuit` takes no hypotheses. The Lean definition of the $g_i$ (`newtonPoly`) runs the same iteration in $\mathbb{R}[\chi]$ with truncation at total degree $D$ and then substitutes $\chi=\xi-\xi_1$. The theorem gives an absolute constant $C$ and, for every program graph with $\kappa$ outputs and every $D$, a circuit graph with at most $C\bigl((D+1)^3(\ell+1)+(D+1)^2\kappa^2+N\bigr)$ gates and $\kappa$ output gates. The graph is chosen before the constants of the program, $\xi_1$, $w_1$ and $A$, and for all their values the outputs compute the $g_i$. The bound has $\ell+1$ in place of $\ell$ and counts every gate, the constant gates included. The last two sentences of (a) are not part of this theorem. The degree bound is a separate lemma of the source file. The dependence of the coefficients on the data is `ClassSep.tendsto_coeff_newtonPoly`, which states continuity (coefficientwise convergence for data of bounded degree), not polynomial dependence.
+
+=== MILESTONE ClassSep.newtonPoly_eq_taylorPoly
+TITLE: Lemma 3.4 (b): the Newton iterate is the Taylor polynomial of the implicit function
+DESCRIPTION:
+For $D\ge 1$ and variables $\chi=(\chi_1,\dots,\chi_N)$ let $\mathcal{R}=\mathbb{R}[\chi][\tau]/(\tau^{D+1})$.
+
+**Lemma 3.4.** Let $E=(E_1,\dots,E_\kappa)$ be polynomials in $(\xi,w)\in\mathbb{R}^N\times\mathbb{R}^\kappa$. Let $\xi_1\in\mathbb{R}^N$, $w_1\in\mathbb{R}^\kappa$ and a real $\kappa\times\kappa$ matrix $A$ be given. In $\mathcal{R}^\kappa$ put
+
+$$\Omega^{(0)}=w_1,\qquad \Omega^{(j+1)}=\Omega^{(j)}-A\,E\bigl(\xi_1+\tau\chi,\ \Omega^{(j)}\bigr),$$
+
+and let $g_i\in\mathbb{R}[\xi]$ be the sum of the $D+1$ coefficients of $\Omega^{(D)}_i$, with $\chi=\xi-\xi_1$ substituted.
+
+**(b)** Suppose that $E(\xi_1,w_1)=0$ and that $A$ is the inverse of $\partial_wE(\xi_1,w_1)$. Let $\omega$ be the analytic map near $\xi_1$ with $\omega(\xi_1)=w_1$ and $E(\xi,\omega(\xi))=0$. Then $g_i$ is the Taylor polynomial of order $D$ of $\omega_i$ at $\xi_1$.
+
+**Formal statement.** `ClassSep.newtonPoly_eq_taylorPoly` takes no hypotheses. It is stronger than (b) in the choice of $\omega$: the conclusion holds for every map $\omega$ with $\omega(\xi_1)=w_1$ that is of class $C^D$ at $\xi_1$ and satisfies $E(\xi,\omega(\xi))=0$ for $\xi$ near $\xi_1$, not only for the analytic implicit function. The map $\omega$ is given; its existence, which the paper takes from the implicit function theorem, is not asserted. The hypothesis on $A$ is $A\,\partial_wE(\xi_1,w_1)=I$. Taylor polynomials are defined from iterated Fréchet derivatives.
+
+=== MILESTONE ClassSep.local_theorem
+TITLE: Theorem 3.5: the local theorem
+DESCRIPTION:
+A straight-line program is a list of operations $+$, $-$, $\times$ on inputs, constants and earlier results. A circuit is a list of gates, each a variable, a constant, or the sum or product of two earlier gates; its graph is the list of gate types and wirings, without the values of the constants. A set is semialgebraic if it is defined by a first-order formula over $(\mathbb{R},+,\times, < )$.
+
+**Theorem 3.5** (local theorem). Let $K\subseteq\mathbb{R}^N$ be a closed ball of positive radius, let $\bar B\subseteq\mathbb{R}^\kappa$ be the closed ball of radius $r_0>0$ about $w_0$, and let $\lambda\in\mathbb{R}^\kappa$. Let $Q\in\mathbb{R}[\xi,w]$ be nonnegative on $K\times\bar B$ and computed by a straight-line program with $\ell$ operations. Let $\varphi\colon K\to\mathbb{R}^\kappa$ be continuous with $|\varphi(\xi)-w_0|\le r_0/2$ on $K$, and suppose that for every $\xi\in K$
+
+$$\varphi(\xi)\ \text{is the unique maximizer of }\langle\lambda,w\rangle\text{ on }\lbrace w\in\bar B:\ Q(\xi,w)=0\rbrace .$$
+
+Let $D\ge 1$. Then there are an open ball $V^{\ast}\subseteq K$, a semialgebraic set $E^{\ast}\subseteq V^{\ast}$ of dimension less than $N$, and a circuit graph with $\kappa$ outputs and at most $C\bigl((D+1)^3\ell+(D+1)^2\kappa^2+N\bigr)$ gates, with the following properties. The circuit graph depends only on the graph of the program and on $N$, $\kappa$ and $D$. The map $\varphi$ is of class $C^D$ on $V^{\ast}$. For every $\xi_1\in V^{\ast}\setminus E^{\ast}$, the Taylor polynomial of order $D$ of $\varphi_i$ at $\xi_1$ is a coefficientwise limit of polynomials of degree at most $D$ computed at the $i$-th output with real constants.
+
+**Formal statement.** `ClassSep.local_theorem` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. It agrees with the paper up to form. The balls $K$, $\bar B$ and $V^{\ast}$ are balls in the sup norm. The size bound has $\ell+1$ in place of $\ell$, with $C$ an absolute constant. The circuit graph is chosen from the program graph and $D$ alone, before the constants of the program and before $K$, $\bar B$, $\lambda$ and $\varphi$. The limit is stated as follows: for every $\eta>0$ there are real constants for which all $\kappa$ outputs have degree at most $D$ and coefficients within $\eta$ of those of the Taylor polynomials.
+
+=== MILESTONE ClassSep.minimisers
+TITLE: Lemma 3.6: minimizers of the regularized function
+DESCRIPTION:
+The setting is that of Theorem 3.5. Let $K\subseteq\mathbb{R}^N$ be a closed ball of positive radius, let $\bar B\subseteq\mathbb{R}^\kappa$ be the closed ball of radius $r_0>0$ about $w_0$, and let $\lambda\in\mathbb{R}^\kappa$. Let $Q\in\mathbb{R}[\xi,w]$ be nonnegative on $K\times\bar B$. Let $\varphi\colon K\to\mathbb{R}^\kappa$ be continuous with $|\varphi(\xi)-w_0|\le r_0/2$ on $K$, and suppose that for every $\xi\in K$ the point $\varphi(\xi)$ is the unique maximizer of $\langle\lambda,w\rangle$ on $\lbrace w\in\bar B:\ Q(\xi,w)=0\rbrace $. For $c\in\mathbb{R}^\kappa$ and $\epsilon>0$ put
+
+$$G_{c,\epsilon}(\xi,w)=Q(\xi,w)-\epsilon\langle\lambda,w\rangle+\epsilon^2|w-c|^2 .$$
+
+**Lemma 3.6.** Fix $c$. There is $\epsilon_0>0$ such that for $\xi\in K$ and $0 < \epsilon < \epsilon_0$ every minimizer $w^{\ast}$ of $G_{c,\epsilon}(\xi,\cdot)$ on $\bar B$ lies in the interior of $\bar B$ and satisfies
+
+$$\nabla_wQ(\xi,w^{\ast})-\epsilon\lambda+2\epsilon^2(w^{\ast}-c)=0 .$$
+
+Moreover $|w^{\ast}-\varphi(\xi)|\to 0$ as $\epsilon\to 0$, uniformly over $\xi\in K$ and over all minimizers.
+
+**Formal statement.** `ClassSep.minimisers` takes no cited result as a hypothesis. The standing assumptions of Theorem 3.5 on $Q$, $K$, $\bar B$, $\lambda$ and $\varphi$ are bundled in the hypothesis `LocalHyp`. The statement agrees with the paper. The balls are sup-norm balls, and $|w-c|^2$ is the sum of squares.
+
+=== MILESTONE ClassSep.genericCentre
+TITLE: Lemma 3.7: a generic center
+DESCRIPTION:
+Let $Q\in\mathbb{R}[\xi,w]$ be a polynomial in $(\xi,w)\in\mathbb{R}^N\times\mathbb{R}^\kappa$, and let $\lambda\in\mathbb{R}^\kappa$. For $c\in\mathbb{R}^\kappa$ let $\mathrm{Bad}_c$ be the set of $(\xi,\epsilon)\in\mathbb{R}^N\times(0,\infty)$ for which some $w\in\mathbb{R}^\kappa$ satisfies
+
+$$\nabla_wQ(\xi,w)-\epsilon\lambda+2\epsilon^2(w-c)=0\qquad\text{and}\qquad\det\bigl(\nabla_w^2Q(\xi,w)+2\epsilon^2I\bigr)=0 .$$
+
+Dimension means semialgebraic dimension.
+
+**Lemma 3.7.** There is $c$ with $\dim\mathrm{Bad}_c\le N$.
+
+**Formal statement.** `ClassSep.genericCentre` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. It holds for every polynomial $Q$ and every $\lambda$, and it agrees with the paper. It also records that $\mathrm{Bad}_c$ is semialgebraic. The bound $\dim\mathrm{Bad}_c\le N$ is stated as: the dimension is less than $N+1$, where "dimension at least $e$" means that the projection to some $e$ coordinates has nonempty interior.
+
+=== MILESTONE ClassSep.isolate
+TITLE: Lemma 4.1: isolating a certificate
+DESCRIPTION:
+A set is *semialgebraic* if it is defined by a first-order formula over $(\mathbb{R},+,\times, < )$.
+
+**Lemma 4.1** (isolating a certificate). Let $U_1\subseteq\mathbb{R}^n$ be an open ball, and let $F\subseteq U_1\times\mathbb{R}^k$ be a semialgebraic set that projects onto $U_1$. Then there are a point $q_0=(x_0,z_0)\in F$, an open neighborhood $N$ of $q_0$, a set $I$ of coordinates of $\mathbb{R}^k$, a ball $U_3\subseteq U_1$ about $x_0$ and an analytic map $\zeta\colon U_3\to\mathbb{R}^k$ with the following property. For every $x\in U_3$, the point $(x,\zeta(x))$ is the only point $(x,z)$ of $F\cap N$ whose coordinates $z_I$ equal those of $z_0$.
+
+**Formal statement.** `ClassSep.isolate` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. It agrees with the paper. The balls are sup-norm balls. The conclusion is written as an equivalence: for $x\in U_3$ and $z\in\mathbb{R}^k$, the point $(x,z)$ lies in $F\cap N$ with $z_I=(z_0)_I$ exactly when $z=\zeta(x)$. It also records $\zeta(x_0)=z_0$. The Lean proof differs from the paper's (induction on the certificate coordinates, without Nash manifolds), but the statement is the same.
+
+=== MILESTONE ClassSep.graph_theorem
+TITLE: Theorem 4.2: the graph theorem
+DESCRIPTION:
+A *tree* is an algebraic computation tree over $\mathbb{R}$ (Definition 2.1): computation nodes apply $+$, $-$, $\times$ or $/$ to earlier values, input coordinates or real constants, test nodes branch on $v\ge 0$ or on $v=0$, leaves accept or reject, and an input that reaches a division by zero is rejected. Its depth is the largest number of nodes on a path from the root to a leaf. The *border complexity* of $f\in\mathbb{R}[X]$ is the least size of a circuit over $\mathbb{R}((\epsilon))$ that computes a polynomial $f+\epsilon g$ with every coefficient of $g$ in $\mathbb{R}[[\epsilon]]$ (Definition 2.2).
+
+**Theorem 4.2** (graph theorem). Let $f\in\mathbb{R}[X_1,\dots,X_n]$ have degree at most $d$ with $d\ge 1$, and let $U\subseteq\mathbb{R}^n$ be open and nonempty. Suppose that a tree of depth $t$ on inputs $(x,y,z)\in\mathbb{R}^n\times\mathbb{R}\times\mathbb{R}^k$ satisfies, for all $x\in U$ and all $y\in\mathbb{R}$,
+
+$$\text{the tree accepts }(x,y,z)\text{ for some }z\in\mathbb{R}^k\quad\Longleftrightarrow\quad y=f(x).$$
+
+Then the border complexity of $f$ is at most $C\bigl((d+1)^3\,t+(d+1)^2(\bar k+2)^2+n\bigr)$, where $\bar k=\min(k,2t)$ and $C$ is an absolute constant.
+
+**Formal statement.** `ClassSep.graph_theorem` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. The Lean statement and the paper agree, with the same bound; the tree has depth at most $t$.
+
+=== MILESTONE ClassSep.graph_theorem_vec
+TITLE: Remark 4.3: the graph theorem for several outputs
+DESCRIPTION:
+Trees and border complexity are as in Theorem 4.2: a tree is an algebraic computation tree over $\mathbb{R}$ with operations $+,-,\times,/$, tests $v\ge 0$ and $v=0$ and arbitrary real constants, and the border complexity of a real polynomial is the least size of a circuit over $\mathbb{R}((\epsilon))$ that computes it up to a term $\epsilon g$ with coefficients of $g$ in $\mathbb{R}[[\epsilon]]$.
+
+**Remark 4.3** (several outputs). The proof of Theorem 4.2 applies to a polynomial map $f=(f_1,\dots,f_\mu)\colon\mathbb{R}^n\to\mathbb{R}^\mu$ and the language $y=f(x)$ with $y\in\mathbb{R}^\mu$. Let every $f_i$ have degree at most $d\ge 1$, let $U\subseteq\mathbb{R}^n$ be open and nonempty, and suppose that a tree of depth $t$ on inputs $(x,y,z)\in\mathbb{R}^n\times\mathbb{R}^\mu\times\mathbb{R}^k$ accepts $(x,y,z)$ for some $z$ exactly when $y=f(x)$, for all $x\in U$ and $y\in\mathbb{R}^\mu$. Then the border complexity of each $f_i$ is at most
+
+$$C\bigl((d+1)^3t+(d+1)^2(\bar k+\mu+1)^2+n\bigr),\qquad\bar k=\min(k,2t).$$
+
+**Formal statement.** `ClassSep.graph_theorem_vec` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. The Lean statement and the remark agree, with the same bound and an absolute constant $C$.
+
+=== MILESTONE ClassSep.threshold_theorem_le
+TITLE: Theorem 4.4: the threshold theorem
+DESCRIPTION:
+Trees and border complexity are as in Theorem 4.2: a tree is an algebraic computation tree over $\mathbb{R}$ with operations $+,-,\times,/$, tests $v\ge 0$ and $v=0$ and arbitrary real constants, and the border complexity of $f$ is the least size of a circuit over $\mathbb{R}((\epsilon))$ that computes $f+\epsilon g$ with coefficients of $g$ in $\mathbb{R}[[\epsilon]]$.
+
+**Theorem 4.4** (threshold theorem). Let $f\in\mathbb{R}[X_1,\dots,X_n]$ have degree at most $d\ge 1$, let $U\subseteq\mathbb{R}^n$ be open and nonempty, and let a tree of depth $t$ on inputs $(x,y,z)\in\mathbb{R}^n\times\mathbb{R}\times\mathbb{R}^k$ be given, as in Theorem 4.2, but suppose that for all $x\in U$ and $y\in\mathbb{R}$
+
+$$\text{the tree accepts }(x,y,z)\text{ for some }z\quad\Longleftrightarrow\quad y\le f(x).$$
+
+Then the border complexity of $f$ is at most the bound in Theorem 4.2, that is, $C\bigl((d+1)^3\,t+(d+1)^2(\bar k+2)^2+n\bigr)$ with $\bar k=\min(k,2t)$. The same holds with $y\ge f(x)$ in place of $y\le f(x)$.
+
+**Formal statement.** `ClassSep.threshold_theorem_le` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. It states the case $y\le f(x)$ and agrees with the paper on it, with the bound of Theorem 4.2. The last sentence, the case $y\ge f(x)$, is the separate Lean theorem `ClassSep.threshold_theorem_ge`, with the same hypothesis and the same bound.
+
+=== MILESTONE ClassSep.value_functions
+TITLE: Proposition 4.5: value functions of polynomial programs
+DESCRIPTION:
+A straight-line program is a list of operations $+$, $-$, $\times$ on inputs, constants and earlier results. A circuit is a list of gates, each a variable, a constant, or the sum or product of two earlier gates; its graph is the list of gate types and wirings, without the values of the constants. A set is semialgebraic if it is defined by a first-order formula over $(\mathbb{R},+,\times, < )$.
+
+**Proposition 4.5** (value functions). Let $Q\in\mathbb{R}[\xi,s,\nu]$, with $\xi\in\mathbb{R}^N$, $s\in\mathbb{R}$ and $\nu\in\mathbb{R}^\kappa$, be nonnegative and computed by a straight-line program with $\ell$ operations. Let $A\subseteq\mathbb{R}^N$ be a nonempty open semialgebraic set, and suppose that for every $\xi\in A$ the coordinate $s$ attains a maximum $v(\xi)$ on the set $\lbrace (s,\nu):Q(\xi,s,\nu)=0\rbrace $. Let $D\ge 1$. Then there are a dense semialgebraic set $A^\circ\subseteq A$ and finitely many circuit graphs, each with at most $C\bigl((D+1)^3\ell+(D+1)^2(\kappa+1)^2+N\bigr)$ gates, with the following property. For every $\xi_1\in A^\circ$, the function $v$ is of class $C^D$ near $\xi_1$, and its Taylor polynomial of order $D$ at $\xi_1$ is a coefficientwise limit of polynomials of degree at most $D$ computed by one of these graphs with real constants.
+
+**Formal statement.** `ClassSep.value_functions` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. It agrees with the paper up to form. The size bound has $\ell+1$ in place of $\ell$, with $C$ an absolute constant. The finite list of graphs, each with a designated output gate, is chosen from the program graph and $D$ alone, so it is the same for all values of the constants of the program and for all $A$ and $v$. Density is stated as $A\subseteq\overline{A^\circ}$. The limit is stated as: for every $\eta>0$ some choice of real constants gives a polynomial of degree at most $D$ with coefficients within $\eta$ of those of the Taylor polynomial.
+
+=== MILESTONE ClassSep.permLang_mem_PAR
+TITLE: Lemma 4.6: the permanent languages are in $\mathsf{PAR}_{\mathbb{R}}$
+DESCRIPTION:
+Let $\operatorname{per}_m(X)=\sum_{\sigma\in S_m}\prod_{i=1}^mX_{i\sigma(i)}$ be the permanent of an $m\times m$ matrix of variables. The class $\mathsf{PAR}_{\mathbb{R}}$ of parallel polynomial time consists of the languages $L\subseteq\mathbb{R}^\infty=\bigsqcup_n\mathbb{R}^n$ decided by uniform families of algebraic circuits with sign gates of polynomial depth, and hence of at most exponential size. The class $\mathsf{PAR}_{\mathbb{C}}$ is defined in the same way over $\mathbb{C}$, where only tests $v=0$ are available. The languages below consist of the inputs $(X,Y)$ of length $m^2+1$, $m\ge 1$, that satisfy the stated relation.
+
+**Lemma 4.6.** The languages $\lbrace Y=\operatorname{per}_m(X)\rbrace $, $\lbrace Y\le\operatorname{per}_m(X)\rbrace $ and $\lbrace Y\ge\operatorname{per}_m(X)\rbrace $ are in $\mathsf{PAR}_{\mathbb{R}}$, and $\lbrace Y=\operatorname{per}_m(X)\rbrace $ is in $\mathsf{PAR}_{\mathbb{C}}$.
+
+**Formal statement.** `ClassSep.permLang_mem_PAR` takes no hypotheses. It states the real part of the lemma: each of the three real languages is in $\mathsf{PAR}_{\mathbb{R}}$, and it agrees with the paper on that part. The complex part, the graph of the complex permanent in $\mathsf{PAR}_{\mathbb{C}}$, is the separate Lean theorem `ClassSep.cpermLang_mem_PAR`. Ryser's formula, on which the circuits rest, is `ClassSep.ryser`. In Lean the uniformity condition of $\mathsf{PAR}_{\mathbb{R}}$ is explicit: a polynomial-time machine describes each gate from its index, and the index width and the number of gates are given by fixed arithmetic expressions in the input length.
+
+=== MILESTONE ClassSep.cor_np
+TITLE: Corollary 4.7: no short existential certificates for the permanent
+DESCRIPTION:
+Let $\operatorname{per}_m$ be the permanent of an $m\times m$ matrix of variables, and write $\log=\log_2$. A *tree* is an algebraic computation tree over $\mathbb{R}$ with operations $+,-,\times,/$, tests $v\ge 0$ and $v=0$ and arbitrary real constants; its depth is the largest number of nodes on a path from the root to a leaf. A tree on inputs $(X,Y,z)$, with $z$ a vector of $k_m$ certificate coordinates, *decides* a language $L$ of pairs $(X,Y)\in\mathbb{R}^{m^2}\times\mathbb{R}$ *in the existential sense* if $(X,Y)\in L$ exactly when the tree accepts $(X,Y,z)$ for some $z$. A language is in $\mathsf{NP}_{\mathbb{R}}$ if a polynomial-time real machine accepts $(x,z)$ for some real certificate $z$ of polynomial length exactly when $x$ is in the language; $\mathsf{PAR}_{\mathbb{R}}$ is parallel polynomial time.
+
+**Corollary 4.7.** Let trees of depth $t_m$ with $k_m$ certificate coordinates decide $\lbrace Y=\operatorname{per}_m(X)\rbrace $, $\lbrace Y\le\operatorname{per}_m(X)\rbrace $ or $\lbrace Y\ge\operatorname{per}_m(X)\rbrace $ in the existential sense of Theorems 4.2 and 4.4. Then $t_m\ge 2^{\Omega((\log m)^{4/3})}$. In particular none of these languages is in $\mathsf{NP}_{\mathbb{R}}$, and $\mathsf{NP}_{\mathbb{R}}\subsetneq\mathsf{PAR}_{\mathbb{R}}$.
+
+**Formal statement.** `ClassSep.cor_np` takes `SAFacts` (the facts (S2)–(S8) on semialgebraic sets) and `PermLowerBound` (Theorem 2.3 of the paper, cited from Claude 2026: the border complexity of $\operatorname{per}_m$ exceeds $2^{c(\log m)^{4/3}}$ for large $m$). It is the statement for trees. For one of the three relations, fixed for all $m$, and trees $T_m$ of depth at most $t_m$ that decide the language on all of $\mathbb{R}^{m^2}\times\mathbb{R}$, there is $c>0$ with $t_m\ge 2^{c(\log_2m)^{4/3}}$ for all large $m$. This agrees with the first assertion of the corollary. The class statements of the last sentence are not part of it; they are the goal `ClassSep.theorem_A`, which also takes `ClassFacts`.
+
+=== MILESTONE ClassSep.onesided
+TITLE: Theorem 5.1: one-sided certificates
+DESCRIPTION:
+A *tree* is an algebraic computation tree over $\mathbb{R}$ with operations $+,-,\times,/$, tests $v\ge 0$ and $v=0$ and arbitrary real constants; an input that reaches a division by zero is rejected, and the depth is the largest number of nodes on a path from the root to a leaf. The *border complexity* of $f\in\mathbb{R}[X]$ is the least size of a circuit over $\mathbb{R}((\epsilon))$ that computes $f+\epsilon g$ with every coefficient of $g$ in $\mathbb{R}[[\epsilon]]$.
+
+Let a tree on inputs $(x,y,z)\in\mathbb{R}^n\times\mathbb{R}\times\mathbb{R}^k$ be given, and designate some of its leaves as *marked*. A triple $(x,y,z)$ is *marked* if it reaches a marked leaf. By convention every rejection happens at a leaf (a test is inserted before each division). In particular, when the rejecting leaves are marked, a triple that is rejected through a division by zero is marked.
+
+**Theorem 5.1** (one-sided certificates). Let $f\in\mathbb{R}[X_1,\dots,X_n]$ have degree at most $d$ with $d\ge 1$, let $U\subseteq\mathbb{R}^n$ be open and nonempty, and let a tree of depth $t$ on inputs $(x,y,z)\in\mathbb{R}^n\times\mathbb{R}\times\mathbb{R}^k$, with some of its leaves marked, be given. Suppose that for every $x\in U$
+
+- (i) no triple $(x,f(x),z)$ is marked, and
+- (ii) there is $\rho>0$, depending on $x$, such that for every $y$ with $f(x) < y < f(x)+\rho$ some triple $(x,y,z)$ is marked.
+
+Then the border complexity of $f$ is at most $C(d+1)^6\bigl((t+1)^2+n\bigr)$, where $C$ is an absolute constant.
+
+**Formal statement.** `ClassSep.onesided` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. The Lean statement and the paper agree, with the same bound. Marked leaves are replaced by a set of marked outcomes, where the outcome of a run is an accepting leaf, a rejecting leaf or a division by zero; the convention that every rejection happens at a leaf is then not needed.
+
+=== MILESTONE ClassSep.Margin.margin_cert_iff
+TITLE: Lemma 5.2 (a): the margin system has a solution with $s>0$ exactly on the projection of the cell
+DESCRIPTION:
+The setting is that of Sections 5.2 and 5.3 of the paper. Let $f$, $U$ and a tree with marked leaves be as in Theorem 5.1. By Lemma 2.6 the set of marked triples $(x,y,z)$ is a finite union of cells
+
+$$B=\lbrace p_1=\dots=p_r=0\rbrace \cap\lbrace q_1>0,\dots,q_m>0\rbrace ,$$
+
+where all $p_i,q_j$ are computed by one straight-line program. Fix a cell $B$, and let $\Pi_B\subseteq\mathbb{R}^n\times\mathbb{R}$ be its projection to $(x,y)$-space. Substitute $z=\tilde u/u_0$, with new variables $u_0\in\mathbb{R}$ and $\tilde u\in\mathbb{R}^k$, in the program of $B$ and keep numerators. This gives polynomials $p_i^\sharp$ and $q_j^\sharp$ in $(x,y,u_0,\tilde u)$ and integers $a_i,b_j\ge 0$ such that, whenever $u_0\ne 0$,
+
+$$p_i\bigl(x,y,\tilde u/u_0\bigr)=\frac{p_i^\sharp(x,y,u_0,\tilde u)}{u_0^{a_i}},\qquad q_j\bigl(x,y,\tilde u/u_0\bigr)=\frac{q_j^\sharp(x,y,u_0,\tilde u)}{u_0^{b_j}} .$$
+
+The *margin system* is
+
+$$u_0^2+|\tilde u|^2=1,\qquad p_i^\sharp=0,\qquad u_0-s=\sigma_0^2,\qquad q_j^\sharp-s=\sigma_j^2\qquad(1\le i\le r,\ 1\le j\le m)$$
+
+in the unknowns $s\in\mathbb{R}$ and $\nu=(u_0,\tilde u,\sigma_0,\dots,\sigma_m)$, with parameters $(x,y)\in\mathbb{R}^{n+1}$.
+
+**Lemma 5.2 (a).** A point $(x,y)\in\mathbb{R}^{n+1}$ lies in $\Pi_B$ exactly when the margin system has a solution with $s>0$.
+
+**Formal statement.** `ClassSep.Margin.margin_cert_iff` takes no cited result as a hypothesis. It is stated in a general form: for any cell $B$ in variables $(\xi,z)$ and any polynomials $p_i^\sharp,q_j^\sharp$ that satisfy the two homogenization identities above (hypothesis `IsHomog`), a parameter $\xi$ has some $z$ with $(\xi,z)\in B$ exactly when the sum of the squares of the equations of the margin system vanishes at some $(\xi,s,\nu)$ with $s>0$. With $\xi=(x,y)$ this is part (a), and the Lean statement agrees with it. The general parameters are used again in Section 6 with $\xi=(x,w)$.
+
+=== MILESTONE ClassSep.OnesidedAux.lemma_5_2_b
+TITLE: Lemma 5.2 (b): the margin is attained and lies in $(0,1]$
+DESCRIPTION:
+The setting is that of Sections 5.2 and 5.3 of the paper. Let $f$, $U$ and a tree with marked leaves be as in Theorem 5.1, and let $B=\lbrace p_1=\dots=p_r=0\rbrace \cap\lbrace q_1>0,\dots,q_m>0\rbrace $ be a cell of marked triples $(x,y,z)$, with projection $\Pi_B$ to $(x,y)$-space. The cell, an open ball $U_1\subseteq U$ and $e_0>0$ are chosen in Section 5.2 such that
+
+$$A=\lbrace (x,y):\ x\in U_1,\ f(x) < y < f(x)+e_0\rbrace \subseteq\Pi_B .$$
+
+Substituting $z=\tilde u/u_0$ in the program of $B$ and keeping numerators gives polynomials $p_i^\sharp,q_j^\sharp$ in $(x,y,u_0,\tilde u)$ with $p_i(x,y,\tilde u/u_0)=p_i^\sharp/u_0^{a_i}$ and $q_j(x,y,\tilde u/u_0)=q_j^\sharp/u_0^{b_j}$ whenever $u_0\ne 0$, for integers $a_i,b_j\ge 0$. The *margin system* is
+
+$$u_0^2+|\tilde u|^2=1,\qquad p_i^\sharp=0,\qquad u_0-s=\sigma_0^2,\qquad q_j^\sharp-s=\sigma_j^2\qquad(1\le i\le r,\ 1\le j\le m)$$
+
+in the unknowns $s\in\mathbb{R}$ and $\nu=(u_0,\tilde u,\sigma_0,\dots,\sigma_m)$, with parameters $(x,y)$.
+
+**Lemma 5.2 (b).** For $(x,y)\in A$ the coordinate $s$ attains a maximum $v(x,y)$ on the set of solutions of the margin system, and $0 < v(x,y)\le 1$.
+
+The function $v\colon A\to(0,1]$ is called the *margin*.
+
+**Formal statement.** `ClassSep.OnesidedAux.lemma_5_2_b` takes no cited result as a hypothesis. Its hypotheses are the homogenization identities for $p_i^\sharp,q_j^\sharp$ (`IsHomog`) and the inclusion $A\subseteq\Pi_B$, for an arbitrary set $U_1$ and number $e_0$. In Lean $v(x,y)$ is defined as the supremum of $s$ over the solutions, and the conclusion is that this supremum is attained and that $0 < v(x,y)\le 1$ on $A$. The Lean statement and part (b) agree.
+
+=== MILESTONE ClassSep.OnesidedAux.lemma_5_2_c
+TITLE: Lemma 5.2 (c): the margin tends to zero at the graph
+DESCRIPTION:
+The setting is that of Sections 5.2 and 5.3 of the paper. Let $f$, $U$ and a tree with marked leaves be as in Theorem 5.1, and let $B=\lbrace p_1=\dots=p_r=0\rbrace \cap\lbrace q_1>0,\dots,q_m>0\rbrace $ be a cell of marked triples $(x,y,z)$, with projection $\Pi_B$ to $(x,y)$-space. The cell, an open ball $U_1\subseteq U$ and $e_0>0$ are chosen in Section 5.2 such that
+
+$$A=\lbrace (x,y):\ x\in U_1,\ f(x) < y < f(x)+e_0\rbrace \subseteq\Pi_B .$$
+
+By hypothesis (i) of Theorem 5.1, no point $(x,f(x))$ with $x\in U$ lies in $\Pi_B$. Substituting $z=\tilde u/u_0$ in the program of $B$ and keeping numerators gives polynomials $p_i^\sharp,q_j^\sharp$ in $(x,y,u_0,\tilde u)$ with $p_i(x,y,\tilde u/u_0)=p_i^\sharp/u_0^{a_i}$ and $q_j(x,y,\tilde u/u_0)=q_j^\sharp/u_0^{b_j}$ whenever $u_0\ne 0$. The *margin system* is
+
+$$u_0^2+|\tilde u|^2=1,\qquad p_i^\sharp=0,\qquad u_0-s=\sigma_0^2,\qquad q_j^\sharp-s=\sigma_j^2\qquad(1\le i\le r,\ 1\le j\le m)$$
+
+in the unknowns $s$ and $\nu=(u_0,\tilde u,\sigma_0,\dots,\sigma_m)$, with parameters $(x,y)$. For $(x,y)\in A$ let $v(x,y)$ be the largest value of $s$ on the solutions of the margin system (Lemma 5.2 (b)).
+
+**Lemma 5.2 (c).** For every $x\in U_1$, $v(x,y)\to 0$ as $y$ decreases to $f(x)$.
+
+**Formal statement.** `ClassSep.OnesidedAux.lemma_5_2_c` takes no cited result as a hypothesis; the Lean proof does not use the facts on semialgebraic sets. Its hypotheses are stated for the cell: the homogenization identities (`IsHomog`), $e_0>0$, the inclusion $A\subseteq\Pi_B$ over a ball $U_1$, and that no point $(x,f(x))$ with $x\in U_1$ lies in $\Pi_B$. The conclusion is the limit in part (c), with $v$ defined as the supremum of $s$ over the solutions. The Lean statement and part (c) agree.
+
+=== MILESTONE ClassSep.complex_field
+TITLE: Theorem 5.3: the graph theorems over the complex field
+DESCRIPTION:
+A *complex tree* is defined as a tree over $\mathbb{R}$, with complex inputs and complex constants and with tests $v=0$ only: computation nodes apply $+$, $-$, $\times$ or $/$, leaves accept or reject, and an input that reaches a division by zero is rejected. The depth is the largest number of nodes on a path from the root to a leaf. The *border complexity* of $f\in\mathbb{R}[X]$ is the least size of a circuit over $\mathbb{R}((\epsilon))$ that computes $f+\epsilon g$ with every coefficient of $g$ in $\mathbb{R}[[\epsilon]]$.
+
+**Theorem 5.3** (complex field). Let $f\in\mathbb{R}[X_1,\dots,X_n]$ have degree at most $d$ with $d\ge 1$. Suppose that a complex tree of depth $t$ on inputs $(x,y,z)\in\mathbb{C}^n\times\mathbb{C}\times\mathbb{C}^k$ satisfies one of the following for all $(x,y)\in\mathbb{C}^n\times\mathbb{C}$:
+
+- (a) the tree accepts $(x,y,z)$ for some $z\in\mathbb{C}^k$ exactly when $y=f(x)$;
+- (b) the tree accepts $(x,y,z)$ for every $z\in\mathbb{C}^k$ exactly when $y=f(x)$.
+
+Then the border complexity of $f$ is at most $C(d+1)^6\bigl((t+1)^2+n\bigr)$, where $C$ is an absolute constant. In particular a circuit over $\mathbb{R}((\epsilon))\subseteq\mathbb{C}((\epsilon))$ of this size approximates $f$.
+
+**Formal statement.** `ClassSep.complex_field` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. The Lean statement and the paper agree, with the same bound. The conclusion is a bound on the border complexity over $\mathbb{R}((\epsilon))$, which is the form of the last sentence.
+
+=== MILESTONE ClassSep.complex_coeff
+TITLE: Remark 5.4: complex coefficients
+DESCRIPTION:
+Complex trees and border complexity are as in Theorem 5.3: a complex tree computes with complex inputs and constants and tests $v=0$ only, and the border complexity of a real polynomial is the least size of a circuit over $\mathbb{R}((\epsilon))$ that computes it up to a term $\epsilon g$ with coefficients of $g$ in $\mathbb{R}[[\epsilon]]$.
+
+**Remark 5.4** (complex coefficients). Let $f$ have complex coefficients, and write $f=f_1+if_2$ with $f_1,f_2\in\mathbb{R}[X_1,\dots,X_n]$. In case (a) of Theorem 5.3, where a complex tree of depth $t$ accepts $(x,y,z)$ for some $z\in\mathbb{C}^k$ exactly when $y=f(x)$, the argument still applies if both the real and the imaginary part of $y$ are kept as inputs: the real tree then decides, in the existential sense, the graph of the polynomial map $(f_1,f_2)\colon\mathbb{R}^n\to\mathbb{R}^2$, and Remark 4.3 with $\mu=2$ bounds the border complexity of $f_1$ and of $f_2$. In case (b), where the tree accepts for every $z$, the argument does not apply: the graph of $f$ over $\mathbb{R}^n$ then has real codimension two, and Theorem 5.1 requires a hypersurface with two sides.
+
+**Formal statement.** `ClassSep.complex_coeff` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. It states the positive part of the remark, case (a): if $f_1,f_2$ have degree at most $d\ge 1$ and a complex tree of depth at most $t$ accepts $(x,y,z)$ for some $z$ exactly when $y=f_1(x)+if_2(x)$, for all $(x,y)\in\mathbb{C}^n\times\mathbb{C}$, then $f_1$ and $f_2$ each have border complexity at most $C\bigl((d+1)^3(t+1)+(d+1)^2(t+1)^2+n\bigr)$ for an absolute constant $C$. The paper does not write this bound out; it is the bound of Remark 4.3 for the real tree of depth $O(t)$. Nothing is claimed for case (b), in Lean as in the paper.
+
+=== MILESTONE ClassSep.cor_conp_universal
+TITLE: Corollary 5.5: no short universal certificates for the permanent, over $\mathbb{R}$ and $\mathbb{C}$
+DESCRIPTION:
+Let $\operatorname{per}_m$ be the permanent of an $m\times m$ matrix of variables, and write $\log=\log_2$. Trees are algebraic computation trees over $\mathbb{R}$ (operations $+,-,\times,/$, tests $v\ge 0$ and $v=0$, arbitrary real constants); complex trees compute over $\mathbb{C}$ with tests $v=0$ only. A tree *decides* a language $L$ on inputs $(X,Y)$ *in the universal sense* if $(X,Y)\in L$ exactly when the tree accepts $(X,Y,z)$ for every $z$, and *in the existential sense* if $(X,Y)\in L$ exactly when it accepts $(X,Y,z)$ for some $z$. The classes $\mathsf{NP}_{\mathbb{R}}$, $\mathsf{coNP}_{\mathbb{R}}$, $\mathsf{PAR}_{\mathbb{R}}$ and $\mathsf{NP}_{\mathbb{C}}$, $\mathsf{coNP}_{\mathbb{C}}$, $\mathsf{PAR}_{\mathbb{C}}$ are nondeterministic polynomial time with real (complex) certificates, its complements, and parallel polynomial time.
+
+**Corollary 5.5.** Suppose that for every $m$ a tree of depth $t_m$ decides one of the languages $\lbrace Y=\operatorname{per}_m(X)\rbrace $, $\lbrace Y\le\operatorname{per}_m(X)\rbrace $ and $\lbrace Y\ge\operatorname{per}_m(X)\rbrace $ in the universal sense, or one of the languages $\lbrace Y < \operatorname{per}_m(X)\rbrace $ and $\lbrace Y>\operatorname{per}_m(X)\rbrace $ in the existential sense, or that a complex tree of depth $t_m$ decides $\lbrace Y=\operatorname{per}_m(X)\rbrace \subseteq\mathbb{C}^{m^2+1}$ in the existential or in the universal sense. Then $t_m\ge 2^{\Omega((\log m)^{4/3})}$. In particular:
+
+- (a) the graph $\lbrace Y=\operatorname{per}_m(X)\rbrace $ and the thresholds $\lbrace Y\le\operatorname{per}_m(X)\rbrace $ and $\lbrace Y\ge\operatorname{per}_m(X)\rbrace $ of the real permanent are in neither $\mathsf{NP}_{\mathbb{R}}$ nor $\mathsf{coNP}_{\mathbb{R}}$, and the languages $\lbrace Y < \operatorname{per}_m(X)\rbrace $ and $\lbrace Y>\operatorname{per}_m(X)\rbrace $ are not in $\mathsf{NP}_{\mathbb{R}}$;
+- (b) the graph of the complex permanent is in neither $\mathsf{NP}_{\mathbb{C}}$ nor $\mathsf{coNP}_{\mathbb{C}}$;
+- (c) $\mathsf{NP}_{\mathbb{R}}\cup\mathsf{coNP}_{\mathbb{R}}\subsetneq\mathsf{PAR}_{\mathbb{R}}$ and $\mathsf{NP}_{\mathbb{C}}\cup\mathsf{coNP}_{\mathbb{C}}\subsetneq\mathsf{PAR}_{\mathbb{C}}$.
+
+**Formal statement.** `ClassSep.cor_conp_universal` takes `SAFacts` (the facts (S2)–(S8) on semialgebraic sets) and `PermLowerBound` (Theorem 2.3 of the paper, cited from Claude 2026). It covers one part of the corollary: real trees $T_m$ of depth at most $t_m$ that decide in the universal sense one of the languages $\lbrace Y=\operatorname{per}_m(X)\rbrace $, $\lbrace Y\le\operatorname{per}_m(X)\rbrace $, $\lbrace Y\ge\operatorname{per}_m(X)\rbrace $, the same relation for all $m$. The conclusion is that there is $c>0$ with $t_m\ge 2^{c(\log_2m)^{4/3}}$ for all large $m$; on this part Lean and the paper agree. The other parts are separate Lean theorems. The existential case for the strict thresholds is `ClassSep.cor_conp_strict`, and the complex trees are `ClassSep.cor_conp_complex`, both under the same two hypotheses. The class statements (a)–(c) are in the goals `ClassSep.theorem_A`, `ClassSep.theorem_B` and `ClassSep.theorem_C`, which also take `ClassFacts`; these goals do not state that the strict thresholds lie outside $\mathsf{NP}_{\mathbb{R}}$.
+
+=== MILESTONE ClassSep.second_level
+TITLE: Theorem 6.1: an existential and a universal block
+DESCRIPTION:
+A *tree* is an algebraic computation tree over $\mathbb{R}$ with operations $+,-,\times,/$, tests $v\ge 0$ and $v=0$ and arbitrary real constants; an input that reaches a division by zero is rejected, and the depth is the largest number of nodes on a path from the root to a leaf. The *border complexity* of $f\in\mathbb{R}[X]$ is the least size of a circuit over $\mathbb{R}((\epsilon))$ that computes $f+\epsilon g$ with every coefficient of $g$ in $\mathbb{R}[[\epsilon]]$.
+
+**Theorem 6.1.** Let $f\in\mathbb{R}[X_1,\dots,X_n]$ have degree at most $d$ with $d\ge 1$, and let $U\subseteq\mathbb{R}^n$ be open and nonempty. Suppose that a tree of depth $t$ on inputs $(x,y,z,u)\in\mathbb{R}^n\times\mathbb{R}\times\mathbb{R}^k\times\mathbb{R}^l$ satisfies, for all $x\in U$ and $y\in\mathbb{R}$,
+
+$$\text{there is }z\text{ such that the tree accepts }(x,y,z,u)\text{ for all }u\quad\Longleftrightarrow\quad y=f(x).$$
+
+Then the border complexity of $f$ is at most a polynomial in $t$, $k$, $l$, $d$ and $n$.
+
+**Formal statement.** `ClassSep.second_level` takes `SAFacts` (the facts (S2)–(S8) on semialgebraic sets) and `EffectiveQE` (effective quantifier elimination, Basu, Pollack and Roy 2006, Theorem 14.16, used in Lemma 6.3 (d)). It agrees with the paper and makes the polynomial explicit in form: there are absolute constants $C$ and $e$ such that the border complexity of $f$ is at most $C(t+k+l+d+n+1)^e$. In Lean the proof is the composition of `ClassSep.sl_setup` (Lemmas 6.2 and 6.3) and `ClassSep.sl_conclude_proof` (Lemmas 6.4 to 6.7 and the final assembly).
+
+=== MILESTONE ClassSep.SetupAux.lemma_6_2
+TITLE: Lemma 6.2: near the isolated certificate, a rejecting $u$ exists exactly off the graph of $\varphi$
+DESCRIPTION:
+The setting is that of Section 6.1 of the paper. Let $f$, $U$ and a tree on inputs $(x,y,z,u)\in\mathbb{R}^n\times\mathbb{R}\times\mathbb{R}^k\times\mathbb{R}^l$ be as in Theorem 6.1: for $x\in U$ and $y\in\mathbb{R}$, there is $z$ such that the tree accepts $(x,y,z,u)$ for all $u$ exactly when $y=f(x)$. Restrict $U$ to an open ball, and put
+
+$$F=\lbrace (x,z)\in U\times\mathbb{R}^k:\ \text{the tree accepts }(x,f(x),z,u)\text{ for all }u\rbrace ,$$
+
+which projects onto $U$. Lemma 4.1 (isolating a certificate), applied to $F$, gives a point $q_0=(x_0,z_0)\in F$, an open neighborhood of $q_0$, a set $I$ of coordinates of $\mathbb{R}^k$, a ball $U_3$ about $x_0$ and an analytic map $\zeta\colon U_3\to\mathbb{R}^k$. Write $z=(z^\flat,z')$, where $z^\flat=(z_0)_I$ is the vector of fixed values and $z'\in\mathbb{R}^{k'}$ consists of the other coordinates, and write $\zeta(x)=(z^\flat,\zeta'(x))$. Put
+
+$$w=(y,z')\in\mathbb{R}^\kappa,\qquad\kappa=1+k',\qquad\varphi(x)=\bigl(f(x),\zeta'(x)\bigr),\qquad w_0=\varphi(x_0).$$
+
+**Lemma 6.2.** There are $r_0>0$ and a closed ball $K$ of positive radius about $x_0$, inside the ball $U_3$ of Lemma 4.1, such that $|\varphi(x)-w_0|\le r_0/2$ on $K$ and, for $x\in K$ and $w$ in the closed ball $\bar B$ of radius $r_0$ about $w_0$,
+
+$$\text{some }u\text{ is rejected at }(x,y,(z^\flat,z'))\quad\Longleftrightarrow\quad w\ne\varphi(x).$$
+
+**Formal statement.** `ClassSep.SetupAux.lemma_6_2` takes no cited result as a hypothesis. The output of Lemma 4.1 for the set $F$ appears as explicit hypotheses: the point $(x_0,z_0)$, the open neighborhood, the set $I$, the ball $U_3$, and a map $\zeta$ that is continuous on $U_3$ and has the isolation property. Under these the Lean statement gives $K$ and $r_0$ as in the lemma and agrees with the paper. $K$ is a closed ball in the sup norm, $\bar B$ is the closed Euclidean ball, and distances in $w$ are written as sums of squares.
+
+=== MILESTONE ClassSep.SetupAux.lemma_6_3_a
+TITLE: Lemma 6.3 (a): the largest rejecting margin vanishes exactly at $w=\varphi(x)$
+DESCRIPTION:
+The setting is that of Sections 6.1 and 6.2 of the paper. After a certificate has been isolated (Lemma 6.2), there are a closed ball $K\subseteq\mathbb{R}^n$, the closed ball $\bar B\subseteq\mathbb{R}^\kappa$ of radius $r_0$ about $w_0$, and a continuous map $\varphi\colon K\to\mathbb{R}^\kappa$ with $|\varphi(x)-w_0|\le r_0/2$, such that the tree of Theorem 6.1, regarded as a tree on inputs $(x,w,u)$, has for $x\in K$ and $w\in\bar B$ a rejected $u$ exactly when $w\ne\varphi(x)$.
+
+By Lemma 2.6 the inputs $(x,w,u)$ that reach a rejecting leaf form finitely many cells $B=\lbrace p_i=0\rbrace \cap\lbrace q_j>0\rbrace $. For each cell, substitute $u=\tilde u/u_0$ and keep numerators $p_i^\sharp,q_j^\sharp$. The *margin system* of the cell is
+
+$$u_0^2+|\tilde u|^2=1,\qquad p_i^\sharp=0,\qquad u_0-s=\sigma_0^2,\qquad q_j^\sharp-s=\sigma_j^2$$
+
+in the unknowns $s\in\mathbb{R}$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots)$, with parameters $(x,w)$. It has a solution with $s>0$ exactly when $(x,w)$ has a rejecting certificate in that cell (Lemma 5.2 (a)). Embed the unknowns $\nu$ of the different cells in a common space. Let $\mathcal{Y}$ be the set of all $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$ and $s\ge 0$ that solve the system of some cell, and define
+
+$$v(x,w)=\max\lbrace s:(x,w,\nu,s)\in\mathcal{Y}\rbrace .$$
+
+**Lemma 6.3 (a).** The fiber of $\mathcal{Y}$ over every $(x,w)\in K\times\bar B$ is nonempty, $0\le v\le 1$, and $v(x,w)=0$ exactly when $w=\varphi(x)$.
+
+**Formal statement.** `ClassSep.SetupAux.lemma_6_3_a` takes no cited result as a hypothesis. The data of Section 6 are a structure `SLData`, and the hypothesis `Pre` bundles what the paper has established before the lemma: $K$ and $\bar B$ have positive radius, $\varphi$ is continuous on $K$ with $|\varphi-w_0|\le r_0/2$, the sums of squares of the margin systems are nonnegative polynomials, the points of $\mathcal{Y}$ have bounded $\nu$ and $s\le 1$, and for $x\in K$, $w\in\bar B$ some margin system has a solution with $s>0$ exactly when $w\ne\varphi(x)$. Under `Pre`, with $v$ defined as a supremum, the Lean statement is part (a) and agrees with the paper.
+
+=== MILESTONE ClassSep.SetupAux.lemma_6_3_b
+TITLE: Lemma 6.3 (b): the largest rejecting margin is upper semicontinuous
+DESCRIPTION:
+The setting is that of Sections 6.1 and 6.2 of the paper. After a certificate has been isolated (Lemma 6.2), there are a closed ball $K\subseteq\mathbb{R}^n$, the closed ball $\bar B\subseteq\mathbb{R}^\kappa$ of radius $r_0$ about $w_0$, and a continuous map $\varphi\colon K\to\mathbb{R}^\kappa$, such that the tree of Theorem 6.1, regarded as a tree on inputs $(x,w,u)$, has for $x\in K$ and $w\in\bar B$ a rejected $u$ exactly when $w\ne\varphi(x)$. For each cell $B=\lbrace p_i=0\rbrace \cap\lbrace q_j>0\rbrace $ of inputs $(x,w,u)$ that reach a rejecting leaf, the *margin system* is
+
+$$u_0^2+|\tilde u|^2=1,\qquad p_i^\sharp=0,\qquad u_0-s=\sigma_0^2,\qquad q_j^\sharp-s=\sigma_j^2$$
+
+in the unknowns $s$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots)$, with parameters $(x,w)$, where $p_i^\sharp,q_j^\sharp$ are the numerators of $p_i,q_j$ after the substitution $u=\tilde u/u_0$. With the unknowns of the different cells embedded in a common space, $\mathcal{Y}$ is the set of all $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$ and $s\ge 0$ that solve the system of some cell, and
+
+$$v(x,w)=\max\lbrace s:(x,w,\nu,s)\in\mathcal{Y}\rbrace .$$
+
+**Lemma 6.3 (b).** The function $v$ is upper semicontinuous.
+
+**Formal statement.** `ClassSep.SetupAux.lemma_6_3_b` takes no cited result as a hypothesis. Under the hypothesis `Pre`, which bundles the properties of the data established before Lemma 6.3 (see Lemma 6.3 (a)), it states that $v$ is upper semicontinuous on $K\times\bar B$. The Lean statement and part (b) agree.
+
+=== MILESTONE ClassSep.SetupAux.lemma_6_3_c
+TITLE: Lemma 6.3 (c): a power of the margin is bounded by the squared distance to $\varphi(x)$
+DESCRIPTION:
+The setting is that of Sections 6.1 and 6.2 of the paper. After a certificate has been isolated (Lemma 6.2), there are a closed ball $K\subseteq\mathbb{R}^n$, the closed ball $\bar B\subseteq\mathbb{R}^\kappa$ of radius $r_0$ about $w_0$, and a continuous map $\varphi\colon K\to\mathbb{R}^\kappa$, such that the tree of Theorem 6.1, regarded as a tree on inputs $(x,w,u)$, has for $x\in K$ and $w\in\bar B$ a rejected $u$ exactly when $w\ne\varphi(x)$. For each cell $B=\lbrace p_i=0\rbrace \cap\lbrace q_j>0\rbrace $ of inputs $(x,w,u)$ that reach a rejecting leaf, the *margin system* is
+
+$$u_0^2+|\tilde u|^2=1,\qquad p_i^\sharp=0,\qquad u_0-s=\sigma_0^2,\qquad q_j^\sharp-s=\sigma_j^2$$
+
+in the unknowns $s$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots)$, with parameters $(x,w)$, where $p_i^\sharp,q_j^\sharp$ are the numerators of $p_i,q_j$ after the substitution $u=\tilde u/u_0$. With the unknowns of the different cells embedded in a common space, $\mathcal{Y}$ is the set of all $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$ and $s\ge 0$ that solve the system of some cell, and $v(x,w)=\max\lbrace s:(x,w,\nu,s)\in\mathcal{Y}\rbrace $.
+
+**Lemma 6.3 (c).** There are an integer $N\ge 1$ and a real $a>0$ such that
+
+$$v(x,w)^N\le a\,|w-\varphi(x)|^2\qquad\text{for all }x\in K,\ w\in\bar B .$$
+
+**Formal statement.** `ClassSep.SetupAux.lemma_6_3_c` takes no cited result as a hypothesis; the properties of the data established before the lemma are bundled as `Pre`. It is weaker than part (c) as the paper states it: it does not assert that $N$ and $a$ exist. Let $g(\tau)$ be the supremum of $v(x,w)$ over $x\in K$, $w\in\bar B$ with $|w-\varphi(x)|\le\tau$. The Lean theorem states that $g\ge 0$, that $g(\tau)\to 0$ as $\tau\to 0^+$, and that every bound $g(\tau)\le L\tau^{1/m}$ for small $\tau>0$, with an integer $m\ge 1$, gives $a>0$ with $v^{2m}\le a\,|w-\varphi(x)|^2$ on $K\times\bar B$. The existence of such a rate, which the paper takes from the Puiseux expansion (S7), is supplied in `ClassSep.SetupAux.lemma_6_3_d`; the conclusion of that theorem contains the full statement of (c).
+
+=== MILESTONE ClassSep.SetupAux.lemma_6_3_d
+TITLE: Lemma 6.3 (d): the exponent $N$ can be chosen with $\log N$ polynomially bounded
+DESCRIPTION:
+The setting is that of Sections 6.1 and 6.2 of the paper. Let a tree of depth $t$ on inputs $(x,y,z,u)\in\mathbb{R}^n\times\mathbb{R}\times\mathbb{R}^k\times\mathbb{R}^l$ be as in Theorem 6.1. After a certificate has been isolated (Lemma 6.2), there are a closed ball $K\subseteq\mathbb{R}^n$, the closed ball $\bar B\subseteq\mathbb{R}^\kappa$ of radius $r_0$ about $w_0$, and a continuous map $\varphi\colon K\to\mathbb{R}^\kappa$, such that the tree, regarded as a tree on inputs $(x,w,u)$, has for $x\in K$ and $w\in\bar B$ a rejected $u$ exactly when $w\ne\varphi(x)$. For each cell $B=\lbrace p_i=0\rbrace \cap\lbrace q_j>0\rbrace $ of inputs $(x,w,u)$ that reach a rejecting leaf, the *margin system* is
+
+$$u_0^2+|\tilde u|^2=1,\qquad p_i^\sharp=0,\qquad u_0-s=\sigma_0^2,\qquad q_j^\sharp-s=\sigma_j^2$$
+
+in the unknowns $s$ and $\nu=(u_0,\tilde u,\sigma_0,\sigma_1,\dots)$, with parameters $(x,w)$, where $p_i^\sharp,q_j^\sharp$ are the numerators of $p_i,q_j$ after the substitution $u=\tilde u/u_0$. With the unknowns of the different cells embedded in a common space, $\mathcal{Y}$ is the set of all $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$ and $s\ge 0$ that solve the system of some cell, and $v(x,w)=\max\lbrace s:(x,w,\nu,s)\in\mathcal{Y}\rbrace $. By Lemma 6.3 (c) there are an integer $N\ge 1$ and a real $a>0$ with $v(x,w)^N\le a\,|w-\varphi(x)|^2$ for all $x\in K$, $w\in\bar B$.
+
+**Lemma 6.3 (d).** The integer $N$ can be chosen with $\log N$ bounded by a polynomial in $t$, $n$, $k$ and $l$.
+
+**Formal statement.** `ClassSep.SetupAux.lemma_6_3_d` takes `SAFacts` (the facts (S2)–(S8) on semialgebraic sets) and `EffectiveQE` (effective quantifier elimination, Basu, Pollack and Roy 2006, Theorem 14.16). It gives absolute constants $C$ and $e$ and, for data with the properties `Pre`, an integer $N\ge 1$ and $a>0$ with $v^N\le a\,|w-\varphi(x)|^2$ on $K\times\bar B$ and $\lfloor\log_2N\rfloor\le C(n+\kappa+M+\ell+t'+1)^e$. Here $M$ is the number of unknowns $\nu$, $\ell$ bounds the lengths of the programs of the margin systems, and $4^{t'}$ bounds the number of systems. So the theorem contains part (c), and it states (d) in the parameters of the data, not in $t,n,k,l$. The translation, with $\kappa\le k+1$, $M=O(t)$, $\ell=O(t)$ and at most $4^t$ cells, is made in `ClassSep.sl_setup`, which gives $\lfloor\log_2N\rfloor\le C(t+n+k+l+1)^e$. The core estimate for the Puiseux exponent is `ClassSep.exponent_bound`.
+
+=== MILESTONE ClassSep.envelope_props
+TITLE: Lemma 6.4: the envelope is $C^1$, dominates $v^N$, and vanishes exactly at $\varphi(x)$
+DESCRIPTION:
+The setting is that of Sections 6.2 and 6.3 of the paper. $K\subseteq\mathbb{R}^n$ is a closed ball, $\bar B\subseteq\mathbb{R}^\kappa$ is the closed ball of radius $r_0$ about $w_0$, and $\varphi\colon K\to\bar B$ is continuous. $\mathcal{Y}$ is the set of all $(x,w,\nu,s)$ with $x\in K$, $w\in\bar B$ and $s\ge 0$ that solve the margin system of some cell of rejecting computations, and $v(x,w)=\max\lbrace s:(x,w,\nu,s)\in\mathcal{Y}\rbrace $. By Lemma 6.3, $0\le v\le 1$, $v(x,w)=0$ exactly when $w=\varphi(x)$, and there are an integer $N\ge 1$ and $a>0$ with $v(x,w)^N\le a\,|w-\varphi(x)|^2$ on $K\times\bar B$.
+
+Fix $x\in K$. An *atom* is a point $(\omega,\nu,s)$ with $(x,\omega,\nu,s)\in\mathcal{Y}$. Let $r=\kappa+3$. For $c\in\mathbb{R}^\kappa$ let $e(x;c)$ be the maximum, over weights $\lambda_1,\dots,\lambda_r\ge 0$ with $\sum_i\lambda_i=1$ and atoms $(\omega_i,\nu_i,s_i)$, of
+
+$$J=\sum_i\lambda_is_i^N-a\sum_i\lambda_i|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad\bar\omega=\sum_i\lambda_i\omega_i .$$
+
+The maximum exists because the weights and atoms range over a compact set. Write $m_1=\bar\omega$ for the mean of a choice of weights and atoms.
+
+**Lemma 6.4.** For every $x\in K$:
+
+- (a) $e(x;\cdot)$ is continuously differentiable on $\mathbb{R}^\kappa$, with $\nabla_ce(x;c)=4a\,(m_1^{\ast}-c)$, where $m_1^{\ast}$ is the component $m_1$ common to all maximizers. On $\bar B$ it is Lipschitz with constant $8ar_0$.
+- (b) $e(x;c)\ge v(x,c)^N$ for $c\in\bar B$.
+- (c) $e(x;\varphi(x))=0$.
+
+Hence on $\bar B$ the function $e(x;\cdot)$ is nonnegative and vanishes exactly at $\varphi(x)$.
+
+**Formal statement.** `ClassSep.envelope_props` takes no cited result as a hypothesis. It is an abstract form of the lemma, for one $x$: the atoms are an arbitrary nonempty compact set of pairs $(\omega,s)\in\mathbb{R}^\kappa\times[0,1]$ with $|\omega-w_0|\le r_0$ in the Euclidean norm, with $r_0\ge 0$ assumed explicitly, $a>0$ and $N\ge 1$. It states that the maximum is attained; that $e$ is $C^1$ with derivative $4a(\bar\omega-c)$ at $c$ for the mean $\bar\omega$ of every maximizer; the Lipschitz bound $8ar_0$ on $\bar B$ for the Euclidean distance; (b) in the form $s^N\le e(c)$ for every atom $(c,s)$; and (c) in a weaker form: if $s^N\le a\,|\omega-\varphi|^2$ for all atoms, then $e(\varphi)\le 0$. The equality $e(x;\varphi(x))=0$ and the final sentence of the lemma are not part of this theorem. For the data of Section 6 they follow from it and from Lemma 6.3 (a) and (c); the source module `Second/EnvBasic.lean` derives them.
+
+=== MILESTONE ClassSep.SLData.Good.env_continuity
+TITLE: Lemma 6.5: the envelope is continuous on $K'\times\bar B$ and bounded below away from $\varphi$
+DESCRIPTION:
+The setting is that of Section 6.3 of the paper. $K\subseteq\mathbb{R}^n$ is a closed ball, $\bar B\subseteq\mathbb{R}^\kappa$ is the closed ball of radius $r_0$ about $w_0$, and $\varphi\colon K\to\bar B$ is continuous. For $x\in K$ and $c\in\mathbb{R}^\kappa$, the *envelope* $e(x;c)$ is the maximum, over weights $\lambda_1,\dots,\lambda_r\ge 0$ with $\sum_i\lambda_i=1$, $r=\kappa+3$, and atoms $(\omega_i,\nu_i,s_i)$ with $(x,\omega_i,\nu_i,s_i)\in\mathcal{Y}$, of
+
+$$J=\sum_i\lambda_is_i^N-a\sum_i\lambda_i|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad\bar\omega=\sum_i\lambda_i\omega_i .$$
+
+Here $\mathcal{Y}$ is the set of solutions $(x,w,\nu,s)$, with $x\in K$, $w\in\bar B$, $s\ge 0$, of the margin systems of the cells of rejecting computations, and $N$, $a$ are as in Lemma 6.3 (c). By Lemma 6.4, on $\bar B$ the function $e(x;\cdot)$ is nonnegative and vanishes exactly at $\varphi(x)$.
+
+**Lemma 6.5.** There is a closed ball $K'\subseteq K$ of positive radius such that $e$ is continuous on $K'\times\bar B$. Consequently, for every $\eta>0$ there is $\mu(\eta)>0$ such that
+
+$$e(x;c)\ge\mu(\eta)\qquad(x\in K',\ c\in\bar B,\ |c-\varphi(x)|\ge\eta).$$
+
+**Formal statement.** `ClassSep.SLData.Good.env_continuity` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets. The data of Section 6 are a structure `SLData`, and the hypothesis `Good` bundles the conclusions of Lemmas 6.2 and 6.3 for it. The Lean statement agrees with the paper. Two points of form: $K'$ is taken inside the interior of $K$, and the condition $|c-\varphi(x)|\ge\eta$ is written with the squared distance, $|c-\varphi(x)|^2\ge\eta$, which is equivalent because $\eta$ ranges over all positive numbers.
+
+=== MILESTONE ClassSep.SLData.env_value
+TITLE: Lemma 6.6: the envelope is a value function
+DESCRIPTION:
+The setting is that of Sections 6.3 and 6.4 of the paper. A tree of depth $t$ is as in Theorem 6.1. $K\subseteq\mathbb{R}^n$ is a closed ball, $\bar B\subseteq\mathbb{R}^\kappa$ is the closed ball of radius $r_0$ about $w_0$, and $K'\subseteq K$ is the closed ball of Lemma 6.5. For $x\in K$ and $c\in\mathbb{R}^\kappa$, the *envelope* $e(x;c)$ is the maximum, over weights $\lambda_1,\dots,\lambda_r\ge 0$ with $\sum_i\lambda_i=1$, $r=\kappa+3$, and atoms $(\omega_i,\nu_i,s_i)$ with $(x,\omega_i,\nu_i,s_i)\in\mathcal{Y}$, of
+
+$$J=\sum_i\lambda_is_i^N-a\sum_i\lambda_i|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2,\qquad\bar\omega=\sum_i\lambda_i\omega_i ,$$
+
+where $\mathcal{Y}$ is the set of solutions $(x,w,\nu,s)$, with $x\in K$, $w\in\bar B$, $s\ge 0$, of the margin systems of the cells of rejecting computations, and $N$, $a$ are as in Lemma 6.3 (c). A circuit graph is the list of gate types and wirings of a circuit, without the values of its constants.
+
+**Lemma 6.6.** Let $\mathcal{O}=\operatorname{int}K'\times\operatorname{int}\bar B$. For every $D\ge 1$ there are finitely many circuit graphs, each with at most
+
+$$s_e(D)=C\bigl((D+1)^3\kappa\,(t+\kappa+\log N)+(D+1)^2\kappa^2(t+\kappa)^2+n\bigr)$$
+
+gates, and a dense semialgebraic set $\mathcal{O}^\circ\subseteq\mathcal{O}$, such that at every $\xi_1\in\mathcal{O}^\circ$ the function $e$ is of class $C^D$ near $\xi_1$ and its Taylor polynomial of order $D$ at $\xi_1$ is a coefficientwise limit of polynomials of degree at most $D$ computed by one of these graphs with real constants.
+
+**Formal statement.** `ClassSep.SLData.env_value` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets, and is stated for data `SLData` with the properties `Good`. It differs from the paper in three points. First, the size bound is $C\,(D+\kappa+M+\ell+\lfloor\log_2N\rfloor+n+2)^6$, where $M$ is the number of unknowns $\nu$ of the margin systems and $\ell$ is the largest length of their programs; this is a polynomial bound in the quantities of the paper ($M$ and $\ell$ are $O(t)$), but it is coarser than the expression $s_e(D)$, of degree $6$ in the sum, and does not reproduce it. Second, the dense set is a subset of $\operatorname{int}K\times\mathbb{R}^\kappa$ that is dense there; this open set contains $\mathcal{O}$, so density in $\mathcal{O}$ follows. Third, the Lean statement does not assert that the dense set is semialgebraic; in this respect it is weaker than the paper.
+
+=== MILESTONE ClassSep.SLData.Good.tilt
+TITLE: Lemma 6.7: a generic linear term makes the critical points nondegenerate
+DESCRIPTION:
+The setting is that of Sections 6.3 to 6.5 of the paper. $K\subseteq\mathbb{R}^n$ is a closed ball, $\bar B\subseteq\mathbb{R}^\kappa$ is the closed ball of radius $r_0$ about $w_0$, and $e(x;c)$ is the envelope of Lemma 6.4, defined for $x\in K$ and $c\in\mathbb{R}^\kappa$ as the maximum of $J=\sum_i\lambda_is_i^N-a\sum_i\lambda_i|\omega_i-\bar\omega|^2-2a\,|c-\bar\omega|^2$ over weights and atoms. By Lemma 6.4 (a), $e(x;\cdot)$ is continuously differentiable. Let $K'\subseteq K$ be the closed ball of Lemma 6.5 and $\mathcal{O}=\operatorname{int}K'\times\operatorname{int}\bar B$. By fact (S8) there is an open dense semialgebraic set $\mathrm{Reg}\subseteq\mathcal{O}$ on which $e$ is Nash (semialgebraic and analytic) in $(x,c)$.
+
+**Lemma 6.7.** There are $\hat a\in\mathbb{R}^\kappa$, a ball $V\subseteq\operatorname{int}K'$ and $\vartheta_1>0$ such that for $x\in V$ and $0 < \vartheta < \vartheta_1$ every $c\in\operatorname{int}\bar B$ with $\nabla_ce(x;c)=\vartheta\hat a$ has $(x,c)\in\mathrm{Reg}$ and $\nabla_c^2e(x;c)$ invertible.
+
+**Formal statement.** `ClassSep.SLData.Good.tilt` takes `SAFacts`, the facts (S2)–(S8) on semialgebraic sets, and is stated for data `SLData` with the properties `Good`. It agrees with the paper up to form. In place of $\operatorname{int}K'$ it takes any open ball contained in $K$ and finds $V$ inside it. The condition $(x,c)\in\mathrm{Reg}$ is expressed as: $e$ is analytic at $(x,c)$. The Hessian in $c$ is the matrix of second partial derivatives of $e$, and "invertible" is stated as: its determinant is a unit.
+
+=== MILESTONE ClassSep.cor_second
+TITLE: Corollary 6.8: no short $\exists z\,\forall u$ verification of the permanent
+DESCRIPTION:
+Let $\operatorname{per}_m$ be the permanent of an $m\times m$ matrix of variables, and write $\log=\log_2$. A *tree* is an algebraic computation tree over $\mathbb{R}$ with operations $+,-,\times,/$, tests $v\ge 0$ and $v=0$ and arbitrary real constants; its depth is the largest number of nodes on a path from the root to a leaf. A tree on inputs $(X,Y,z,u)$ *decides* a language $L$ of pairs $(X,Y)$ *with quantifiers $\exists z\,\forall u$* if $(X,Y)\in L$ exactly when there is $z$ such that the tree accepts $(X,Y,z,u)$ for all $u$. The class $\Sigma_2^{\mathbb{R}}$ consists of the languages defined by $\exists z\,\forall u$ over a polynomial-time real machine, with $z$ and $u$ real vectors of polynomial length; $\mathsf{PAR}_{\mathbb{R}}$ is parallel polynomial time.
+
+**Corollary 6.8.** Let trees of depth $t_m$, with $k_m$ and $l_m$ coordinates in $z$ and $u$, decide one of $Y=\operatorname{per}_m(X)$, $Y\le\operatorname{per}_m(X)$ and $Y\ge\operatorname{per}_m(X)$ with quantifiers $\exists z\,\forall u$. Then $t_m+k_m+l_m\ge 2^{\Omega((\log m)^{4/3})}$. The graph and both closed thresholds lie in $\mathsf{PAR}_{\mathbb{R}}\setminus\Sigma_2^{\mathbb{R}}$, and $\Sigma_2^{\mathbb{R}}\subsetneq\mathsf{PAR}_{\mathbb{R}}$.
+
+**Formal statement.** `ClassSep.cor_second` takes `SAFacts` (the facts (S2)–(S8) on semialgebraic sets), `EffectiveQE` (effective quantifier elimination, Basu, Pollack and Roy 2006, Theorem 14.16) and `PermLowerBound` (Theorem 2.3 of the paper, cited from Claude 2026). It is the statement for trees: for one of the three relations, fixed for all $m$, and trees $T_m$ of depth at most $t_m$ that decide it on all of $\mathbb{R}^{m^2}\times\mathbb{R}$, there is $c>0$ with $t_m+k_m+l_m\ge 2^{c(\log_2m)^{4/3}}$ for all large $m$. This agrees with the first assertion of the corollary. The class statements of the last sentence are not part of it: membership in $\mathsf{PAR}_{\mathbb{R}}$ is `ClassSep.permLang_mem_PAR`, and the exclusion from $\Sigma_2^{\mathbb{R}}$ with $\Sigma_2^{\mathbb{R}}\subsetneq\mathsf{PAR}_{\mathbb{R}}$ is in the goal `ClassSep.theorem_B`, which also takes `ClassFacts`.
+
+=== MILESTONE ClassSep.theorem_F
+TITLE: Theorem F: certificates and border complexity
+DESCRIPTION:
+A *tree* is an algebraic computation tree over $\mathbb{R}$ (Definition 2.1 of the paper). A computation node applies $+$, $-$, $\times$ or $/$ to two operands, each of which is an earlier value, an input coordinate or a real constant. A test node branches on $v\ge 0$ or on $v=0$. Leaves accept or reject, and an input that reaches a division by zero is rejected. The depth is the largest number of nodes on a path from the root to a leaf. A circuit over the field $\mathbb{R}((\epsilon))$ of formal Laurent series *approximates* $f\in\mathbb{R}[X]$ if it computes a polynomial $f+\epsilon g$ in which every coefficient of $g$ lies in $\mathbb{R}[[\epsilon]]$. The *border complexity* of $f$ is the least size of a circuit that approximates $f$ (Definition 2.2).
+
+**Theorem F.** Let $f\in\mathbb{R}[X_1,\dots,X_n]$ have degree at most $d\ge 1$, and let $U\subseteq\mathbb{R}^n$ be open and nonempty. Suppose that a tree of depth $t$ with arbitrary real constants verifies $y=f(x)$ on $U\times\mathbb{R}$ by one of the following conditions, with $z\in\mathbb{R}^k$ and $u\in\mathbb{R}^l$:
+
+- (i) the tree accepts $(x,y,z)$ for some $z$;
+- (ii) the tree accepts $(x,y,z)$ for all $z$;
+- (iii) there is $z$ such that the tree accepts $(x,y,z,u)$ for all $u$.
+
+That is, for all $x\in U$ and $y\in\mathbb{R}$ the condition holds exactly when $y=f(x)$. In cases (i) and (ii) the border complexity of $f$ is bounded by a polynomial in $t,d,n$, also when the tree verifies $y\le f(x)$ or $y\ge f(x)$. In case (iii) the bound is polynomial in $t+k+l,d,n$.
+
+**Formal statement.** `ClassSep.theorem_F` takes two cited results as explicit hypotheses: `SAFacts`, the facts (S2)–(S8) on semialgebraic sets, and `EffectiveQE`, effective quantifier elimination (Basu, Pollack and Roy 2006, Theorem 14.16). It gives absolute constants $C$ and $e$ and states the three graph cases: the border complexity of $f$ is at most $C(t+d+n+1)^e$ in cases (i) and (ii), and at most $C(t+k+l+d+n+1)^e$ in case (iii). It is weaker than the paper's Theorem F in one respect: the threshold versions $y\le f(x)$ and $y\ge f(x)$ of cases (i) and (ii) are not part of it. For case (i) they are `ClassSep.threshold_theorem_le` and `ClassSep.threshold_theorem_ge` (Theorem 4.4). For case (ii) they follow from `ClassSep.onesided` (Theorem 5.1).
+
+=== MILESTONE ClassSep.boundary_test
+TITLE: Lemma 7.2: the boundary test for Boolean-message protocols
+DESCRIPTION:
+A *tree* is an algebraic computation tree over $\mathbb{R}$ with operations $+,-,\times,/$, tests $v\ge 0$ and $v=0$ and arbitrary real constants. A *verifier tree* on inputs $w\in\mathbb{R}^N$ is a tree with three further kinds of nodes, none of which computes a value. A *coin node* has two children. A *send node* is labeled by a bit, which the verifier sends to the prover, and has one child. A *receive node* has two children, and the path continues with the child given by a bit that the verifier receives from the prover. The *transcript* of an initial segment of a path is the sequence of bits sent and received on it, in order, each marked with its direction. A *prover* is a map $\mathcal{P}$ that assigns a bit $\mathcal{P}(w,s)$ to every input $w$ and every transcript $s$. Let $t$ be the depth of the tree and let $r\in\lbrace 0,1\rbrace ^t$ be a coin tape. Given $w$, $\mathcal{P}$ and $r$, the verifier follows a path from the root: at the $j$-th coin node it continues with the branch $r_j$, and at a receive node with the branch $\mathcal{P}(w,s)$, where $s$ is the transcript of the path up to that node. The *acceptance probability* of $\mathcal{P}$ at $w$ is the probability that this path ends at an accepting leaf when $r$ is uniform in $\lbrace 0,1\rbrace ^t$. A *Boolean-message protocol* is given by a verifier tree. It *decides* a language $L$ on a set $W\subseteq\mathbb{R}^N$ if for every $w\in W\cap L$ some prover has acceptance probability at least $2/3$ at $w$, and for every $w\in W\setminus L$ every prover has acceptance probability at most $1/3$ at $w$ (Definition 7.1).
+
+**Lemma 7.2** (boundary test). Let $f\in\mathbb{R}[X_1,\dots,X_n]$, let $U\subseteq\mathbb{R}^n$ be open and nonempty, and let $W\subseteq\mathbb{R}^n\times\mathbb{R}$ be an open set that contains $(x,f(x))$ for every $x\in U$. Suppose that a Boolean-message protocol whose verifier tree has depth $t$ decides on $W$ the language $\lbrace Y=f(X)\rbrace $, or the language $\lbrace Y\le f(X)\rbrace $. Then some nonzero multiple of $Y-f(X)$ in $\mathbb{R}[X,Y]$ has a straight-line program with at most $4t$ operations. In particular, if the verifier runs in time $t$, this program has $O(t)$ operations.
+
+**Formal statement.** `ClassSep.boundary_test` takes no cited result as a hypothesis. For a verifier tree of depth at most $t$ it gives a nonzero $G\in\mathbb{R}[X,Y]$ such that $(Y-f(X))\,G$ has a straight-line program with at most $4t$ operations. This agrees with the paper. The last sentence, about a verifier machine that runs in time $t$, is not part of the Lean statement.
+
+=== MILESTONE ClassSep.bip_lower
+TITLE: Theorem 7.3: Boolean-message protocols for the permanent need superpolynomial verifier depth
+DESCRIPTION:
+Let $\operatorname{per}_m$ be the permanent of an $m\times m$ matrix of variables, and write $\log=\log_2$. A *verifier tree* is an algebraic computation tree over $\mathbb{R}$ with additional coin nodes, send nodes (the verifier sends a bit) and receive nodes (the path continues with a bit received from the prover). A *prover* assigns a bit to every input and every transcript of bits sent and received. With $t$ the depth of the tree, the *acceptance probability* of a prover at an input is the probability, over a uniform coin tape in $\lbrace 0,1\rbrace ^t$, that the path of the verifier ends at an accepting leaf. The Boolean-message protocol given by a verifier tree *decides* $L$ on $W$ if every $w\in W\cap L$ has a prover with acceptance probability at least $2/3$ and every $w\in W\setminus L$ has acceptance probability at most $1/3$ for every prover (Definition 7.1). The class $\mathsf{BIP}_{\mathbb{R}}$ of Ivanov and de Rougemont (1999) consists of the languages $L\subseteq\mathbb{R}^\infty$ decided on all of $\mathbb{R}^N$, for every $N$, by a verifier machine that runs in polynomial time, flips coins and exchanges bits with a prover; $\mathsf{PAR}_{\mathbb{R}}$ is parallel polynomial time.
+
+**Theorem 7.3.** For every $m$ let a Boolean-message protocol whose verifier tree has depth $t_m$ decide $\lbrace Y=\operatorname{per}_m(X)\rbrace $ on $\mathbb{R}^{m^2}\times\mathbb{R}$. Then $t_m\ge 2^{\Omega((\log m)^{4/3})}$. Hence every Boolean-message protocol for $\lbrace Y=\operatorname{per}_m(X)\rbrace $ has verifier time $2^{\Omega((\log m)^{4/3})}$, the language $\lbrace Y=\operatorname{per}_m(X)\rbrace $ is not in $\mathsf{BIP}_{\mathbb{R}}$, and
+
+$$\mathsf{BIP}_{\mathbb{R}}\subsetneq\mathsf{PAR}_{\mathbb{R}} .$$
+
+**Formal statement.** `ClassSep.bip_lower` takes `PermLowerBound` (Theorem 2.3 of the paper, cited from Claude 2026) and `BurgisserThm` (Theorem 2.5 of the paper, Bürgisser 2004: if a nonzero multiple of $Y-f(X)$ has a program with $\ell$ operations, the border complexity of $f$ is at most $Cd^3(\ell+n+1)$). It does not take `SAFacts`. It is the statement for trees: for verifier trees $V_m$ of depth at most $t_m$ that decide $\lbrace Y=\operatorname{per}_m(X)\rbrace $ on $\mathbb{R}^{m^2}\times\mathbb{R}$, there is $c>0$ with $t_m\ge 2^{c(\log_2m)^{4/3}}$ for all large $m$. This agrees with the first assertion of the theorem. The statements about verifier machines and classes are not part of it; they are the goal `ClassSep.theorem_D`, which also takes `ClassFacts` for the inclusion $\mathsf{BIP}_{\mathbb{R}}\subseteq\mathsf{PAR}_{\mathbb{R}}$ of Ivanov and de Rougemont (1999).
+
+=== MILESTONE ClassSep.boundary_test_countable
+TITLE: Remark 7.4 (a): the boundary test with prover messages from a countable set
+DESCRIPTION:
+The setting is that of Lemma 7.2. A verifier tree is an algebraic computation tree over $\mathbb{R}$ with coin nodes, send nodes and receive nodes; a protocol *decides* a language $L$ on a set $W$ if every $w\in W\cap L$ has a prover with acceptance probability at least $2/3$ and every $w\in W\setminus L$ has acceptance probability at most $1/3$ for every prover, the probability being over a uniform coin tape. Lemma 7.2 states: if $f\in\mathbb{R}[X_1,\dots,X_n]$, $U\subseteq\mathbb{R}^n$ is open and nonempty, $W\subseteq\mathbb{R}^n\times\mathbb{R}$ is an open set that contains $(x,f(x))$ for every $x\in U$, and a Boolean-message protocol whose verifier tree has depth $t$ decides on $W$ the language $\lbrace Y=f(X)\rbrace $ or the language $\lbrace Y\le f(X)\rbrace $, then some nonzero multiple of $Y-f(X)$ in $\mathbb{R}[X,Y]$ has a straight-line program with at most $4t$ operations.
+
+**Remark 7.4 (a).** The proof of Lemma 7.2 applies when the prover's messages are taken from a fixed countable set $\mathcal{M}\subseteq\mathbb{R}$ instead of $\lbrace 0,1\rbrace $, and the verifier's messages are still bits. The conclusion of Lemma 7.2 holds for such protocols; the programs of the tested polynomials use the received messages as constants.
+
+**Formal statement.** `ClassSep.boundary_test_countable` takes no cited result as a hypothesis. It is stated for verifier trees whose receive nodes receive a real number, which the verifier may then use in computations and tests. The provers considered are those whose messages at the given input lie in the countable set $\mathcal{M}$, in both conditions of "decides". Under the hypotheses of Lemma 7.2 for such a tree of depth at most $t$, it gives a nonzero $G$ such that $(Y-f(X))\,G$ has a straight-line program with at most $4t$ operations. This agrees with part (a) of the remark. Part (b) of Remark 7.4, on other discrete resources, is informal and is not formalized.
+
+=== MILESTONE ClassSep.am_eq_np
+TITLE: Theorem 7.6: $\mathsf{AM}_{\mathbb{R}}[c]=\mathsf{NP}_{\mathbb{R}}$ for every constant $c$
+DESCRIPTION:
+Let $c,\rho,\mu\ge 1$. A *$c$-round public-coin protocol* on inputs $x\in\mathbb{R}^n$ runs as follows (Definition 7.5). In round $i=1,\dots,c$, Arthur sends a string $r_i\in\lbrace 0,1\rbrace ^\rho$ of fair coin flips, and Merlin answers with $z_i\in\mathbb{R}^\mu$. Then a tree $V$ of depth $t$, the *verifier*, accepts or rejects $(x,r_1,z_1,\dots,r_c,z_c)$. For a history $h=(r_1,z_1,\dots,r_{i-1},z_{i-1})$ of the first $i-1$ rounds put $\operatorname{val}_{c+1}(x,h)=1$ if $V$ accepts $(x,h)$ and $\operatorname{val}_{c+1}(x,h)=0$ otherwise, and
+
+$$\operatorname{val}_i(x,h)=\mathbb{E}_{r_i}\ \sup_{z_i\in\mathbb{R}^\mu}\ \operatorname{val}_{i+1}(x,h,r_i,z_i)\qquad(i=c,\dots,1),$$
+
+where $r_i$ is uniform in $\lbrace 0,1\rbrace ^\rho$. The protocol *decides* $L\subseteq\mathbb{R}^n$ if $\operatorname{val}_1(x)\ge 2/3$ for $x\in L$ and $\operatorname{val}_1(x)\le 1/3$ for $x\notin L$.
+
+A language $L\subseteq\mathbb{R}^\infty$ is in $\mathsf{AM}_{\mathbb{R}}[c]$ if there are a machine running in polynomial time and polynomial bounds on $\rho$ and $\mu$ in terms of the input size $n$ such that, for every $n$, the $c$-round protocol whose verifier is the unrolling of the machine on inputs $(x,r_1,z_1,\dots,r_c,z_c)$ with $x\in\mathbb{R}^n$ decides $L\cap\mathbb{R}^n$. Put $\mathsf{AM}_{\mathbb{R}}[O(1)]=\bigcup_{c\ge 1}\mathsf{AM}_{\mathbb{R}}[c]$, and let $\mathsf{AM}_{\mathbb{R}}[\mathrm{poly}]$ be the class defined in the same way with a number of rounds bounded by a polynomial in $n$. $\mathsf{IP}_{\mathbb{R}}$ is the class of real interactive proofs of Baartse and Meer (2016). A language is in $\mathsf{NP}_{\mathbb{R}}$ if a polynomial-time real machine accepts $(x,z)$ for some real certificate $z$ of polynomial length exactly when $x$ is in the language.
+
+**Theorem 7.6.** For every constant $c\ge 1$,
+
+$$\mathsf{AM}_{\mathbb{R}}[c]=\mathsf{NP}_{\mathbb{R}} .$$
+
+Hence
+
+$$\mathsf{AM}_{\mathbb{R}}[O(1)]=\mathsf{NP}_{\mathbb{R}}\subsetneq\mathsf{AM}_{\mathbb{R}}[\mathrm{poly}]=\mathsf{IP}_{\mathbb{R}} .$$
+
+**Formal statement.** `ClassSep.am_eq_np` takes one cited result as a hypothesis: `CountingBound`, the counting bound (C) in the proof of Lemma 7.7 (from Basu, Pollack and Roy 2006). It states the first display, $\mathsf{AM}_{\mathbb{R}}[c]=\mathsf{NP}_{\mathbb{R}}$ for every $c\ge 1$, and agrees with the paper on it. The second display is the separate Lean theorem `ClassSep.am_const_eq_np`. That theorem also takes `ClassFacts`, for $\mathsf{NP}_{\mathbb{R}}\subseteq\mathsf{PAR}_{\mathbb{R}}\subsetneq\mathsf{IP}_{\mathbb{R}}$ (Baartse and Meer 2016, Theorem 14), and the premise `hPublic`, the equality $\mathsf{AM}_{\mathbb{R}}[\mathrm{poly}]=\mathsf{IP}_{\mathbb{R}}$. The public-coin simulation by which the paper proves this equality is not formalized, so the last equality of the chain is assumed in Lean, not proved.
+
+=== MILESTONE ClassSep.fixing_coins
+TITLE: Lemma 7.7: fixing the coins
+DESCRIPTION:
+Let $c,\rho,\mu\ge 1$. A *$c$-round public-coin protocol* on inputs $x\in\mathbb{R}^n$ runs as follows (Definition 7.5). In round $i=1,\dots,c$, Arthur sends a string $r_i\in\lbrace 0,1\rbrace ^\rho$ of fair coin flips, and Merlin answers with $z_i\in\mathbb{R}^\mu$. Then a tree $V$ of depth $t$, the *verifier*, accepts or rejects $(x,r_1,z_1,\dots,r_c,z_c)$. Here a tree is an algebraic computation tree over $\mathbb{R}$. For a history $h=(r_1,z_1,\dots,r_{i-1},z_{i-1})$ of the first $i-1$ rounds put $\operatorname{val}_{c+1}(x,h)=1$ if $V$ accepts $(x,h)$ and $\operatorname{val}_{c+1}(x,h)=0$ otherwise, and
+
+$$\operatorname{val}_i(x,h)=\mathbb{E}_{r_i}\ \sup_{z_i\in\mathbb{R}^\mu}\ \operatorname{val}_{i+1}(x,h,r_i,z_i)\qquad(i=c,\dots,1),$$
+
+where $r_i$ is uniform in $\lbrace 0,1\rbrace ^\rho$.
+
+**Lemma 7.7** (fixing the coins). Let a $c$-round public-coin protocol on inputs in $\mathbb{R}^n$ be given, with $\rho$ coins per round, messages in $\mathbb{R}^\mu$ and a verifier tree $V$ of depth $t$. There are multisets $R_1,\dots,R_c$ of elements of $\lbrace 0,1\rbrace ^\rho$, of sizes $q_1,\dots,q_c\ge 2$ with
+
+$$q_1\cdots q_c\le A^{3^c},\qquad A=O\bigl(c^2(n+c\mu)\,\mu\,(\rho c+t)\bigr),$$
+
+where the constant in $O$ is absolute, such that the *sampled values*
+
+$$\operatorname{val}'_{c+1}=\operatorname{val}_{c+1},\qquad\operatorname{val}'_i(x,h)=\frac1{q_i}\sum_{r_i\in R_i}\ \sup_{z_i\in\mathbb{R}^\mu}\ \operatorname{val}'_{i+1}(x,h,r_i,z_i)\qquad(i=c,\dots,1),$$
+
+with the sum counting multiplicities, satisfy $|\operatorname{val}'_1(x)-\operatorname{val}_1(x)|\le 1/8$ for all $x\in\mathbb{R}^n$.
+
+**Formal statement.** `ClassSep.fixing_coins` takes one cited result as a hypothesis: `CountingBound`, the counting bound (C) used in the proof (from Basu, Pollack and Roy 2006). Hoeffding's inequality is proved from Mathlib and is not a hypothesis. The Lean statement agrees with the paper. The multisets are lists, and the bound is explicit: there is an absolute constant $C_0$ such that the product of the sizes is at most $A^{3^c}$ with $A=C_0\,c^2(n+c\mu)\,\mu\,(\rho c+t)$, for $c,\rho,\mu\ge 1$ and a verifier of depth at most $t$.
+
+=== MILESTONE ClassSep.am_rounds
+TITLE: Theorem 7.8: public-coin protocols for the permanent need $\Omega(\log\log m)$ rounds
+DESCRIPTION:
+Let $\operatorname{per}_m$ be the permanent of an $m\times m$ matrix of variables. A *$c$-round public-coin protocol* on inputs $x\in\mathbb{R}^n$ runs as follows (Definition 7.5). In round $i=1,\dots,c$, Arthur sends a string $r_i\in\lbrace 0,1\rbrace ^\rho$ of fair coin flips, and Merlin answers with $z_i\in\mathbb{R}^\mu$. Then a tree $V$ of depth $t$, the *verifier*, accepts or rejects $(x,r_1,z_1,\dots,r_c,z_c)$; a tree is an algebraic computation tree over $\mathbb{R}$. With $\operatorname{val}_{c+1}(x,h)=1$ if $V$ accepts $(x,h)$ and $0$ otherwise, and $\operatorname{val}_i(x,h)=\mathbb{E}_{r_i}\sup_{z_i\in\mathbb{R}^\mu}\operatorname{val}_{i+1}(x,h,r_i,z_i)$ for $i=c,\dots,1$, the protocol *decides* $L\subseteq\mathbb{R}^n$ if $\operatorname{val}_1(x)\ge 2/3$ for $x\in L$ and $\operatorname{val}_1(x)\le 1/3$ for $x\notin L$. The class $\mathsf{AM}_{\mathbb{R}}[O(1)]$ consists of the languages with such protocols of a constant number of rounds, a polynomial-time verifier machine, and polynomially bounded $\rho$ and $\mu$.
+
+**Theorem 7.8.** For each $m$ let a public-coin protocol as in Definition 7.5 with $c_m\ge 1$ rounds, $\rho_m$ coins and $\mu_m$ real reply coordinates per round, and verifier depth $t_m$, decide $\lbrace Y=\operatorname{per}_m(X)\rbrace $ on $\mathbb{R}^{m^2}\times\mathbb{R}$. If $\rho_m+\mu_m+t_m\le(m+1)^{O(1)}$, then $c_m=\Omega(\log\log m)$. In particular $\lbrace Y=\operatorname{per}_m(X)\rbrace $ is not in $\mathsf{AM}_{\mathbb{R}}[O(1)]$.
+
+**Formal statement.** `ClassSep.am_rounds` takes `SAFacts` (the facts (S2)–(S8) on semialgebraic sets, through Theorem 4.2), `PermLowerBound` (Theorem 2.3 of the paper, cited from Claude 2026) and `CountingBound` (the counting bound (C) of Lemma 7.7). The hypothesis is $\rho_m+\mu_m+t_m\le B(m+1)^e$ for fixed $B$ and $e$, with verifier trees of depth at most $t_m$; the conclusion is that there is $c'>0$ with $c_m\ge c'\ln\ln m$ for all large $m$. This agrees with the first two sentences of the theorem. The Lean statement does not need the assumptions $c_m,\rho_m,\mu_m\ge 1$. The last sentence, that the language is not in $\mathsf{AM}_{\mathbb{R}}[O(1)]$, is not part of it; it is in the goal `ClassSep.theorem_E`.
+
+=== UNLINKED
+ClassSep.theorem_A — goal
+ClassSep.theorem_B — goal
+ClassSep.theorem_C — goal
+ClassSep.theorem_D — goal
+ClassSep.theorem_E — goal (not listed in paper_nodes.json; the platform file Theorems/Thm_ClassSep_theorem_E.lean exists)
+ClassSep.baur_strassen — uniform variant of Theorem 2.4 (the new program depends only on the graph of the old one); the milestone links `ClassSep.baur_strassen_prime`, which states the theorem itself
+ClassSep.borderLE_of_approx — Lemma 3.3 restated as a bound on border complexity; variant of `ClassSep.closure_lemma`
+ClassSep.tendsto_coeff_newtonPoly — auxiliary to Lemma 3.4 (a): continuity of the coefficients of the Newton polynomials in the data
+ClassSep.threshold_theorem_ge — the case $y\ge f(x)$ of Theorem 4.4; the milestone links the case $y\le f(x)$
+ClassSep.ryser — Ryser's formula, used in the proof of Lemma 4.6; not the statement of the lemma
+ClassSep.cpermLang_mem_PAR — the complex part of Lemma 4.6 (graph of the complex permanent in PAR_C); the milestone links the real part
+ClassSep.cor_conp_strict — the case of Corollary 5.5 for the strict thresholds in the existential sense; the milestone links the universal case
+ClassSep.cor_conp_complex — the case of Corollary 5.5 for complex trees; the milestone links the universal real case
+ClassSep.sl_setup — first half of the proof of Theorem 6.1 (Lemmas 6.2 and 6.3); the milestone links `ClassSep.second_level`
+ClassSep.sl_conclude_proof — second half of the proof of Theorem 6.1 (Lemmas 6.4 to 6.7 and the assembly); the milestone links `ClassSep.second_level`
+ClassSep.exponent_bound — auxiliary to Lemma 6.3 (d): the bound on the leading Puiseux exponent from effective quantifier elimination
+ClassSep.strategy_tree — equations (12) and (13) of Section 7.2 (the tree on strategy trees); not a numbered result of the paper
+ClassSep.am_const_eq_np — the second display of Theorem 7.6 (the chain), a consequence of `ClassSep.am_eq_np` under `ClassFacts` and `hPublic`; the milestone links `ClassSep.am_eq_np`

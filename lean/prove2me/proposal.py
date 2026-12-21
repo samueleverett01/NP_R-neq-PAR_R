@@ -59,20 +59,21 @@ def main():
     if not 1 <= len(goals) <= 5:
         raise SystemExit("a mission has between one and five goals")
 
-    up = json.load(open(os.path.join(MIG, "upload_state.json")))
+    up_path = os.path.join(MIG, "upload_state.json")
+    up = json.load(open(up_path)) if os.path.exists(up_path) else {"visibility": "(not uploaded)", "thms": {}, "defs": {}}
     man = json.load(open(os.path.join(MIG, "manifest.json")))
     ms = [m for m in parse_milestones(os.path.join(HERE, "mission", "milestones.txt")) if m["name"] not in goals]
     thm_id = {n: r["theorem_id"] for n, r in up["thms"].items() if r.get("theorem_id")}
     def_id = {n: r["definition_id"] for n, r in up["defs"].items() if r.get("definition_id")}
     missing = [n for n in goals + [m["name"] for m in ms] if n not in thm_id] + \
               [d["definition_name"] for d in man["definitions"] if d["definition_name"] not in def_id]
-    if missing:
+    if missing and not a.dry_run:
         raise SystemExit("not uploaded yet: %s" % missing[:5])
     description = open(os.path.join(HERE, "mission", "description.md"), encoding="utf-8").read()
 
     # definitions (already in dependency order in the manifest), then milestones in paper order, then goals
-    wanted = [("def", d["definition_name"], def_id[d["definition_name"]]) for d in man["definitions"]] + \
-             [("thm", m["name"], thm_id[m["name"]]) for m in ms] + [("thm", g, thm_id[g]) for g in goals]
+    wanted = [("def", d["definition_name"], def_id.get(d["definition_name"])) for d in man["definitions"]] + \
+             [("thm", m["name"], thm_id.get(m["name"])) for m in ms] + [("thm", g, thm_id.get(g)) for g in goals]
     if a.dry_run:
         print("proposal: %d definitions, %d milestones, %d goals, visibility %s"
               % (len(man["definitions"]), len(ms), len(goals), up["visibility"]))
