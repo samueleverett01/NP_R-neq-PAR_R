@@ -1,0 +1,171 @@
+=== ITEM ClassSep.eventually_add_mul_logb_le
+The proof bounds $K+a\log_2 m$ by $(\lvert K\rvert+\lvert a\rvert)\log_2 m$ and absorbs the constant $\lvert K\rvert+\lvert a\rvert$ into $c\,(\log_2 m)^{1/3}$.
+
+Write $L=\log_2 m$. Since $L\to\infty$ as $m\to\infty$, and $x^{1/3}\to\infty$ as $x\to\infty$, for all large $m$ both $L\ge 1$ and $L^{1/3}\ge(\lvert K\rvert+\lvert a\rvert)/c$ hold. For such $m$, the bound $L\ge 1$ gives $K\le\lvert K\rvert L$, and therefore
+
+$$K+aL\ \le\ (\lvert K\rvert+\lvert a\rvert)\,L\ \le\ c\,L^{1/3}\cdot L\ =\ c\,L^{4/3}.$$
+
+The last equality is $L^{4/3}=L\cdot L^{1/3}$, valid because $L>0$.
+
+=== ITEM ClassSep.superPoly_of_borderLE
+The constant is $c=c_0/(2(b+1))$, with $c_0$ from `PermLowerBound`. The proof is by contradiction: if $t_m$ is smaller than $2^{c(\log_2 m)^{4/3}}$, the assumed bound on the border complexity falls below the lower bound.
+
+Write $L=\log_2 m$, $L'=L^{4/3}$ and $B=b+1$.
+
+1. Take $m\ge\max(m_0,1)$ so large that the hypothesis on the border complexity holds and, by [the elementary estimate](p2m:theorem/a79a309c-958b-58cb-8148-e016b299296d) with constants $c_0/2$, $A+a+B$ and $a$, also $(A+a+B)+aL\le\tfrac{c_0}{2}L'$.
+2. Suppose $t_m < E$, where $E=2^{cL'}\ge 1$. `PermLowerBound` gives $2^{c_0L'} < A\,(m+1)^a(t_m+1)^b$.
+3. Bound the three factors by powers of $2$: $A\le 2^{A}$; $m+1\le 2m=2^{1+L}$, so $(m+1)^a\le 2^{(1+L)a}$; and $t_m+1\le 2E$, so $(t_m+1)^b\le(2E)^{B}=2^{B+(c_0/2)L'}$, because $cB=c_0/2$.
+4. The exponents add up to $A+(1+L)a+B+\tfrac{c_0}{2}L'$, which is at most $c_0L'$ by step 1. Hence the product is at most $2^{c_0L'}$, contrary to step 2.
+
+=== ITEM ClassSep.CellsAux.totalDegree_eval_le
+The proof considers the three kinds of operand. An input coordinate has value $X_i$, of degree $1\le 2^m$, and a constant has degree $0$. A reference to position $j$ reads $v_j$ if $j$ is less than the length $n$ of the list, and the hypothesis bounds its degree; otherwise it reads $0$, of degree $0$.
+
+=== ITEM ClassSep.CellsAux.totalDegree_vfrom
+The proof is by induction on the program $Q$, with the list $V$ arbitrary: each instruction lengthens the list by one, and it at most doubles the degree bound.
+
+If $Q$ is empty, then $V\cdot Q=V$ and the claim is the hypothesis. Otherwise $Q$ consists of an instruction $a\circ b$ followed by a program $Q'$, and $V\cdot Q=V'\cdot Q'$, where $V'$ is $V$ with the value of $a\circ b$ on $V$ appended. By the induction hypothesis for $Q'$ and $V'$, it suffices to show that every element of $V'$ has degree at most $2^{\lvert V\rvert+1}$:
+
+- for the elements of $V$, because $2^{\lvert V\rvert}\le 2^{\lvert V\rvert+1}$;
+- for the new value, because the values of $a$ and $b$ have degree at most $2^{\lvert V\rvert}$ by [the bound for operands](p2m:theorem/d709f22d-d0c5-5ea7-a738-18e24ce710d8), and a sum, difference or product of two polynomials of degree at most $2^{k}$ has degree at most $2^{k+1}$ (the supporting lemma `totalDegree_apply_le`).
+
+=== ITEM ClassSep.cells
+The list $L$ is produced by following every path of $T$ symbolically (`CellsAux.gen`), from the empty state. Two lemmas about this construction, proved with the definitions, give the claim.
+
+A state holds a straight-line program, a fraction $P/D$ of polynomials computed by it for each value computed so far, and the conditions collected. A division by $P_2/D_2$ adds the condition $P_2^2>0$ and, if division by zero is marked, a cell with $P_2=0$. A test $P/D\ge 0$ branches on $PD=0$, $PD>0$ and $-PD>0$; a test $P/D=0$ on $P=0$ and $P^2>0$. A marked leaf contributes the cell of its state.
+
+- `gen_correct`, by induction on $T$: if the fractions of a state represent the computed values at $w$ and its conditions hold at $w$, then the outcome from that state lies in $S$ exactly when $w$ lies in a generated cell. The empty state gives the stated equality.
+- `gen_bounded`, by induction on $T$: each node adds boundedly many instructions, conditions and input coordinates. With $\operatorname{depth}T\le t$ this gives `Cell.Bounded`.
+
+=== ITEM ClassSep.Tree.depth_andThen_le
+The proof is by induction on $T_1$, for all $q$ at once, since $q$ increases below a computation node.
+
+- At an accepting leaf the tree is $T_2$ with its references shifted, and shifting does not change the depth; at a rejecting leaf it is a leaf. Both depths are at most $1+\operatorname{depth}T_2$.
+- At a computation node the node is kept and the construction continues in the subtree with $q+1$; the induction hypothesis for the subtree gives the bound after adding $1$ on both sides.
+- At a test node both branches are treated with the same $q$; the two induction hypotheses and the maximum in the definition of depth give the bound.
+
+=== ITEM ClassSep.Tree.run_negRowY
+The tree `negRowY` is an instance of `negSubst`: compute the negatives of a list $\ell$ of input coordinates, then run $T$ with each input $i$ replaced by an operand $g(i)$, which may refer to the $\lvert\ell\rvert$ new values.
+
+1. By the supporting lemma `run_negSubst`, this tree has on $w$ the outcome of $T$ on the input obtained by evaluating each $g(i)$ at $w$ and the values $(-w_j)_{j\in\ell}$, provided $g(i)$ refers only to these values. It follows by induction on $\ell$ (the prefix appends the negatives to the list of values) and on $T$ (the substituted tree, run after them, behaves as $T$ on the substituted input).
+2. Here $\ell$ is $y$ followed by row $i_0$. Coordinate by coordinate, the substituted input is $(X',-y,z\circ e)$: an entry $(i_0,j)$ reads value $j+1$, which is $-X_{i_0j}$; any other entry reads $X_{ij}$; $y$ reads value $0$, which is $-y$; and $c\in\gamma$ reads $z_{e(c)}$.
+3. The references $0$ and $j+1$, with $j < n$, are below $n+1=\lvert\ell\rvert$.
+
+=== ITEM ClassSep.exists_forall_append_iff
+Both directions are proved directly; the point is that the two halves of $u$ vary independently, so a universal statement about $(u_1,u_2)$ splits.
+
+For the forward direction, let $z$ be a witness on the left. Then $z_1$ is a witness for $P$: given $u\in\mathbb R^{l}$, apply the hypothesis to the concatenation $(u,0)$, whose first half is $u$, and take the first conjunct. In the same way $z_2$ is a witness for $Q$, by way of $(0,u)$ and the second conjunct.
+
+For the converse, let $z_1$ and $z_2$ be witnesses for $P$ and $Q$, and take $z=(z_1,z_2)$ (`Fin.append`). Its two halves are $z_1$ and $z_2$, so for every $u\in\mathbb R^{l+l}$ the two conjuncts are $P(z_1,u_1)$ and $Q(z_2,u_2)$, which hold.
+
+=== ITEM ClassSep.natDegree_aeval_le
+The proof expands $Q$ into monomials and bounds the degree of each term after substitution.
+
+Write $Q=\sum_m c_m X^m$, the sum over the exponent vectors $m$ in the support of $Q$. Substitution is a homomorphism of algebras, so
+
+$$Q(g)=\sum_m c_m\prod_i g_i^{\,m_i}.$$
+
+The degree of a sum is at most the largest degree of a term. For a single term, the degree of a product is at most the sum of the degrees of the factors, and $\deg g_i^{\,m_i}\le m_i\deg g_i\le m_i$ by the hypothesis on $g_i$. Hence the term has degree at most $\sum_i m_i$, and this is at most $\operatorname{totdeg}Q$ because $m$ lies in the support of $Q$.
+
+=== ITEM ClassSep.eq_of_isLittleO
+The proof shows that $Q=P-P'$ vanishes at every point, by restricting $Q$ to the line through $\xi_1$ and that point; two real polynomials with the same values are equal. Note that $Q$ has total degree at most $D$ and $Q(\xi)=o(\lVert\xi-\xi_1\rVert^{D})$.
+
+Fix $\xi$, let $u=\xi-\xi_1$, and let $p\in\mathbb R[s]$ be obtained from $Q$ by substituting $\xi_{1,i}+u_i s$ for $X_i$, so that $p(s)=Q(\xi_1+su)$.
+
+1. $\deg p\le D$, by [the degree bound for substitutions](p2m:theorem/fa1456b5-2471-5e42-97d0-f0c8df5434e0), since each substituted polynomial has degree at most $1$.
+2. $p(s)=o(s^{D})$ as $s\to 0$, $s\ne 0$: compose the hypothesis with $s\mapsto\xi_1+su$ and use $\lVert su\rVert^{D}=\lvert s\rvert^{D}\lVert u\rVert^{D}$.
+3. A polynomial in one variable of degree at most $D$ that is $o(s^{D})$ at $0$ is zero (the supporting lemma `poly_eq_zero_of_isLittleO`). This is by induction on $D$. For $D=0$, $p$ is a constant that tends to $0$. For $D+1$, $p(s)\to 0$ gives $p(0)=0$, so $p=s\,q$ with $\deg q\le D$ and $q(s)=p(s)/s=o(s^{D})$; hence $q=0$.
+4. Therefore $p=0$, and $Q(\xi)=p(1)=0$.
+
+=== ITEM ClassSep.tendsto_coeff_taylorPoly
+The coefficient of $X^{m}$ in a Taylor polynomial is a fixed finite linear combination of values of the derivatives at tuples of standard basis vectors, and such values depend continuously on the derivatives.
+
+Unfolding the definition of the Taylor polynomial, for every function $g'$ the coefficient of $X^m$ in $T_D(g';\xi_1)$ is
+
+$$\sum_{j=0}^{D}\frac1{j!}\sum_{i\colon\lbrace 1,\dots,j\rbrace\to\iota} D^{j}g'(\xi_1)\bigl(e_{i_1},\dots,e_{i_j}\bigr)\cdot\gamma_{i},$$
+
+where $e_a$ is the standard basis vector with index $a$, and $\gamma_{i}$ is the coefficient of $X^m$ in $\prod_{k}(X_{i_k}-\xi_{1,i_k})$, which does not depend on $g'$.
+
+Evaluation of a continuous multilinear form at a fixed tuple of vectors is continuous in the form. Hence, by the hypothesis for $j\le D$, each value $D^{j}G_b(\xi_1)(e_{i_1},\dots,e_{i_j})$ tends to the corresponding value for $g$. Limits pass through multiplication by constants and through finite sums, which gives the claim.
+
+=== ITEM ClassSep.dimGE_card_iff
+With $d=n$ the selected coordinates are all the coordinates, so the projection is a relabelling of them. Both directions use a supporting lemma: for an injective map $f$ between finite index sets, $u\mapsto u\circ f$ is an open map, because it is a surjective linear map between finite-dimensional spaces.
+
+Suppose $\dim A\ge n$, with injective $\sigma\colon\lbrace 1,\dots,n\rbrace\to\alpha$. Both sets have $n$ elements, so $\sigma$ is a bijection. The map $u\mapsto u\circ\sigma^{-1}$ is open and sends the projection $\lbrace v\circ\sigma:v\in A\rbrace$ onto $A$. The image of the interior of the projection is therefore a nonempty open subset of $A$, so $\operatorname{int}A\ne\varnothing$.
+
+Conversely, suppose $\operatorname{int}A\ne\varnothing$, and let $\sigma\colon\lbrace 1,\dots,n\rbrace\to\alpha$ be a bijection. The map $v\mapsto v\circ\sigma$ is open, so the image of $\operatorname{int}A$ is a nonempty open subset of the projection of $A$. Hence $\dim A\ge n$.
+
+=== ITEM ClassSep.isSA_nonneg
+The set is the union of $\lbrace p>0\rbrace$ and $\lbrace p=0\rbrace$, which are defined by atoms. A union of two semialgebraic sets is semialgebraic: it is the complement of the intersection of the complements, and complement and intersection correspond to negation and conjunction of formulas. The proof then checks pointwise that $p(v)\ge 0$ holds exactly when $p(v)>0$ or $p(v)=0$.
+
+=== ITEM ClassSep.Fml.holds_subst
+The proof is by induction on $\varphi$, for all index types $\alpha$ at once, since a quantifier enlarges the set of variables.
+
+- Atoms. The polynomial $p\bigl((\sigma_b)_b\bigr)$, evaluated at $v$, equals $p$ evaluated at $(\sigma_b(v))_b$; this is the rule for evaluating a composition of polynomials. So the atoms $p>0$ and $p=0$ have the same truth value on both sides.
+- Negation and conjunction follow from the induction hypotheses.
+- Quantifier. Let $\sigma'$ be the extended family, which sends the bound variable to itself and $b$ to $\sigma_b$ read in the enlarged set of variables. For each value $a$ of the bound variable, the induction hypothesis says that the substituted formula holds at $(a,v)$ exactly when the original one holds at the valuation given by the values of $\sigma'$ at $(a,v)$. That valuation is $\bigl(a,(\sigma_b(v))_b\bigr)$: the bound variable has the value $a$, and $\sigma_b$ does not involve it. The two existential statements therefore agree.
+
+=== ITEM ClassSep.IsSA.exists_sum
+The proof reduces to $\gamma=\lbrace 1,\dots,n\rbrace$ by a bijection and then removes one variable at a time with the quantifier of the formula language.
+
+1. Renaming. By [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6), applied with $\sigma_b=X_{f(b)}$, the preimage of a semialgebraic set under $v\mapsto v\circ f$ is semialgebraic, for any map $f$ of index types.
+2. The case $\gamma=\lbrace 1,\dots,n\rbrace$ (the supporting lemma `IsSA.exists_fin`), by induction on $n$. For $n=0$ there is nothing to quantify, and the set is a preimage of $S$ under a renaming. For $n+1$, rename the variables so that the first of the $n+1$ quantified variables becomes the variable bound by `Fml.ex`; quantify it; then apply the induction hypothesis to the remaining $n$ variables. A point $z\in\mathbb R^{n+1}$ is its first coordinate together with the other $n$.
+3. The general case. Choose a bijection $e$ of $\gamma$ with $\lbrace 1,\dots,n\rbrace$, transport $S$ along $e$ by step 1, and apply step 2. A witness $z\in\mathbb R^{\gamma}$ corresponds to $z\circ e^{-1}$.
+
+=== ITEM ClassSep.IsSAFunOn.isSA_comp
+Let $\Gamma$ be the graph of $g$ over $D$, which is semialgebraic by hypothesis. The set in question is
+
+$$\lbrace u:\ \exists\,y\in\mathbb R^{\beta},\ (F(u),y)\in\Gamma\ \text{and}\ P(u,y)\rbrace ,$$
+
+and the proof shows that each part of this description is semialgebraic.
+
+1. The set of $(u,y)$ with $(F(u),y)\in\Gamma$ is the preimage of $\Gamma$ under the map $(u,y)\mapsto(F(u),y)$, whose coordinates are polynomial functions. Such preimages are semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+2. Its intersection with the semialgebraic set $\lbrace (u,y):P(u,y)\rbrace$ is semialgebraic, by conjunction of formulas.
+3. The variables $y$ are quantified by [the lemma on finite blocks of variables](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2); this uses that $\beta$ is finite.
+4. The two descriptions agree: $(F(u),y)\in\Gamma$ means $F(u)\in D$ and $y=g(F(u))$, so $g(F(u))$ is the only possible witness.
+
+=== ITEM ClassSep.IsSAFunOn.image
+Let $\Gamma$ be the graph of $g$ over $D$. The proof writes the image as
+
+$$g(S)=\lbrace y:\ \exists\,x\in\mathbb R^{\alpha},\ (x,y)\in\Gamma\ \text{and}\ x\in S\rbrace$$
+
+and shows that the right-hand side is semialgebraic.
+
+1. In the space of pairs $(y,x)$, the set where $(x,y)\in\Gamma$ is the preimage of $\Gamma$ under the exchange of the two blocks of coordinates, and the set where $x\in S$ is the preimage of $S$ under a coordinate projection. Both are preimages under polynomial maps, so they are semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6). So is their intersection.
+2. The variables $x$ are quantified by [the lemma on finite blocks of variables](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2); this uses that $\alpha$ is finite.
+3. The two sets are equal. If $y=g(x)$ with $x\in S$, then $x\in D$ by the hypothesis $S\subseteq D$, so $(x,y)\in\Gamma$. Conversely, $(x,y)\in\Gamma$ gives $y=g(x)$.
+
+=== ITEM ClassSep.IsSA.closure
+The proof writes the closure by a first-order condition and checks that each part of the condition is semialgebraic:
+
+$$\overline S=\lbrace y:\ \forall r\in\mathbb R,\ 0 < r\ \Rightarrow\ \exists z\in\mathbb R^{\alpha},\ z\in S\ \text{and}\ \lvert y_i-z_i\rvert < r\ \text{for all}\ i\in\alpha\rbrace .$$
+
+This is the description of the closure in a metric space, with the supremum distance on $\mathbb R^{\alpha}$; here the finiteness of $\alpha$ is used.
+
+1. Each condition $\lvert y_i-z_i\rvert < r$ is a pair of strict polynomial inequalities, and there are finitely many $i$, so their conjunction is semialgebraic.
+2. The condition $z\in S$ is the preimage of $S$ under a renaming of variables, which is semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+3. The quantifier over $z\in\mathbb R^{\alpha}$ is handled by [the lemma on finite blocks of variables](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2).
+4. The condition $0 < r$ is an atom; the implication is a union with a complement; and the universal quantifier over $r$ is obtained from the existential one by taking complements.
+
+=== ITEM ClassSep.IsSAFunOn.comp
+The domain $D$ is semialgebraic by hypothesis, so it remains to show that the graph of $h\circ g$ over $D$, the set of $(x,z)\in\mathbb R^{\alpha}\times\mathbb R^{\gamma}$ with $x\in D$ and $h(g(x))=z$, is semialgebraic.
+
+Let $\Gamma_h$ be the graph of $h$ over $E$. The proof applies [the lemma on conditions on $(u,g(F(u)))$](p2m:theorem/8bd70664-d488-52d6-823c-6c5a1ab37043) with $u=(x,z)$, the projection $F(x,z)=x$, and the relation
+
+$$P\bigl((x,z),y\bigr)\ :\Longleftrightarrow\ (y,z)\in\Gamma_h .$$
+
+The set of $(x,z,y)$ with $(y,z)\in\Gamma_h$ is the preimage of $\Gamma_h$ under a map whose coordinates are coordinate functions, so it is semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6). The lemma then shows that
+
+$$\lbrace (x,z):\ x\in D,\ g(x)\in E,\ h(g(x))=z\rbrace$$
+
+is semialgebraic. By the hypothesis that $g$ maps $D$ into $E$, the condition $g(x)\in E$ follows from $x\in D$, so this set is the graph of $h\circ g$ over $D$.
+
+=== ITEM ClassSep.isSAFunOn_iff_coord
+Each direction expresses one graph through the other.
+
+Suppose $g$ is semialgebraic on $D$. Then $D$ is semialgebraic by definition. Fix $b\in\beta$. The graph of $x\mapsto g(x)_b$ over $D$ is the set of $(x,t)\in\mathbb R^{\alpha}\times\mathbb R$ with $x\in D$ and $g(x)_b=t$. It is semialgebraic by [the lemma on conditions on $(u,g(F(u)))$](p2m:theorem/8bd70664-d488-52d6-823c-6c5a1ab37043), applied with $u=(x,t)$, the projection $F(x,t)=x$, and the relation $P\bigl((x,t),y\bigr):\Leftrightarrow y_b=t$, which is a polynomial equation.
+
+Conversely, let $\Gamma_b$ be the graph of $x\mapsto g(x)_b$ over $D$. The graph of $g$ over $D$ is
+
+$$\lbrace (x,y):x\in D\rbrace\ \cap\ \bigcap_{b\in\beta}\lbrace (x,y):(x,y_b)\in\Gamma_b\rbrace .$$
+
+The first set is the preimage of $D$ under a projection, and each of the others is the preimage of $\Gamma_b$ under a map whose coordinates are coordinate functions. These are semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6), and the intersection is finite because $\beta$ is finite.
