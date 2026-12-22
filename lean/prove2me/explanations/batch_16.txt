@@ -1,0 +1,117 @@
+=== ITEM ClassSep.Ryser.family_last_real
+The circuit $C^r_n$ consists of the gates $0,\dots,j_r$ of the Ryser gate function, where $j_r$ is the final gate that belongs to $r$. The proof shows that this list evaluates and computes its last gates directly.
+
+1. Every gate with index below $2^{3m+5}$ refers only to earlier gates, by [the validity of the gates](p2m:theorem/8a6f083b-9326-59f1-af12-766d72a240e0), and $j_r<2^{3m+5}$ by [the ordering of gate indices](p2m:theorem/64457a2e-b289-5c23-9c59-44266ffa7c1e). Hence, by [the evaluation lemma](p2m:theorem/c7b4796f-c585-5911-90ab-38cb9a201e5b), the circuit evaluates without error and its last value is the value of gate $j_r$.
+2. The root gate has the value $P=\operatorname{per}_m(X)$, by [the correctness of the root](p2m:theorem/69e83910-9754-5a73-af58-e82656860cd5) over $\mathbb R$, which uses $m\ge1$. The gate that reads $Y$ has the value $x_{m^2}$.
+3. The final gates of kinds $0,\dots,4$ compute $P-Y$, $Y-P$, $[P-Y\ge0]$, $[Y-P\ge0]$ and the product of the last two.
+4. For $\le$ the last gate is $[P-Y\ge0]=[Y\le P]$, and for $\ge$ it is $[Y-P\ge0]$. For $=$ it is the product, which is $1$ exactly when $Y=P$ (cases $Y<P$, $Y=P$, $Y>P$).
+
+=== ITEM ClassSep.Ryser.describerC_describes
+The claim is transferred from the real describer along the embedding $\mathbb R\subseteq\mathbb C$: the complex machine runs in lockstep with the real one.
+
+1. `familyC n` has as many gates as `family 4 n`. For a gate index $i$, [the theorem on the real describer](p2m:theorem/7fafa8de-7d6d-5079-a524-f116146f7c7c) gives a configuration $c$, reached by accepting within $p(n)$ steps, that holds the description of gate $i$.
+2. The complex start configuration is the image of the real one.
+3. The describer program has no jump on $R\ge0$, by a finite check (`decide`). For such a machine a step of the translation commutes with the embedding: arithmetic and copying do, a real number is $0$ exactly when its image is, and index instructions read no real values. By induction on the number of steps, the complex machine accepts within $p(n)$ steps in the image of $c$.
+4. The description of a translated gate is the image of that of the gate: type codes and operands agree, and the constant is embedded.
+
+=== ITEM ClassSep.Ryser.familyC_last
+The circuit consists of the gates $0,\dots,j$ of the Ryser gate function, translated to $\mathbb C$, where $j$ is the final gate of kind $4$. The proof shows that this list evaluates and then computes its last gates directly.
+
+1. Every gate with index below $2^{3m+5}$ refers only to earlier gates, by [the validity of the gates](p2m:theorem/8a6f083b-9326-59f1-af12-766d72a240e0), and $j<2^{3m+5}$ by [the ordering of gate indices](p2m:theorem/64457a2e-b289-5c23-9c59-44266ffa7c1e). Hence, by [the evaluation lemma for complex circuits](p2m:theorem/289e314a-a232-54b9-ab41-fef200e75b05), the circuit evaluates without error and its last value is the value of gate $j$, with the zero test in place of the sign test.
+2. The root gate has the value $P=\operatorname{per}_m(X)$, by [the correctness of the root](p2m:theorem/69e83910-9754-5a73-af58-e82656860cd5) over the $\mathbb R$-algebra $\mathbb C$, which uses $m\ge1$. The gate that reads $Y$ has the value $x_{m^2}$.
+3. The final gates of kinds $0,\dots,4$ compute $P-Y$, $Y-P$, $[P-Y=0]$, $[Y-P=0]$ and the product of the last two. Both zero tests equal $[Y=P]$, and so does the product.
+
+=== ITEM ClassSep.AMNPAux.stepInstr_spec
+The proof is a case distinction on the instruction, reduced to two patterns: an operation followed by an update of the counter, and a conditional update.
+
+Three facts are used throughout. Since `instrIdx ins` $\le b$, every index register that the instruction names has a number below $b$, so by `Agree` it has the same value in $s$ and $c$; since $c.I_k<H$ for $k<b$, every real register that it addresses lies below $H$ and agrees as well. By `SimOk`, the registers `pcR`, `runR`, `accR` differ from one another and from the index registers below $b$. By [the repetition rule](p2m:theorem/9d7f3f0d-8c29-59cf-b8a2-1a680e785adf), `setPc pcR t` takes $t$ steps and sets the counter $I_{\mathrm{pcR}}$ to $t$, because $s.I_{\mathrm{pcR}}=0$.
+
+1. *Arithmetic without division, constant, copy, increment, decrement.* The host executes the same operation on agreeing data and sets the counter to $c.\mathrm{pc}+1$, so the new state agrees with the next configuration. A real register is written only at the address $c.I_d<H$, which gives the frame condition. The time is at most $1+\mathit{pm}$, because $c.\mathrm{pc}+1\le\mathit{pm}$.
+2. *Jumps.* The host test has the same outcome as that of the machine, and the counter is set to the target or to $c.\mathrm{pc}+1$, both at most $\mathit{pm}$. With the conditional this takes at most $\mathit{pm}+3$ steps.
+3. *Division.* The host first tests the divisor. If it is $0$, the machine halts and the host decrements `runR`. Otherwise pattern 1 applies, for at most $\mathit{pm}+5$ steps.
+4. *Accept, reject.* The host decrements `runR` and, for accept, increments `accR`; the counter remains $0\le\mathit{pm}$.
+
+=== ITEM ClassSep.AMNPAux.sim_spec
+The interpreter sets the run flag, repeats the dispatch statement until the flag is $0$, and clears `pcR`. The proof is a loop invariant that follows the run of $M$.
+
+1. The halting run gives $k<T$ and a configuration, reached from $c_0$ in $k$ steps, at which $M$ halts with $o$.
+2. Invariant after $q$ iterations: host data outside $M$ are unchanged. If $q\le k$, the state agrees with the configuration $c_q$ after $q$ steps, $I_{\mathrm{pcR}}=c_q.\mathrm{pc}\le\mathrm{pcMax}(M)$, the run flag is $1$ and $c_q.I_j\le B+q$. If $q>k$, the run flag is $0$, $I_{\mathrm{accR}}$ is $1$ for acceptance and $0$ otherwise, and $I_j\le B+T$.
+3. One iteration (supporting lemma `body_spec`): the dispatch chain counts `pcR` down to the current instruction, and [the one-step lemma](p2m:theorem/064f9c8b-01e0-522b-b5c4-ab6a007e1d22) simulates it, within $4\,\mathrm{pcMax}(M)+8$ steps. Its premises hold because `idxBd M` $\le b$ and $c_q.I_j\le B+q<B+T\le H$.
+4. [The loop rule](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) with $k+1$ iterations, then [`clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262) for `pcR`, give the postcondition. The times add up to at most $\mathrm{simTime}(M,T)$, because $k+1\le T$.
+
+=== ITEM ClassSep.AMNPAux.addIdx_spec
+The first loop is treated with a loop invariant and the second with the specification of `clearIdx`.
+
+The invariant after $j$ iterations of the first loop is that the state is $s$ with $I_k=s.I_k+j$ and $I_{\mathrm{cnt}}=j$. It holds for $j=0$ because $s.I_{\mathrm{cnt}}=0$, and the body, two increments, takes it from $j$ to $j+1$ in $2$ steps. Since $k\ne a$ and $\mathrm{cnt}\ne a$, the register $I_a$ keeps its value, so the exit test $I_{\mathrm{cnt}}=I_a$ fails for $j<s.I_a$ and holds for $j=s.I_a$. By [the loop rule](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) the loop ends after $4\,s.I_a+1$ steps with $I_k=s.I_k+s.I_a$ and $I_{\mathrm{cnt}}=s.I_a$.
+
+In that state $I_z$ is still $0$, because $z\ne k$ and $z\ne\mathrm{cnt}$. Hence [the specification of `clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262) applies: it resets $I_{\mathrm{cnt}}$ to $0$ in $3\,s.I_a+1$ steps. The total is $7\,s.I_a+2$ steps, and the final state is the one claimed, since $I_{\mathrm{cnt}}$ has its initial value $0$ again.
+
+=== ITEM ClassSep.AMNPAux.divIdx_spec
+The proof is one application of [the loop rule](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) with $m$ iterations and the invariant that, after $j$ iterations, the state is $s$ with $I_t=cj$ and $I_k=j$.
+
+- *Start.* The invariant holds for $j=0$ because $s.I_t=s.I_k=0$.
+- *Exit test.* The register $I_a$ is never written, as $a\ne k$ and $a\ne t$, so the test $I_t=I_a$ reads $cj=cm$. It holds for $j=m$. For $j<m$ it fails, because $c\ge1$ allows $c$ to be cancelled.
+- *Body.* By [the repetition rule](p2m:theorem/9d7f3f0d-8c29-59cf-b8a2-1a680e785adf), with the inner invariant $I_t=cj+i$ after $i$ increments, the $c$ increments of $I_t$ take $c$ steps and give $I_t=c(j+1)$. The increment of $I_k$ then gives $I_k=j+1$. The body takes $c+1$ steps.
+
+The loop rule gives the time $m\,(c+1+2)+1=m\,(c+3)+1$ and the final state with $I_t=cm$ and $I_k=m$.
+
+=== ITEM ClassSep.theorem_A
+Membership in $\mathrm{PAR}_{\mathbb R}$ is quoted, non-membership in $\mathrm{NP}_{\mathbb R}$ is proved by contradiction, and the strict inclusion follows from the two.
+
+The idea: a machine that places $\mathrm{PERM}_r$ in $\mathrm{NP}_{\mathbb R}$ unrolls into trees of polynomial depth that verify $Y\mathrel r\operatorname{per}_m(X)$ with an existential certificate, and such trees need depth $2^{\Omega((\log m)^{4/3})}$.
+
+1. *Membership.* $\mathrm{PERM}_r\in\mathrm{PAR}_{\mathbb R}$ is [Lemma 4.6](p2m:theorem/2e8952ad-dd13-5988-86e6-fec42aa2e395), which needs no hypothesis.
+2. *Unrolling.* Suppose $\mathrm{PERM}_r\in\mathrm{NP}_{\mathbb R}$. [The unrolling lemma](p2m:theorem/274b0fa2-8019-5e9a-bb03-aeaa8db63499) gives trees $T_m$ on inputs $(X,Y,z)$, $z\in\mathbb R^{k_m}$, of depth at most $t_m$ with $t$ polynomially bounded, such that for all $X,Y$ some $z$ is accepted exactly when $Y\mathrel r\operatorname{per}_m(X)$. Its two premises are checked. For $m\ge1$, the vector that encodes $(X,Y)$ lies in $\mathrm{PERM}_r$ exactly when $Y\mathrel r\operatorname{per}_m(X)$ (supporting lemma `permEnc_mem_permLang`, which decodes the vector and uses that $m^2+1$ determines $m$). For $m=0$ there are [trees of depth at most $4$](p2m:theorem/26417d57-87ca-5ff4-9246-e787615a9045).
+3. *Lower bound.* By [Corollary 4.7 for trees](p2m:theorem/dc29b310-ff78-5a40-9668-219b0052c4c1), under (H1) `SAFacts` and (H2) `PermLowerBound`, there is $c>0$ with $t_m\ge2^{c(\log_2m)^{4/3}}$ for all large $m$. This is the only place where (H1) and (H2) enter.
+4. *Contradiction.* [A polynomially bounded sequence satisfies no such bound](p2m:theorem/21081fd9-b6bd-58e8-948c-26e1b77630cf). Hence $\mathrm{PERM}_r\notin\mathrm{NP}_{\mathbb R}$.
+5. *Strict inclusion.* (H3) `ClassFacts` supplies $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}$; this is its only use. The language $\mathrm{PERM}_{=}$ lies in $\mathrm{PAR}_{\mathbb R}$ by step 1 and not in $\mathrm{NP}_{\mathbb R}$ by step 4.
+
+=== ITEM ClassSep.theorem_B
+Each non-membership is proved by contradiction: a machine for the class unrolls into trees with polynomially bounded parameters, which a tree lower bound excludes.
+
+1. *$\mathrm{coNP}_{\mathbb R}$.* If $\mathrm{PERM}_r\in\mathrm{coNP}_{\mathbb R}$, the complement is in $\mathrm{NP}_{\mathbb R}$, and [the unrolling lemma](p2m:theorem/274b0fa2-8019-5e9a-bb03-aeaa8db63499) gives trees of depth at most $t_m$, with $t$ polynomially bounded, that decide with an existential certificate $Y\ne\operatorname{per}_m(X)$ if $r$ is $=$, $Y>\operatorname{per}_m(X)$ if $r$ is $\le$, and $Y<\operatorname{per}_m(X)$ if $r$ is $\ge$. Its premise for $m=0$ holds by [trees of depth at most $4$](p2m:theorem/26417d57-87ca-5ff4-9246-e787615a9045) for $>$ and $<$, and for $\ne$ by a tree that tests the sign of $Y-1$, since $\operatorname{per}_0=1$.
+   - For $>$ and $<$, [Corollary 5.5 for strict thresholds](p2m:theorem/fda9cd51-1c93-52c2-948f-164990c7e7ab), under (H1) `SAFacts` and (H2) `PermLowerBound`, gives $t_m\ge2^{c(\log_2m)^{4/3}}$ for large $m$.
+   - For $\ne$ (supporting lemma `cor_ne`), the tree accepts no $(X,\operatorname{per}_m(X),z)$ and some $(X,Y,z)$ for each $Y>\operatorname{per}_m(X)$. [Theorem 5.1](p2m:theorem/b4822109-358a-5b83-a1d6-a81d78eb5dd7), under (H1), with acceptance as the marked outcome, bounds the border complexity of $\operatorname{per}_m$ by $5C(m+1)^8(t_m+1)^2$. [The asymptotic step](p2m:theorem/d3335f7d-7395-58ae-88d3-cf83b4dcf11e), under (H2), turns this into the same lower bound for $t_m$.
+
+   In each case [a polynomially bounded sequence satisfies no such bound](p2m:theorem/21081fd9-b6bd-58e8-948c-26e1b77630cf).
+2. *$\Sigma_2^{\mathbb R}$.* [The unrolling lemma for $\Sigma_2^{\mathbb R}$](p2m:theorem/8ae50dd3-4451-5366-bfa1-155bf752c518) gives trees with quantifiers $\exists z\,\forall u$ for $Y\mathrel r\operatorname{per}_m(X)$ with $t_m+k_m+l_m$ polynomially bounded. This contradicts [Corollary 6.8](p2m:theorem/859ff5e2-1ecc-5f72-92cd-aabb0fdc1c35), which takes (H1), (H2) and (H3) `EffectiveQE`; (H3) enters only here.
+3. *Strict inclusions.* (H4) `ClassFacts` supplies $\mathrm{coNP}_{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}$ and $\Sigma_2^{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}$. $\mathrm{PERM}_{=}$ is in $\mathrm{PAR}_{\mathbb R}$ by [Lemma 4.6](p2m:theorem/2e8952ad-dd13-5988-86e6-fec42aa2e395) and in neither class by steps 1 and 2.
+
+=== ITEM ClassSep.theorem_C
+Membership in $\mathrm{PAR}_{\mathbb C}$ is quoted, each non-membership is proved by contradiction with a lower bound for complex trees, and the strict inclusions follow.
+
+1. *Membership.* $\mathrm{PERM}_{\mathbb C}\in\mathrm{PAR}_{\mathbb C}$ is [Lemma 4.6 over $\mathbb C$](p2m:theorem/6095b22a-998e-5d12-9678-e7fb77dddfa4), which needs no hypothesis.
+2. *Unrolling.* If $\mathrm{PERM}_{\mathbb C}\in\mathrm{NP}_{\mathbb C}$, then [unrolling the machine](p2m:theorem/43e096fd-b66b-5fbd-ab0d-040912c06679) gives complex trees $T_m$ on inputs $(X,Y,z)$, of depth at most $t_m$ with $t$ polynomially bounded, such that some $z$ is accepted exactly when $Y=\operatorname{per}_m(X)$. If $\mathrm{PERM}_{\mathbb C}\in\mathrm{coNP}_{\mathbb C}$, then [the universal version](p2m:theorem/9f9cba1a-3e3a-50f2-909e-3ea74bfc92e7) gives such trees for which every $z$ is accepted exactly when $Y=\operatorname{per}_m(X)$.
+3. *Lower bound.* [Corollary 5.5 for complex trees](p2m:theorem/fd36323f-1483-5ea2-b950-f1f6b67bfa7d) covers both alternatives: under (H1) `SAFacts` and (H2) `PermLowerBound`, there is $c>0$ with $t_m\ge2^{c(\log_2m)^{4/3}}$ for all large $m$. This is the only place where (H1) and (H2) enter.
+4. *Contradiction.* [A polynomially bounded sequence satisfies no such bound](p2m:theorem/21081fd9-b6bd-58e8-948c-26e1b77630cf), so $\mathrm{PERM}_{\mathbb C}$ is in neither class.
+5. *Strict inclusions.* (H3) `ClassFacts` supplies $\mathrm{NP}_{\mathbb C}\subseteq\mathrm{PAR}_{\mathbb C}$ and $\mathrm{coNP}_{\mathbb C}\subseteq\mathrm{PAR}_{\mathbb C}$; these are its only uses. By steps 1 and 4, $\mathrm{PERM}_{\mathbb C}$ lies in $\mathrm{PAR}_{\mathbb C}$ and in neither smaller class.
+
+=== ITEM ClassSep.theorem_D
+Non-membership is proved by contradiction: a verifier for $\mathrm{PERM}$ unrolls into verifier trees of polynomial depth, and such trees need depth $2^{\Omega((\log m)^{4/3})}$.
+
+1. *Unrolling.* Suppose $\mathrm{PERM}\in\mathrm{BIP}_{\mathbb R}$. [Unrolling the interactive machine](p2m:theorem/facd539e-e88a-56b7-a5bd-dfe0ade58cbd) gives verifier trees $V_m$ on inputs $(X,Y)$, of depth at most $t_m$ with $t$ polynomially bounded, that decide the set $\lbrace Y=\operatorname{per}_m(X)\rbrace $ on all inputs (`VTree.DecidesOn`).
+2. *Lower bound.* By [Theorem 7.3 for verifier trees](p2m:theorem/c5be62e9-3f0a-52eb-ac36-bd19c1077e47), under (H1) `PermLowerBound` and (H2) `BurgisserThm`, there is $c>0$ with $t_m\ge2^{c(\log_2m)^{4/3}}$ for all large $m$. This is the only place where (H1) and (H2) enter.
+3. *Contradiction.* [A polynomially bounded sequence satisfies no such bound](p2m:theorem/21081fd9-b6bd-58e8-948c-26e1b77630cf). Hence $\mathrm{PERM}\notin\mathrm{BIP}_{\mathbb R}$.
+4. *Strict inclusion.* (H3) `ClassFacts` supplies $\mathrm{BIP}_{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}$; this is its only use. The language $\mathrm{PERM}$ lies in $\mathrm{PAR}_{\mathbb R}$ by [Lemma 4.6](p2m:theorem/2e8952ad-dd13-5988-86e6-fec42aa2e395) and not in $\mathrm{BIP}_{\mathbb R}$ by step 3.
+
+=== ITEM ClassSep.theorem_E
+The five statements of the conclusion are assembled from three results on the platform.
+
+1. *Fixed number of rounds.* For every $c\ge1$, $\mathrm{AM}_{\mathbb R}[c]=\mathrm{NP}_{\mathbb R}$ is [the first part of Theorem 7.6](p2m:theorem/784ac8d2-f96a-5aff-8179-7e2b8fc50d74). It takes (H3) `CountingBound` and no other hypothesis.
+2. *Constant rounds and the strict inclusion.* [The second part of Theorem 7.6](p2m:theorem/4f49d5b9-0fb2-59ae-ae4c-c72ef74ad6a5), under (H3), (H4) `ClassFacts` and (H5) `hPublic`, gives three statements at once: $\mathrm{AM}_{\mathbb R}[O(1)]=\mathrm{NP}_{\mathbb R}$, $\mathrm{NP}_{\mathbb R}\subsetneq\mathrm{AM}_{\mathbb R}[\mathrm{poly}]$, and $\mathrm{AM}_{\mathbb R}[\mathrm{poly}]=\mathrm{IP}_{\mathbb R}$. The last one repeats (H5).
+3. *The permanent.* By the equality $\mathrm{AM}_{\mathbb R}[O(1)]=\mathrm{NP}_{\mathbb R}$ of step 2, the claim $\mathrm{PERM}\notin\mathrm{AM}_{\mathbb R}[O(1)]$ is the same as $\mathrm{PERM}\notin\mathrm{NP}_{\mathbb R}$. This is [Theorem A](p2m:theorem/0eb929d7-1250-5651-865c-ab10e386a2ce) for the relation $=$, applied with (H1) `SAFacts`, (H2) `PermLowerBound` and (H4). It is the only place where (H1) and (H2) enter.
+
+=== ITEM ClassSep.theorem_F
+The three cases are three theorems on the platform. The proof chooses one pair of constants that dominates their three bounds:
+$$C=6C_1+2C_2+C_3,\qquad e=8+e_3,$$
+where $C_1$, $C_2$ and $(C_3,e_3)$ are the constants of the three theorems.
+
+Write $n=|\sigma|$ and $S=t+d+n+1$, so that $S\ge1$ and $d+1,\ t+1,\ n\le S$. A bound on the border complexity may be replaced by any larger number (supporting lemma `BorderLE.mono`).
+
+1. *Case (i).* [The graph theorem](p2m:theorem/ffea9a17-6833-5a68-880e-7c4d51e6ef86), under (H1) `SAFacts`, gives the bound
+   $$C_1\bigl((d+1)^3t+(d+1)^2(\min(k,2t)+2)^2+n\bigr).$$
+   The three summands are at most $S^4$, $4S^4$ and $S^4$, the second because $\min(k,2t)+2\le2S$. The bound is therefore at most $6C_1S^4$.
+2. *Case (ii).* [Theorem 5.1 for universal certificates](p2m:theorem/5340682d-e1cd-5771-a6f8-570ac96c9c82), under (H1), gives $C_2(d+1)^6\bigl((t+1)^2+n\bigr)\le C_2S^6\cdot2S^2=2C_2S^8$.
+3. *Case (iii).* [Theorem 6.1](p2m:theorem/52c55a1f-c37f-536a-8d04-300ab5f6317a), under (H1) and (H2) `EffectiveQE`, gives $C_3(t+k+l+d+n+1)^{e_3}$, which already has the required form. This is the only place where (H2) enters.
+
+In each case the constant is at most $C$, the exponent is at most $e$, and the base is at least $1$, so the bound obtained is at most the bound claimed.

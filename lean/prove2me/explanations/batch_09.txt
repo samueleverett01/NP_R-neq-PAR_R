@@ -1,0 +1,147 @@
+=== ITEM ClassSep.SLData.Good.isSAFunOn_grad
+The graph of the gradient is written as a first-order formula. At a maximizing configuration $z$ the gradient is $4a(\bar\omega(z)-c)$, and "$z$ is admissible and maximizing" is a first-order condition.
+
+1. By [the coordinate criterion](p2m:theorem/45ad7500-6f03-56e1-a0d0-50c511bc1cab) it suffices that $K\times\mathbb R^{\kappa}$ is semialgebraic (a sup-norm ball, pulled back by a renaming of variables, via [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6)) and that each coordinate $k$ has a semialgebraic graph.
+2. Let $G_k$ be the set of $(x,c,t)$ with $x\in K$ for which some $z$ admissible over $x$ satisfies $J(z';c)\le J(z;c)$ for all admissible $z'$ and $t=4a(\bar\omega_k(z)-c_k)$. It is semialgebraic: admissibility by [the result for $\mathcal Y$](p2m:theorem/e19aaa73-c499-5c47-bde8-a671a54602f2), the polynomial inequality by [the lemma on weak inequalities](p2m:theorem/e49b04b5-ffa6-5fc9-95a1-fc15bd1f703f), and both quantifiers by [projection](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2), the universal one through complements.
+3. $G_k$ is the graph. [The first-order description of $e$](p2m:theorem/a85bd426-d95c-533d-98e3-0133a3a4e58e) shows that such a $z$ exists for $x\in K$ and that any such $z$ attains $e(x;c)$. Clause 3 of [Lemma 6.4](p2m:theorem/fa50d661-f58d-5e68-9a8d-ca30966b7bd6), applied to the atoms over $x$ (which are [compact](p2m:theorem/9c672eef-1e11-5442-8f54-0c3d1f222c86), and nonempty by goodness) and to the $k$-th unit vector, gives $\nabla_c e(x;c)_k=4a(\bar\omega_k(z)-c_k)$.
+=== ITEM ClassSep.SLData.Good.grad_eq_pd
+Both sides are the derivative at $t=0$ of one function of a real variable, the restriction of $e$ to the line through $(x,c)$ in the direction of $c_k$.
+
+1. For $x\in K$ the function $e(x;\cdot)$ is continuously differentiable, by clause 2 of [Lemma 6.4](p2m:theorem/fa50d661-f58d-5e68-9a8d-ca30966b7bd6) applied to the atoms over $x$; these are [compact](p2m:theorem/9c672eef-1e11-5442-8f54-0c3d1f222c86), and goodness makes them nonempty and bounded as the lemma requires. By the chain rule, $t\mapsto e(x;c+t\,\mathbf e_k)$ has derivative $\operatorname{grad}(x,c)_k$ at $0$.
+2. By the hypothesis of joint differentiability and the chain rule, $t\mapsto E\bigl((x,c)+t\,\mathbf e_{c_k}\bigr)$ has derivative $\partial_{c_k}E(x,c)$ at $0$.
+3. The two functions of $t$ are equal, because $(x,c)+t\,\mathbf e_{c_k}=(x,\,c+t\,\mathbf e_k)$; this is checked coordinate by coordinate. Uniqueness of the derivative gives the claim.
+=== ITEM ClassSep.SLData.eval_QE
+Evaluation at a point commutes with every constructor of the expression tree, so the value of $\mathsf{QE}_b$ is found from the leaves upward.
+
+1. Leaves. A variable leaf evaluates to the corresponding coordinate of $(\xi,T,\mathbf u)$. The constant slots give $0,1,a,2a,r_0^2$ and the coordinates of $w_0$, by the definition of `qC`.
+2. Sums. A sum expression evaluates to the sum of the values of its terms (induction on the list; slot $0$ holds $0$), so the expression for a squared distance evaluates to `sqDist`.
+3. The objective. The weight expression evaluates to $\beta_i^2$, the mean to $\bar\omega_k=\sum_i\beta_i^2\omega_{i,k}$, and the expression `JE` to $J(\beta^2,\omega,s;c)$; the last identity is closed by `ring`.
+4. Embedded programs. The node for $Q_{b(i)}$ denotes the output of its program with the inputs substituted. The renamed constants are the constants of that program (`qC_qcm`), and the substituted inputs evaluate to the point $(x,\omega_i,\nu_i,s_i)$, so the node evaluates to $Q_{b(i)}(x,\omega_i,\nu_i,s_i)$.
+5. Rewriting `QE` with these values gives the five blocks of $Q^{b}$, after $\theta_i\cdot\theta_i$ and $\varrho_i\cdot\varrho_i$ are rewritten as squares.
+=== ITEM ClassSep.SLData.size_QE_le
+The size of $\mathsf{QE}_b$ is bounded block by block, from the leaves upward. Write $K=|\kappa|$ and $P=\operatorname{powLen}(N)$.
+
+The tool is a count for sums: a sum of $n$ expressions of size at most $s$ has size at most $n(s+1)$ (induction on the list), so a squared distance of expressions of sizes at most $s_A$ and $s_B$ has size at most $K(s_A+s_B+3)$.
+
+1. An unknown has size $0$, a weight $\beta_i^2$ size $1$, a coordinate of the mean $\bar\omega$ size at most $3r$, and a squared distance to $\bar\omega$ size at most $K(3r+3)$.
+2. The expression for $J$ has size at most $r(P+3)+r\bigl(K(3r+3)+3\bigr)+K(3r+3)+4$.
+3. The other blocks: the embedded programs cost at most $r(\ell_{\max}+1)$, since each has length at most $\ell_{\max}$; the equations $s_i=\theta_i^2$ cost $4r$; the ball equations at most $r(3K+5)$; the weight equation at most $2r+2$.
+4. Adding up, the size is at most $r\ell_{\max}+rP+3r^2K+9rK+3K+18r+12$. With $P\le 2\lfloor\log_2N\rfloor$ from [the bound for repeated squaring](p2m:theorem/32a1ffbc-fc1a-58b4-b409-b00a72c05a11), and $40(r+1)^2(K+1)$ expanded, linear arithmetic over $\mathbb N$ closes the inequality.
+=== ITEM ClassSep.SLData.Good.Qval_eq_zero_iff
+A sum of nonnegative terms is zero exactly when every term is zero.
+
+$Q^{b}$ is the sum of five blocks. The first, $\sum_iQ_{b(i)}(x,\omega_i,\nu_i,s_i)$, is nonnegative because every $Q_b$ is nonnegative everywhere; this is the only part of goodness that the proof uses. The other four are squares or sums of squares.
+
+If $Q^{b}=0$, linear arithmetic gives that each block is $0$. A sum of nonnegative terms that is zero has all its terms zero, so each $Q_{b(i)}$ vanishes at its atom and each squared expression vanishes; a real number with zero square is zero, which gives the four families of equations.
+
+Conversely, if the equations hold, every block is zero after substitution, and so is the sum.
+=== ITEM ClassSep.SLData.Good.exists_unk
+The tuple $\mathbf u$ is written down from $z$ and checked against the five equations that describe the zeros of $Q^{b}$.
+
+Keep $\omega_i,\nu_i,s_i$ and put
+$$\theta_i=\sqrt{s_i},\qquad \varrho_i=\sqrt{r_0^2-|\omega_i-w_0|^2},\qquad \beta_i=\sqrt{\lambda_i}.$$
+Admissibility of $z$ gives $s_i\ge0$, $|\omega_i-w_0|^2\le r_0^2$ and $\lambda_i\ge0$, so the squares of these roots return $s_i$, $r_0^2-|\omega_i-w_0|^2$ and $\lambda_i$. In particular the configuration read off from $\mathbf u$, with weights $\beta_i^2$, is $z$ itself.
+
+By [the description of the zeros of $Q$](p2m:theorem/5b9a293d-f0e7-551d-9db3-8b87eabb3616) it remains to check five conditions. The equations $Q_{b(i)}=0$ are the hypothesis on $z$. The equations $s_i=\theta_i^2$ and $|\omega_i-w_0|^2+\varrho_i^2=r_0^2$ hold by the choice of the roots. The equation $\sum_i\beta_i^2=1$ is $\sum_i\lambda_i=1$. The last, $T=J(\beta^2,\omega,s;c)$ with $T=J(z;c)$, holds because the configuration of $\mathbf u$ is $z$.
+=== ITEM ClassSep.SLData.ev_size_arith
+Each factor on the left is bounded by a multiple of a power of $S$, and the constants add up to less than $1000$.
+
+From the definition of $S$ we have $S\ge1$, the bounds $D_g+1\le S$, $k+1\le S$, $n+k\le S$, and the bounds $k+3,\ k+4,\ L+2\ell_N,\ k+M+4\le 2S$. Then:
+
+1. $L_p+1\le 4S^2+160S^3+1\le 165\,S^3$, from the hypothesis on $L_p$ and $S^2\le S^3$.
+2. $U+1\le 4S^2+1\le 5\,S^2$, from $U=(k+3)(k+M+4)$.
+3. Hence $(D_g+1)^3(L_p+1)\le 165\,S^6$, $(D_g+1)^2(U+1)^2\le 25\,S^6$ and $n+k\le S^6$.
+
+The sum is at most $191\,S^6\le 1000\,S^6$, and multiplication by $C_v$ gives the claim.
+=== ITEM ClassSep.SLData.env_value
+Where an assignment $b$ attains the envelope, $E(\xi)$ is the largest $T$ at which the nonnegative polynomial $Q^{b}(\xi,T,\cdot)$ has a zero, so $E$ is a value function as in Proposition 4.5. Finitely many assignments cover $\mathcal O$.
+
+1. **Programs.** For each assignment $b$ of $r=|\kappa|+3$ atoms, compiling $\mathsf{QE}_b$ gives a program of length at most `progBound` ([size bound](p2m:theorem/14817292-57bc-50ec-8fe2-f5ac35be358b)) with output $Q^{b}$ ([correctness of `QE`](p2m:theorem/25ead775-1e16-58c6-ab3f-93fc1f6e06ed)). Compiler correctness rests on [the power case](p2m:theorem/874c3231-eb73-5235-bcf1-6f6051c70138) and [the embedding case](p2m:theorem/5d1fb9ae-d667-5fc1-85f4-ad02f2d6a8af).
+2. **Graphs.** [Proposition 4.5](p2m:theorem/d81d1c83-318c-5d22-b5e3-c18d72d9d320), which uses `SAFacts`, gives $C_v$ and a list of graphs for each program. Concatenate the lists; $C=1000\,C_v$ by [the arithmetic inequality](p2m:theorem/5f712ced-53fb-517e-a534-c98df1dbe1ed).
+3. **Sets.** Let $S_b$ be the set of $\xi\in\mathcal O$ such that $Q^{b}(\xi,E(\xi),\cdot)$ has a zero. On $S_b$, $E(\xi)$ is the greatest $T$ with a zero: a zero gives an admissible configuration of value $T$ ([zeros of $Q$](p2m:theorem/5b9a293d-f0e7-551d-9db3-8b87eabb3616)), and $J\le e$ by [the first-order description of $e$](p2m:theorem/a85bd426-d95c-533d-98e3-0133a3a4e58e). The sets cover $\mathcal O$: for a maximizing configuration, let $b(i)$ index a polynomial vanishing at atom $i$ and apply [the converse](p2m:theorem/a06c672d-b06e-57cd-897d-d44d6cf3cc6e). Each $S_b$ is semialgebraic by [the graph of $e$](p2m:theorem/5c195288-22bf-5783-818d-efb6f9af46f2), [projection](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2) and [substitution](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6); so is its interior, by [closure](p2m:theorem/0c2d6c46-5ac1-5e53-a5f3-3f53c5a5412b) and complements.
+4. **Proposition 4.5** on each nonempty $\operatorname{int}S_b$ gives a dense subset $A_b$ on which $E$ is $C^{D_g}$ and its Taylor polynomial is approximated by a listed graph. Put $\mathcal O^{\circ}=\bigcup_bA_b$.
+5. **Density.** A small ball about $\xi\in\mathcal O$ is covered by the $S_b$. By [the finite cover lemma](p2m:theorem/38bd82f6-8726-504e-acb5-88b151f6a0ac), which uses `SAFacts`, some $S_b$ meets the ball in a set with nonempty interior, and that interior meets $A_b$.
+=== ITEM ClassSep.EnvAux.exists_adm_of_mem_convexHull
+Carathéodory's theorem gives at most $|\kappa|+3$ atoms, and the list is padded to exactly $|\kappa|+3$ with weight zero.
+
+1. Mathlib's form of Carathéodory's theorem (`eq_pos_convex_span_of_mem_convexHull`) writes $m=\sum_jw_jz_j$ with a finite affinely independent family of points $z_j\in\mu_N(\mathrm{At})$ and weights $w_j>0$, $\sum_jw_j=1$. Choose atoms $x_j$ with $\mu_N(x_j)=z_j$.
+2. An affinely independent family in $\mathbb R\times\mathbb R\times\mathbb R^{\kappa}$, of dimension $|\kappa|+2$, has at most $|\kappa|+3$ members.
+3. Embed the index set into $\lbrace 1,\dots,|\kappa|+3\rbrace$. On the image use the weights $w_j$ and atoms $x_j$; elsewhere use weight $0$ and a fixed atom $x_0$, which exists because $\mathrm{At}$ is nonempty.
+4. The choice is admissible: the weights are nonnegative, their sum is $\sum_jw_j=1$, and all atoms lie in $\mathrm{At}$. Since $\operatorname{mom}_N(p)=\sum_i\lambda_i\,\mu_N(\omega_i,s_i)$ and the padded terms have weight zero, the moment vector is $\sum_jw_jz_j=m$.
+=== ITEM ClassSep.EnvAux.isCompact_envAdm
+The set $\operatorname{envAdm}(\mathrm{At},r)$ is a closed subset of a compact product.
+
+The product
+$$[0,1]^{r}\times\bigl(\pi_1(\mathrm{At})\bigr)^{r}\times\bigl(\pi_2(\mathrm{At})\bigr)^{r}$$
+is compact: $[0,1]$ is compact, the projections $\pi_1(\mathrm{At})$ and $\pi_2(\mathrm{At})$ are continuous images of a compact set, and products of compact sets are compact.
+
+The set is closed, as the intersection of three closed sets: $\lambda_i\ge0$ for all $i$, $\sum_i\lambda_i=1$, and $(\omega_i,s_i)\in\mathrm{At}$ for all $i$. The last is the preimage of $\mathrm{At}$, which is closed because it is compact, under a continuous map.
+
+The set lies in the product: the atoms lie in the projections, and $0\le\lambda_i\le\sum_j\lambda_j=1$ because all weights are nonnegative.
+=== ITEM ClassSep.EnvAux.lip_one
+The objective at $c$ is evaluated on a maximizer for $c'$.
+
+1. Let $q$ be an admissible choice with $J(q;c')=e(c')$; it exists, and $J(q;c)\le e(c)$, because the admissible choices form [a compact set](p2m:theorem/03e28104-fcf3-55a4-87a6-0dd099cf5c8f) on which $J$ is continuous. Hence, with $m$ the mean of $q$,
+$$e(c')-e(c)\le J(q;c')-J(q;c)=2a\bigl(|c-m|^2-|c'-m|^2\bigr).$$
+2. The mean lies in the ball: by the variance decomposition, $|m-w_0|^2\le\sum_i\lambda_i|\omega_i-w_0|^2\le r_0^2$.
+3. Expand
+$$|c-m|^2-|c'-m|^2=\langle c-c',c-w_0\rangle+\langle c-c',c'-w_0\rangle+2\langle c-c',w_0-m\rangle .$$
+By the Cauchy–Schwarz inequality each inner product is at most $r_0\sqrt{|c-c'|^2}$; here $r_0\ge0$ is used to write $\sqrt{r_0^2}=r_0$. The sum is at most $4r_0\sqrt{|c-c'|^2}$, and multiplication by $2a>0$ gives the bound.
+=== ITEM ClassSep.envelope_props_of_nonneg
+$J(p;c)$ depends on $p$ only through its moment vector and is strictly concave in the mean $\bar\omega$; hence all maximizers have the same mean, with a quantitative bound. This gives clauses 2 and 3.
+
+1. **Clause 1.** The admissible choices form [a compact set](p2m:theorem/03e28104-fcf3-55a4-87a6-0dd099cf5c8f) and $J$ is continuous, so the supremum is attained and bounds every value of $J$.
+2. **Key estimate.** If $p$ is a maximizer at $c$ and $q$ is admissible, then $a\,|\bar\omega_p-\bar\omega_q|^2\le 2\bigl(e(c)-J(q;c)\bigr)$. By [Carathéodory](p2m:theorem/dd8beddf-9b1f-5934-9f3f-f6f553a106aa) some admissible $p''$ has the midpoint of the two moment vectors, and then $J(p'';c)=\tfrac12\bigl(J(p;c)+J(q;c)\bigr)+\tfrac a4|\bar\omega_p-\bar\omega_q|^2\le e(c)$.
+3. **Clauses 2, 3.** Use $J(p;c+h)=J(p;c)+4a\langle\bar\omega_p-c,h\rangle-2a|h|^2$. For a maximizer $q$ at $c+h$ the key estimate gives $|\bar\omega_q-\bar\omega_p|^2\le 64|h|^2$ and
+$$\bigl|e(c+h)-e(c)-4a\langle\bar\omega_p-c,h\rangle\bigr|\le 32a\,|h|^2 .$$
+So $e$ is differentiable with $\nabla e(c)=4a(\bar\omega_p-c)$, the mean of a maximizer is continuous in $c$, and $e$ is $C^1$.
+4. **Clause 4** is [the one-sided bound](p2m:theorem/9199435b-0160-5030-897a-c6f39b8bc28f) applied in both orders.
+5. **Clause 5.** The atom $(c,s)$ repeated with equal weights is admissible and has $J=s^{N}$ at $c$.
+6. **Clause 6.** The variance decomposition $\sum_i\lambda_i|\omega_i-\phi|^2=\sum_i\lambda_i|\omega_i-\bar\omega|^2+|\bar\omega-\phi|^2$ and the hypothesis give $J(p;\phi)\le -a|\phi-\bar\omega|^2\le0$ for every admissible $p$.
+=== ITEM ClassSep.envelope_props
+The statement is [the version without the hypotheses $0\le s\le1$ and $N\ge1$](p2m:theorem/d349b16c-8fa0-53df-9f63-4fcc16f5af75), applied to the same $\mathrm{At}$, $w_0$, $r_0$, $a$ and $N$. Its conclusion is the same six clauses, and the two extra hypotheses are not used.
+=== ITEM ClassSep.SecondAux.powLen_le
+The proof is by strong induction on $N$, following the three cases of the definition.
+
+For $N\le1$ the left side is $0$. For $N\ge2$ we have
+$$\lfloor\log_2N\rfloor=\lfloor\log_2\lfloor N/2\rfloor\rfloor+1,$$
+so the induction hypothesis for $\lfloor N/2\rfloor$ gives $\operatorname{powLen}(\lfloor N/2\rfloor)\le 2\lfloor\log_2N\rfloor-2$. The definition adds $1$ for even $N$ and $2$ for odd $N$, and in both cases the bound $2\lfloor\log_2N\rfloor$ holds.
+=== ITEM ClassSep.SecondAux.pw_spec
+The proof is by strong induction on $N$, for all programs $\mathrm{Pre}$ at once, following the recursion that defines `pw`.
+
+1. $N=0$: no instruction is added and $o$ is slot $1$, whose value is $c(1)=1=u^{0}$.
+2. $N=1$: no instruction is added and $o=u$, which is valid by hypothesis.
+3. $N\ge2$: the induction hypothesis for $\lfloor N/2\rfloor$, with the same $\mathrm{Pre}$, gives $(R',o')$ with $o'$ valid and of value $u^{\lfloor N/2\rfloor}$ after $\mathrm{Pre}\mathbin{+\!\!+}R'$. The last instruction of a program has as value its operation applied to the values of its operands in the preceding program. So the appended instruction $o'\times o'$ has value $u^{2\lfloor N/2\rfloor}$, which is $u^{N}$ for even $N$.
+4. For odd $N$ a further instruction multiplies that value by $u$. The value of $u$ is unchanged in the longer program, because $u$ is valid at length $|\mathrm{Pre}|$ and appending instructions keeps the values of a prefix. The result is $u^{2\lfloor N/2\rfloor+1}=u^{N}$.
+
+In cases 3 and 4 the operand $o$ refers to the last instruction, so it is valid at the new length.
+=== ITEM ClassSep.SecondAux.vals_reloc
+The proof is by induction on $P$, adding one instruction at the end.
+
+For the empty program both sides are $\operatorname{vals}_c(\mathrm{Pre})$. For $P\mathbin{+\!\!+}[a\circ b]$, the embedding commutes with appending an instruction, and on each side the appended instruction contributes one value: the operation applied to the values of its two operands in the preceding list. By the induction hypothesis the preceding list on the left is $W=\operatorname{vals}_c(\mathrm{Pre})\mathbin{+\!\!+}\theta(\operatorname{vals}_{c\circ cm}(P))$. So it suffices that each renamed operand has, in $W$, the value $\theta$ of the value of the original operand:
+
+- an input $v$ becomes $\rho(v)$, which is closed, so its value does not depend on $W$ and is $\theta(X_v)$;
+- a slot $m$ becomes the slot $cm(m)$, with value $c(cm(m))$, a constant fixed by $\theta$;
+- a reference to $j$ becomes a reference to $|\mathrm{Pre}|+j$, the $j$-th entry of the second block of $W$; this is $\theta$ of the $j$-th value of $P$, or $0=\theta(0)$ if there is no such entry.
+
+Since $\theta$ is a ring homomorphism, it commutes with $+$, $-$ and $\times$, and the two appended values agree.
+=== ITEM ClassSep.ExpAux.holds_congr
+The proof is by structural induction on $\varphi$.
+
+For an atom $p>0$ or $p=0$ the claim is the hypothesis for $p$. For a negation, apply the induction hypothesis to the subformula, which has the same atoms. For a conjunction, apply it to both conjuncts; their atom polynomials are among those of $\varphi$, so the hypothesis restricts to each. An existential quantifier cannot occur, because $\varphi$ is quantifier-free.
+=== ITEM ClassSep.ExpAux.eventually_holds_iff
+Near $v_0$ every atom polynomial has the same sign as at $v_0$, and the truth value depends only on these signs.
+
+1. Let $p$ be an atom polynomial. If $p$ is the zero polynomial, the conditions $p>0$ and $p=0$ have the same truth value at every point. Otherwise $p(v_0)\ne0$ by hypothesis, and since $v\mapsto p(v)$ is continuous, $p(v)$ has the strict sign of $p(v_0)$ on a neighborhood of $v_0$. In both cases $p(v)>0\iff p(v_0)>0$ and $p(v)=0\iff p(v_0)=0$ near $v_0$.
+2. There are finitely many atom polynomials, so these conditions hold for all of them on one neighborhood $W$.
+3. On $W$, [the dependence on signs only](p2m:theorem/22265bd1-eda5-5b04-a667-1c1f9af3daf9) gives that $\varphi$ holds at $v$ if and only if it holds at $v_0$.
+=== ITEM ClassSep.ExpAux.exists_atom_zero
+The proof is by contradiction: a formula that is locally constant at a graph point would hold at points above the graph.
+
+Suppose no nonzero atom polynomial of $\psi$ vanishes at $(\sigma,g(\sigma))$. By [local constancy](p2m:theorem/5ddbe9f1-b457-540c-8045-0ef3ad08093f) there is a neighborhood of this point on which $\psi$ holds if and only if it holds at $(\sigma,g(\sigma))$. It does hold there, by the hypothesis with $y=g(\sigma)$. The points $(\sigma,g(\sigma)+t)$ tend to $(\sigma,g(\sigma))$ as $t\to0^{+}$, so $\psi$ holds at $(\sigma,g(\sigma)+t)$ for some $t>0$. The hypothesis then gives $g(\sigma)+t=g(\sigma)$, which contradicts $t>0$.
+=== ITEM ClassSep.ExpAux.exists_poly
+Take $P$ to be the product of the atom polynomials of $\psi$ that are not the zero polynomial.
+
+1. $P\ne0$, as a product of nonzero polynomials over a field.
+2. The total degree of a product is at most the sum of the total degrees of the factors. Each atom polynomial has total degree at most $\operatorname{maxDeg}\psi$, and there are at most $\operatorname{size}\psi$ of them; both facts are proved by induction on the formula. Hence $\deg P\le\operatorname{size}\psi\cdot\operatorname{maxDeg}\psi$.
+3. For $\sigma\in(0,\sigma_0)$, [the lemma on graph points](p2m:theorem/df5db3a2-c89a-5e39-b19b-c6eae8257d9b) gives a nonzero atom polynomial that vanishes at $(\sigma,g(\sigma))$. It is a factor of $P$, so $P(\sigma,g(\sigma))=0$.

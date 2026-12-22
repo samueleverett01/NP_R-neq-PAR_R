@@ -1,0 +1,166 @@
+=== ITEM ClassSep.isSA_badSet
+The proof writes $\mathrm{Bad}_c$ as a first-order formula: the inequality $\varepsilon>0$, conjoined with an existential quantifier over $w$ applied to a conjunction of polynomial equations.
+
+1. In the variables $(\xi,\varepsilon,w)$, each coordinate of the left side of (4) is a polynomial function, because evaluating the polynomial $\partial Q/\partial w_k$ at coordinate functions gives a polynomial function. So (4), a conjunction over the finite set $\kappa$ of polynomial equations, defines a semialgebraic set.
+2. The entries of $\nabla_w^2Q(\xi,w)+2\varepsilon^2I$ are polynomial functions, and by the Leibniz formula so is the determinant. Its vanishing is one polynomial equation.
+3. By [existential quantification](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2) over $w$, the projection of the set defined by steps 1 and 2 to the coordinates $(\xi,\varepsilon)$ is semialgebraic. Intersecting with $\lbrace \varepsilon>0\rbrace $ gives $\mathrm{Bad}_c$.
+
+=== ITEM ClassSep.LocalProg.not_localHyp_of_indep
+Assuming the hypotheses hold, the proof exhibits a second zero of $Q(\xi_0,\cdot)$ in $\bar B$ that violates the uniqueness condition.
+
+Put $t=r_0/2$ if $\lambda_j\ge0$ and $t=-r_0/2$ otherwise, so that $t\ne0$, $|t|=r_0/2$ and $\lambda_jt\ge0$. Let $w'=\varphi(\xi_0)+te_j$.
+
+1. $Q(\xi_0,w')=Q(\xi_0,\varphi(\xi_0))=0$, by independence of $w_j$ and the zero condition at $\xi_0\in K$.
+2. $w'\in\bar B$: in coordinate $j$, $|w'_j-w_{0,j}|\le r_0/2+|t|=r_0$, and the other coordinates are those of $\varphi(\xi_0)$, which lies within $r_0/2$ of $w_0$.
+3. $w'\ne\varphi(\xi_0)$, since $t\ne0$.
+
+The uniqueness condition then gives $\langle\lambda,w'\rangle<\langle\lambda,\varphi(\xi_0)\rangle$, that is, $\lambda_jt<0$, a contradiction.
+
+=== ITEM ClassSep.LocalProg.progOutput_qProg
+The proof evaluates `qProg` in two parts: the copy of `prog` with shifted slots, then the four instructions for each $k$.
+
+1. `qConst` puts $c_Q(m)$ in slot $m+|\kappa|+2$, $0$ in slot $0$, $e_2$ in slot $1$ and $\alpha_k$ in slot `kIdx k`. Hence the shifted program computes the same list of values as `prog` with $c_Q$.
+2. The running sum starts at the operand $o$ with its slot shifted, and with a reference beyond the end of `prog` replaced by slot $0$. This operand refers only to positions inside the shifted program and denotes $\mathrm{progOutput}(\mathrm{prog},c_Q,o)$; in the replaced case both sides are $0$.
+3. A supporting lemma (`tail_spec`), by induction on the list of indices, shows that the four instructions for $k$ add $(e_2w_k+\alpha_k)w_k$ to the running sum; appended instructions do not change the values already computed.
+
+Step 3, applied to the list of all elements of $\kappa$, gives the identity.
+
+=== ITEM ClassSep.hasDerivAt_eval_line
+The proof is by induction on the structure of $P$: constants, sums, and products $P\cdot X_i$.
+
+For a constant both sides are $0$. For a sum, the derivatives add and so do the formal partial derivatives. For $P\cdot X_i$, the coordinate $s\mapsto p_i+sv_i$ has derivative $v_i$, so the induction hypothesis and the product rule give the derivative
+$$\Bigl(\sum_jv_j\,\partial_jP(p+tv)\Bigr)(p_i+tv_i)+P(p+tv)\,v_i .$$
+This equals $\sum_jv_j\,\partial_j(PX_i)(p+tv)$ by the Leibniz rule $\partial_j(PX_i)=\partial_jP\cdot X_i+P\cdot\partial_jX_i$, since $\partial_jX_i$ is $1$ for $j=i$ and $0$ otherwise.
+
+=== ITEM ClassSep.analyticOnNhd_PhiMap
+Analyticity is checked coordinate by coordinate at a point $x$ with $\varepsilon>0$.
+
+The coordinates $\xi_i$ and $\varepsilon$ of $\Phi$ are coordinate projections; these are continuous linear maps and hence analytic. The coordinate indexed by $k\in\kappa$ is
+$$w_k+\frac{\partial_{w_k}Q(\xi,w)-\varepsilon\lambda_k}{2\varepsilon^2}.$$
+The numerator is analytic, because polynomial functions, projections and constants are analytic. The denominator $2\varepsilon^2$ is analytic and nonzero at $x$, since $\varepsilon>0$ there. A quotient of analytic functions is analytic where the denominator does not vanish, and adding the projection $w_k$ preserves analyticity.
+
+=== ITEM ClassSep.badSet_subset_critical
+Let $(\xi,\varepsilon)\in\mathrm{Bad}_c$ with witness $w$, and put $p=(\xi,\varepsilon,w)\in O$. The proof shows that $\Phi(p)=(\xi,\varepsilon,c)$ and that $D\Phi(p)$ has a nonzero kernel vector.
+
+1. Dividing equation (4) by $2\varepsilon^2\ne0$ gives $w_k+\frac{1}{2\varepsilon^2}\bigl(\partial_{w_k}Q(\xi,w)-\varepsilon\lambda_k\bigr)=c_k$ for every $k$, so $\Phi(p)=(\xi,\varepsilon,c)$.
+2. Since the determinant vanishes, there is $u\ne0$ with $\bigl(\nabla_w^2Q(\xi,w)+2\varepsilon^2I\bigr)u=0$. Let $d=(0,0,u)$.
+3. $\Phi$ is differentiable at $p$ by [analyticity](p2m:theorem/9c738668-b13f-5d43-8a3c-ca42566c6a8b), so $t\mapsto\Phi(p+td)$ has derivative $D\Phi(p)\,d$ at $t=0$. Computed directly, the $\xi$ and $\varepsilon$ coordinates are constant in $t$, and by [the derivative along a line](p2m:theorem/322b4e6a-882a-5b00-a2d6-8661059f948d) applied to $\partial_{w_k}Q$, the $k$-th coordinate has derivative $u_k+\frac{1}{2\varepsilon^2}\sum_lu_l\,\partial_{w_l}\partial_{w_k}Q(\xi,w)$, which is $0$ by step 2. Hence $D\Phi(p)\,d=0$.
+4. A surjective linear map of a finite-dimensional space to itself is injective, so $D\Phi(p)$ is not surjective.
+
+=== ITEM ClassSep.hasDerivAt_regG_line
+The three terms of $G_{c,\varepsilon}(\xi,w+te_k)$ are differentiated separately at $t=0$.
+
+1. By [the derivative of a polynomial along a line](p2m:theorem/322b4e6a-882a-5b00-a2d6-8661059f948d), applied to $Q$ at the point $(\xi,w)$ in the direction of the variable $w_k$, the function $t\mapsto Q(\xi,w+te_k)$ has derivative $\partial Q/\partial w_k(\xi,w)$.
+2. $\langle\lambda,w+te_k\rangle=\langle\lambda,w\rangle+t\lambda_k$ has derivative $\lambda_k$.
+3. Only the $k$-th summand of $\sum_l\bigl((w+te_k)_l-c_l\bigr)^2$ depends on $t$. The sum equals $\sum_l(w_l-c_l)^2+2(w_k-c_k)t+t^2$, with derivative $2(w_k-c_k)$.
+
+Combining the three with the coefficients $1$, $-\varepsilon$ and $\varepsilon^2$ gives the formula.
+
+=== ITEM ClassSep.criticalEq_of_isLocalMin
+The proof restricts $G_{c,\varepsilon}(\xi,\cdot)$ to each coordinate line through $w$ and applies Fermat's theorem.
+
+Fix $k\in\kappa$. The map $t\mapsto w+te_k$ is continuous and sends $0$ to $w$. The inequality $G_{c,\varepsilon}(\xi,w)\le G_{c,\varepsilon}(\xi,w')$ holds for $w'$ near $w$, so it holds for $w'=w+te_k$ with $t$ near $0$. Thus $t\mapsto G_{c,\varepsilon}(\xi,w+te_k)$ has a local minimum at $t=0$, and its derivative there is zero. By [the derivative along a coordinate direction](p2m:theorem/66fe5c0f-eea5-5fd2-aebe-de1b13c99af3), that derivative is the $k$-th coordinate of the left side of (4).
+
+=== ITEM ClassSep.minimiser_bounds
+The constants are $M=|\kappa|\,(r_0+\|w_0-c\|_\infty)^2$ and $L=2r_0\sum_k|\lambda_k|$. The proof compares the minimizer $w$ with the point $\varphi(\xi)\in\bar B$.
+
+1. $\sum_k(\varphi_k(\xi)-c_k)^2\le M$, since $|\varphi_k(\xi)-c_k|\le|\varphi_k(\xi)-w_{0,k}|+|w_{0,k}-c_k|\le r_0+\|w_0-c\|_\infty$.
+2. $\langle\lambda,w\rangle-\langle\lambda,\varphi(\xi)\rangle\le L$, since $|w_k-\varphi_k(\xi)|\le2r_0$ for two points of $\bar B$.
+3. Minimality gives $G_{c,\varepsilon}(\xi,w)\le G_{c,\varepsilon}(\xi,\varphi(\xi))$. Use $Q(\xi,\varphi(\xi))=0$ and step 1 on the right, and drop the term $\varepsilon^2\sum_k(w_k-c_k)^2\ge0$ on the left:
+$$Q(\xi,w)-\varepsilon\langle\lambda,w\rangle\ \le\ -\varepsilon\langle\lambda,\varphi(\xi)\rangle+\varepsilon^2M .$$
+
+The first bound follows from this and step 2 multiplied by $\varepsilon>0$. The second follows from $Q(\xi,w)\ge0$ after division by $\varepsilon$.
+
+=== ITEM ClassSep.minimiser_conv
+The proof is by contradiction and uses the compactness of $K\times\bar B$.
+
+1. If the claim fails for some $\eta>0$, then for each $n$ there are $\xi_n\in K$, $\varepsilon_n\in\bigl(0,\tfrac{1}{n+1}\bigr)$ and $w_n\in\bar B$ that satisfy both bounds and $\|w_n-\varphi(\xi_n)\|_\infty\ge\eta$. Then $\varepsilon_n\to0$.
+2. A subsequence of $(\xi_n,w_n)$ converges to some $(\xi^\circ,w^\circ)\in K\times\bar B$.
+3. By continuity of $Q$, $Q(\xi^\circ,w^\circ)\le\lim\,(\varepsilon_nL+\varepsilon_n^2M)=0$. With $Q\ge0$ on $K\times\bar B$ this gives $Q(\xi^\circ,w^\circ)=0$.
+4. By continuity of $\varphi$ on $K$, the second bound gives $\langle\lambda,\varphi(\xi^\circ)\rangle\le\langle\lambda,w^\circ\rangle$ in the limit, and the distance bound gives $\|w^\circ-\varphi(\xi^\circ)\|_\infty\ge\eta>0$.
+
+So $w^\circ\ne\varphi(\xi^\circ)$ is a zero of $Q(\xi^\circ,\cdot)$ in $\bar B$, and the uniqueness condition gives $\langle\lambda,w^\circ\rangle<\langle\lambda,\varphi(\xi^\circ)\rangle$. This contradicts step 4.
+
+=== ITEM ClassSep.minimisers
+The proof combines the two halves of the argument for Lemma 3.6.
+
+[The bounds (5)](p2m:theorem/7cfffcf1-3977-592e-b1c0-2912c7f558b2) give constants $M$ and $L$ such that every minimizer at $(\xi,\varepsilon)$ with $\xi\in K$ and $\varepsilon>0$ satisfies both inequalities. [The convergence lemma](p2m:theorem/077ef68b-68e7-596c-b8c1-c657029bad03), applied with these $M$ and $L$, gives for each $\eta>0$ an $\varepsilon_1>0$ such that $\|w-\varphi(\xi)\|_\infty<\eta$ for all minimizers with $0<\varepsilon<\varepsilon_1$. This is part 2.
+
+For part 1, let $\varepsilon_0$ be the $\varepsilon_1$ for $\eta=r_0/2$. Then
+$$\|w-w_0\|_\infty\le\|w-\varphi(\xi)\|_\infty+\|\varphi(\xi)-w_0\|_\infty< r_0/2+r_0/2=r_0 ,$$
+so $w$ lies in the open ball. The open ball is a neighborhood of $w$ inside $\bar B$, so $w$ is a local minimizer on $\mathbb R^{\kappa}$, and [the first-order condition](p2m:theorem/e48a2dea-eb9b-5213-bb50-a0491f5ec7ea) gives (4).
+
+=== ITEM ClassSep.genericCentre
+The proof applies the Sard fact (S6) to $\Phi$ and then finds a small fiber of the set $\mathrm{CV}$ of critical values of $\Phi$ on $O=\lbrace \varepsilon>0\rbrace $.
+
+1. $\Phi$ meets the hypotheses of (S6): $O$ is open, $\Phi$ is [analytic on $O$](p2m:theorem/9c738668-b13f-5d43-8a3c-ca42566c6a8b), and $\Phi$ is semialgebraic on $O$. Its graph is defined by $\varepsilon>0$, equality of the $\xi$ and $\varepsilon$ coordinates, and the polynomial equations $2\varepsilon^2(y_k-w_k)=\partial_{w_k}Q(\xi,w)-\varepsilon\lambda_k$; the condition $\varepsilon>0$ is moved to the graph coordinates by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+2. By (S6), $\mathrm{CV}$ is semialgebraic and $\dim\mathrm{CV}< N+1+|\kappa|$.
+3. If every fiber of $\mathrm{CV}$ over $c\in\mathbb R^{\kappa}$ had dimension at least $N+1$, the set of such $c$ would be $\mathbb R^{\kappa}$, of dimension $|\kappa|$ by [the interior criterion](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065), and (S4)(c) would give $\dim\mathrm{CV}\ge N+1+|\kappa|$.
+4. So some fiber has dimension less than $N+1$. It [contains $\mathrm{Bad}_c$](p2m:theorem/f6df8dfd-57b4-566d-86df-0b654e05579a), and the bound passes to subsets. [$\mathrm{Bad}_c$ is semialgebraic](p2m:theorem/ec729dd8-d450-571a-8694-e36eed775f52) for every $c$.
+
+=== ITEM ClassSep.isSA_minData
+The defining relation is written as a first-order formula, one condition at a time.
+
+1. A closed sup-norm ball is semialgebraic. It is empty if the radius is negative; otherwise it is the finite conjunction of the conditions $|y_i-x_i|\le r$, each a pair of weak polynomial inequalities, which [define semialgebraic sets](p2m:theorem/e49b04b5-ffa6-5fc9-95a1-fc15bd1f703f). The conditions $\xi\in K$, $w\in\bar B$ and $w'\in\bar B$ are preimages of such balls under coordinate projections, semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+2. $G_{c,\varepsilon}(\xi,w)$ is a polynomial function of $(\xi,\varepsilon,w)$, so $G_{c,\varepsilon}(\xi,w)\le G_{c,\varepsilon}(\xi,w')$ is a weak polynomial inequality in $(\xi,\varepsilon,w,w')$.
+3. The implication from $w'\in\bar B$ to the inequality of step 2 is a disjunction with a negation. The quantifier $\forall w'$ is written $\neg\exists w'\,\neg$, and [existential quantification](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2) preserves semialgebraicity.
+
+The set is the intersection of these with $\lbrace 0<\varepsilon\rbrace $ and $\lbrace \varepsilon<\varepsilon_0\rbrace $.
+
+=== ITEM ClassSep.isSA_germSet
+The condition is built up as a first-order formula from the formulas for $U$ and $B$.
+
+1. In the variables $(\xi,e,\varepsilon)$, the condition $(\xi,\varepsilon)\in B$ is the preimage of $B$ under a renaming of coordinates. It is semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+2. The implication $(0<\varepsilon\ \text{and}\ \varepsilon< e)\Rightarrow(\xi,\varepsilon)\in B$ is semialgebraic: strict polynomial inequalities are atomic formulas, and semialgebraic sets are closed under conjunction and negation, hence under implication.
+3. The quantifier $\forall\varepsilon$ is written $\neg\exists\varepsilon\,\neg$; existential quantification over one real variable is a constructor of the formula language. Conjoining with $0< e$ and applying $\exists e$ gives the set of $\xi$ whose fiber contains an interval $(0,e)$.
+4. Intersecting with $U$ gives the set of the statement.
+
+=== ITEM ClassSep.dimLT_germSet
+Suppose the set $S$ of the statement has dimension at least $N$. The proof derives that $B$ has nonempty interior, against the hypothesis.
+
+1. Reorder the coordinates: let $A\subseteq\mathbb R\times\mathbb R^{\iota}$ be the set of $(\varepsilon,\xi)$ with $(\xi,\varepsilon)\in B$. It is semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+2. For $\xi\in S$ the fiber of $A$ over $\xi$ contains an interval $(0,e)$, a nonempty open subset of $\mathbb R$, so it has dimension at least $1$ by [the interior criterion](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065). Hence the set of $\xi$ whose fiber has dimension at least $1$ contains $S$ and has dimension at least $N$.
+3. (S4)(c), in the form `fiber_dim_le` of `SAFacts`, gives $\dim A\ge1+N$, so $A$ has nonempty interior by the same criterion.
+4. The reordering of coordinates is a surjective linear map between finite-dimensional spaces, hence open. It carries the interior of $A$ into the interior of $B$, so $B$ has nonempty interior.
+
+=== ITEM ClassSep.local_data
+The proof approximates $\varphi$ by a semialgebraic family $W(\cdot,\varepsilon)$ of minimizers of $G_{c,\varepsilon}$, whose Taylor polynomials the circuit computes.
+
+1. Fix $c$ by [Lemma 3.7](p2m:theorem/5ee0239d-09f3-5f3d-8218-67021452c83d) and $\varepsilon_0$ by [Lemma 3.6](p2m:theorem/ebdb6253-9a80-5374-b2ca-261395fd3100).
+2. The [set of minimizers](p2m:theorem/e07bae4f-6d23-5f20-8cf4-26194d389d82) is semialgebraic, and minimizers exist by compactness of $\bar B$. Definable choice (S2) gives a semialgebraic $W$ such that $W(\xi,\varepsilon)$ is a minimizer for $\xi\in K$ and $0<\varepsilon<\varepsilon_0$. By Lemma 3.6 it satisfies (4) and tends to $\varphi(\xi)$ as $\varepsilon\to0^+$.
+3. [Corollary 3.2](p2m:theorem/383b93a9-cfe7-51b8-8f2d-28212d4d32ae), on the open ball inside $K$, gives a ball $V^{\ast}$ on which $\varphi$ and $W(\cdot,\varepsilon)$, for small $\varepsilon$, are $C^D$ and the derivatives of $W(\cdot,\varepsilon)$ up to order $D$ converge to those of $\varphi$. Restricting $W$ to the open ball uses [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+4. $E^{\ast}$ is the set of $\xi\in V^{\ast}$ with $(\xi,\varepsilon)\in\mathrm{Bad}_c$ for all small $\varepsilon>0$. It is [semialgebraic](p2m:theorem/0ba50c86-9b9f-5342-afe2-55299c7827f8) and [of dimension less than $N$](p2m:theorem/e053b88f-a9d2-5adb-a91d-a97fe01dccda).
+5. Fix $\xi_1\in V^{\ast}\setminus E^{\ast}$ and $\eta>0$. By [convergence of Taylor coefficients](p2m:theorem/b0841819-1ab8-591f-825b-4ecde105c361), for small $\varepsilon$ the coefficients of $T^D_{\xi_1}W_k(\cdot,\varepsilon)$ are within $\eta$ of those of $T^D_{\xi_1}\varphi_k$; only the finitely many of degree at most $D$ are nonzero. Since $\xi_1\notin E^{\ast}$, one such $\varepsilon$ has $(\xi_1,\varepsilon)\notin\mathrm{Bad}_c$. With $w_1=W(\xi_1,\varepsilon)$, the Jacobian $\nabla_w^2Q(\xi_1,w_1)+2\varepsilon^2I$ of $E^{\varepsilon,c}$ in $w$ is then invertible; let $A$ be its inverse.
+6. By [Lemma 3.4 (b)](p2m:theorem/12867399-a6ba-5908-9475-bf26198f8e29), with $W(\cdot,\varepsilon)$ as the implicit function, the Newton polynomials are the $T^D_{\xi_1}W_k(\cdot,\varepsilon)$. So $a=\mathrm{enc}(\varepsilon,c,\xi_1,w_1,A)$ works.
+
+=== ITEM ClassSep.local_theorem
+The constant is $C=C_N(9C_B+1)$, with $C_B$ from [Baur–Strassen](p2m:theorem/93f31ac3-a896-58b7-9848-4aba6ac1c42d) and $C_N$ from [Lemma 3.4 (a)](p2m:theorem/434c7e20-f71f-5fa6-add1-add24522f230). The circuit is the Newton circuit for a program that computes the gradient system $E^{\varepsilon,c}$.
+
+1. If $|\kappa|>2\ell+1$, the program reads at most $2\ell+1$ inputs, so some $w_j$ is not read, and by induction over the instructions $Q$ does not depend on $w_j$. Then [`LocalHyp` fails](p2m:theorem/c7cd3df0-eadd-54fb-9a5a-9bbe8fe573bb), and the empty circuit satisfies the statement vacuously.
+2. Otherwise apply Baur–Strassen to `qProg`, which has $\ell+4|\kappa|$ instructions. It gives a program with operands for all partial derivatives of the output; since $|\kappa|\le2\ell+1$, its length plus one is at most $(9C_B+1)(\ell+1)$. Lemma 3.4 (a), applied to this program and the operands for $\partial/\partial w_k$, gives $\Gamma$, $\mathrm{out}$ and the constants, with the stated size.
+3. With $e_2=\varepsilon^2$ and $\alpha_k=-2\varepsilon^2c_k-\varepsilon\lambda_k$, [`qProg` computes](p2m:theorem/4bca7fc7-f6ab-55e4-9531-70bfcb60a0bb) $Q+\sum_k(e_2w_k+\alpha_k)w_k$, whose derivative in $w_k$ is $E^{\varepsilon,c}_k$. So $\Gamma$ computes the Newton polynomials of $E^{\varepsilon,c}$, and [the analytic part](p2m:theorem/32ac4ad6-a40a-58da-a0a5-b42529bb29bd) gives the conclusion.
+
+=== ITEM ClassSep.totalDegree_bind1_le
+The bound is proved monomial by monomial.
+
+Write $p$ as the sum of its terms $a_dX^d$, with $d$ in the support of $p$. Substitution is additive, and the total degree of a sum is at most the largest degree of a summand, so it suffices to bound each term. Substitution sends $a_dX^d$ to $a_d\prod_if_i^{d_i}$, whose degree is at most
+$$\sum_id_i\deg f_i\ \le\ \sum_id_i\ \le\ \deg p .$$
+The first bound is subadditivity of the degree on products and powers, the second is the hypothesis $\deg f_i\le1$, and the third holds because $d$ lies in the support of $p$.
+
+=== ITEM ClassSep.mulAux_spec
+The proof is by induction on $a$, with the three claims carried together.
+
+For $a=0$, $\Gamma_0=\Gamma$ and $b_0$ is constantly $z$, which computes $0$, the empty sum.
+
+The step from $a$ to $a+1$, for $a\le D$, uses two facts about a layer of gates that refer only to earlier positions: earlier values do not change, and each new gate computes its operation on the values it refers to.
+
+1. Since $\Gamma$ is an initial segment of $\Gamma_a$, gate $x(a)$ still computes $u_a$, the block $y$ still holds $v$, and $z$ still computes $0$. So the product layer computes $u_av_t$ at position $|\Gamma_a|+t$ for $t\le D$.
+2. In the sum layer, gate $t$ adds the value of $b_a(t)$, which is $\sum_{a' < a,\ a'\le t}u_{a'}v_{t-a'}$ by the induction hypothesis, and $u_av_{t-a}$ if $a\le t$, or $0$ otherwise. This is the sum over $a' < a+1$.
+3. Each layer has $D+1$ gates, so the length grows by $2(D+1)$, and $\Gamma$ stays an initial segment.
+
+=== ITEM ClassSep.init_spec
+The graph $\Gamma_0$ is built in seven layers, and the proof reads off each layer in turn.
+
+1. Two facts about layers are used: a gate appended in a layer computes its operation on the values of the earlier gates, and a gate that computes $p$ in a graph computes $p$ in every extension. The length is the sum of the layer sizes $2$, $|\iota|$ (four times), $|\kappa|$ and $|\kappa|^2$.
+2. `encC` decodes a slot number to a kind of constant, and decoding inverts encoding, so the constant gates hold $0$, $-1$, $\xi_{1,i}$, $-\xi_{1,i}$, $w_{1,k}$ and $-A_{kl}$. The sum gate of $i$ therefore computes $X_i-\xi_{1,i}$.
+3. A constant is homogeneous of degree $0$ and $\chi_i$ of degree $1$. So $(\xi_{1,i}+\chi_i)_{[j]}$ is $\xi_{1,i}$ for $j=0$, $X_i-\xi_{1,i}$ for $j=1$ and $0$ for $j\ge2$, and $(w_{1,k})_{[j]}$ is $w_{1,k}$ for $j=0$ and $0$ otherwise. The blocks `xiB0` and `omB0` point to the matching gates, and to gate $0$ for the zero entries.

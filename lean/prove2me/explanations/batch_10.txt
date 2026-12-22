@@ -1,0 +1,149 @@
+=== ITEM ClassSep.ExpAux.newton
+The proof finds two monomials of $P$ with the same weight $w(a,b)=Ma+jb$ and different degrees in $y$, and reads the bound off them.
+
+1. Suppose that no two monomials of $P$ of equal weight differ in their degree in $y$. Then $w$ is injective on the monomials of $P$: equal weight gives equal $b$, then $Ma=Ma'$, and $M>0$ gives $a=a'$.
+2. Let $x^{a_0}y^{b_0}$, with coefficient $\lambda$, be a monomial of least weight $e$; one exists because $P\ne0$. Then $P(s^M,s^ju(s))=s^{e}F(s)$, where $F(s)$ is the sum of the terms $\lambda_{a,b}\,s^{w(a,b)-e}u(s)^{b}$. So $F(s)=0$ for all small $s>0$.
+3. By injectivity every other term of $F$ carries a positive power of $s$, so $F(s)\to\lambda c^{b_0}\ne0$ as $s\to0^+$. This contradicts step 2.
+4. So $P$ has monomials $x^{a}y^{b}$ and $x^{a'}y^{b'}$ with $b<b'$ and $Ma+jb=Ma'+jb'$. Then $M(a-a')=j(b'-b)>0$, so $a>a'$ and
+$$M\le M(a-a')=j(b'-b)\le j\,b'\le j\deg P .$$
+
+=== ITEM ClassSep.ExpAux.puiseux_bound
+The proof takes for $n$ the exponent of the first nonzero term of the expansion and obtains $M\le nD$ from the Newton polygon bound.
+
+If every $c_i$ is zero, hypothesis 3 with $J=\max(M-j_0,0)$ gives $|g(s^M)|\le K s^{j_0+J}\le K s^{M}$ for small $s<1$, because $j_0+J\ge M$. Take $n=M$; then $M\le MD$ since $D\ge1$.
+
+Otherwise let $c=c_{i_0}$ be the first nonzero coefficient and put $k=j_0+i_0$.
+
+1. Hypothesis 3 with $J=i_0+1$ gives $|g(s^M)-c\,s^{k}|\le K s^{k+1}$ for small $s>0$. So $u(s)=g(s^M)/s^{k}$ satisfies $|u(s)-c|\le Ks$, and $u(s)\to c$.
+2. The exponent $k$ is positive. If $k\le0$, then $s^{k}\ge1$ for $s<1$, so $|g(s^M)|\ge|u(s)|>|c|/2$ near $0$, against $g(s^M)\to0$ (hypothesis 2).
+3. Put $n=k$. Then $g(s^M)=s^{n}u(s)$, so $P(s^M,s^{n}u(s))=0$ for small $s>0$ by hypothesis 1, and [the Newton polygon bound](p2m:theorem/01497b3c-9fd9-521c-9fbc-413233f1068c) gives $M\le n\deg P\le nD$.
+4. Near $0$ we have $u(s)<|c|+1$, so $g(s^M)\le(|c|+1)\,s^{n}$.
+
+=== ITEM ClassSep.exponent_bound
+The constant $C$ is the constant $C_0$ of `EffectiveQE`. The proof takes a nonzero polynomial of degree at most $B^2$ that vanishes on the graph of $g$ and applies the Puiseux bound to it.
+
+1. `EffectiveQE`, for two free variables, gives a quantifier-free formula $\psi$ equivalent to $\varphi$ with $\operatorname{size}\psi\le B$ and $\operatorname{maxDeg}\psi\le B$. By hypothesis 1, $\psi$ defines the graph of $g$ over $(0,\sigma_0)$.
+2. [The polynomial lemma](p2m:theorem/a0f6fe4a-1a0d-5720-8b55-fdda030a7ba0) gives $P\ne0$ with $\deg P\le\operatorname{size}\psi\cdot\operatorname{maxDeg}\psi\le B^2$ and $P(\sigma,g(\sigma))=0$ on $(0,\sigma_0)$.
+3. By hypothesis 1, $g$ is semialgebraic on $(0,\sigma_0)$: its graph is cut out by $\varphi$ and the conditions $0<\sigma<\sigma_0$, after a renaming of variables that rests on [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6). Fact (S7) of `SAFacts` then gives $M$, $j_0$ and $(c_i)$.
+4. [The Puiseux bound](p2m:theorem/ae56b481-d845-5e17-b4ce-ae7d6a1f4f8b), with $D=B^2$ and hypothesis 3, gives $n$, $K$ and $s_1$ with $M\le nB^2$ and $g(s^M)\le Ks^{n}$ on $(0,s_1)$.
+5. Put $s=\sigma^{1/M}$. For $\sigma<\min(s_1^{M},1)$ this gives $g(\sigma)\le K\sigma^{n/M}\le\max(K,0)\,\sigma^{1/B^2}$, since $n/M\ge1/B^2$ and $\sigma<1$.
+
+Hypothesis 2 is not used.
+
+=== ITEM ClassSep.SetupAux.isClosed_Ysol
+The set $\mathcal Y_{\ge\varepsilon}$ is written as an intersection of five closed sets. The conditions $x\in K$ and $w\in\bar B$ are preimages, under coordinate projections, of a closed ball and of a sublevel set of the continuous function $w\mapsto|w-w_0|^2$. The conditions $s\ge0$ and $s\ge\varepsilon$ are closed because $s$ is a continuous coordinate. The last condition is the union, over the finitely many $b$, of the zero sets of the continuous functions $(x,w,\nu,s)\mapsto Q_b(x,w,\nu,s)$, and a finite union of closed sets is closed.
+
+=== ITEM ClassSep.SetupAux.Pre.isCompact_Ysol
+The set $\mathcal Y_{\ge\varepsilon}$ is a closed subset of a compact box. It is closed by [the closedness lemma](p2m:theorem/fc74bb4f-67cb-5fef-8d6b-a4bbad03fadf). With $R$ from property 4 and $R'=\max(R,0)$, it lies in the product of $K$, the closed sup-norm ball of radius $r_0$ about $w_0$, the cube $[-R',R']^{M}$ and the interval $[0,1]$: at a point of $\mathcal Y$, the bound $|w-w_0|^2\le r_0^2$ bounds every coordinate of $w-w_0$ by $r_0$ (here $r_0>0$, property 1), property 4 gives $|\nu_i|\le R$ and $s\le1$, and $s\ge0$ holds by definition. The product is compact, and a closed subset of a compact set is compact.
+
+=== ITEM ClassSep.SetupAux.Pre.isClosed_proj
+The set is the image of $\mathcal Y_{\ge\varepsilon}$ under the continuous projection $(x,w,\nu,s)\mapsto(x,w)$. By [the compactness lemma](p2m:theorem/d5a5e515-d25d-5280-a278-2d9a043af3ff) the set $\mathcal Y_{\ge\varepsilon}$ is compact, so its image is compact and hence closed. The rest of the proof checks that this image is the set of the statement.
+
+=== ITEM ClassSep.SetupAux.Pre.fiber_ne
+The proof separates the points off the graph of $\varphi$, where property 5 gives a solution, from the points on it, which are limits of points off it.
+
+If $w\ne\varphi(x)$, property 5 gives $b$, $\nu$ and $s>0$ with $Q_b(x,w,\nu,s)=0$, and $(x,w,\nu,s)\in\mathcal Y$.
+
+If $w=\varphi(x)$, put $w_t=\varphi(x)+t\,(1,\dots,1)$ for $t>0$.
+
+1. $w_t\ne\varphi(x)$, because $\kappa$ is nonempty.
+2. $w_t\in\bar B$ for small $t$: by properties 1 and 2, $|\varphi(x)-w_0|^2\le(r_0/2)^2<r_0^2$, and $t\mapsto|w_t-w_0|^2$ is continuous.
+3. So for small $t>0$ the first case gives a point of $\mathcal Y$ over $(x,w_t)$, with $s\ge0$.
+4. The set of $(x',w')$ over which $\mathcal Y$ has a point with $s\ge0$ is closed by [the closed projection lemma](p2m:theorem/98ac1c7d-7353-5261-be3e-88fa792694d0) with $\varepsilon=0$. Since $(x,w_t)\to(x,\varphi(x))$ as $t\to0^+$, the limit lies in this set.
+
+=== ITEM ClassSep.SetupAux.Pre.zero_iff
+Each direction follows from property 5, which says that a point of $\mathcal Y$ over $(x,w)$ with $s>0$ exists exactly when $w\ne\varphi(x)$.
+
+If $w\ne\varphi(x)$, there is a point of $\mathcal Y$ over $(x,w)$ with $s>0$. The values of $s$ over $(x,w)$ are bounded above by $1$ (property 4), so $v(x,w)\ge s>0$. Hence $v(x,w)=0$ implies $w=\varphi(x)$.
+
+If $w=\varphi(x)$, the set of values of $s$ over $(x,w)$ is nonempty by [the nonempty fiber lemma](p2m:theorem/33466d66-748a-5607-a44f-7651f936c5f5), and its elements are nonnegative, so $v(x,w)\ge0$. No element is positive, by property 5, so the supremum is at most $0$. Hence $v(x,w)=0$.
+
+=== ITEM ClassSep.SetupAux.lemma_6_3_a
+Part (i) is [the nonempty fiber lemma](p2m:theorem/33466d66-748a-5607-a44f-7651f936c5f5), and part (iii) is [the vanishing lemma](p2m:theorem/756f2cc1-296d-5a07-866c-269fd0795428). For part (ii), $v(x,w)$ is the supremum of a set that is nonempty by (i), and every element $s$ of it satisfies $s\ge0$ by the definition of $\mathcal Y$ and $s\le1$ by property 4; so $0\le v(x,w)\le1$.
+
+=== ITEM ClassSep.SetupAux.lemma_6_3_b
+The proof separates $(x,w)$ from the parameters that have a solution with large $s$, using the closedness of the projection.
+
+1. Let $(x,w)\in K\times\bar B$ and $\lambda>v(x,w)$, and put $\lambda'=(v(x,w)+\lambda)/2$.
+2. Let $E$ be the set of $(x',w')$ over which $\mathcal Y$ has a point with $s\ge\lambda'$. The point $(x,w)$ is not in $E$, because every point of $\mathcal Y$ over $(x,w)$ has $s\le v(x,w)<\lambda'$; here property 4 bounds the values of $s$.
+3. $E$ is closed by [the closed projection lemma](p2m:theorem/98ac1c7d-7353-5261-be3e-88fa792694d0), so its complement $W$ is an open neighborhood of $(x,w)$.
+4. Let $(x',w')\in W\cap(K\times\bar B)$. The set of values of $s$ over $(x',w')$ is nonempty by [the nonempty fiber lemma](p2m:theorem/33466d66-748a-5607-a44f-7651f936c5f5), and each of its elements is less than $\lambda'$. So $v(x',w')\le\lambda'<\lambda$.
+
+=== ITEM ClassSep.SetupAux.Pre.gfun_tendsto
+The proof bounds $|w-\varphi(x)|^2$ from below on the solutions with $s\ge\varepsilon/2$, by compactness. Let $\varepsilon>0$.
+
+1. There is $\delta>0$ with $|w-\varphi(x)|^2\ge\delta$ on $\mathcal Y_{\ge\varepsilon/2}$. If this set is empty, take $\delta=1$. Otherwise it is compact by [the compactness lemma](p2m:theorem/d5a5e515-d25d-5280-a278-2d9a043af3ff), and $|w-\varphi(x)|^2$ is continuous on it because $\varphi$ is continuous on $K$ (property 2), so it attains a minimum $\delta$ there. The minimum is positive: at a point with $s\ge\varepsilon/2>0$, property 5 gives $w\ne\varphi(x)$.
+2. Let $\tau>0$ with $\tau^2<\delta$. Every $s$ in the set that defines $g(\tau)$ is less than $\varepsilon/2$; otherwise its point lies in $\mathcal Y_{\ge\varepsilon/2}$ and has $|w-\varphi(x)|^2\le\tau^2<\delta$.
+3. That set is nonempty: by [the nonempty fiber lemma](p2m:theorem/33466d66-748a-5607-a44f-7651f936c5f5) it contains a value of $s$ over $(x_0,\varphi(x_0))$. So $0\le g(\tau)\le\varepsilon/2<\varepsilon$.
+
+=== ITEM ClassSep.SetupAux.Pre.flat_of_rate
+The proof takes
+$$a=\max(L,0)^{2m}+1/\sigma_1^{2}$$
+and treats three cases for $\tau=|w-\varphi(x)|$. Throughout, $0\le v(x,w)\le1$: the set of values of $s$ over $(x,w)$ is nonempty by [the nonempty fiber lemma](p2m:theorem/33466d66-748a-5607-a44f-7651f936c5f5), and its elements lie in $[0,1]$ by property 4.
+
+1. $0<\tau<\sigma_1$. Every value of $s$ over $(x,w)$ belongs to the set that defines $g(\tau)$, so $v(x,w)\le g(\tau)\le L\tau^{1/m}\le\max(L,0)\,\tau^{1/m}$. Raising to the power $2m$ gives $v^{2m}\le\max(L,0)^{2m}\tau^{2}$.
+2. $\tau\ge\sigma_1$. Then $v^{2m}\le1\le\tau^{2}/\sigma_1^{2}$.
+3. $\tau=0$. Then $w=\varphi(x)$, so $v(x,w)=0$ by [the vanishing lemma](p2m:theorem/756f2cc1-296d-5a07-866c-269fd0795428), and both sides are $0$ because $m\ge1$.
+
+In each case the bound is at most $a\,\tau^{2}$.
+
+=== ITEM ClassSep.SetupAux.lemma_6_3_c
+Part 2 is [the limit lemma](p2m:theorem/87024dbf-ad3f-56b1-99e6-2aa10d5f9ed1) and part 3 is [the rate lemma](p2m:theorem/1dba8088-b107-5df4-b503-a17dc35d71b7). For part 1, the set that defines $g(\tau)$ is nonempty: $\varphi(x_0)\in\bar B$ by properties 1 and 2, and [the nonempty fiber lemma](p2m:theorem/33466d66-748a-5607-a44f-7651f936c5f5) gives a point of $\mathcal Y$ over $(x_0,\varphi(x_0))$. The set is bounded above by $1$ (property 4) and its elements are nonnegative, so its supremum $g(\tau)$ is nonnegative.
+
+=== ITEM ClassSep.SetupAux.Pre.graph_iff
+The proof reads $\Phi_D$ as the statement that $y$ is the least upper bound of $S_\tau$, and shows that $S_\tau$ is the set $G_\tau$ whose supremum is $g(\tau)$.
+
+1. Unfolding the formula shows that $\Phi_D$ holds at $(\tau,y)$ if and only if $y$ is an upper bound of $S_\tau$ and every $y'<y$ is exceeded by an element of $S_\tau$. Here $x\in K$ is expressed by the inequalities $\rho^2-(x_i-(x_0)_i)^2\ge0$, which is correct because $\rho\ge0$ (property 1).
+2. $S_\tau=G_\tau$. By property 5, a point $w'\in\bar B$ satisfies the condition "no $Q_b(x,w',\nu',s')$ vanishes with $s'>0$" exactly when $w'=\varphi(x)$; and $\varphi(x)\in\bar B$ by properties 1 and 2.
+3. $G_\tau$ is nonempty, by [the nonempty fiber lemma](p2m:theorem/33466d66-748a-5607-a44f-7651f936c5f5) at $(x_0,\varphi(x_0))$, and bounded above by $1$ (property 4). So $g(\tau)$ is its least upper bound. The two conditions of step 1 say that $y$ is a least upper bound of $G_\tau$, and least upper bounds are unique.
+
+=== ITEM ClassSep.SetupAux.lemma_6_3_d
+The proof takes $N=2q^2$, where $q$ is the quantifier-elimination bound (`qeBound`) of the formula `fGraph D`, and then bounds $q$.
+
+1. By [the graph lemma](p2m:theorem/4aea5be3-d0d3-5a6f-9e5a-bb6e52b485c4), `fGraph D` defines the graph of $g$. Also $g\ge0$, since its defining set is nonempty by [the nonempty fiber lemma](p2m:theorem/33466d66-748a-5607-a44f-7651f936c5f5), and $g(\tau)\to0$ by [the limit lemma](p2m:theorem/87024dbf-ad3f-56b1-99e6-2aa10d5f9ed1). So [the exponent bound](p2m:theorem/017ccba7-088e-56b2-8d93-2968a2f1d0b2), the only use of `SAFacts` and `EffectiveQE`, gives a constant $C_0$ and $g(\tau)\le L\tau^{1/q^2}$ near $0$.
+2. [The rate lemma](p2m:theorem/1dba8088-b107-5df4-b503-a17dc35d71b7) with $m=q^2$ gives $a>0$ with $v^{2q^2}\le a\,|w-\varphi(x)|^2$.
+3. Put $S=|\sigma|+|\kappa|+M+\ell+t'+1$. Supporting lemmas measure `fGraph D`: size at most $4|\sigma|+4B+29$, exactly $2|\sigma|+4|\kappa|+4M+5$ quantified variables, at most $4$ blocks, and atoms of degree at most $2^{\ell+1}$, since a program with at most $\ell$ operations computes a polynomial of degree at most $2^{\ell}$ ([degrees in a run](p2m:theorem/86eab9d5-8f92-5db0-ae2a-72aad02bd2dd), [degree of an operand](p2m:theorem/d709f22d-d0c5-5ea7-a738-18e24ce710d8)). With $B\le4^{t'}$ this gives $q\le(2^{7S})^{(9S)^{5C_0}}$, hence $\lfloor\log_2N\rfloor\le1+14\cdot9^{5C_0}S^{5C_0+1}$.
+
+So $C=1+14\cdot9^{5C_0}$ and $e=5C_0+1$.
+
+=== ITEM ClassSep.SetupAux.isSA_Fset
+The proof builds $F$ from the set of inputs that $T$ accepts by operations that preserve semialgebraicity.
+
+1. The set of inputs that $T$ accepts is semialgebraic. By [the cell lemma](p2m:theorem/1bd03a85-8024-59cb-99da-69b7ba56d39d), with the accepting outcome marked, it is a finite union of cells, and a cell is defined by finitely many polynomial equations and strict inequalities.
+2. Its preimage under the polynomial map $((x,z),u)\mapsto(x,f(x),z,u)$ is semialgebraic: substitute polynomials for the variables of the defining formula, by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+3. The universal quantifier over $u$ preserves semialgebraicity: take the complement, apply [the projection lemma](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2), and take the complement again.
+4. The ball $B(x_c,r_c)$ is empty if $r_c\le0$ and otherwise is defined by $|x_i-(x_c)_i|<r_c$ for all $i$. Intersect the set of step 3 with the set of $(x,z)$ that have $x$ in the ball.
+
+A coordinatewise check shows that the result is $F$.
+
+=== ITEM ClassSep.SetupAux.lemma_6_2
+The radii are chosen so that $(x,z(w))\in N$ for all admissible $(x,w)$; then the isolation property identifies $z(w)$ with $\zeta(x)$.
+
+1. For $x\in B(x_0,r_3)$ the isolation property at $z=\zeta(x)$ gives $(x,\zeta(x))\in F$ and $\zeta(x)_i=(z_0)_i$ for $i\in I$. Hence $z(\varphi(x))=\zeta(x)$.
+2. The map $(x,w)\mapsto(x,z(w))$ is continuous and sends $(x_0,\varphi(x_0))$ to $(x_0,z_0)\in N$. Since $N$ is open, there is $\varepsilon>0$ such that $(x,z(w))\in N$ whenever $(x,w)$ is within sup-distance $\varepsilon$ of $(x_0,\varphi(x_0))$. Put $r_0=\varepsilon/2$.
+3. $\varphi$ is continuous at $x_0$, so there is $\delta>0$ with $|\varphi(x)-\varphi(x_0)|^2<(r_0/2)^2$ for $x$ within $\delta$ of $x_0$. Put $\rho=\min(\delta,\varepsilon,r_3)/2$.
+4. Let $x\in K$ and $|w-\varphi(x_0)|^2\le r_0^2$. If $w=\varphi(x)$, then $y=f(x)$ and $z(w)=\zeta(x)$, so every $u$ is accepted by step 1. Conversely, if every $u$ is accepted, the hypothesis on $T$ gives $y=f(x)$, since $x\in U$. So $(x,z(w))\in F\cap N$, and $z(w)$ agrees with $z_0$ on $I$; isolation gives $z(w)=\zeta(x)$, hence $w=\varphi(x)$.
+
+=== ITEM ClassSep.second_level
+The proof composes the two parts of the argument and adjusts the constants.
+
+1. [Part 1](p2m:theorem/92c9fee3-15d2-56cc-b218-5499758b1f90), which uses `SAFacts` and `EffectiveQE`, gives constants $C_1,e_1$ and, for the given $f$, $U$ and $T$, data $D$ with the properties `SLData.Good` and with $|\kappa|\le k+1$, $M\le C_1(t+1)$, program length $\ell_{\max}\le C_1(t+1)$ and $\lfloor\log_2N\rfloor\le C_1(t+n+k+l+1)^{e_1}$.
+2. [Part 2](p2m:theorem/886d5b70-03dc-5ab4-a78d-5e94a0cc85b9), which uses `SAFacts`, gives constants $C_2,e_2$ such that the border complexity of $f$ is at most $C_2\bigl(d+|\kappa|+M+\ell_{\max}+\lfloor\log_2N\rfloor+n+2\bigr)^{e_2}$.
+3. Put $S=t+k+l+d+n+1$. The bounds of step 1 give $d+|\kappa|+M+\ell_{\max}+\lfloor\log_2N\rfloor+n+2\le(6+3C_1)\,S^{\max(e_1,1)}$. A bound on the border complexity remains valid when it is increased, so the theorem holds with
+$$C=C_2(6+3C_1)^{e_2},\qquad e=\max(e_1,1)\,e_2 .$$
+
+=== ITEM ClassSep.cor_second
+The proof reduces each relation to the graph $Y=\operatorname{per}_m(X)$, applies Theorem 6.1, and ends with the lower bound for the permanent.
+
+1. For $m\ge1$ a tree $T'$ decides the graph with $\exists z\,\forall u$, with depth bound $t'$ and block lengths $k',l'$ such that $t'+k'+l'\le2(t_m+k_m+l_m)+m+1$. For equality, $T'=T_m$. For a threshold, $T'$ is `conjTree`: it runs $T_m$ on $(X,Y)$ with the first halves of $z$ and $u$, then on $(X',-Y)$ with the second halves, where $X'$ is $X$ with its first row negated ([the run of `negRowY`](p2m:theorem/f37ab4d0-c086-5a0b-857f-c9a09f021bf8)). Its depth is at most $2t_m+m+1$ by [the depth bound](p2m:theorem/582baaf4-c8a2-5fae-ba82-314c6d868d2d), and its $\exists z\,\forall u$ condition splits into the two conditions for $T_m$ by [the splitting lemma](p2m:theorem/e490cd83-7199-5050-8764-72098dee4750). Since $\operatorname{per}_m(X')=-\operatorname{per}_m(X)$, the two conditions say $Y\le\operatorname{per}_m(X)$ and $Y\ge\operatorname{per}_m(X)$.
+2. [Theorem 6.1](p2m:theorem/52c55a1f-c37f-536a-8d04-300ab5f6317a), which uses `SAFacts` and `EffectiveQE`, with $f=\operatorname{per}_m$, $d=m$, $n=m^2$ and $U$ the whole space, bounds the border complexity of $\operatorname{per}_m$ by
+$$C\,(t'+k'+l'+m+m^2+1)^{e}\le C\,2^{e}(m+1)^{2e}(t_m+k_m+l_m+1)^{e}.$$
+3. [The asymptotic step](p2m:theorem/d3335f7d-7395-58ae-88d3-cf83b4dcf11e), which uses `PermLowerBound`, turns this bound into the lower bound for $t_m+k_m+l_m$.
+
+=== ITEM ClassSep.SetupAux.margin_data
+The proof pads the cell to exactly $m_1$ positivity conditions, takes the margin polynomial of the padded cell, and renames its unknowns.
+
+1. The cell `padCell m₁ B` adds the condition $1>0$ until there are $m_1$ positivity conditions. It has the program, the equations and the points of $B$, and its program computes every condition.
+2. [The margin program](p2m:theorem/f9531a50-73d7-5bf8-b445-fabe3dc52765) gives the margin polynomial of the padded cell, a sum of squares in $m_0+m_1+2$ unknowns, and a program with at most $4L+2m_0+2r+5m_1+11$ operations that computes it.
+3. $Q$ is this polynomial with the unknowns renamed along a bijection with $\lbrace 1,\dots,m_0+m_1+2\rbrace $. Renaming the inputs of a program keeps its length, which gives item 1; item 2 holds for a sum of squares.
+4. Item 3 is [Lemma 5.2 (a)](p2m:theorem/b6fa9fe7-00b7-53b7-b31d-2c109c65adfc) for the padded cell. For item 4, a zero satisfies $u_0^2\le1$ and $u_0-s\ge0$ for one unknown $u_0$, so $s\le1$. Item 5 is [the boundedness lemma](p2m:theorem/98b53afe-563f-56b1-9d2b-ade6ce236eb7).

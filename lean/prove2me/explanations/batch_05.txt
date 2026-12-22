@@ -1,0 +1,154 @@
+=== ITEM ClassSep.isolate
+The lemma is proved by induction on the number of coordinates of $z$, in a form (`IsoP`) where $I$ is a predicate on $\beta$, $z_0=\zeta(x_0)$, and analyticity is stated coordinate by coordinate.
+
+1. *No coordinates.* Take $x_0=x_c$, $r_3=r_c$ and $N$ the whole space; $\mathbb R^{\emptyset}$ has one point and $F$ projects onto $U_1$.
+2. *One more coordinate,* $z=(y,z')$. Let $G$ be the set of $(x,y)$ with $x\in U_1$ and $(x,y,z')\in F$ for some $z'$. It is semialgebraic by [the projection lemma](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2) and, for the renaming of variables, [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6). By [the dichotomy](p2m:theorem/7479fd93-0646-5e9d-b093-ff43f3ce1ab0), which uses `SAFacts`, either $G$ contains a box $B(x_1,\varepsilon)\times\lbrace c\rbrace$, and [the box case](p2m:theorem/3d69ea67-31de-5f4a-bac8-9a7237ca3a48) concludes from the induction hypothesis; or the fibers $G_x$ are finite over a nonempty open set $V'\subseteq U_1$. They are nonempty because $F$ projects onto $U_1$. So (S5) writes $G$, over a ball in $V'$, as the union of the graphs of continuous semialgebraic functions $\lambda_1<\dots<\lambda_q$, and [the graph case](p2m:theorem/85b00d56-48ea-58f9-b76f-d689dd3031ee) concludes.
+3. A bijection of index sets carries the claim to every finite $\beta$.
+
+The stated form follows with $z_0=\zeta(x_0)$ and $I=\lbrace i: p(i)\rbrace$; the equivalence at $x=x_0$, $z=\zeta(x_0)$ gives $(x_0,z_0)\in F\cap N$. The hypothesis that $F$ lies over $U_1$ is not used.
+
+=== ITEM ClassSep.sum_superset_neg_one_pow
+The sum is reindexed by complements and reduced to the alternating sum over the subsets of $T^{c}$.
+
+Replace $S$ by $S^{c}$. Since $|\alpha|-|S^{c}|=|S|$, and $T\subseteq S^{c}$ holds exactly when $S\subseteq T^{c}$, the sum becomes
+$$\sum_{S\subseteq T^{c}}(-1)^{|S|},$$
+which is the image in $R$ of an integer sum. Mathlib's identity for the alternating sum over the subsets of a finite set (`Finset.sum_powerset_neg_one_pow_card`) evaluates it to $1$ if $T^{c}=\emptyset$ and to $0$ otherwise. Finally $T^{c}=\emptyset$ means $T=\alpha$.
+
+=== ITEM ClassSep.ryser
+The right side is expanded into monomials $\prod_i X_{i,\phi(i)}$ indexed by maps $\phi\colon[m]\to[m]$, and inclusion–exclusion removes every map that is not a permutation.
+
+1. For fixed $S$, distributivity gives
+$$\prod_{i=1}^{m}\sum_{j\in S}X_{ij}=\sum_{\phi}\ \prod_{i=1}^{m}X_{i,\phi(i)},$$
+the sum over the maps $\phi$ whose image lies in $S$.
+2. After the sums over $S$ and $\phi$ are exchanged, the coefficient of $\prod_iX_{i,\phi(i)}$ is $\sum_{S\supseteq\operatorname{im}\phi}(-1)^{m-|S|}$. By [the inclusion–exclusion identity](p2m:theorem/e607b2c8-990c-5d11-ab05-77e89688a6db) with $T=\operatorname{im}\phi$, this is $1$ if $\phi$ is surjective and $0$ otherwise.
+3. A surjective map from a finite set to itself is bijective, and the bijective maps correspond to the permutations of $[m]$. The remaining sum is therefore $\operatorname{per}_m$.
+
+=== ITEM ClassSep.cor_np
+The proof bounds the border complexity of $\operatorname{per}_m$ by a polynomial in $m$ and $t_m$ and then applies the cited lower bound.
+
+1. $\operatorname{per}_m$ has total degree at most $m$, since each term is a product of $m$ variables.
+2. According to $R$, apply [the graph theorem](p2m:theorem/ffea9a17-6833-5a68-880e-7c4d51e6ef86) (case $=$), [the threshold theorem for $\le$](p2m:theorem/a31d5a81-2a36-574c-a6ef-c1538e7e99ed) or [the threshold theorem for $\ge$](p2m:theorem/b6e08ab7-b082-5e9e-9f4c-383ecf2ebf4a), with $n=m^2$ variables, $d=m$, $U$ the whole space and the tree $T_m$. Each uses `SAFacts` and gives a constant $C$ such that, for $m\ge1$, the border complexity of $\operatorname{per}_m$ is at most
+$$C\bigl((m+1)^3t_m+(m+1)^2(\min(k_m,2t_m)+2)^2+m^2\bigr).$$
+3. Each of the three terms is at most a multiple of $(m+1)^3(t_m+1)^2$, with factors $1$, $4$ and $1$. So the bound is at most $6C(m+1)^3(t_m+1)^2$, and a border complexity bound may be increased.
+4. [The asymptotic step](p2m:theorem/d3335f7d-7395-58ae-88d3-cf83b4dcf11e), where `PermLowerBound` enters, turns a bound of the form $A(m+1)^a(t_m+1)^b$ for all large $m$ into the conclusion.
+
+=== ITEM ClassSep.isSA_graph_value
+The graph is shown to be defined by a first-order condition. For $\xi\in A$, the equation $v(\xi)=y$ is equivalent to
+$$\bigl(\exists\nu:\ Q(\xi,y,\nu)=0\bigr)\ \wedge\ \forall s\,\bigl((\exists\nu:\ Q(\xi,s,\nu)=0)\rightarrow s\le y\bigr).$$
+If $v(\xi)=y$, both parts hold because $v(\xi)$ is the greatest element of the set. Conversely the two parts say that $y$ is a greatest element of the same set, and a greatest element is unique.
+
+It remains to see that the set of $(\xi,y)$ with $\xi\in A$ that satisfy this condition is semialgebraic. Polynomial equations and inequalities define semialgebraic sets, and the class is closed under conjunction, implication and quantification over one real variable, directly from the definition of formulas. The quantifier over $\nu\in\mathbb R^{\kappa}$ is handled by [the projection lemma](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2). The condition $\xi\in A$, read off the coordinates of $(\xi,y)$, is a preimage under a polynomial map, which is semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+
+=== ITEM ClassSep.isSA_taylorGraph
+The proof reads the definition of `IsLO` as a first-order formula in $(\xi_1,t)$ and checks that each layer preserves semialgebraicity.
+
+In the definition, the value $v(\xi)$ enters through a real variable $s$ bound by the condition $\xi\in A\wedge v(\xi)=s$. So the condition has the shape
+$$\forall\varepsilon>0\ \exists\delta>0\ \forall\xi\ \forall r\ \forall s:\ (\ldots)\rightarrow|s-P_t(\xi)|\le\varepsilon r^{D},$$
+where the premises are the inequalities on $|\xi_i-\xi_{1,i}|$, $r\ge0$, and membership of $(\xi,s)$ in the graph of $v$ over $A$.
+
+1. The atoms are polynomial inequalities in the free and bound variables; $P_t(\xi)=\sum_m t_m\xi^m$ is a polynomial in $(\xi,t)$ jointly.
+2. Membership of $(\xi,s)$ in the graph, and $\xi_1\in A'$, are preimages of semialgebraic sets under coordinate maps, semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+3. Conjunctions, implications and real quantifiers come from the definition of formulas, with $\forall$ as the complement of $\exists$. The quantifier over $\xi\in\mathbb R^{\iota}$ uses [the projection lemma](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2) in the same way.
+
+=== ITEM ClassSep.Shape.values_map_val
+The identity is proved by induction on the list of gates, with the last gate removed in the induction step.
+
+The values of $\Gamma$ followed by a gate $g$ are the values of $\Gamma$ followed by the value of $g$ computed from them. By the induction hypothesis the values of $\Gamma$ with constants $f\circ c$ are the images under $f_\ast$ of the values with constants $c$. It remains to compare the value of $g$ in the two computations:
+
+- a variable gate gives $X_i$ in both, and $f_\ast(X_i)=X_i$;
+- a constant slot $k$ gives the constant polynomials $f(c_k)$ and $c_k$, and $f_\ast$ sends the second to the first;
+- a sum or product gate reads two earlier positions. Reading a position commutes with $f_\ast$, including out of range, where both sides read $0$. Then $f_\ast$ preserves sums and products.
+
+=== ITEM ClassSep.exists_good_point
+Inside the ball, the proof builds the data required by Theorem 3.5 for a program with some coordinates of $\nu$ frozen, and takes $\xi_1$ outside the exceptional set.
+
+1. Let $F=\lbrace(\xi,\nu):\ \xi\in B(x_c,r_c),\ Q(\xi,v(\xi),\nu)=0\rbrace$. It is semialgebraic: $v(\xi)$ is replaced by a quantified $s$ with $(\xi,s)$ in the graph of $v$ (hypothesis 3), using [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6). It projects onto the ball because the maximum $v(\xi)$ is attained.
+2. [Lemma 4.1](p2m:theorem/799515cd-9cdd-521a-8101-0ed169a65dfa), which uses `SAFacts`, gives $x_0$, $z_0$, an open set $N$, a set $I\subseteq\kappa$, a ball $U_3$ about $x_0$ and an analytic map $\zeta$.
+3. Let $\varphi(\xi)=\bigl(v(\xi),(\zeta(\xi)_k)_{k\notin I}\bigr)$, $w_0=\varphi(x_0)$, and let $\lambda$ be the unit vector of $s$. With the values $(z_0)_k$, $k\in I$, in the new slots, $\mathrm{prog}_I$ computes $Q'(\xi,s,u)=Q(\xi,s,(z_0|_I,u))$, by induction over the program. Since $N$ is open and $\varphi$ is continuous at $x_0$, radii $\rho$ and $r_0$ can be chosen with $K\subseteq U_3$, $|\varphi-w_0|\le r_0/2$ on $K$, and $(\xi,(z_0|_I,u))\in N$ on $K\times\bar B$.
+4. `LocalHyp` holds. $Q'\ge0$ because $Q\ge0$. $Q'(\xi,\varphi(\xi))=0$ by the equivalence of Lemma 4.1 at $z=\zeta(\xi)$. If $Q'(\xi,w)=0$ then $s\le v(\xi)$ by maximality; and $s=v(\xi)$ would place $(\xi,(z_0|_I,u))$ in $F\cap N$, so $w=\varphi(\xi)$ by uniqueness. Hence $s<v(\xi)$ when $w\ne\varphi(\xi)$.
+5. Hypothesis 1 gives $V^\ast$ and $E^\ast$. As $\dim E^\ast<|\iota|$, the set $E^\ast$ has empty interior by [(S4)(a)](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065), so $V^\ast\setminus E^\ast$ contains a point $\xi_1$. The coordinate $s$ of the conclusion there is the claim, since $\varphi_s=v$.
+
+=== ITEM ClassSep.value_functions
+There is one circuit graph for each $I\subseteq\kappa$; $A^\circ$ consists of the points of analyticity of $v$ whose Taylor polynomial is a limit of its outputs for some $I$.
+
+1. [Theorem 3.5](p2m:theorem/c2d0f74f-78c7-5423-a6a0-3f6ee30badca), from `SAFacts`, provides $C$. Applied to each $\mathrm{prog}_I$, which has the length of `prog` and at most $|\kappa|+1$ unknowns, it gives $\Gamma_I$ within the size bound. The list is $(\Gamma_I,\mathrm{out}_I(s))_I$.
+2. The graph of $v$ is semialgebraic by [the graph lemma](p2m:theorem/0fcaf807-f33e-5d4b-b8ac-681e8e17b5fa). By (S8), $v$ is analytic on $A\setminus Z$ with $Z$ semialgebraic of dimension less than $|\iota|$. Let $A'=A\setminus\overline Z$. It is open, semialgebraic by [the closure lemma](p2m:theorem/0c2d6c46-5ac1-5e53-a5f3-3f53c5a5412b), and dense in $A$: $\overline Z$ has empty interior by (S4)(a) and [its interior form](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065).
+3. $A^\circ$ is the set of $\xi_1\in A'$ such that $T^D_{\xi_1}v$ is a limit of outputs of some pair in the list; $v$ is analytic, hence $C^D$, there.
+4. $A^\circ$ is semialgebraic. On $A'$, `IsLO` holds exactly for the Taylor coefficients $t$, by Taylor's theorem and [uniqueness](p2m:theorem/779f83b1-7b1c-596b-bd0d-49f8a5b0531c); the pairs $(\xi_1,t)$ form a semialgebraic set by [the Taylor graph lemma](p2m:theorem/2d824ede-f962-56b3-ab8d-02cf6f9b0dbd). That $t$ is a limit of outputs is first-order in $t$: by [specialization](p2m:theorem/e5f52d09-227b-5683-9240-3e7334052cb3) the coefficients of an output are polynomials in the constants, and degree at most $D$ says that a sum of squares of coefficients vanishes. A finite union over the list and [projection](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2) along $t$ finish; polynomial preimages use [substitution](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+5. $A^\circ$ is dense: every ball in $A'$ contains a point of it by [the good point lemma](p2m:theorem/8093d0e3-3d97-5a6b-a4d5-a031e54e1036), and $A\subseteq\overline{A'}$.
+
+=== ITEM ClassSep.CTree.depth_toReal
+The bound is proved by induction on $T$, for all $p$ at once.
+
+- *Leaf.* The simulation is a leaf, and $1\le 11$.
+- *Computation node.* The block places exactly $11$ real computation nodes in front of the simulation of the rest of the tree; for $+$, $-$ and $\times$ it is padded to this length with dummy nodes. So the depth is that of the simulated subtree, taken with $p+11$, plus $11$, and the induction hypothesis gives $11\cdot\operatorname{depth}(\text{rest})+11$.
+- *Test node.* The two nested real tests add at most $2\le 11$ to the larger of the depths of the two simulated branches, each bounded by the induction hypothesis.
+
+=== ITEM ClassSep.CTree.runFrom_block
+The proof runs the $11$ nodes of the block in order, by cases on the operation. The hypotheses on $a_r,a_i,b_r,b_i$ hold with up to $9$ or $10$ values appended, so each operand evaluates to the corresponding part of $x$ or $y$ wherever the block reads it. A padding node computes $0+0$.
+
+- $+$, $-$: after $9$ padding nodes the block computes $\operatorname{Re}x\pm\operatorname{Re}y$ and $\operatorname{Im}x\pm\operatorname{Im}y$.
+- $\times$: after $5$ padding nodes it computes the four products of the parts, then $\operatorname{Re}x\operatorname{Re}y-\operatorname{Im}x\operatorname{Im}y$ and $\operatorname{Re}x\operatorname{Im}y+\operatorname{Im}x\operatorname{Re}y$.
+- $/$: it computes $|y|^2=(\operatorname{Re}y)^2+(\operatorname{Im}y)^2$ and the two numerators, and divides each by $|y|^2$. If $y=0$ the division fails and the outcome is `none`, which is $Q$ by the first hypothesis on $Q$. Otherwise the quotients are the parts of $x/y$.
+
+When no division fails, entries $9$ and $10$ of the appended values are the parts of $x\ \mathrm{op}\ y$, and the second hypothesis on $Q$ applies.
+
+=== ITEM ClassSep.CTree.runFrom_toReal
+The equality is proved by induction on $T$, for all lists $rv$ and $cv$ with $rv$ encoding $cv$. First, the real operands attached to a complex operand evaluate to the parts of its value, also after further values are appended to $rv$: for inputs by `InpOK`, for the value at position $j$ by the encoding at positions $11j+9$ and $11j+10$. Second, appending to $rv$ a list of $11$ reals whose entries $9$ and $10$ are the parts of $v$, and $v$ to $cv$, preserves the encoding.
+
+- *Leaf.* Both runs return the label.
+- *Computation node.* Apply [the block lemma](p2m:theorem/a0acff16-4a6d-5885-834b-4fa9ee7dde2f) with $x,y$ the values of the two operands. For a division by $y=0$ both outcomes are `none`. Otherwise the block appends $11$ values encoding the result, and the induction hypothesis applies to the rest.
+- *Test node.* The real tests $\operatorname{Re}v=0$ and $\operatorname{Im}v=0$ lead to the first branch exactly when $v=0$; the induction hypothesis applies to both branches.
+
+=== ITEM ClassSep.complex_field
+The complex tree is replaced by a real tree, and the real theorems are applied. The constant is $C=500\,C_g+121\,C_o$, with $C_g$ from the graph theorem and $C_o$ from Theorem 5.1.
+
+1. Let $T'$ be the real simulation of $T$ on $(x,y,z')\in\mathbb R^{\sigma}\times\mathbb R\times\mathbb R^{2k}$: $x$ and $y$ are read with imaginary part $0$, and $z'$ holds the real and imaginary parts of $z$. Its depth is at most $11t$ by [the depth bound](p2m:theorem/3d255336-4883-5994-ba83-5bb7d32c720c).
+2. By [the correctness of the simulation](p2m:theorem/2d2eea75-e87a-5e79-84eb-850e5f9c7771), started from empty lists, $T'$ accepts $(x,y,z')$ exactly when $T$ accepts $(x,y,z)$. Every $z\in\mathbb C^{k}$ arises from some $z'$, so $\exists z'$ matches $\exists z$ and $\forall z'$ matches $\forall z$. For real $x$ and $y$, the complex equation $y=f(x)$ is the real one.
+3. *Case (a).* $T'$ decides $y=f(x)$ existentially on $\mathbb R^{\sigma}$. [The graph theorem](p2m:theorem/ffea9a17-6833-5a68-880e-7c4d51e6ef86) with depth $11t$, $2k$ certificate coordinates and $U=\mathbb R^{\sigma}$ gives a bound that is at most $500\,C_g(d+1)^6((t+1)^2+n)$.
+4. *Case (b).* Apply [Theorem 5.1](p2m:theorem/b4822109-358a-5b83-a1d6-a81d78eb5dd7) with $M$ the rejecting outcomes: a rejecting leaf or a division by zero. At $y=f(x)$ every $z'$ is accepted, so no outcome lies in $M$. For $y>f(x)$ some $z'$ is not accepted, so its outcome lies in $M$; here $\rho=1$. The bound $C_o(d+1)^6((11t+1)^2+n)$ is at most $121\,C_o(d+1)^6((t+1)^2+n)$.
+
+`SAFacts` enters only through the two real theorems.
+
+=== ITEM ClassSep.complex_coeff
+The complex tree is replaced by a real tree that keeps both parts of $y$ as inputs, and the graph theorem for maps with two outputs is applied, with constant $C_v$. Then $C=625\,C_v$.
+
+1. Let $T'$ be the real simulation of $T$ on $(x,y_0,y_1,z')\in\mathbb R^{\sigma}\times\mathbb R^{2}\times\mathbb R^{2k}$: $x$ has imaginary part $0$, $y=y_0+iy_1$, and $z'$ holds the parts of $z$. Its depth is at most $11t$ by [the depth bound](p2m:theorem/3d255336-4883-5994-ba83-5bb7d32c720c).
+2. By [the correctness of the simulation](p2m:theorem/2d2eea75-e87a-5e79-84eb-850e5f9c7771), from empty lists, $T'$ accepts $(x,y_0,y_1,z')$ exactly when $T$ accepts $(x,y_0+iy_1,z)$. Every $z$ arises from some $z'$, so the existential statements agree.
+3. For real $x$, comparing real and imaginary parts, $y_0+iy_1=f_1(x)+if_2(x)$ holds exactly when $y_0=f_1(x)$ and $y_1=f_2(x)$. So $T'$ decides, existentially, the graph of $(f_1,f_2)\colon\mathbb R^{\sigma}\to\mathbb R^{2}$.
+4. [Remark 4.3](p2m:theorem/0a65838c-e094-5d77-a940-088ebe5627a0), which uses `SAFacts`, with two outputs, depth $11t$ and $2k$ certificate coordinates, bounds the border complexity of $f_1$ and of $f_2$. Since $\min(2k,22t)+3\le 25(t+1)$, the bound is at most $625\,C_v$ times the stated expression.
+
+=== ITEM ClassSep.Margin.margin_bounded
+The bound is $R=\max(1,M)$, where $M$ bounds $\sum_j|q_j^\sharp|$ on the product of $K$ and the closed unit ball of $(u_0,\tilde u)$ in the sup norm. This product is compact and the function is continuous, so $M$ exists.
+
+Since $Q$ is a sum of squares, $Q(\xi,s,\nu)=0$ gives the four equations of the margin system. Then:
+
+1. From $u_0^2+|\tilde u|^2=1$, every coordinate of $(u_0,\tilde u)$ has absolute value at most $1$. In particular $(u_0,\tilde u)$ lies in the unit ball above.
+2. From $\sigma_0^2=u_0-s$, with $u_0\le1$ and $s\ge0$, we get $\sigma_0^2\le1$.
+3. From $\sigma_j^2=q_j^\sharp-s\le q_j^\sharp\le M\le R\le R^2$, we get $|\sigma_j|\le R$.
+
+The hypothesis $s\ge0$ is used in steps 2 and 3. The equations $p_i^\sharp=0$ are not used.
+
+=== ITEM ClassSep.Margin.margin_isCompact
+The set is shown to be a closed subset of the compact set
+$$K\times[s_0,1]\times\bar B(0,R),$$
+where $\bar B(0,R)$ is the closed ball of radius $R$ in the sup norm and $R$ comes from [the boundedness lemma](p2m:theorem/98b53afe-563f-56b1-9d2b-ade6ce236eb7) for $K$.
+
+*Closed.* The set is the intersection of the preimage of $K$, which is closed because $K$ is compact, the closed half-space $s\ge s_0$, and the zero set of $Q$, which is closed because polynomial evaluation is continuous in $(\xi,s,\nu)$.
+
+*Contained.* Let $(\xi,s,\nu)$ be in the set. The system gives $\sigma_0^2=u_0-s$ and $u_0\le1$, so $s\le1$. Since $s\ge s_0\ge0$, the boundedness lemma gives $|\nu_k|\le R$ for every $k$.
+
+=== ITEM ClassSep.Margin.margin_cert_iff
+Since $Q$ is a sum of squares, $Q(\xi,s,\nu)=0$ means that $(s,\nu)$ solves the margin system. The proof passes between $z$ and the point $(u_0,\tilde u)$ of the unit sphere with $u_0>0$ and $\tilde u/u_0=z$.
+
+*From a certificate to a solution.* Let $(\xi,z)\in B$. Put $N=\sqrt{1+|z|^2}$, $u_0=1/N$ and $\tilde u=z/N$. Then $u_0^2+|\tilde u|^2=1$, $u_0>0$ and $\tilde u/u_0=z$. By `IsHomog`, $p_i^\sharp=u_0^{a_i}p_i(\xi,z)=0$ and $q_j^\sharp=u_0^{b_j}q_j(\xi,z)>0$. Let $s$ be the least of the numbers $u_0,q_1^\sharp,\dots,q_m^\sharp$; it is positive. Set $\sigma_0=\sqrt{u_0-s}$ and $\sigma_j=\sqrt{q_j^\sharp-s}$.
+
+*From a solution to a certificate.* Let $(s,\nu)$ be a solution with $s>0$. Then $u_0=s+\sigma_0^2>0$; put $z=\tilde u/u_0$. By `IsHomog`, $u_0^{a_i}p_i(\xi,z)=p_i^\sharp=0$ with $u_0^{a_i}\ne0$, so $p_i(\xi,z)=0$. Also $u_0^{b_j}q_j(\xi,z)=q_j^\sharp=s+\sigma_j^2>0$ with $u_0^{b_j}\ge0$, so $q_j(\xi,z)>0$.
+
+=== ITEM ClassSep.Margin.margin_attains
+The maximum is obtained from compactness of the solutions with $s\ge0$ over the single parameter $\xi$.
+
+1. By [Lemma 5.2 (a)](p2m:theorem/b6fa9fe7-00b7-53b7-b31d-2c109c65adfc), which uses `IsHomog`, the certificate gives a solution with some $s_1>0$.
+2. Let $T$ be the set of $s\ge0$ for which the system has a solution at $\xi$. It is the image, under the projection to $s$, of the solution set over $K=\lbrace\xi\rbrace$ with $s_0=0$, which is compact by [the compactness lemma](p2m:theorem/39e41fea-ea20-5c1d-90c8-d02c509b3cbd). So $T$ is compact, and it contains $s_1$. Hence $T$ has a greatest element $v$, attained by a solution.
+3. $v\ge s_1>0$. And $v\le1$, because every solution has $\sigma_0^2=u_0-s$ with $u_0\le1$.
+4. $v$ bounds every solution: one with $s\ge0$ lies in $T$, and one with $s<0$ has $s<0<v$.

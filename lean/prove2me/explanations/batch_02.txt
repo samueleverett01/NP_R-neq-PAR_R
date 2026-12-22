@@ -1,0 +1,133 @@
+=== ITEM ClassSep.closure_lemma
+The constants of a circuit are treated as indeterminates $Y_0,Y_1,\dots$, and one graph and one gate are found that serve every $\eta$.
+
+1. The *generic* gate polynomials of a graph $\Gamma$ are those computed over $\mathbb R[Y]$ with $Y_k$ in slot $k$. For constants $c$ in $\mathbb R$ or in $\mathbb R((\varepsilon))$, substituting $c_k$ for $Y_k$ gives the gate polynomials of $(\Gamma,c)$ (the supporting lemma `Shape.values_map`, by induction on the gates).
+2. For a graph $\Gamma_j$ of the list and a gate index $i$, let $S_{j,i}(\eta)$ say that the $i$-th generic polynomial of $\Gamma_j$, evaluated at some real $a$, has all coefficients within $\eta$ of those of $f$. By the hypothesis and step 1, some $S_{j,i}(\eta)$ holds for each $\eta>0$. [The pigeonhole lemma](p2m:theorem/fea6fe04-a006-57ae-a4bc-17d183d1ba78) gives one pair $(j,i)$ with $S_{j,i}(\eta)$ for all $\eta>0$.
+3. For the generic polynomial $G$ of that gate, [the core argument](p2m:theorem/60a9b583-39a9-594d-b637-e39c73b53da2), the only use of `SAFacts`, gives $c_k\in\mathbb R((\varepsilon))$ such that $G$, evaluated at $c$, is a polynomial $P$ that approximates $f$. By step 1, $(\Gamma_j,c)$ computes $P$.
+
+=== ITEM ClassSep.borderLE_of_approx
+[Lemma 3.3](p2m:theorem/e19a79da-627e-5c43-83f9-397dae6f05b9) gives a graph $\Gamma_j$ of the list, constants in $\mathbb R((\varepsilon))$ and a polynomial $P$ such that the circuit computes $P$ and $P$ approximates $f$. Since $\Gamma_j$ has size at most $s$, these data show that the border complexity of $f$ is at most $s$.
+
+=== ITEM ClassSep.Deriv.isSAFunOn1_slice
+Both sets are preimages of semialgebraic sets under maps with polynomial coordinates. Such a preimage is semialgebraic: substitute the polynomials for the variables of the defining formula (the supporting lemma `IsSA.preimage_poly`, by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6)).
+
+- *The interval.* The map $\varepsilon\mapsto(\xi,\varepsilon)$ has the coordinates $\varepsilon$ and the constants $\xi_i$. The preimage of the box $U\times(0,e)$ under it is $(0,e)$, because $\xi\in U$.
+- *The graph.* The map $(\varepsilon,y)\mapsto(\xi,\varepsilon,y)$ has the coordinates $\varepsilon$, $y$ and the constants $\xi_i$. The preimage of the graph of $h$ over the box consists of the pairs $(\varepsilon,y)$ with $\xi\in U$, $0<\varepsilon<e$ and $y=h(\xi,\varepsilon)$. Since $\xi\in U$, this is the graph of the slice over $(0,e)$.
+
+=== ITEM ClassSep.Deriv.exists_closed_finite_fibers
+The set is $T=\overline{T_0}$, where $T_0$ is the set of all $\xi$ whose fiber $A_\xi=\lbrace y:(\xi,y)\in A\rbrace$ has dimension at least $1$. `SAFacts` is used in steps 2 to 4.
+
+1. $T_0$ is semialgebraic, by [the definability of dimension in families](p2m:theorem/92ee0bb8-58d8-591b-9491-31d8649e46f9). The theorem is applied to $A$ with its coordinates renamed; a renaming preserves semialgebraicity by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+2. $\dim T_0<\lvert\iota\rvert$. Otherwise (S4)(c) (`fiber_dim_le`) gives $\dim A\ge 1+\lvert\iota\rvert$, the number of coordinates, and then $A$ has nonempty interior by [the criterion for full dimension](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065), contrary to the hypothesis.
+3. $T$ is closed, and $\dim T<\lvert\iota\rvert$ by (S4)(a) (`closure_dimLT`). By the same criterion, $T$ has empty interior.
+4. Let $\xi\notin T$. Then $\xi\notin T_0$, so the fiber $A_\xi$, which is semialgebraic, has dimension less than $1$. It is finite by [the lemma on sets of dimension less than one](p2m:theorem/07f85fc1-3eaa-5774-a22e-6e05e6098991).
+
+=== ITEM ClassSep.Deriv.iterate_boxes
+The proof is by induction on finite subsets $s\subseteq\gamma$. The claim for $s$ is: there are a ball $B(x,r)\subseteq B(x_0,r_0)$ with $r>0$ and a number $e\in(0,e_0]$ such that $P(c,B(x,r),e)$ holds for every $c\in s$. The case $s=\gamma$ is the statement.
+
+For $s=\emptyset$ take $x_0$, $r_0$ and $e_0$. For $s\cup\lbrace a\rbrace$, let $x,r,e$ serve $s$. The shrinking step for $a$ gives $B(x',r')\subseteq B(x,r)$ and $e'\in(0,e]$ with $P(a,B(x',r'),e')$. For $c\in s$, monotonicity turns $P(c,B(x,r),e)$ into $P(c,B(x',r'),e')$. So $x',r',e'$ serve $s\cup\lbrace a\rbrace$.
+
+=== ITEM ClassSep.Deriv.exists_box_analytic
+Over a suitable ball, the set $Z$ where $h$ may fail to be analytic lies on or above the graph of a positive continuous function. A box below that graph avoids $Z$.
+
+1. By (S8) (`nash`), $h$ is analytic on the open box $U\times(0,e)$ outside a semialgebraic subset $Z$ of dimension less than $\lvert\iota\rvert+1$. So $Z$ has empty interior, by [the criterion for full dimension](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065).
+2. By [the lemma on finite fibers](p2m:theorem/2b1f47ea-6453-57b5-8866-f80c3b8ffc17), the fiber $Z_\xi$ is finite for $\xi$ outside a closed set $T$ with empty interior. The set $U\setminus T$ is open and nonempty.
+3. Let $E=Z\cup\lbrace\varepsilon=e\rbrace$. Its fibers over $U\setminus T$ are finite and nonempty. By (S5) (`finite_fibers`), over some ball $B(x_0,r)\subseteq U\setminus T$ the set $E$ is the union of the graphs of continuous functions $\lambda_1<\dots<\lambda_q$. The values of $\lambda_1$ lie in $(0,e]$, and $\varepsilon\ge\lambda_1(\xi)$ whenever $(\xi,\varepsilon)\in Z$.
+4. Let $c=\lambda_1(x_0)/2$. By continuity, $\lambda_1>c$ on some $B(x_0,\delta)$. In the box over $B(x_0,\min(\delta,r))$ with $e'=\min(c,e)$, every point has $\varepsilon<c<\lambda_1(\xi)$, so it is not in $Z$.
+
+=== ITEM ClassSep.Deriv.closure_graphSet_le
+The inequality holds at the points of $\Gamma$ near $(y,0,v)$, and it passes to the limit because $\psi$ is continuous at $(y,v)$.
+
+Let $\pi(\xi,\varepsilon,t)=(\xi,t)$. The function $\psi\circ\pi$ is continuous at $(y,0,v)$, so it tends to $\psi(y,v)$ along the neighborhoods of $(y,0,v)$ within $\Gamma$. This filter is nontrivial, because $(y,0,v)\in\overline\Gamma$. The points $(\xi,\varepsilon,t)$ with $\xi\in S$ and $\varepsilon<\delta$ form a neighborhood of $(y,0,v)$. A point of $\Gamma$ in it has $\xi\in S\cap U$, $\varepsilon\in(0,\delta)\cap(0,e)$ and $t=F(\xi,\varepsilon)$, so $\psi(\pi(\xi,\varepsilon,t))=\psi(\xi,F(\xi,\varepsilon))\le0$ by the hypothesis. A limit of values that are eventually at most $0$ is at most $0$.
+
+=== ITEM ClassSep.Deriv.exists_ball_eventually_le_or_ge
+The proof applies the Baire category theorem to a countable cover of $\mathbb R^\iota$ by closed sets. Let $K$ be the closed ball of radius $r/2$ about $x$, let $t_n=\min(e,1/(n+1))$, and let
+
+$$C_n=\lbrace\xi\in K:\ F(\xi,\varepsilon)\le\beta(\xi)\ \text{for all }\varepsilon\in(0,t_n)\rbrace .$$
+
+Let $C'_n$ be the same set with the inequality $\beta(\xi)\le F(\xi,\varepsilon)$.
+
+1. $C_n$ and $C'_n$ are closed, because $F(\cdot,\varepsilon)$ and $\beta$ are continuous on $K\subseteq B(x,r)$ (hypotheses 1 and 2).
+2. The sets $C_n$, $C'_n$ and the complement of $B(x,r/2)$ cover $\mathbb R^\iota$. By hypothesis 3, each $\xi\in B(x,r/2)$ satisfies one of the two strict inequalities for all $\varepsilon\in(0,u)$, for some $u>0$; take $n$ with $1/(n+1)<u$.
+3. By the Baire category theorem (`dense_iUnion_interior_of_closed`), the interiors of these sets have a dense union. So some $z\in B(x,r/2)$ is an interior point of some $C_n$ or $C'_n$. A ball $B(z,\delta)$ inside that set, with $y=z$ and $\varepsilon_1=t_n$, gives the first or the second alternative.
+
+=== ITEM ClassSep.Deriv.tendstoUniformlyOn_of_closure_graph
+The proof is by contradiction, with a compactness argument. Suppose that for some $\eta>0$ no $\delta$ serves.
+
+1. For each $n$ there are $\varepsilon_n\in(0,\min(e,1/(n+1)))$ and $\xi_n\in K$ with $\lvert F(\xi_n,\varepsilon_n)-\ell(\xi_n)\rvert\ge\eta$.
+2. The pairs $(\xi_n,F(\xi_n,\varepsilon_n))$ lie in the compact set $K\times[-1,1]$, by the bound on $F$ and $K\subseteq U$. A subsequence converges to some $(\xi',v')$ with $\xi'\in K$, and $\varepsilon_n\to0$ along it.
+3. The points $(\xi_n,\varepsilon_n,F(\xi_n,\varepsilon_n))$ lie in $\Gamma$ and converge along the subsequence to $(\xi',0,v')$. So $(\xi',0,v')\in\overline\Gamma$, and $v'=\ell(\xi')$ by the hypothesis on limit values.
+4. Since $\ell$ is continuous on $K$, $\ell(\xi_n)\to\ell(\xi')$ along the subsequence. The limit of the inequality in step 1 is $\eta\le\lvert v'-\ell(\xi')\rvert=0$, a contradiction.
+
+=== ITEM ClassSep.Deriv.exists_ball_tendstoUniformlyOn
+Let $\Gamma$ be the graph of $F$ over $U\times(0,e)$, and let $\Lambda=\lbrace(\xi,v):(\xi,0,v)\in\overline\Gamma\rbrace$ be the set of limit values. Over some ball, $\Lambda$ is the graph of one continuous function; compactness then gives the claim.
+
+1. $\Lambda$ is semialgebraic: $\overline\Gamma$ is, by [the closure theorem](p2m:theorem/0c2d6c46-5ac1-5e53-a5f3-3f53c5a5412b), and $\Lambda$ is its preimage under a polynomial map ([substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6)).
+2. $\Lambda$ has empty interior. Otherwise $\overline\Gamma\setminus\Gamma$, which contains $\Lambda$ at $\varepsilon=0$, has dimension at least $\lvert\iota\rvert+1$. Then $\dim\Gamma\ge\lvert\iota\rvert+2$ by (S4)(b) (`frontier_dim`), so $\Gamma$ has nonempty interior by [the criterion for full dimension](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065). A graph has none.
+3. By [the lemma on finite fibers](p2m:theorem/2b1f47ea-6453-57b5-8866-f80c3b8ffc17), the fibers $\Lambda_\xi$ are finite for $\xi$ outside a closed set $T$ with empty interior.
+4. For $\xi\in U$, [the slice](p2m:theorem/b0fe98f8-1170-5702-97c9-8e2a645875de) $F(\xi,\cdot)$ is semialgebraic and bounded, so it has a limit $\ell(\xi)$ at $0^+$ by [(S3)](p2m:theorem/99d03233-449f-5ccb-8b86-7f2f9bbfcca1). Thus $\ell(\xi)\in\Lambda_\xi$.
+5. By (S5) (`finite_fibers`), over some ball $B\subseteq U\setminus T$ the set $\Lambda$ is the union of the graphs of continuous functions $\lambda_1<\dots<\lambda_q$.
+6. $q=1$. If not, let $\beta=(\lambda_1+\lambda_2)/2$. Since $\ell(\xi)$ is some $\lambda_j(\xi)$, the values $F(\xi,\varepsilon)$ are eventually on one side of $\beta(\xi)$. With hypothesis 2, [the Baire lemma](p2m:theorem/ae47b3b3-04ac-5025-b01a-00ba7b7bfb21) gives a ball about some $y$ on which $F\le\beta$, or $F\ge\beta$, for all small $\varepsilon$. By [the lemma on closed conditions](p2m:theorem/df43719e-fc38-5a0b-93b2-86de4661964d), $\lambda_2(y)\le\beta(y)$ or $\beta(y)\le\lambda_1(y)$, a contradiction.
+7. So $\lambda_1(\xi)$ is the only limit value over $B$. [The compactness lemma](p2m:theorem/51c03b70-b389-5c28-8fb0-b682be0716f9) gives uniform convergence to $\lambda_1$ on the closed ball of half the radius.
+
+=== ITEM ClassSep.Deriv.norm_le_sum_single
+It suffices to show $\lvert T(v)\rvert\le\bigl(\sum_i\lvert T(e_i)\rvert\bigr)\lVert v\rVert$ for every $v\in\mathbb R^\iota$. Write $v=\sum_i v_i e_i$. By linearity and the triangle inequality,
+
+$$\lvert T(v)\rvert=\Bigl\lvert\sum_i v_i\,T(e_i)\Bigr\rvert\ \le\ \sum_i\lvert v_i\rvert\,\lvert T(e_i)\rvert\ \le\ \Bigl(\sum_i\lvert T(e_i)\rvert\Bigr)\lVert v\rVert ,$$
+
+because $\lvert v_i\rvert\le\lVert v\rVert$ in the sup norm.
+
+=== ITEM ClassSep.Deriv.false_of_deriv_ge
+Let $M=2(b-a)/\rho+1$. By conditions 1 and 2, for all sufficiently small $\varepsilon>0$ the function $\varphi_\varepsilon$ is differentiable on $(-\rho,\rho)$ with derivative at least $M$. The mean value inequality between $0$ and $\rho/2$ (Mathlib's `Convex.mul_sub_le_image_sub_of_le_deriv`) gives
+
+$$M\cdot\frac{\rho}{2}\ \le\ \varphi_\varepsilon(\rho/2)-\varphi_\varepsilon(0).$$
+
+By conditions 3 and 4 the right side tends to $b-a$ as $\varepsilon\to0^+$, so $M\rho/2\le b-a$. But $M\rho/2=(b-a)+\rho/2>b-a$.
+
+=== ITEM ClassSep.Deriv.exists_ball_partial
+The derivative is compressed into $(-1,1)$ by $\theta(v)=v/(1+\lvert v\rvert)$, the lemma for bounded families is applied, and $\theta^{-1}$ is applied on a ball where the limit stays away from $\pm1$.
+
+1. Let $F=\theta\circ\partial_ih$. It is continuous because $h$ is $C^1$, and $\lvert F\rvert<1$. It is semialgebraic: the supporting lemma `IsSAFunOn₁.fderiv_apply` defines the graph of a directional derivative by a first-order formula, using [one-sided difference quotients](p2m:theorem/4f8451b5-3f31-5ca5-828c-569f39fe890e), [existential quantifiers](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2), [weak inequalities](p2m:theorem/e49b04b5-ffa6-5fc9-95a1-fc15bd1f703f) and [substitution](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6); and $\theta$ is semialgebraic, so [composition](p2m:theorem/2383cccc-b178-5b22-be70-293733a2f7e2) applies.
+2. By [the lemma for bounded families](p2m:theorem/48c6cae2-9c40-5768-b9ea-3b9fcd5d9faa), where `SAFacts` enters, $F(\cdot,\varepsilon)$ converges uniformly on a ball $B_1=B(x_1,r_1)\subseteq U$ to a continuous function $\ell_\theta$ with $\lvert\ell_\theta\rvert\le1$.
+3. Some $\xi_0\in B_1$ has $\lvert\ell_\theta(\xi_0)\rvert<1$. Otherwise $\lvert\ell_\theta\rvert=1$ on the segment $x_1+te_i$, $\lvert t\rvert<r_1$, and since the segment is connected and $\ell_\theta$ is continuous, $\ell_\theta$ is constantly $1$ or constantly $-1$ there. If it is $1$, then, since $\theta$ is increasing, for every $M$ uniform convergence gives $\partial_ih(x_1+te_i,\varepsilon)\ge M$ for all small $\varepsilon$ and all $t$. As $h(x_1,\varepsilon)$ and $h(x_1+\tfrac{r_1}{2}e_i,\varepsilon)$ converge by hypothesis 3, [the mean value argument](p2m:theorem/6ede71c6-c5c9-534b-92d0-2aaa5749a5a1) gives a contradiction. The case $-1$ is its mirror image.
+4. By continuity, $\lvert\ell_\theta\rvert\le c<1$ on a ball $B(\xi_0,\rho)\subseteq B_1$, and $\lvert F\rvert\le c'$ there for small $\varepsilon$, with $c<c'<1$. Since $\theta^{-1}$ is uniformly continuous on $[-c',c']$, $\partial_ih=\theta^{-1}\circ F$ converges uniformly on $B(\xi_0,\rho)$ to the continuous function $\ell=\theta^{-1}\circ\ell_\theta$.
+
+=== ITEM ClassSep.Deriv.exists_ball_C1_limit
+The coordinates are treated in turn. The limits of the partial derivatives form a linear functional, which a Mathlib theorem identifies with the derivative of $h_0$.
+
+1. On any ball in $U$, [the lemma for one coordinate](p2m:theorem/0e33002e-9647-5c77-bad1-d504739e9b4a), where `SAFacts` enters, gives a smaller ball on which $\partial_ih(\cdot,\varepsilon)$ converges uniformly to a continuous function. (The restriction of $h$ to the box over a ball is semialgebraic; this rests on [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).) [The iteration lemma](p2m:theorem/5cb9f30c-2b7a-5e8b-ba29-10533069ae23) with $\gamma=\iota$ gives one ball $B\subseteq U$ and continuous functions $\ell_i$ with $\partial_ih(\cdot,\varepsilon)\to\ell_i$ uniformly on $B$ for every $i$.
+2. Let $L(\xi)$ be the functional $v\mapsto\sum_i\ell_i(\xi)v_i$; it is continuous in $\xi\in B$. By [the norm bound](p2m:theorem/a11f8bdb-bdc9-5d90-9007-993c5b6959a9),
+
+   $$\lVert D_\xi h(\xi,\varepsilon)-L(\xi)\rVert\ \le\ \sum_i\lvert\partial_ih(\xi,\varepsilon)-\ell_i(\xi)\rvert ,$$
+
+   so $D_\xi h(\cdot,\varepsilon)\to L$ uniformly on $B$.
+3. Since also $h(\xi,\varepsilon)\to h_0(\xi)$ for $\xi\in B$, `hasFDerivAt_of_tendstoUniformlyOn` shows that $h_0$ has derivative $L(\xi)$ at each $\xi\in B$. Thus $h_0$ is $C^1$ on $B$ and $\partial_ih_0=\ell_i$.
+4. Uniform convergence of the derivatives and convergence at the center make the family uniformly Cauchy on $B$ (`uniformCauchySeqOn_ball_of_fderiv`), so $h(\cdot,\varepsilon)\to h_0$ uniformly on $B$.
+
+For the Mathlib theorems the family is extended to all $\varepsilon$ by $h(\cdot,e/2)$ outside $(0,e)$.
+
+=== ITEM ClassSep.Deriv.cor_step
+The strong form of Lemma 3.1 is applied to each scalar component of $D_\xi^jW$ on basis vectors. A continuous left inverse of the component map leads back to multilinear maps.
+
+1. For $k\in\kappa$ and $m\in\iota^j$, the component $\bigl(D_\xi^jW(\xi,\varepsilon)(e_{m_1},\dots,e_{m_j})\bigr)_k$ is an iterated partial derivative $J_{k,m}(\xi,\varepsilon)$ of $W_k$ (`iteratedFDeriv_eq_iterPartial`). $J_{k,m}$ is analytic on the box, and semialgebraic: a directional derivative of a semialgebraic differentiable function has a first-order definition (`IsSAFunOn₁.fderiv_apply`, from [one-sided difference quotients](p2m:theorem/4f8451b5-3f31-5ca5-828c-569f39fe890e), [existential quantifiers](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2), [weak inequalities](p2m:theorem/e49b04b5-ffa6-5fc9-95a1-fc15bd1f703f) and [substitution](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6)). By the hypothesis, $J_{k,m}(\xi,\varepsilon)$ tends to the component $\psi_{k,m}(\xi)$ of $D^j\varphi(\xi)$ for $\xi\in B$.
+2. [The strong form of Lemma 3.1](p2m:theorem/091cfba2-9ede-5705-ba08-a2a126ae8885), where `SAFacts` enters, and [the iteration lemma](p2m:theorem/5cb9f30c-2b7a-5e8b-ba29-10533069ae23) with $\gamma=\kappa\times\iota^j$ give one ball $B'\subseteq B$ on which, for all $(k,m)$, $\psi_{k,m}$ is $C^1$, $J_{k,m}\to\psi_{k,m}$ uniformly, and $\partial_iJ_{k,m}\to\partial_i\psi_{k,m}$ uniformly for every $i$.
+3. The component map `evalCLM` is linear and injective on a finite-dimensional space, so it has a continuous linear left inverse. Hence $D_\xi^jW\to D^j\varphi$ uniformly on $B'$, and $D^j\varphi$ is $C^1$ on $B'$. With $\varphi\in C^j$ this gives $\varphi\in C^{j+1}$ on $B'$.
+4. For $W(\cdot,\varepsilon)$ and for $\varphi$, each component of the derivative of order $j+1$ is some $\partial_i$ of a component of the derivative of order $j$. By step 2 and the left inverse, $D_\xi^{j+1}W\to D^{j+1}\varphi$ uniformly on $B'$.
+
+=== ITEM ClassSep.derivatives
+The proof combines two results; `SAFacts` enters through both.
+
+[Step 1 of Lemma 3.1](p2m:theorem/8d109bf1-cfd8-55ba-a144-cfb45cadecfb) gives a ball $B_1\subseteq V$ and $\varepsilon'\in(0,\varepsilon_0]$ such that $g$ is analytic, hence $C^1$, on $B_1\times(0,\varepsilon')$. This gives conclusion 1 for every ball $V'\subseteq B_1$. The restriction of $g$ to this box is semialgebraic, because the box over a ball is semialgebraic; the renaming of variables involved rests on [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+
+[The strong form of the lemma](p2m:theorem/091cfba2-9ede-5705-ba08-a2a126ae8885), applied on $B_1\times(0,\varepsilon')$ with $h=g$ and $h_0=g_0$, gives a ball $V'\subseteq B_1$ on which $g_0$ is $C^1$ and $\partial g/\partial\xi_i(\cdot,\varepsilon)\to\partial g_0/\partial\xi_i$ uniformly for every $i$. These are conclusions 2 and 3.
+
+The continuity of $g_0$ is not used.
+
+=== ITEM ClassSep.derivatives_cor
+The proof finds a box on which $W$ is analytic and then raises the order of the derivatives step by step.
+
+1. By [the coordinate criterion](p2m:theorem/45ad7500-6f03-56e1-a0d0-50c511bc1cab), each coordinate $W_k$ is semialgebraic on $V\times(0,\varepsilon_0)$, and so is its restriction to the box over a ball (by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6)). [Step 1 of Lemma 3.1](p2m:theorem/8d109bf1-cfd8-55ba-a144-cfb45cadecfb) for each $W_k$ and [the iteration lemma](p2m:theorem/5cb9f30c-2b7a-5e8b-ba29-10533069ae23) with $\gamma=\kappa$ give a ball $B_1\subseteq V$ and $\varepsilon'\in(0,\varepsilon_0]$ such that $W$ is analytic on $B_1\times(0,\varepsilon')$.
+2. By induction on $j$ there is a ball $B_j\subseteq B_1$ on which $\varphi$ is $C^j$, $D_\xi^{j'}W\to D^{j'}\varphi$ uniformly for $j'<j$, and $D_\xi^jW\to D^j\varphi$ pointwise. For $j=0$ this holds on $B_1$ by the hypotheses on $\varphi$. [The induction step](p2m:theorem/8ed60870-f2c5-521e-a4dc-4987f37f28a7) passes from $j$ to $j+1$ on a smaller ball. One more application, to $B_D$, gives the ball $V^*$, on which convergence in order $D$ is uniform too. This proves 4 and 5.
+3. Conclusions 1 to 3 follow from the analyticity of $W$ on $B_1\times(0,\varepsilon')$. For 3, the components of $D_\xi^jW$ on basis vectors are iterated partial derivatives of the $W_k$, and the component map `evalCLM` has a continuous linear left inverse.
+
+`SAFacts` enters through the two cited steps. The hypothesis $D\ge1$ is not used.

@@ -1,0 +1,154 @@
+=== ITEM ClassSep.Ryser.idx_lt_of_F
+The index is a mixed-radix number with digits $k,J,I,F,t$, so a larger digit $F$ outweighs all lower digits.
+
+Expanded,
+
+$$\mathrm{idx}_m(t,F,I,J,k)=k+8J+8\cdot2^mI+8\cdot2^{2m}F+8\cdot2^{3m}t.$$
+
+From $I<2^m$ the proof derives $2^mI+2^m\le2^m\cdot2^m$; with $k<8$ and $J<2^m$ the three lowest terms therefore sum to less than $8\cdot2^{2m}$. From $F<F'$ it derives $2^{2m}(F+1)\le2^{2m}F'$. So the left index is less than $8\cdot2^{2m}F'+8\cdot2^{3m}t$, which is at most the right index for any $I',J',k'$. The products are distributed with `ring`, and `omega` closes the linear arithmetic.
+
+=== ITEM ClassSep.Ryser.idx_lt_of_tag
+This is the mixed-radix comparison of the index one digit higher: a larger tag outweighs all lower fields.
+
+With $k<8$ and $J,I,F<2^m$, the terms $k+8J+8\cdot2^mI+8\cdot2^{2m}F$ of the left index sum to less than $8\cdot2^{3m}$. The proof obtains this from the two inequalities $2^mI+2^m\le2^m\cdot2^m$ and $2^m(2^mF+2^m)\le2^m\cdot2^m\cdot2^m$. From $t<t'$ it obtains $2^{3m}(t+1)\le2^{3m}t'$. Hence the left index is less than $8\cdot2^{3m}t'$, which is at most the right index for any $F',I',J',k'$. The products are distributed with `ring`, and `omega` closes the linear arithmetic.
+
+=== ITEM ClassSep.Ryser.idx_testBit
+The index is the concatenation of its bit fields, so its digits are read off field by field.
+
+The proof rewrites the index as
+
+$$2^3\Bigl(2^m\bigl(2^m(2^mt+F)+I\bigr)+J\Bigr)+k$$
+
+and applies four times the rule for a number $2^wa+c$ with $c<2^w$: its digit $q$ is digit $q$ of $c$ if $q<w$, and digit $q-w$ of $a$ otherwise (`Nat.testBit_two_pow_mul_add`). The bounds $k<8$ and $J,I,F<2^m$ are the side conditions of the four applications. Between them, a case distinction on $q<3$, $q-3<m$, $q-3-m<m$ and $q-3-2m<m$ selects the branch of the formula, and `omega` identifies the shifted positions. The tag $t$ is the top field, so it needs no bound.
+
+=== ITEM ClassSep.ACircuit.values_range
+The proof is by induction on $N$: evaluating one more gate appends the recursive value $v_N$ to the list.
+
+An auxiliary lemma, `ACircuit.values_append`, says that evaluating a circuit $C$ followed by one gate $a$ is evaluating $C$ and then performing the single evaluation step for $a$. It holds because the evaluation is a left fold over the gates.
+
+In the inductive step the induction hypothesis gives that the first $N$ gates evaluate to $(v_0,\dots,v_{N-1})$, a list of length $N$, and the proof distinguishes the type of $g(N)$. For an input gate or a constant the step appends $x_t$ or $c$. For an arithmetic gate on $j,k$, validity gives $j,k<N$, so both look-ups succeed and return $v_j$ and $v_k$; validity also excludes division, and addition, subtraction and multiplication never fail. For a sign gate on $j$, validity gives $j<N$, and the step appends $1$ or $0$ according as $v_j\ge0$. In each case the appended value is $v_N$.
+
+=== ITEM ClassSep.CCircuit.values_range
+The proof is by induction on $N$: evaluating one more complex gate appends the recursive value $v_N$.
+
+An auxiliary lemma, `CCircuit.values_append`, says that evaluating a circuit $C$ followed by one gate $a$ is evaluating $C$ and then performing the single evaluation step for $a$. It holds because the evaluation is a left fold over the gates.
+
+In the inductive step the induction hypothesis gives that the first $N$ gates evaluate to $(v_0,\dots,v_{N-1})$, a list of length $N$. The proof distinguishes the type of $g(N)$. An input gate appends $x_t$, and a constant $c$ appends $c$ read in $\mathbb C$. For an arithmetic gate on $j,k$, validity gives $j,k<N$, so the look-ups return $v_j$ and $v_k$; division is excluded by validity, and the other three operations never fail. A sign gate on $j$ becomes a zero test; validity gives $j<N$, and the step appends $1$ or $0$ according as $v_j=0$. In each case the appended value is $v_N$.
+
+=== ITEM ClassSep.Ryser.gate_valid
+The proof decomposes $i$ into its fields and checks every case of the definition of the gate against the lexicographic order of the indices.
+
+Write $i=\mathrm{idx}_m(t,F,I,J,k)$ with $k<8$ and $J,I,F<2^m$; the bound $i<2^{3m+5}$ gives $t<4$. No gate is a division, and constants and input gates are valid, so only operand indices need to be compared with $i$.
+
+1. Tag $0$, kind $0$, $J$ odd: the operands have $J$-field $\lfloor J/2\rfloor<J$ and the same higher fields, or are gate $0$.
+2. Tag $0$, kind $2$, $I$ odd: the operands have $I$-field $\lfloor I/2\rfloor<I$.
+3. Tag $1$, $I$ odd: the operands are $\mathrm{idx}_m(1,0,\lfloor I/2\rfloor,J',0)$ with $J'<2^m$; this bound uses $m\ge1$. If $F=0$ the $I$-field has decreased; if $F>0$, [monotonicity in $F$](p2m:theorem/358f0d2c-2425-5347-9bbf-f648ca32e18d) applies.
+4. Tag $1$, $I$ even: the operands are a gate of tag $0$ and gate $0$, which are earlier by [monotonicity in the tag](p2m:theorem/64457a2e-b289-5c23-9c59-44266ffa7c1e).
+5. Tag $2$: the root (tag $1$) and the input gate of $Y$ (tag $0$) are earlier by the same lemma. The final gates of smaller kind are earlier because the index increases in the kind and is monotone in the other fields.
+
+=== ITEM ClassSep.Ryser.dp_le
+The depth is bounded stage by stage: row sums, products, addition tree, comparison.
+
+Two tools are used. `gate_idx` gives the gate at $\mathrm{idx}_m(t,F,I,J,k)$ in terms of the fields, when these are in range. `dep_arith` and `dep_sign` say that a gate whose operands are earlier has depth one more than the largest operand depth. Let $\beta(x)$ be the number of binary digits of $x$ (`blen`); then $\beta(x)\le m$ for $x<2^m$.
+
+1. A row-sum gate (tag $0$, kind $0$) has depth at most $\beta(J)$, by strong induction on $J$: for odd $J$ the operands are the row-sum gate at $\lfloor J/2\rfloor$ and an input gate or gate $0$, both of depth $0$.
+2. A product gate (tag $0$, kind $2$) has depth at most $m+\beta(I)$, by strong induction on $I$: for odd $I$ the operands are the product gate at $\lfloor I/2\rfloor$ and a row-sum gate.
+3. A gate of tag $1$ has depth at most $2m+1+\beta(L)$, by strong induction on its level field $L$: for odd $L$ the operands are tree gates at $\lfloor L/2\rfloor$; for even $L$ they are a product gate and gate $0$. The operands are earlier by [monotonicity in $F$](p2m:theorem/358f0d2c-2425-5347-9bbf-f648ca32e18d) and [in the tag](p2m:theorem/64457a2e-b289-5c23-9c59-44266ffa7c1e).
+4. Hence the root has depth at most $3m+1$, the two subtractions $3m+2$, the two sign gates $3m+3$, and their product $3m+4$.
+
+The theorem follows by decomposing $i$ into its fields, with tag less than $4$, and distinguishing tag and kind. The remaining gates are constants or inputs, of depth $0$.
+
+=== ITEM ClassSep.Ryser.V_A
+The proof is by induction on $j$, following the recursion of the row-sum gates in the field $J$.
+
+Two auxiliary facts are used: `gate_idx` gives the gate at an index in terms of its fields, and `val_add` says that an addition gate with earlier operands has the sum of their values.
+
+1. $j=0$: the $J$-field is $0$, which is even, so the gate is the constant $0$. Its value is $e(0)=0$, the empty sum.
+2. Step to $j+1\le m$: the $J$-field $2^{j+1}-1$ is odd, its half is $2^j-1$, and its highest one is at position $j<m$. So the gate adds the row-sum gate for $2^j-1$ and, if $F_j=1$, the input gate with fields $I$ and $2^j-1$; if $F_j=0$ it adds gate $0$. Both operands are earlier because their $J$-field is smaller.
+3. The first operand has the value given by the induction hypothesis. The input gate reads $x$ at $\mathrm{pc}_m(I)\cdot m+\mathrm{pc}_m(2^j-1)=\mathrm{pc}_m(I)\cdot m+j$, and gate $0$ has value $e(0)=0$. In both cases the second operand contributes the summand for $q=j$.
+
+=== ITEM ClassSep.Ryser.V_P
+The proof is by induction on $r$, following the recursion of the product gates in the field $I$.
+
+For $r=0$ the $I$-field is $0$, which is even, so the gate is the constant $\mathrm{sgn}_m(F)$. Its value is $e(\mathrm{sgn}_m(F))$, and the product over $s<0$ is empty.
+
+For the step to $r+1\le m$, the $I$-field $2^{r+1}-1$ is odd with half $2^r-1$. The gate therefore multiplies the product gate with $I$-field $2^r-1$ by the row-sum gate $\mathrm{idx}_m(0,F,2^r-1,2^m-1,0)$. Both are earlier because their $I$-field is smaller, so the value is the product of the two values. The first is given by the induction hypothesis. For the second, [the row-sum lemma](p2m:theorem/ee0b033c-babd-5044-9e41-97a38925a464) with $j=m$, which is where $e(0)=0$ enters, gives the sum of the $x_{\mathrm{pc}_m(2^r-1)\cdot m+q}$ over $q<m$ with $F_q=1$. Since $\mathrm{pc}_m(2^r-1)=r$, this is $\mathrm{rowSum}(x,m,F,r)$, the next factor.
+
+=== ITEM ClassSep.Ryser.V_T
+The proof is by induction on the level $l$: a node of the tree sums its two children.
+
+1. $l=0$: the level field is $0$, which is even, so the gate adds the product gate $\mathrm{idx}_m(0,p,2^m-1,2^m-1,2)$ and gate $0$. Both are earlier by [monotonicity in the tag](p2m:theorem/64457a2e-b289-5c23-9c59-44266ffa7c1e). [The product-gate lemma](p2m:theorem/2f6ea009-bfe2-5981-b3e5-25d99100988f) with $r=m$ and $F=p$ gives the value $\mathrm{term}_m(p)$, and gate $0$ has value $e(0)=0$.
+2. Step to $l+1\le m$, with $p<2^{m-l-1}$: the level field $2^{l+1}-1$ is odd with half $2^l-1$. Since $2p+1<2^m$, the reduction modulo $2^m$ in the definition has no effect, and the gate adds the nodes of level $l$ at positions $2p+1$ and $2p$. Both are earlier because their level field is smaller.
+3. By the induction hypothesis the two children have the values $\sum_{t<2^l}\mathrm{term}_m((2p+1)2^l+t)$ and $\sum_{t<2^l}\mathrm{term}_m(2p\cdot2^l+t)$. Splitting the range $t<2^{l+1}$ at $2^l$ shows that their sum is $\sum_{t<2^{l+1}}\mathrm{term}_m(p\cdot2^{l+1}+t)$.
+
+=== ITEM ClassSep.Ryser.ryser_sum
+The proof re-indexes the sum by the bijection between the numbers $t<2^m$ and the subsets of $\lbrace 0,\dots,m-1\rbrace $.
+
+Let $\varphi(t)=\lbrace q<m:t_q=1\rbrace $.
+
+1. $\varphi$ is injective on the numbers below $2^m$: if $\varphi(t)=\varphi(t')$, the digits below position $m$ agree, and the digits from position $m$ on are $0$ for both numbers.
+2. The image of $\varphi$ therefore has $2^m$ elements. This is the number of all subsets, so $\varphi$ is onto.
+3. Each summand on the left is the summand on the right for $S=\varphi(t)$. The product of the $\varepsilon_q(t)$ is $-1$ to the power of the number of $q<m$ with $t_q=0$, and that number is $m-|\varphi(t)|$. The inner sum over the $q$ with $t_q=1$ is the sum over $q\in\varphi(t)$.
+4. By injectivity the sum over $t$ equals the sum over the image of $\varphi$ (`Finset.sum_image`), which is the sum over all subsets.
+
+=== ITEM ClassSep.Ryser.V_root_eq
+The root holds the sum of all Ryser terms, and Ryser's formula identifies this sum with the permanent.
+
+1. The hypothesis on $e$ gives $e(0)=0$. [The addition-tree lemma](p2m:theorem/b7c09c6d-2ac8-5649-9ccf-d8c567f7fa8c) with $l=m$ and $p=0$ then gives $\operatorname{val}(\mathrm{root}_m)=\sum_{t<2^m}\mathrm{term}_m(t)$.
+2. [Ryser's formula](p2m:theorem/0612b98d-bc22-5777-96c1-cf1d76603e8b) is an identity for the polynomial $\operatorname{per}_m$ over $\mathbb R$. Mapping it to $K$ and evaluating at $X_{i,j}=x_{im+j}$ turns the right-hand side into $\sum_S(-1)^{m-|S|}\prod_{i<m}\sum_{j\in S}x_{im+j}$.
+3. [The re-indexing identity](p2m:theorem/ec80a6ae-3273-57ff-9c10-ded9af3db741) writes this sum over subsets as a sum over $t<2^m$. It remains to match its summands with $\mathrm{term}_m(t)$. The sign $\mathrm{sgn}_m(t)$ equals $\prod_{q<m}\varepsilon_q(t)$, by induction on $m$, and $e$ carries this product into $K$ because $e$ is the structure map, which is multiplicative. The row sums agree once sums over $q<m$ are written as sums over `Fin m`.
+
+=== ITEM ClassSep.Ryser.setup_spec
+`setup` is a sequence of three parts, and the proof computes the exact state after each.
+
+1. The first part adds the constants $\alpha_k$ of `initList`. By [the specification of `addConsts`](p2m:theorem/a142bdf0-3edb-5288-ae28-d10da5fa8226) the index registers become $I_k+\alpha_k$, the real registers stay $R$, and at most $\sum_k\alpha_k=278$ steps are used.
+2. The loop adds the increments $\beta_k$ of `stepList` until the counter, register $9$, equals $I_1=3m+5$. [The loop rule](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) is applied with $m$ iterations and the invariant "after $j$ iterations the index registers are $I_k+\alpha_k+j\beta_k$". The counter then holds $5+3j$, so the exit test fails for $j<m$ and holds for $j=m$. The body is again an `addConsts`, of cost $\sum_k\beta_k=134$.
+3. The last instruction decrements register $11$ from $m$ to $m-1$.
+
+A case distinction on $k$ ($k=0$, $k=1$, $k=11$, other) shows that the final index registers are `regs n m`; the initial value of a register $k\ge2$ is $0$. The total cost is $278+m(134+2)+1+1\le300+160m$.
+
+=== ITEM ClassSep.Ryser.descOK_of
+`DescOK b g R` asks that $R_k=d_k$ for every $k\le2b+1$, and the proof distinguishes the four ranges of $k$ in the definition of the description. For $k=0$ the claim is the first hypothesis. For $1\le k\le b$ it is the second hypothesis at $q=k-1$, and for $b<k\le2b$ the third at $q=k-1-b$; `omega` identifies the register addresses. Otherwise $k=2b+1$, and the claim is the fourth hypothesis.
+
+=== ITEM ClassSep.Ryser.bits_idx
+The proof rewrites digit $q$ of the index by [the digit formula for Ryser indices](p2m:theorem/3bfe28a6-e7a6-54e2-8627-e6515699fb05), which needs the bounds on $k,J,I,F$. The formula has five cases, one for each field. In the case of the field that starts at position $s\in\lbrace 0,\,3,\,3+m,\,3+2m,\,3+3m\rbrace $, the claim is the corresponding hypothesis at $q-s$, since $\mathrm{base}+s+(q-s)=\mathrm{base}+q$. For the tag, $q<3m+5$ gives $q-(3+3m)<2$, which is the range the last hypothesis covers.
+
+=== ITEM ClassSep.Ryser.countUp_spec
+The proof gives each of the two scans a loop invariant that states the number written so far.
+
+Both scans are handled by [the scan rule](p2m:theorem/d8e69f5f-bcf4-5a68-9c5c-5044165ced3b), instantiated with the registers `regs n m`: the length is $m$ and the scratch registers are $0$.
+
+1. First scan, over the digits of $I$. Invariant after $j$ steps: the field of $3m+5$ registers from address $1$ holds $\mathrm{pc}_j(I)\cdot m$ in binary, and the other registers are those of $R$. It holds at the start because the field is $0$. If digit $j$ of $I$ is $0$ the body does nothing; otherwise it runs `innerM`.
+2. `innerM` adds $m$ to the field. By [the loop rule](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3), with the invariant "value $v+r$, counter $r$", it performs $m$ [binary increments](p2m:theorem/64c8b843-95bd-568f-be85-15c185a5b000) and then [resets its counter](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262). No increment overflows, because every value is at most $m^2+m<2^{3m+5}$.
+3. Second scan, over the digits of $J$. Invariant: the field holds $\mathrm{pc}_m(I)\cdot m+\mathrm{pc}_j(J)$. The body is one binary increment when digit $j$ of $J$ is $1$.
+
+The scanned digits lie outside the written field, so the hypotheses on $R$ still describe them during the scans. The time bounds of the rules add up to a cubic polynomial in $m$, which `nlinarith` bounds by $300(m+1)^3$.
+
+=== ITEM ClassSep.Ryser.leafAA_spec
+The proof computes the registers after each of the three parts of `leafAA` and compares them with the description of the gate.
+
+Let $F,I,J$ be the fields of $i$. Under the hypotheses the gate adds $\mathrm{idx}_m(0,F,I,\lfloor J/2\rfloor,0)$ and a second operand: $\mathrm{idx}_m(0,F,I,\lfloor J/2\rfloor,1)$ if the digit of $F$ at the highest one of $J$ is $1$, and gate $0$ otherwise.
+
+1. The first block writes the code $2$ and copies $I$, $F$ and the digits of $J$ above the lowest into the first operand. [The rule for range operations](p2m:theorem/8bf1763d-2b27-54ce-af31-0271f9b14bf4) gives the exact registers.
+2. `lookup` scans $J$ and $F$ in parallel and copies $F_j$ to a scratch register whenever $J_j=1$. By [the scan rule](p2m:theorem/d8e69f5f-bcf4-5a68-9c5c-5044165ced3b), with the invariant that after $j$ steps the scratch register holds the digit of $F$ at the highest one of $J$ below position $j$, it ends with the digit that decides the second operand.
+3. If the scratch register is $0$, nothing more is done, and the field of the second operand, still $0$, is correct. Otherwise a second block writes $I$, $F$, $\lfloor J/2\rfloor$ and kind $1$ into that field.
+
+In both cases [the four-field criterion](p2m:theorem/81dae22d-8b46-56ac-8fd5-9d3b6444c72b) reduces the postcondition to the code, the two operands and the constant, and [the bit-field lemma](p2m:theorem/c5927068-843c-5543-893a-f962a6e8a672) reduces an operand index to its five fields. These are checked with `simp` on the explicit register contents; the digits of $\lfloor J/2\rfloor$ are those of $J$ shifted by one place. The step counts add up to at most $2000m+2000$.
+
+=== ITEM ClassSep.Ryser.descProg_spec0
+With index length $0$ the program takes its first branch, which writes one register and accepts.
+
+In the initial state $I_1=0$ and the zero register $I_2$ is $0$, so the test $I_1=I_2$ at the head of `descProg` holds. The branch executes $R_0:=1$ and halts with acceptance. This is one instruction; the rule for conditionals adds two steps, which gives the bound $3$. The postcondition `DescOK 0 (const 0) R` concerns only $k\le1$. For $k=0$, $R_0=1$ is the type code of a constant. For $k=1$, $R_1$ must be the constant $0$; this holds because all real registers are $0$ initially, the list of digits being empty, and only $R_0$ was changed.
+
+=== ITEM ClassSep.Ryser.gate_ops_lt
+The bound follows from validity for gates that have operands, and from a direct estimate for input gates.
+
+The proof distinguishes the type of $g_{m,i}$. For an arithmetic gate or a sign gate, [validity of the Ryser gates](p2m:theorem/8a6f083b-9326-59f1-af12-766d72a240e0) says that each operand index is less than $i$, hence less than $2^{3m+5}$; the second operand of a sign gate is $0$. For a constant gate both operands are $0$. For an input gate the first operand is the input number, which by the definition of the gates has the form $\mathrm{pc}_m(I)\cdot m+\mathrm{pc}_m(J)$. Since $\mathrm{pc}_m\le m$, it is at most $m^2+m$, and $m<2^m$ gives $m^2+m<2^{3m+5}$. The second operand of an input gate is $0$.
+
+=== ITEM ClassSep.Ryser.describer_describes
+The proof verifies the program `descProg` in the program logic and transfers the result to the machine `describer`, which is the compiled program.
+
+1. *Valid $n$.* Let $m=\lfloor\sqrt{n-1}\rfloor$ and $b=3m+5$. A gate index satisfies $i\le2^{3m+4}+\mathit{last}<2^{3m+5}$, by [monotonicity in the tag](p2m:theorem/64457a2e-b289-5c23-9c59-44266ffa7c1e). Since $I_1\ne0$ the program takes its main branch. [The setup](p2m:theorem/a6018719-79e3-52b2-a52f-725fe5122edf) computes the field addresses. A block of range operations, by [their specification](p2m:theorem/8bf1763d-2b27-54ce-af31-0271f9b14bf4), moves the digits of $i$ to the source area and clears the output. The dispatch then tests the two tag digits, the three kind digits and the lowest digits of $J$ and $I$. Each test reads one digit of $i$, so every branch ends in the leaf that matches the case of `gate m i`.
+2. *Leaves.* Each leaf writes the description of `gate m i` within $2000(m+1)^3$ steps. Leaves made of range operations are checked with [the four-field criterion](p2m:theorem/81dae22d-8b46-56ac-8fd5-9d3b6444c72b) and [the bit-field lemma](p2m:theorem/c5927068-843c-5543-893a-f962a6e8a672). The input leaf is [`countUp`](p2m:theorem/a9bb3554-8aa7-53b1-8a02-7367a3292fc8). The leaf for the sign constant is a [scan](p2m:theorem/d8e69f5f-bcf4-5a68-9c5c-5044165ced3b) whose invariant is the partial sign. The row-sum leaf with odd $J$ is [`leafAA`](p2m:theorem/0bd1f850-4d60-550e-9bbd-caa3a5cf06dc). The program then accepts.
+3. *Other $n$.* The family is the single gate "constant $0$", so $b=0$ and $i=0$; this is [the case of index length $0$](p2m:theorem/cf238226-92ed-518b-9608-fa858845e5ce).
+4. *Transfer.* By [soundness of the compiler](p2m:theorem/b8055aa6-d21a-5d4c-9109-53d7bc349c30), a program that halts within $T$ steps makes the machine return the same registers and outcome for every step budget above $T$. The budget $p(n)$ suffices because $m\le n$ and the time bound is monotone in $m$.

@@ -1,0 +1,159 @@
+=== ITEM ClassSep.AMNPAux.vecReg_append
+The formula is checked by a case distinction on $i$, after unfolding `vecReg`. For $i<a$ both sides are $u_i$, because the first $a$ coordinates of $(u,v)$ are those of $u$ (`Fin.append_left`). For $a\le i<a+b$ both sides are $v_{i-a}$, by `Fin.append_right` and the identity $a+(i-a)=i$. For $i\ge a+b$ both sides are $0$.
+
+=== ITEM ClassSep.AMNPAux.vecReg_amVec_noCoins
+Both sides are computed with [the concatenation lemma](p2m:theorem/8d573ecc-52cc-5497-abbd-3dc3bc74651d) and compared in two cases.
+
+The vector `amVec x r z` is the concatenation of $x$, a coin block of length $c\cdot 0=0$, and a message block of length $c\mu$ whose entry $j$ is coordinate $j \bmod \mu$ of the message of round $\lfloor j/\mu\rfloor$. Three applications of the lemma, two for this vector and one for $(x,z_1)$, turn both sides into case distinctions on $i$.
+
+If $i<n$, both sides are $x_i$. If $i\ge n$, the empty coin block contributes nothing, and the left side is entry $i-n$ of the message block. Since $i-n<\mu\le c\mu$, where $c\ge 1$ is used, the quotient is $0$ and the remainder is $i-n$. The entry is therefore $(z_1)_{i-n}$, which is the right side.
+
+=== ITEM ClassSep.AMNPAux.npAM_spec
+The program has eight parts. The proof gives the exact state after each of the first six, applies the simulation lemma to the seventh, and reads the answer from the eighth. The scratch index registers lie at $b=\mathrm{idxBd}(M)+3$ and above, and they hold $0$ at the start.
+
+1. [Division](p2m:theorem/44fef53d-531d-53c1-84e8-4e1f7a6317e2) puts $\mu=c\mu/c$ in a scratch register; this uses $c\ge 1$. [`loadIdx`](p2m:theorem/47dc7c63-785c-5261-9c05-6bae48ef8108) copies it to $I_1$ and copies $n$ to a second scratch register, which [addition](p2m:theorem/76a3feaf-52c7-5857-a04e-d39653defdf9) raises to $n+\mu$.
+2. [`fillRange`](p2m:theorem/fa181eee-40d1-5094-9823-b90079b44fa9) sets the $c\mu$ real registers from $n+\mu$ on to $0$, and [`clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262) sets $I_2:=0$.
+3. The index registers below $b$ are now $n,\mu,0,\dots$, and every real register agrees with $\operatorname{reg}(x,z_1)$: below $n+\mu$ by [the register lemma](p2m:theorem/e41734c7-6945-5db6-aca5-914ba790f279), in the filled range by step 2, and beyond it because both are $0$. So [the simulation lemma](p2m:theorem/48d3ab58-72c8-5e1d-9798-f226baec4bc9) applies to the given run of $M$: within `simTime M T` steps the interpreter sets a flag register to $1$ if $o$ is "accept" and to $0$ otherwise, and it leaves $I_b=0$.
+4. The final test compares the flag with $I_b$ and halts with "accept" or "reject" accordingly.
+
+Sequential composition joins the parts, and the time bounds add up to `npAMTime`.
+
+=== ITEM ClassSep.AMNPAux.amValFrom_first_later
+The proof is by induction on $m=c-i$, for all $i\ge 1$ and all $(r,z)$ at once. The point is that a round $i\ge 1$ does not change $z_0$, so the function under the supremum is constant.
+
+For $m=0$ we have $i\ge c$, and $V_i(r,z)$ is $1$ or $0$ according to $\mathrm{acc}(r,z)$, which is $A(z_0)$ by hypothesis.
+
+For $m+1$ we have $i<c$, and the recursion applies. By the induction hypothesis at $i+1$, each term $V_{i+1}(r[i\mapsto b],z[i\mapsto y])$ is $1$ or $0$ according to $A(z[i\mapsto y]_0)$, and $z[i\mapsto y]_0=z_0$ because $i\ne 0$. The term does not depend on $b$ or $y$. The supremum of a constant is that constant, and the sum over the $2^\rho$ coin strings is $2^\rho$ times it, which cancels the factor $2^{-\rho}$.
+
+=== ITEM ClassSep.AMNPAux.amValFrom_first
+The proof unfolds the recursion once, at $i=0<c$, and evaluates the result.
+
+1. For every coin string $b$ and message $y$, [the lemma on later rounds](p2m:theorem/107eb57d-7f8b-5979-beba-6f6f78c76da0), applied with $i=1$, gives
+$$V_1\bigl(r[0\mapsto b],\,z[0\mapsto y]\bigr)=\begin{cases}1,& A(y),\\ 0,&\text{otherwise,}\end{cases}$$
+since the first message of $z[0\mapsto y]$ is $y$.
+2. The supremum over $y\in\mathbb R^\mu$ of this indicator is $1$ if $A(y)$ holds for some $y$ and $0$ otherwise. This is the supporting lemma `ciSup_indicator`: the indicator is bounded above by $1$, and it attains $1$ when a witness exists.
+3. The supremum does not depend on $b$, so the sum over the $2^\rho$ coin strings is $2^\rho$ times it, and the factor $2^{-\rho}$ cancels.
+
+=== ITEM ClassSep.AMNPAux.np_sub_am
+Let $M$ be an $\mathrm{NP}_{\mathbb R}$ machine for $L$ with time bound $p$ and certificate length $q$. The witnesses are the compiled verifier `(npAMStmt M c).toMachine`, $\rho=0$, $\mu=q$, and the time bound $\mathrm{npAMTime}(M,c,n,q(n),p(n))+1$. Merlin's first message is the certificate, and the verifier ignores the rest.
+
+1. The time bound is polynomially bounded: it is built from $n$, $q$, $p$ and constants by sums and products.
+2. For all $r$ and $z$, the verifier run with this bound answers "accept" if $M$ accepts $(x,z_1)$ within $p(n)$ steps and "reject" otherwise. Indeed $M$ halts on $(x,z_1)$; [the specification of the verifier](p2m:theorem/e3a49867-0824-5fa1-9fc2-aa0c59f67b9d) gives a halting execution of the structured program; and [soundness of the compiler](p2m:theorem/b8055aa6-d21a-5d4c-9109-53d7bc349c30), through the supporting lemma `Halts.run`, transfers it to the machine.
+3. So acceptance depends only on $z_1$, and by [the value lemma](p2m:theorem/2bdd685d-73b9-53c0-a0eb-76fd6d3f632d) $\mathrm{val}_1(x)$ is $1$ if $M$ accepts $(x,y)$ for some $y$, and $0$ otherwise. By the definition of $\mathrm{NP}_{\mathbb R}$ this is $1\ge 2/3$ for $x\in L_n$ and $0\le 1/3$ for $x\notin L_n$.
+
+=== ITEM ClassSep.permLang_mem_PAR
+The witnesses are the Ryser circuits and their describer. Put $m=\lfloor\sqrt{n-1}\rfloor$ and call $n$ valid if $m\ge 1$ and $n=m^2+1$. For valid $n$, $C_n$ is the Ryser circuit for $m$ up to the final gate that compares $Y$ with the permanent according to $r$, and $b(n)=3m+5$; otherwise $C_n$ is the constant gate $0$ and $b(n)=0$. The machine is `Ryser.describer`, and $d(n)=3n+4$.
+
+1. Bounds and uniformity. Direct estimates give the polynomial bounds. Both $b$ and $|C_n|$ are `UniformNat` expressions, built from the integer square root $m$, an equality test for validity, and $2^m$.
+2. Description. This is [the describer theorem](p2m:theorem/7fafa8de-7d6d-5079-a524-f116146f7c7c).
+3. Size and operands. The last gate has tag $2$, so by [monotonicity of indices in the tag](p2m:theorem/64457a2e-b289-5c23-9c59-44266ffa7c1e) its index is below $2^{3m+5}$, the first index with tag $4$. Operands are below $2^{3m+5}$ by [the operand bound](p2m:theorem/a0ab4a71-256a-5f52-bb4f-cbb180fd0e2a).
+4. Depth. Each gate has depth at most $3m+4\le 3n+4$ by [the depth bound](p2m:theorem/4e4d3fe0-bb5c-5f64-a37e-ad1daa7129a0).
+5. Correctness. For valid $n$, [the last-gate theorem](p2m:theorem/e97818c3-84c9-58a1-ac71-54dc8f769a81), which needs $r\in\lbrace =,\le,\ge\rbrace $, makes the last gate the indicator of $Y\ r\ \operatorname{per}_m(X)$, that is, of $L^r_n$, since $n$ determines $m$. Otherwise $L^r_n$ is empty and the circuit outputs $0$.
+
+=== ITEM ClassSep.cpermLang_mem_PAR
+The proof repeats the real case with translated witnesses. Put $m=\lfloor\sqrt{n-1}\rfloor$ and call $n$ valid if $m\ge 1$ and $n=m^2+1$. The circuit $C_n$ is `Ryser.familyC n`: for valid $n$, the real Ryser circuit for the relation $=$ with every gate translated by `AGate.toC`, and otherwise the constant gate $0$. The machine is `describerC`; $b(n)=3m+5$ for valid $n$ and $0$ otherwise; $d(n)=3n+4$.
+
+1. Bounds and uniformity. These are as in the real case, since the translation keeps the length of the circuit.
+2. Description. This is [the complex describer theorem](p2m:theorem/f0dc8aa3-f402-5c48-b137-87c251a5af83).
+3. Size and operands. The translation keeps operands. The last gate has tag $2$, so its index is below $2^{3m+5}$ by [monotonicity of indices in the tag](p2m:theorem/64457a2e-b289-5c23-9c59-44266ffa7c1e); operands are below $2^{3m+5}$ by [the operand bound](p2m:theorem/a0ab4a71-256a-5f52-bb4f-cbb180fd0e2a).
+4. Depth. Each gate has depth at most $3m+4\le 3n+4$ by [the depth bound](p2m:theorem/4e4d3fe0-bb5c-5f64-a37e-ad1daa7129a0).
+5. Correctness. For valid $n$, [the last-gate theorem](p2m:theorem/bb429f52-6b2d-547b-8aa8-6d0b8a23424d) makes the last gate the indicator of $Y=\operatorname{per}_m(X)$, that is, of $L_n$, since $n$ determines $m$. Otherwise $L_n$ is empty and the circuit outputs $0$.
+
+=== ITEM ClassSep.Prog.Exec.sound
+The proof is by induction on the derivation of `Exec s st out t`, for all addresses $p$ at once. Each rule of the semantics is matched with the machine steps of the compiled code.
+
+Supporting lemmas give the machine step for a basic instruction, a conditional jump and a `goto`; runs compose by `Reaches.trans`.
+
+1. Basic cases. `skip` takes no step. A basic instruction takes one step, or its step halts with division by zero. The step of a `halt` halts.
+2. Sequence. The induction hypotheses at $p$ and $p+\mathrm{size}(s)$ are chained. If the first part halts, the second is not reached.
+3. If-then-else. The code is a conditional jump, the else branch, a `goto` past the end, and the then branch. The then branch costs one extra step; the else branch two, or one if it halts.
+4. Loop. The code is the exit test, the body, and a `goto` back to $p$. An iteration is test, body and `goto`; the induction hypothesis for the rest of the loop applies at the same $p$.
+
+=== ITEM ClassSep.Prog.Spec.loop
+The proof generalizes the claim to a loop started in the middle and inducts on the number of iterations that remain: for all $k$ and $q$ with $q+k=n$ and every state $\mathrm{st}'$ with $\mathrm{Inv}_q(\mathrm{st}')$,
+$$\mathrm{Spec}\bigl(\texttt{while}\ \neg c\ \texttt{do}\ s,\ \mathrm{st}',\ \mathrm{Inv}_n,\ H,\ k(T+2)+1\bigr).$$
+The statement is the case $k=n$, $q=0$, with hypothesis 1.
+
+For $k=0$ we have $q=n$, so $c$ holds by hypothesis 3, and the loop exits in one step in the same state.
+
+For $k+1$ we have $q<n$, so $c$ fails by hypothesis 2, and hypothesis 4 gives an execution of the body with $t\le T$ steps. If the body falls through, its final state satisfies $\mathrm{Inv}_{q+1}$, and the induction hypothesis gives the rest of the loop; the total is at most $T+2+k(T+2)+1=(k+1)(T+2)+1$. If the body halts, the loop halts after $t+1\le T+2$ steps with an outcome allowed by $H$.
+
+=== ITEM ClassSep.Prog.Spec.rep
+The proof generalizes the claim and inducts on the number of copies that remain: for all $k$ and $q$ with $q+k=n$ and every state $\mathrm{st}'$ with $\mathrm{Inv}_q(\mathrm{st}')$,
+$$\mathrm{Spec}\bigl(s^{\,k},\ \mathrm{st}',\ \mathrm{Inv}_n,\ H,\ kT\bigr).$$
+The statement is the case $k=n$, $q=0$.
+
+For $k=0$ the program is empty and $q=n$, so the state already satisfies $\mathrm{Inv}_n$. For $k+1$ the program is $s$ followed by $s^{\,k}$. The hypothesis on $s$ applies because $q<n$, and it leads to a state satisfying $\mathrm{Inv}_{q+1}$ or to a halt allowed by $H$. The rule for sequential composition joins it with the induction hypothesis at $q+1$, and the time is $T+kT=(k+1)T$.
+
+=== ITEM ClassSep.Prog.loadIdx_spec
+The loop is handled by [the rule for while loops](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) with $n=I_a$ iterations, body time $1$, and the invariant
+$$\mathrm{Inv}_q:\quad \text{the state is } \bigl(R,\ I[k\mapsto q]\bigr).$$
+The initial state satisfies $\mathrm{Inv}_0$ because $I_k=0$. In a state satisfying $\mathrm{Inv}_q$, register $k$ holds $q$ and register $a$ still holds $I_a$, since $k\ne a$; so the exit test $I_k=I_a$ fails for $q<I_a$ and holds for $q=I_a$. One increment of $I_k$ leads from $\mathrm{Inv}_q$ to $\mathrm{Inv}_{q+1}$ in one step. The rule gives the final state $\mathrm{Inv}_{I_a}$ and the time $I_a(1+2)+1=3I_a+1$.
+
+=== ITEM ClassSep.Prog.clearIdx_spec
+The loop is handled by [the rule for while loops](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) with $n=I_k$ iterations, body time $1$, and the invariant
+$$\mathrm{Inv}_q:\quad \text{the state is } \bigl(R,\ I[k\mapsto I_k-q]\bigr).$$
+The initial state satisfies $\mathrm{Inv}_0$. In a state satisfying $\mathrm{Inv}_q$, register $k$ holds $I_k-q$ and register $z$ still holds $0$, since $k\ne z$; so the exit test $I_k=I_z$ fails for $q<I_k$ and holds for $q=I_k$. One decrement leads from $\mathrm{Inv}_q$ to $\mathrm{Inv}_{q+1}$ in one step. The rule gives the final state $\mathrm{Inv}_{I_k}$, in which register $k$ holds $0$, and the time $I_k(1+2)+1=3I_k+1$.
+
+=== ITEM ClassSep.Prog.addConsts_spec
+The proof is by induction on the list $l$, for all states at once.
+
+For the empty list the program does nothing, the amounts are $0$, and the time is $0$.
+
+For $l=(k,c)::l'$ the program is $c$ increments of $I_k$ followed by `addConsts l'`. By [the rule for repetitions](p2m:theorem/9d7f3f0d-8c29-59cf-b8a2-1a680e785adf), with the invariant "the state is $(R,\ I[k\mapsto I_k+q])$" after $q$ increments, the first part runs in $c$ steps to the state $(R,\ I[k\mapsto I_k+c])$. The induction hypothesis applies from this state and adds $\mathrm{addAmt}(l',\cdot)$ in at most the sum of the remaining constants. The final index registers equal $I+\mathrm{addAmt}(l,\cdot)$: register $k$ has received $c+\mathrm{addAmt}(l',k)$, and every other register $k'$ has received $\mathrm{addAmt}(l',k')$. The times add up to the sum of all constants.
+
+=== ITEM ClassSep.Prog.copyRange_spec
+The program is two loads, the copy loop and three clears. The proof gives the exact state after each part and joins them by sequential composition.
+
+1. Two applications of [`loadIdx`](p2m:theorem/47dc7c63-785c-5261-9c05-6bae48ef8108) set $I_p:=I_{\mathit{src}}$ and $I_q:=I_{\mathit{dst}}$, in $3I_{\mathit{src}}+1$ and $3I_{\mathit{dst}}+1$ steps.
+2. The copy loop is handled by [the rule for while loops](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) with $I_{\mathit{len}}$ iterations and the invariant: after $j$ iterations the real registers are $\mathrm{copyR}(R,I_{\mathit{src}},I_{\mathit{dst}},j)$, and $I_p=I_{\mathit{src}}+j$, $I_q=I_{\mathit{dst}}+j$, $I_c=j$, with the other index registers unchanged. The distinctness hypotheses keep $\mathit{src}$, $\mathit{dst}$, $\mathit{len}$ fixed. The body preserves the invariant because the register read at step $j$, at address $I_{\mathit{src}}+j$, still has its original value; this is where the hypothesis on overlap is used. The loop takes $6I_{\mathit{len}}+1$ steps.
+3. Three applications of [`clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262) reset $I_p$, $I_q$, $I_c$, using $I_z=0$, and restore the initial index registers.
+
+The times add up to $6I_{\mathit{src}}+6I_{\mathit{dst}}+15I_{\mathit{len}}+6$.
+
+=== ITEM ClassSep.Prog.fillRange_spec
+The program is one load, the fill loop and two clears. The proof gives the exact state after each part and joins them by sequential composition.
+
+1. [`loadIdx`](p2m:theorem/47dc7c63-785c-5261-9c05-6bae48ef8108) sets $I_q:=I_{\mathit{dst}}$ in $3I_{\mathit{dst}}+1$ steps.
+2. The fill loop is handled by [the rule for while loops](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) with $I_{\mathit{len}}$ iterations and the invariant: after $j$ iterations the real registers are $\mathrm{fillR}(R,I_{\mathit{dst}},j,v)$, and $I_q=I_{\mathit{dst}}+j$, $I_c=j$, with the other index registers unchanged. The distinctness hypotheses keep $\mathit{dst}$ and $\mathit{len}$ fixed, so the exit test $I_c=I_{\mathit{len}}$ holds exactly at $j=I_{\mathit{len}}$. The body has three instructions, and the loop takes $5I_{\mathit{len}}+1$ steps.
+3. Two applications of [`clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262) reset $I_q$ and $I_c$, using $I_z=0$, and restore the initial index registers.
+
+The times add up to $6I_{\mathit{dst}}+11I_{\mathit{len}}+4$.
+
+=== ITEM ClassSep.Prog.forScan_spec
+The program is two loads, the main loop and three clears. The proof follows that of `copyRange`, with the given invariant on the real registers in place of an explicit formula.
+
+1. Two applications of [`loadIdx`](p2m:theorem/47dc7c63-785c-5261-9c05-6bae48ef8108) set $I_p:=I_a$ and $I_q:=I_b$; the index registers are then $I^{(0)}$.
+2. The main loop is handled by [the rule for while loops](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) with $I_{\mathit{len}}$ iterations and the invariant: after $j$ iterations the index registers are $I^{(j)}$ and the real registers satisfy $\mathrm{Inv}_j$. The exit test $I_c=I_{\mathit{len}}$ holds exactly at $j=I_{\mathit{len}}$, since $I^{(j)}_c=j$ and $\mathit{len}\notin\lbrace p,q,c\rbrace $. In one iteration the hypothesis on `body` gives $\mathrm{Inv}_{j+1}$ and leaves the index registers at $I^{(j)}$; the three increments turn them into $I^{(j+1)}$. An iteration costs at most $T+3$ steps, so the loop takes at most $I_{\mathit{len}}(T+5)+1$.
+3. Three applications of [`clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262) reset $I_p$, $I_q$, $I_c$, using $I_z=0$. They restore $I$ and do not touch the real registers, so $\mathrm{Inv}_{I_{\mathit{len}}}$ remains.
+
+The times add up to $6I_a+6I_b+I_{\mathit{len}}(T+14)+6$.
+
+=== ITEM ClassSep.Prog.testBit_succ_of_trailing
+The idea is to split $v$ at the digit of weight $2^t$:
+$$v=2^{t+1}u+(2^t-1),\qquad v+1=2^{t+1}u+2^t .$$
+
+1. First $v \bmod 2^{t+1}=2^t-1$. The two numbers have the same binary digits: those of $v \bmod 2^{t+1}$ are the digits of $v$ below $t+1$, which by hypothesis are $1$ below $t$ and $0$ at $t$, and these are the digits of $2^t-1$. With $u=\lfloor v/2^{t+1}\rfloor$ this gives the two displayed equations.
+2. For $r<2^{t+1}$, the digit $j$ of $2^{t+1}u+r$ is the digit $j$ of $r$ if $j<t+1$, and the digit $j-(t+1)$ of $u$ otherwise (`Nat.testBit_two_pow_mul_add`).
+3. Apply this to $v+1$ with $r=2^t$. For $j<t$ the digit is $0$, and for $j=t$ it is $1$. For $j>t$ it is a digit of $u$, and the same rule applied to $v$ with $r=2^t-1$ shows that it equals $\operatorname{bit}_j(v)$.
+
+=== ITEM ClassSep.Prog.binInc_spec
+Let $t$ be the least index with $\operatorname{bit}_t(v)=0$, so that $v$ ends in exactly $t$ ones. Then $t<w$: otherwise the $w$ low digits of $v$ are ones, so $v\ge 2^w-1$, against $v+1<2^w$. Write $B=I_{\mathit{base}}$.
+
+1. [`loadIdx`](p2m:theorem/47dc7c63-785c-5261-9c05-6bae48ef8108) sets $I_q:=B$ in $3B+1$ steps.
+2. The loop is handled by [the rule for while loops](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) with $t$ iterations and the invariant: after $j$ iterations $I_q=B+j$ and the registers $B,\dots,B+j-1$ hold $0$, the others being unchanged. The register under test, $R_{B+j}$, holds $\operatorname{bit}_j(v)$ by hypothesis, which is $1$ for $j<t$ and $0$ for $j=t$; so the loop stops exactly at $j=t$, after $4t+1$ steps.
+3. One instruction sets $R_{B+t}:=1$, and [`clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262) resets $I_q$ in $3(B+t)+1$ steps.
+4. The real registers now equal $\mathrm{writeBits}(R,B,w,v+1)$: by [the lemma on trailing ones](p2m:theorem/28470a11-a6f7-5b02-97e3-f4d5baf4460e), the digits of $v+1$ are $0$ below $t$, $1$ at $t$, and those of $v$ above $t$, where the field is unchanged.
+
+The time is $6B+7t+4\le 6B+7w+4$.
+
+=== ITEM ClassSep.Prog.FOp.prog_spec
+The proof is by induction on the list `ops`, for all contents $R$ of the real registers at once and with $I$ fixed. It works because each operation leaves the index registers unchanged, so the hypotheses on $I$ hold again before the next operation.
+
+For the empty list the program does nothing. For a list $o::\mathrm{ops}'$ the program is the code of $o$ followed by the program of $\mathrm{ops}'$. The code of $o$ runs from $(R,I)$ to $(\mathrm{eval}(I,o,R),\ I)$ within $\mathrm{time}(I,o)$ steps:
+
+- for `copy`, by [the specification of `copyRange`](p2m:theorem/cf028b7c-03bb-52c8-a82a-f4700a61ea74), whose hypotheses are the assumptions on $p,q,c,z$ and the side condition of $o$;
+- for `fill`, by [the specification of `fillRange`](p2m:theorem/fa181eee-40d1-5094-9823-b90079b44fa9), in the same way;
+- for `set`, by the rule for a single constant instruction.
+
+The induction hypothesis, applied to the register contents $\mathrm{eval}(I,o,R)$, gives the rest, and sequential composition adds the times.

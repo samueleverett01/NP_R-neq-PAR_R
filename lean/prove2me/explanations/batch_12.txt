@@ -1,0 +1,162 @@
+=== ITEM ClassSep.am_rounds
+The proof gives $c_m\ge\ln\ln m/(6\ln 3)$ for large $m$. With the coins fixed, the protocol becomes a tree with an existential certificate for the graph of $\operatorname{per}_m$, of size governed by $P_m=\prod_i|R_i|$; the permanent bound then forces $3^{c_m}$ to be large.
+
+1. `CountingBound` and [Lemma 7.7](p2m:theorem/605e7d60-e56c-536c-8de0-b2bab88480c7), applied to a padded protocol to remove its assumptions $\rho,\mu\ge 1$, give coin lists $R$ with sampled value within $1/8$ of $\mathrm{val}_1$. If $c_m\le m$, [the bound on $A$](p2m:theorem/568b98d5-0a3b-53f7-8577-877365f6b04b) gives $P_m\le(K(m+1)^{E})^{3^{c_m}}$.
+2. [The strategy tree](p2m:theorem/230a08b9-576e-54b3-8614-f89416aac596) $T$ accepts $(X,Y,z)$ for some $z$ exactly when the sampled value is at least $1/2$, hence, by `Decides`, exactly when $Y=\operatorname{per}_m(X)$. [The graph theorem](p2m:theorem/ffea9a17-6833-5a68-880e-7c4d51e6ef86), which uses `SAFacts`, and [the explicit estimate](p2m:theorem/2ed30236-9834-5b75-abc5-127f4a749df0) bound the border complexity of $\operatorname{per}_m$ by $A'(m+1)^{3+2e}(P_m+1)^2$.
+3. [The asymptotic step](p2m:theorem/d3335f7d-7395-58ae-88d3-cf83b4dcf11e) with `PermLowerBound` gives $P_m\ge 2^{c_0(\log_2 m)^{4/3}}$ eventually.
+4. If $c_m\le m$, then $P_m\le m^{(E+1)3^{c_m}}$ for large $m$, so $c_0(\log_2 m)^{1/3}\le(E+1)3^{c_m}$; logarithms give the claim. If $c_m>m$, then $c_m>m\ge\ln\ln m$.
+
+=== ITEM ClassSep.BIP.computes_good
+The proof takes the operand $o$ with $q=o[\operatorname{vals}(P)]$ and replaces it only if it is an out-of-range reference.
+
+If $o$ is an input coordinate or a constant, its value does not depend on the list, and $o$ itself works. If $o$ refers to a position $j<\operatorname{length}(\operatorname{vals}(P))$, then entry $j$ of $\operatorname{vals}(P)\mathbin{+\!\!+}R$ is entry $j$ of $\operatorname{vals}(P)$, and again $o$ works. If $j$ is beyond the end, then $q=0$, and the constant operand $0$ has value $q$ on every list.
+
+=== ITEM ClassSep.BIP.comp_step
+The program $P'$ is $P$ with two or four instructions appended, one for each product, sum or difference in the formula for `compF`.
+
+The supporting lemma `step` appends one instruction: if $P$ computes $q_1$ and $q_2$, then $P$ followed by the instruction $q_1\ \mathrm{op}\ q_2$ computes the result and everything $P$ computes. It rests on [the stable-operand lemma](p2m:theorem/37b12772-2c0d-5e91-b91c-a133cbe0f772), which gives operands for $q_1$, $q_2$ whose values do not change when instructions are appended.
+
+The proof distinguishes the four operations and applies `step` repeatedly:
+
+- for $\pm$: $N_1D_2$, then $D_1N_2$, then their sum or difference, then $D_1D_2$ (four instructions);
+- for $\times$: $N_1N_2$ and $D_1D_2$ (two);
+- for $/$: $N_1D_2$ and $D_1N_2$ (two).
+
+Each application keeps the polynomials computed before, so the final program computes the numerator, the denominator, and all that $P$ computes.
+
+=== ITEM ClassSep.BIP.tnums_slp
+The proof is by induction on $T$, for all `fr` and $P$ at once. The invariant is that the current program computes the numerator and denominator of every fraction in the list; it then computes the fraction of every operand as well, since an input is $X_i/1$, a constant is $c/1$, and an out-of-range reference is $0/1$ (`argF_computes`).
+
+1. Leaf: there are no tested numerators.
+2. Computation node: $P$ itself computes the numerator of the second operand. For the subtree, [the four-instruction step](p2m:theorem/cbd123e6-231c-5d26-80be-3d8fbb3b9852) gives $P'$ with at most four more instructions that computes the new fraction and all earlier ones. The induction hypothesis for the extended list and $P'$ gives the bound, because the depth drops by one.
+3. Test node: $P$ computes the tested numerator; the branches follow by induction with the same list and program.
+4. Coin, send and receive nodes: the induction hypothesis applies to each branch unchanged.
+
+=== ITEM ClassSep.BIP.test_loc
+The proof separates the case $P=0$ from the case $P(w_0)\ne 0$.
+
+If $P$ is the zero polynomial, the tested value is $0$ at every $w$, and the two sides agree everywhere. Otherwise $P(w_0)\ne 0$, so $P(w_0)/D(w_0)\ne 0$, and the quotient $w\mapsto P(w)/D(w)$ is continuous at $w_0$ because $D(w_0)\ne 0$. For the test "$v=0$", the quotient stays nonzero near $w_0$, so the test fails on both sides. For the test "$v\ge 0$", the quotient at $w_0$ is negative or positive, and it keeps this strict sign on a neighborhood of $w_0$.
+
+=== ITEM ClassSep.BIP.loc
+The proof is by induction on $T$, for all `fr`, $s$ and $j$. Each operand, read from $v(w)$, has the value $N(w)/D(w)$ of its fraction, and $D(w_0)\ne 0$ (`argF_eval`, `argF_den`).
+
+1. Leaf: the outcome is constant.
+2. Computation node with $+$, $-$ or $\times$: near $w_0$ both denominators are nonzero, so the new value is the value of the fraction `compF`, whose denominator $D_1D_2$ is nonzero at $w_0$. The induction hypothesis applies to the extended list.
+3. Division: the numerator $N_2$ of the divisor is a tested numerator. If $N_2=0$, every $w$ gives division by zero. Otherwise $N_2(w_0)\ne 0$, the divisor stays nonzero near $w_0$, the new denominator $D_1N_2$ is nonzero at $w_0$, and induction applies.
+4. Test node: by [the local test lemma](p2m:theorem/57bdf564-5773-56ed-9ec6-8d16104746cd) the test has the same result near $w_0$; induction handles the branch taken.
+5. Coin, send and receive nodes: the branch is fixed by $r(j)$ or $Q(s)$, which do not depend on $w$.
+
+=== ITEM ClassSep.boundary_test
+The proof picks a generic point $x\in U$ and shows that a nonzero tested numerator vanishes at $w_0=(x,f(x))$; this numerator is the multiple of $Y-f(X)$.
+
+1. Let $L$ be the finite list of tested numerators of $V$. The product of the nonzero polynomials $q(X,f(X))$, $q\in L$, is nonzero, so it does not vanish at some $x\in U$. At this $x$ each $q(X,f(X))$ is the zero polynomial or does not vanish.
+2. Suppose a nonzero $q\in L$ has $q(w_0)=0$. Then $q(X,f(X))=0$, so $f$ is a root of $q$ as a polynomial in $Y$, and $q=(Y-f(X))\,G$ with $G\ne 0$. By [the program bound](p2m:theorem/69f17b21-ff9e-570d-8a6a-9bda513c9354), $q$ has at most $4\operatorname{depth}(V)\le 4t$ operations.
+3. Otherwise take a prover with acceptance probability at least $2/3$ at $w_0$ and fix its replies at $w_0$. By [local constancy](p2m:theorem/b60ca22f-c4d8-530c-8288-8dc2ab13449d), for each coin tape, the acceptance probability is the same near $w_0$. A point $(x,f(x)+\varepsilon)\in W$ with small $\varepsilon>0$ lies outside either language, so soundness gives at most $1/3$, a contradiction.
+
+=== ITEM ClassSep.bip_lower
+The proof bounds the border complexity of $\operatorname{per}_m$ by a polynomial in $m$ and $t_m$, and then applies the asymptotic step.
+
+For $m\ge 1$, [Lemma 7.2](p2m:theorem/38d6ac20-e1d9-5754-b223-7751aa9b0a97) with $U$ and $W$ the whole spaces gives $G\ne 0$ such that $(Y-\operatorname{per}_m(X))\,G$ has a program with at most $4t_m$ operations. Since $\operatorname{per}_m$ has degree at most $m$ in $m^2$ variables, `BurgisserThm` bounds its border complexity by
+$$C\,m^{3}(4t_m+m^{2}+1)\ \le\ 5C\,(m+1)^{5}(t_m+1).$$
+[The asymptotic step](p2m:theorem/d3335f7d-7395-58ae-88d3-cf83b4dcf11e), which uses `PermLowerBound`, turns this bound into $t_m\ge 2^{c(\log_2 m)^{4/3}}$ for large $m$.
+
+=== ITEM ClassSep.MBIP.tnums_slp
+The proof is by induction on $T$, for all $\mathit{fr}$ and $\Pi$ at once. The invariant is that the current program computes the numerator and denominator of every fraction in the list, and hence of the fraction of every operand. The new point is the receive node: a message is a constant, and constants cost no instruction.
+
+1. Leaf: there are no tested numerators.
+2. Computation node: $\Pi$ computes the numerator of the second operand. For the subtree, [the four-instruction step](p2m:theorem/cbd123e6-231c-5d26-80be-3d8fbb3b9852) gives a program with at most four more instructions that computes the new fraction and all earlier ones; induction applies, and the depth drops by one.
+3. Test node: $\Pi$ computes the tested numerator; the branches follow by induction.
+4. Coin and send nodes: the induction hypothesis applies unchanged.
+5. Receive node: for a message $m\in\mathcal M$ the list is extended by $(m,1)$. Every program computes the constants $m$ and $1$, so induction applies with the same $\Pi$.
+
+=== ITEM ClassSep.MBIP.loc
+The proof is by induction on $T$, for all $\mathit{fr}$, $s$ and $j$. Each operand, read from $\operatorname{val}_w(\mathit{fr})$, has the value $P(w)/D(w)$ of its fraction, with $D(w_0)\ne 0$.
+
+1. Leaf: the outcome is constant.
+2. Computation node with $+$, $-$ or $\times$: near $w_0$ both denominators are nonzero, so the new value is that of the combined fraction, whose denominator is nonzero at $w_0$.
+3. Division: the numerator $P_2$ of the divisor is a tested numerator. If $P_2=0$, every $w$ gives division by zero. Otherwise $P_2(w_0)\ne 0$, the divisor stays nonzero near $w_0$, and induction applies.
+4. Test node: by [the local test lemma](p2m:theorem/57bdf564-5773-56ed-9ec6-8d16104746cd) the test has the same result near $w_0$.
+5. Coin and send nodes: the path does not depend on $w$.
+6. Receive node: the reply $Q(s)$ does not depend on $w$ and is represented by the fraction $(Q(s),1)$. Because $Q(s)\in\mathcal M$, the tested numerators of the subtree for this message are among those of $T$.
+
+=== ITEM ClassSep.boundary_test_countable
+The proof follows that of Lemma 7.2, with a countable set of tested numerators and a generic point from the Baire category theorem.
+
+1. The set $S$ of tested numerators of $V$ over all messages from $\mathcal M$ is countable, by induction on the tree.
+2. For each $q\in S$ with $q(X,f(X))\ne 0$, the set of $x$ at which $q(X,f(X))$ does not vanish is open and dense. The countable intersection is dense, so it meets $U$ in a point $x$. Put $w_0=(x,f(x))$.
+3. If a nonzero $q\in S$ vanishes at $w_0$, then $q(X,f(X))=0$, so $q=(Y-f(X))\,G$ with $G\ne 0$, and [the program bound](p2m:theorem/5f8cbf8b-9d45-54c5-a5a0-f79a325d04c3) gives at most $4t$ operations.
+4. Otherwise take a prover with replies in $\mathcal M$ and acceptance probability at least $2/3$ at $w_0$, and fix its replies at $w_0$. By [local constancy](p2m:theorem/2c565e6b-f14f-578b-a4dd-fcc37bfabf5b), the acceptance probability is the same near $w_0$. At a point $(x,f(x)+\varepsilon)\in W$ with small $\varepsilon>0$, soundness for provers with replies in $\mathcal M$ gives at most $1/3$, a contradiction.
+
+=== ITEM ClassSep.am_eq_np
+The equality is the conjunction of two inclusions. [The inclusion $\mathrm{AM}_{\mathbb R}[c]\subseteq\mathrm{NP}_{\mathbb R}$](p2m:theorem/39357d2b-e1a3-5557-b267-661c68e4e3f8) is where `CountingBound` and $c\ge 1$ are used; [the inclusion $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{AM}_{\mathbb R}[c]$](p2m:theorem/3b10513a-28fd-5534-8732-93667b303f06) needs only $c\ge 1$.
+
+=== ITEM ClassSep.am_const_eq_np
+The three assertions are proved separately; only the first uses `CountingBound`.
+
+For $\mathrm{AM}_{\mathbb R}[O(1)]=\mathrm{NP}_{\mathbb R}$: a language in the union lies in some $\mathrm{AM}_{\mathbb R}[c]$ with $c\ge 1$, which equals $\mathrm{NP}_{\mathbb R}$ by [the first part of Theorem 7.6](p2m:theorem/784ac8d2-f96a-5aff-8179-7e2b8fc50d74). Conversely, $\mathrm{NP}_{\mathbb R}=\mathrm{AM}_{\mathbb R}[1]$ by the same theorem, and $\mathrm{AM}_{\mathbb R}[1]$ is part of the union.
+
+For the strict inclusion, hypothesis 3 replaces $\mathrm{AM}_{\mathbb R}[\mathrm{poly}]$ by $\mathrm{IP}_{\mathbb R}$, and `ClassFacts` gives $\mathrm{NP}_{\mathbb R}\subseteq\mathrm{PAR}_{\mathbb R}\subsetneq\mathrm{IP}_{\mathbb R}$. The third assertion is hypothesis 3.
+
+=== ITEM ClassSep.AMNPAux.am_sub_np
+The proof turns an $\mathrm{AM}_{\mathbb R}[c]$ machine $M$ into an $\mathrm{NP}_{\mathbb R}$ machine whose certificate $S$ is a strategy tree: Merlin's replies along polynomially many fixed coin strings.
+
+1. [Unrolling](p2m:theorem/973cb506-e792-5e6a-90c2-786383e13fca) gives trees of depth at most $p(n)+1$ and a protocol with the same value as $M$; [the register lemma](p2m:theorem/8d573ecc-52cc-5497-abbd-3dc3bc74651d) identifies the coordinates of $(x,r,z)$.
+2. `CountingBound` and [Lemma 7.7](p2m:theorem/605e7d60-e56c-536c-8de0-b2bab88480c7), padded to drop $\rho,\mu\ge 1$, give coin lists with sampled value within $1/8$ of the value and a polynomially bounded number $P_n$ of sampled leaves.
+3. Let $\operatorname{cnt}(S)$ be the number of accepting sampled leaves. Its maximum over $S$ is $P_n$ times the sampled value (`cnt_spec`), the suprema being [attained](p2m:theorem/8e886fff-a8ba-577f-b947-d96ace88d16f). Hence
+$$x\in L_n\iff\exists S,\ P_n\le 2\operatorname{cnt}(S).$$
+4. Each leaf's input to $M$ is gathered from $(x,S)$ and the constants $0,1$ by a list of positions; $|S|\le 2\mu(n)P_n$.
+5. [The gather-count machine](p2m:theorem/1f121fa5-5c44-57c9-b965-d13c684843c4) with threshold $\lceil P_n/2\rceil$ halts in polynomial time and accepts $(x,S)$ exactly when $P_n\le 2\operatorname{cnt}(S)$.
+
+=== ITEM ClassSep.AMNPAux.Has.append
+Both directions are index arithmetic on the concatenation: entry $i$ of $l_1l_2$ is $(l_1)_i$ if $i<|l_1|$ and $(l_2)_{i-|l_1|}$ otherwise.
+
+If $b$ contains $l_1l_2$ at $k$, the hypothesis at an index $i<|l_1|$ gives $b(k+i)=(l_1)_i$, and at the index $|l_1|+i$ with $i<|l_2|$ it gives $b(k+|l_1|+i)=(l_2)_i$. Conversely, for $i<|l_1|+|l_2|$ the proof splits on $i<|l_1|$: the first case uses the hypothesis on $l_1$, the second uses the hypothesis on $l_2$ at the index $i-|l_1|$.
+
+=== ITEM ClassSep.AMNPAux.streamOf_has
+Fix $i<|B_m|$ and put $k=\operatorname{off}(m)+i$. By definition $\beta(k)$ is entry $k$ of $B_0B_1\cdots B_k$; the proof shows that this concatenation has $B_m$ in the expected place.
+
+Since every block is nonempty, $\operatorname{off}(m)\ge m$ (`blockOff_ge`, by induction on $m$), so $k\ge m$. Hence the concatenation up to $B_k$ extends the one up to $B_m$ (`range_flatMap_prefix`):
+$$B_0\cdots B_k=(B_0\cdots B_{m-1})\,B_m\,l\qquad\text{for some list }l .$$
+The first factor has length $\operatorname{off}(m)$, so entry $\operatorname{off}(m)+i$ is entry $i$ of $B_m\,l$, which is $(B_m)_i$ because $i<|B_m|$.
+
+=== ITEM ClassSep.AMNPAux.readNum_spec
+The proof rests on the identity $\operatorname{tailVal}(b,k)=\tfrac12\bigl(b(k)+\operatorname{tailVal}(b,k+1)\bigr)$ and the bounds $0\le\operatorname{tailVal}<1$; the strict bound uses the infinitely many zeros. Thus, if $R[I(a)]=\operatorname{tailVal}(b,k)$, doubling and subtracting $1$ gives a nonnegative number exactly when $b(k)=1$.
+
+1. The program sets $I(\mathit{flag})$ to $1$ and loops until it is $0$. [The loop rule](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) is applied with $v+1$ iterations. The invariant before iteration $j\le v$: $I(k)$ has grown by $j$, the flag is $1$, $R[I(a)]=\operatorname{tailVal}(b,\mathit{pos}+j)$, and real registers other than $I(a)$, $I(\tau)$ are unchanged.
+2. In iteration $j$, $R[I(\tau)]=b(\mathit{pos}+j)+\operatorname{tailVal}(b,\mathit{pos}+j+1)-1$. If it is nonnegative, the bit is $1$, so $j<v$; the copy and the increment restore the invariant for $j+1$. If it is negative, the bit is $0$, so $j=v$; the flag is cleared, and $R[I(a)]=\operatorname{tailVal}(b,\mathit{pos}+v+1)$.
+3. Each iteration, with its loop test, takes at most $8$ steps; with the first instruction this gives $1+(v+1)\cdot 8+1=8v+10$.
+
+`ReadOk` and the distinct addresses ensure that the updates do not interfere.
+
+=== ITEM ClassSep.cunrollAux_run
+The proof is by induction on $\mathit{fuel}$, for all $c$, $R$, $\mathit{vals}$ and $o$; hypotheses 1 and 2 are the invariant that links the symbolic registers to the configuration. With no fuel, hypothesis 3 fails. Otherwise the proof distinguishes the instruction at $c.\mathit{pc}$; in cases 2–5 the induction hypothesis finishes the proof.
+
+1. No instruction, accept or reject: the machine halts, and the tree is a leaf with the same outcome.
+2. Arithmetic: by hypothesis 1 the operands of the computation node evaluate to the machine's operands. A division by zero gives the same outcome on both sides. Otherwise the result $v$ is appended and the target register becomes $\mathrm{val}\,|\mathit{vals}|$; by hypothesis 2 the old operands keep their values, and the new reference is in range.
+3. Constant and copy: only the register map changes.
+4. Jump on a complex register: the tested operand evaluates to the register, so both sides take the same branch.
+5. Index instructions: the tree tracks $\mathit{pc}$ and $I$ concretely.
+
+=== ITEM ClassSep.AMNPAux.gather_spec
+The proof applies [the loop rule](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) with $N$ iterations. The invariant after $t$ iterations: $I_{b+21}=t$ and the other registers $I_k$, $k\ge b$, equal $F(k)$; the registers below $b$ and the source block are unchanged; the advice register holds $\operatorname{tail}_\beta\bigl(p+|\operatorname{enc}(\ell_0,\dots,\ell_{t-1})|\bigr)$; $R_i=\operatorname{src}(\ell_i)$ for $i<t$; and $R_i=0$ for $t\le i<H$. The loop stops when $I_{b+21}=N$.
+
+One iteration, with $v=\ell_t$:
+
+1. [`loadIdx`](p2m:theorem/47dc7c63-785c-5261-9c05-6bae48ef8108) sets $I_{b+22}=H$.
+2. [`readNum`](p2m:theorem/3c0d6d2d-bff6-5df2-ad6c-b952ad438a36) adds $v$ to $I_{b+22}$ and advances the advice register. The stream contains the code of $v$ at the current position by [the splitting lemma](p2m:theorem/a8b9360d-6ed8-512c-826f-e66e4b110bdd), and the constant $1$ is $R_{H+n+q+1}=\operatorname{src}(n+q+1)$.
+3. A copy moves $R_{H+v}=\operatorname{src}(v)$ to $R_t$; here $v\le n+q+1$ and $t<N\le H$.
+4. [`clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262) resets $I_{b+22}$, and $I_{b+21}$ is incremented.
+
+The step counts add to at most $6H+11v+14\le g$, and the loop rule gives $N(g+2)+1$.
+
+=== ITEM ClassSep.AMNPAux.leaf_spec
+The program is a sequence of six parts; the proof gives a specification for each and adds the times.
+
+1. [`fillRange`](p2m:theorem/fa181eee-40d1-5094-9823-b90079b44fa9) sets $R_0,\dots,R_{H-1}$ to $0$ in at most $11H+4$ steps. The source block and the advice register lie at addresses $\ge H$ and are unchanged.
+2. [The gather loop](p2m:theorem/a038c142-ef71-5b80-8bc0-1d45cfd6992e), which needs $N\le H$ and the zeros just written, puts `gather x S N ℓ` into $R_0,\dots,R_{N-1}$, advances the advice register past $\operatorname{enc}(\ell)$, and leaves $I_{b+21}=N$.
+3. [`clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262) resets $I_{b+21}$.
+4. The reset clears each $I_k$, $k<b$, in at most $3H+1$ steps; this is where $I_k\le H$ is used. Then [`loadIdx`](p2m:theorem/47dc7c63-785c-5261-9c05-6bae48ef8108) puts $n,s_1,s_2$ into $I_0,I_1,I_2$. The state now agrees with the initial configuration of $M$ on the gathered input: index registers below $b$ and real registers below $H$.
+5. [The simulation lemma](p2m:theorem/48d3ab58-72c8-5e1d-9798-f226baec4bc9) applies because $b\ge\mathrm{idxBd}(M)$ and $N+T\le H$. The interpreter runs in $\operatorname{simTime}(M,T)$ steps, sets $I_{b+3}$ to $1$ exactly when $o$ is "accept", leaves the other $I_k$, $k\ge b$, and the real registers at addresses $\ge H$ unchanged, and keeps $I_k\le N+T\le H$ for $k<b$.
+6. The final conditional decrements $I_{b+3}$ and $I_{b+18}$ if $I_{b+3}\ne 0$ and does nothing otherwise. In both cases $I_{b+3}=0=F(b+3)$ and $I_{b+18}=F(b+18)-\varepsilon$.
+
+The bounds add to at most $\tau_{\mathrm{leaf}}$.

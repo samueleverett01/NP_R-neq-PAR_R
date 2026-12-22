@@ -1,0 +1,131 @@
+=== ITEM ClassSep.SetupAux.cell_data
+The polynomial $Q$ is the margin polynomial of a cell $B_1$ obtained from $B$ by substitution; the general margin construction is applied with $m_0=m_1=2t$.
+
+1. By `Cell.Bounded`, at most $2t$ input coordinates occur in $B$. Let $J$ be the coordinates of $u$ among them, and embed $J$ injectively in $\lbrace 1,\dots,2t\rbrace $.
+2. Substitute $y\mapsto$ the first coordinate of $w$, $z\mapsto z(w)$, and $u_j\mapsto$ the unknown assigned to $j$ for $j\in J$, $0$ otherwise. The new cell $B_1$ has a program of the same length that computes its polynomials. Membership in $B$ depends only on the coordinates that occur, so some unknowns put $(x,w)$ in $B_1$ exactly when some $u$ puts $(x,y,z(w),u)$ in $B$.
+3. [The margin lemma](p2m:theorem/93bc852f-0cc4-5ba9-bfe7-c9b67834e9b1) for $B_1$ gives $Q$, a program of length at most $4\cdot 8t+2\cdot 2t+2\cdot 2t+5\cdot 2t+11=50t+11$, and the four properties; property 4 comes from its bound on the closed ball of radius $\max(R_0,0)$.
+4. Regrouping the variables by a renaming and moving the real constants to constant slots do not change the length.
+
+=== ITEM ClassSep.sl_setup
+The data are assembled from the isolated certificate, the cells of the rejecting leaves and Lemma 6.3; $C=50+C_d\,56^{e_d}$ and $e=e_d$, with $C_d,e_d$ from [Lemma 6.3 (d)](p2m:theorem/6d74bc71-5472-51ea-844a-3526c5472cbb).
+
+1. Shrink $U$ to a ball. The set of $(x,z)$ with $T$ accepting $(x,f(x),z,u)$ for every $u$ is [semialgebraic](p2m:theorem/5a038b06-a01d-591e-af0b-535ce429ab06) and projects onto it, so [Lemma 4.1](p2m:theorem/799515cd-9cdd-521a-8101-0ed169a65dfa) (`SAFacts`) gives $x_0$, $z_0$, $I$ and a map $\zeta$ selecting the isolated certificate.
+2. Let $\kappa$ index $y$ and the coordinates outside $I$, so $|\kappa|\le k+1$, and let $\varphi=(f,\zeta')$. [Lemma 6.2](p2m:theorem/a044a3d1-74d4-5cbf-b97a-f979a8f74e49) gives $\rho$, $r_0$ such that on $K\times\bar B$ some $u$ is not accepted exactly when $w\ne\varphi(x)$.
+3. Lemma 2.6 covers the non-accepting inputs by at most $4^t$ cells; [the margin system](p2m:theorem/54f47b63-0be3-5e4b-9a55-6aecfda8c56a) of each gives $Q_b$, with $M=4t+2$ and at most $50t+11$ operations.
+4. These data satisfy `Pre`: $R$ is the sum of the cells' bounds, and step 2 becomes "some $Q_b$ has a zero with $s>0$ iff $w\ne\varphi(x)$".
+5. [Lemma 6.3 (a)](p2m:theorem/1de8d54d-55f9-5bbb-932f-f66210e7c499) gives the nonempty fibers and the zeros of $v$; Lemma 6.3 (d) (`EffectiveQE`) gives $N$, $a$ and the bound on $\log_2N$. The numerical bounds are arithmetic.
+
+=== ITEM ClassSep.SecondAux.exists_box
+The bound $e$ can be chosen uniformly on a ball inside $U$.
+
+The idea is to consider the largest admissible bound, capped at $1$:
+$$g(x)=\sup\lbrace e\in(0,1]\ :\ (x,t)\in F\ \text{for all }t\in(0,e)\rbrace .$$
+
+1. For $x\in U$ the set on the right is nonempty, since the hypothesis gives some $e$ and $\min(e,1)$ belongs to it. Hence $g(x)>0$ on $U$.
+2. The graph of $g$ over $U$ is semialgebraic. The condition "$s$ is the least upper bound of the admissible $e$" is written as a first-order condition built from $U$, $F$ and polynomial inequalities. Its semialgebraicity follows from closure under [substitution](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6), [quantification](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2) and [weak inequalities](p2m:theorem/e49b04b5-ffa6-5fc9-95a1-fc15bd1f703f).
+3. [The lower bound lemma](p2m:theorem/85803aee-3b4b-5a8a-b694-ffc0ecab9676), which uses `SAFacts`, gives a ball $B(x_0,r)\subseteq U$ and $c>0$ with $g\ge c$ on it.
+4. Take $e_0=c$. If $x\in B(x_0,r)$ and $0<t<c$, then $t<g(x)$, so some admissible $e$ exceeds $t$, and $(x,t)\in F$.
+
+=== ITEM ClassSep.SLData.Good.tilt
+The direction $\hat a$ is chosen so that the points $(x,\vartheta\hat a)$, $x\in V$, $\vartheta\in(0,\vartheta_1)$, avoid the bad values of
+$$G(x,c)=(x,\nabla_ce(x;c)).$$
+
+1. Let $O=B(x',\rho')\times\lbrace c:|c-w_0|^2<r_0^2\rbrace $ and $d=|\sigma|+|\kappa|$. The envelope is [semialgebraic](p2m:theorem/5c195288-22bf-5783-818d-efb6f9af46f2) on $O$, so (S8) gives a semialgebraic $Z$ of dimension less than $d$ off which $e$ is analytic. Put $\mathrm{Reg}=O\setminus\bar Z$, $\mathrm{Sing}=O\cap\bar Z$; the [closure](p2m:theorem/0c2d6c46-5ac1-5e53-a5f3-3f53c5a5412b) is semialgebraic and, by (S4), of dimension less than $d$.
+2. $G$ is semialgebraic on $O$ ([gradient](p2m:theorem/a61b1d25-6267-5cae-bc8b-2b9baa6c4f6f), [coordinatewise](p2m:theorem/45ad7500-6f03-56e1-a0d0-50c511bc1cab)). On $\mathrm{Reg}$ its $c$-components are [partial derivatives of $e$](p2m:theorem/c8420a15-f9c3-5254-88a2-0e9b327bc12d), so $G$ is analytic there.
+3. Let $\mathrm{Bad}$ be $G(\mathrm{Sing})$ together with the critical values of $G$ on $\mathrm{Reg}$. It is semialgebraic ([images](p2m:theorem/4b6c35a7-085a-50e1-80bb-fb99b47fa509)) of dimension less than $d$, by Sard's theorem (S6) and (S4).
+4. $A=\lbrace (x,\vartheta,\hat a):\vartheta>0,\ (x,\vartheta\hat a)\in\mathrm{Bad}\rbrace $ has empty interior: otherwise $(x,c)\mapsto(x,\vartheta_0,c/\vartheta_0)$ pulls its interior back to a nonempty open subset of $\mathrm{Bad}$, [contradicting](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065) the dimension. By (S4)(c) some $\hat a$ has a fiber $F\subseteq\mathbb R^{\sigma}\times\mathbb R$ with empty interior.
+5. By [(S3)](p2m:theorem/752ac77c-746e-5a81-a700-4c314fc16d17), each $x$ has $(x,t)\in F$ for all small $t>0$, or $(x,t)\notin F$ for all small $t>0$. One of these two sets of points $x$ [has interior](p2m:theorem/38bd82f6-8726-504e-acb5-88b151f6a0ac) in $B(x',\rho')$. In the first case [the box lemma](p2m:theorem/5fb088a6-9dea-5f2f-8df1-37ef1f0ead4e) puts a box inside $F$, which is impossible; in the second it gives $V$ and $\vartheta_1$ with $V\times(0,\vartheta_1)$ disjoint from $F$.
+6. If $x\in V$, $\vartheta\in(0,\vartheta_1)$ and $\nabla_ce(x;c)=\vartheta\hat a$, then $G(x,c)=(x,\vartheta\hat a)\notin\mathrm{Bad}$. So $(x,c)\in\mathrm{Reg}$, where $e$ is analytic, and the derivative of $G$ there is surjective. A preimage of $(0,v)$ has zero $x$-part, and the Hessian in $c$ maps its $c$-part to $v$; so the Hessian is surjective and its determinant is not zero.
+
+The auxiliary sets are semialgebraic by [substitution](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6), [quantification](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2) and [weak inequalities](p2m:theorem/e49b04b5-ffa6-5fc9-95a1-fc15bd1f703f).
+
+=== ITEM ClassSep.AMAux.exists_eq_ciSup
+The range of $f$ is finite. Every value $f(y)$ equals $k/N$ for some natural number $k\le N$, so the range lies in the image of $\lbrace 0,\dots,N\rbrace $ under $k\mapsto k/N$. A finite nonempty set of reals is bounded above and contains its supremum, which gives a point $y$ with $f(y)=\sup f$.
+
+=== ITEM ClassSep.AMAux.hoeffding_lemma_fin
+The inequality is Hoeffding's lemma in Mathlib, read for the uniform measure on $B$.
+
+Give $B$ the discrete $\sigma$-algebra and the measure $\mu=\lvert B\rvert^{-1}\cdot(\text{counting measure})$, which is a probability measure. The integral of any function against $\mu$ is its normalized sum. Mathlib's `hasSubgaussianMGF_of_mem_Icc` says that a random variable with values in $[0,1]$, once centered, has moment generating function at most $\exp(t^2/8)$. Writing the two integrals in that bound, the mean and the moment generating function, as normalized sums gives the claim; `simp` and `ring` match the two expressions.
+
+=== ITEM ClassSep.AMAux.hoeffding_count
+The proof is the exponential Markov bound with parameter $4\gamma$, written as a count.
+
+1. The sum over $s\in B^{q}$ of $\exp\bigl(4\gamma\sum_j(g(s_j)-\bar g)\bigr)$ factors as $\bigl(\sum_{b}\exp(4\gamma(g(b)-\bar g))\bigr)^{q}$.
+2. Every term is positive, and each tuple counted on the left contributes at least $\exp(4\gamma\cdot q\gamma)$; here $\gamma\ge0$ is used. So the count times $e^{4q\gamma^2}$ is at most the sum of step 1.
+3. [Hoeffding's lemma](p2m:theorem/5e483d70-7717-5998-972a-2e01fe4bda67) with $t=4\gamma$ gives $\sum_b\exp(4\gamma(g(b)-\bar g))\le\lvert B\rvert e^{2\gamma^2}$, so the sum of step 1 is at most $\lvert B\rvert^{q}e^{2q\gamma^2}$.
+4. Since $e^{2q\gamma^2}=e^{-2q\gamma^2}e^{4q\gamma^2}$, dividing by $e^{4q\gamma^2}$ gives the bound.
+
+=== ITEM ClassSep.AMAux.exists_good_sample
+The list is found by counting: fewer than $\lvert B\rvert^{q}$ tuples in $B^{q}$ fail for some $g\in F$.
+
+1. For $g\in F$, call $s\in B^{q}$ bad if $\sum_j(g(s_j)-\bar g)\ge q\gamma$, or if the same holds for $1-g$ in place of $g$. By [the counting form of Hoeffding's inequality](p2m:theorem/677247b0-dde0-5b8c-871e-3612dc6843f7), applied to $g$ and to $1-g$, each condition holds for at most $\lvert B\rvert^{q}e^{-2q\gamma^2}$ tuples.
+2. The union over $g\in F$ therefore has at most $2\lvert F\rvert\,\lvert B\rvert^{q}e^{-2q\gamma^2}$ elements, which is less than $\lvert B\rvert^{q}$ by hypothesis.
+3. Some tuple $s$ is not bad; take $L=(s_1,\dots,s_q)$. For each $g\in F$ the two conditions fail, which says $\bigl\lvert\sum_jg(s_j)-q\bar g\bigr\rvert<q\gamma$. Dividing by $q$ gives the claim.
+
+=== ITEM ClassSep.AMAux.X_bound
+Use $4t\le4\cdot2^{t}$ and $4^{t}=2^{2t}$: the product on the left is at most $2^{\rho}\cdot P\cdot2^{2t}\cdot2^{t+2}\cdot2^{8t}=2^{\rho+11t+2}P$. Since $P\ge1$, also $2\le2^{\rho+11t+2}P$. The sum is thus at most $2\cdot2^{\rho+11t+2}P=2^{\rho+11t+3}P$.
+
+=== ITEM ClassSep.AMAux.union_bound_arith
+The claim is equivalent to $\ln(2N)<2q\gamma^{2}$, and the proof bounds both sides by multiples of
+$$W=(n+c\mu)\,\mu\,a\,P^{2},\qquad a=\rho c+t .$$
+Write $X$ for the base and $E$ for the exponent in $N$.
+
+1. By [the bound on $X$](p2m:theorem/59131304-0a7c-5ba6-98c0-225c9dd22346), $\ln X\le(\rho+11t+3)\ln2+\ln P$. With $\ln2<1$, $\ln P\le P-1$ and $\rho+11t+3\le15a$ (from $c\ge1$, $t\ge1$) this gives $\ln X\le16aP$.
+2. $E\le4C(n+c\mu)\mu P$, because $n+c\mu+1\le2(n+c\mu)$ and, by the hypothesis on $D$, $\mu+D+1\le2\mu P$.
+3. Hence $\ln(2N)=\ln2+\rho c\ln2+E\ln X\le(\rho c+1)+64CW\le(64C+2)W$, using $\rho c+1\le2W$.
+4. A computation gives $2q\gamma^{2}=(64C+3)W$. Since $W\ge1$, $\ln(2N)-2q\gamma^{2}\le-W<0$, and so $2Ne^{-2q\gamma^2}<e^{0}=1$.
+
+=== ITEM ClassSep.AMAux.counting_bound_prime
+The constant $C$ is the one of the hypothesis, and the bound is transported along bijections.
+
+Choose bijections $e_\alpha,e_\beta,e_\gamma$ of $\alpha,\beta,\gamma$ with $\lbrace 1,\dots,\lvert\alpha\rvert\rbrace $, $\lbrace 1,\dots,\lvert\beta\rvert\rbrace $, $\lbrace 1,\dots,\lvert\gamma\rvert\rbrace $, and let $p'$ be the family $p$ with variables renamed and indices relabeled accordingly. Renaming does not raise the total degree, so the hypothesis bounds the number of values of $y'\mapsto\Sigma_{p'}(y')$ by the stated power.
+
+For each $y\in\mathbb R^{\alpha}$, the set $\Sigma_p(y)$ is the image of $\Sigma_{p'}(y\circ e_\alpha^{-1})$ under the relabeling $s'\mapsto s'\circ e_\gamma$ of sign vectors: a point $u$ of the fiber over $y$ corresponds to $u\circ e_\beta^{-1}$, and the evaluations agree. So the set of values of $\Sigma_p$ is contained in the image of the set of values of $\Sigma_{p'}$ under one map, and has at most as many elements.
+
+=== ITEM ClassSep.AMAux.run_treeAt_iff
+Acceptance by $T=T_{r,b,\kappa}$ is membership in one of its cells, and membership in a cell is a condition on signs.
+
+1. $T$ has depth at most $t$: it is a copy of $V$, or the default leaf that pads the list, where $t\ge1$ is used. So Lemma 2.6 applies to `cellsOf`: $T$ accepts an input exactly when it lies in one of the at most $4^{t}$ cells, each with at most $2t$ equations and $2t$ positivity polynomials.
+2. The members of `polyR r` are the cell polynomials with variables renamed, so that the value at $((x,z),(y,S))$ is the value of the cell polynomial at the input $(x,z[i\mapsto y],S)$ of $T$.
+3. Hence the input lies in the $j$-th cell iff the sign vector is $0$ at the equations of that cell and $+1$ at its positivity polynomials. The bounds of step 1 place $j$ and the positions in the index ranges of the family; `accS` constrains only positions that exist in the cell, so the padding has no effect.
+
+=== ITEM ClassSep.AMAux.gFun_isGreatest
+The proof rests on equation (12) (`cnt_spec`): for every strategy tree $S$ the number of accepting sampled leaves is at most $P_{i+1}\mathrm{val}'_{i+1}$, with equality for some $S$. By [the sign condition for leaves](p2m:theorem/e3509dd6-3e7f-5856-b22a-80f9b316a692), this number equals $\nu_{r,b}$ of the sign vector at $((x,z),(y,S))$.
+
+The values $\mathrm{val}'_{i+1}$ lie in $P_{i+1}^{-1}\lbrace 0,\dots,P_{i+1}\rbrace $, so [the supremum over $y$ is attained](p2m:theorem/8e886fff-a8ba-577f-b947-d96ace88d16f) at some $y$. Membership: for this $y$ and an $S$ with equality in (12), the sign vector at $(y,S)$ is realized and its count is $P_{i+1}g_{x,h}(b)$. Upper bound: a realized sign vector comes from some $u=(y,S)$, and its count is at most $P_{i+1}\mathrm{val}'_{i+1}(x;r[i\mapsto b],z[i\mapsto y])\le P_{i+1}g_{x,h}(b)$.
+
+=== ITEM ClassSep.AMAux.family_bound
+For fixed coins $r$, the function $g_{x,h}$ depends only on the set $\Sigma_r(x,z)$ of realized sign vectors, and the counting bound limits the number of such sets. The constant $C$ is that of [the counting bound for finite types](p2m:theorem/3b71227c-07b7-5f26-a458-b3d1e05710c6).
+
+1. [$P_{i+1}g_{x,h}(b)$ is the greatest element](p2m:theorem/013af18b-00cf-5ab0-b7bb-d5438d9f304a) of a set determined by $r$, $b$ and $\Sigma_r(x,z)$. So $\Sigma_r(x,z)=\Sigma_r(x',z')$ implies $g_{x,(r,z)}=g_{x',(r,z')}$; here $P_{i+1}>0$ because the lists are nonempty.
+2. The family `polyR r` has $2^{\rho}P_{i+1}4^{t}\cdot4t$ members. Each has degree at most $2^{8t}$: a cell program has at most $8t$ operations, and a program with $\ell$ operations computes polynomials of degree at most $2^{\ell}$ ([values](p2m:theorem/86eab9d5-8f92-5db0-ae2a-72aad02bd2dd), [operands](p2m:theorem/d709f22d-d0c5-5ea7-a738-18e24ce710d8)).
+3. The counting bound, with the $n+c\mu$ free variables $(x,z)$ and the $\mu+D_{i+1}$ quantified variables $(y,S)$, bounds the number of sets $\Sigma_r(x,z)$ by the power in the statement. By step 1 the set $G_r$ of functions $g_{x,(r,z)}$ is no larger.
+4. Take $F=\bigcup_rG_r$ over the $2^{\rho c}$ coin vectors $r$.
+
+=== ITEM ClassSep.fixing_coins
+The lists are built from the last round to the first, each by sampling, with $\gamma=1/(8c)$ and $C_0=2048\,C+96$, where $C$ is the constant of [the family bound](p2m:theorem/e1629828-f2f7-5a29-a9c0-0d69b3c2a5d6).
+
+1. Start with every list equal to two copies of the zero string. At round $i$, the family bound (`CountingBound`) gives a finite set $F$ containing every $g_{x,h}$; keep its members with values in $[0,1]$. For $q=A\,P_{i+1}^{2}$, [the arithmetic lemma](p2m:theorem/802a47a8-b431-5dea-9c22-373d26e28456) gives $2\lvert F\rvert e^{-2q\gamma^2}<1$; its hypothesis $D_{i+1}+2\mu\le2\mu P_{i+1}$ holds because all lists have length at least $2$. [The sampling lemma](p2m:theorem/1ca7665b-3271-55ed-9114-74af5c6facc9) gives $R_i$ of length $q$ whose average of every $g_{x,h}$ is within $\gamma$ of the mean (`GoodSample`). Replacing $R_i$ leaves the later rounds unchanged, since $P_{j+1}$ and the functions $g_{x,h}$ of round $j$ depend only on the lists after $j$.
+2. From $q_i=A\,P_{i+1}^{2}$ one gets $A\,P_i^{2}=(A\,P_{i+1}^{2})^{3}$, hence $P_1\le A\,P_1^{2}\le A^{3^{c}}$.
+3. By induction from the last round (`error_bound`), $\lvert\mathrm{val}'_i-\mathrm{val}_i\rvert\le(c-i+1)\gamma$: suprema differ by at most the pointwise bound, and each round adds $\gamma$. At $i=1$ this is $c\gamma=1/8$.
+
+=== ITEM ClassSep.strategy_tree
+The tree $T$ runs the verifier on every sampled leaf and accepts when at least half of the leaves accept; $C_0=3$.
+
+1. Let `LT` be the list of the $P_1$ copies of $V$, one for each sampled leaf, with the coin bits as constants and the replies read from a strategy tree $S\in\mathbb R^{D_1}$. Each has the depth of $V$, at most $t$. The tree `thr` runs them in turn and accepts iff at least $\lceil P_1/2\rceil$ accept; its depth is at most $2P_1t+1\le3P_1(t+1)$.
+2. $T$ is `thr` with $S$ read from the first $D_1$ coordinates of $z$; this is possible because $D_1\le2\mu P_1$, which follows from $q_i\ge2$. Thus $T$ accepts $(x,z)$ iff $P_1\le2\,\mathrm{cnt}(S)$, where $\mathrm{cnt}(S)$ is the number of accepting leaves.
+3. Equation (12) (`cnt_spec`): $\mathrm{cnt}(S)\le P_1\mathrm{val}'_1(x)$ for every $S$, with equality for some $S$. It is proved by induction on the rounds, using that [the suprema over replies are attained](p2m:theorem/8e886fff-a8ba-577f-b947-d96ace88d16f). The inequality gives one direction; an $S$ with equality, padded with zeros, gives the other.
+
+=== ITEM ClassSep.AMAux.A_bound
+Put $M=m+1$ and $N=(B+1)M^{e}$. The hypotheses give $\mu+1\le N$, $\rho+1\le N$, $t\le N$ and $c\le M$. Hence $c^{2}\le M^{2}$, $n+c(\mu+1)\le M^{2}+MN\le2M^{2}N$ and $(\rho+1)c+t\le2MN$. Multiplying,
+$$C_0\,c^{2}\bigl(n+c(\mu+1)\bigr)(\mu+1)\bigl((\rho+1)c+t\bigr)\le C_0\cdot M^{2}\cdot2M^{2}N\cdot N\cdot2MN=4C_0(B+1)^{3}M^{5+3e},$$
+which is at most the right side of the claim.
+
+=== ITEM ClassSep.AMAux.graph_bound
+Put $M=m+1$ and $Z=(C_1+2)(B+1)M^{e}(P+1)$, so that the right side is $6\,C_g\,M^{3}Z^{2}$. From $t+1\le(B+1)M^{e}$ one gets $\tau+1\le(C_1+2)(P+1)(t+1)\le Z$. Each of the three terms is then at most a multiple of $M^{3}Z^{2}$:
+
+1. $M^{3}\tau\le M^{3}Z^{2}$, since $\tau\le Z\le Z^{2}$;
+2. $M^{2}(\min(k,2\tau)+2)^{2}\le M^{2}(2Z)^{2}\le4M^{3}Z^{2}$, since $\min(k,2\tau)+2\le2\tau+2\le2Z$;
+3. $m^{2}\le M^{3}\le M^{3}Z^{2}$.
+
+The sum is at most $6M^{3}Z^{2}$, and multiplying by $C_g$ gives the claim.

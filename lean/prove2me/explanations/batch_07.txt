@@ -1,0 +1,145 @@
+=== ITEM ClassSep.OnesidedAux.level_fun
+The proof defines $f_\delta(x)$ as the solution $y\in(f(x),f(x)+e_2)$ of $v(x,y)=\delta$ and checks the three properties. The solution exists by the intermediate value theorem and is unique by strict monotonicity.
+
+1. **Existence.** Fix $x\in B(x_3,r_3)$ and $0<\delta<\delta_0$. By hypothesis there is $y_p$ with $v(x,y_p)>\delta_0$, and the limit clause of `MarginHyp` gives $y_m\in(f(x),y_p)$ with $v(x,y_m)<\delta$. Continuity on $[y_m,y_p]$ yields $y$ with $v(x,y)=\delta$. The function $F$ picks such a $y$ by choice, and is $0$ where none exists.
+2. **Uniqueness.** A strictly increasing function is injective, so every solution in the interval equals $F(x,\delta)$.
+3. **Limit.** Given $\varepsilon>0$, put $\varepsilon'=\min(\varepsilon,e_2/2)$ and $c=v(x,f(x)+\varepsilon')>0$. For $\delta<\min(c,\delta_0)$, monotonicity gives $f_\delta(x)<f(x)+\varepsilon'$.
+4. **Semialgebraicity.** Over the domain, $y=f_\delta(x)$ holds exactly when $f(x)<y<f(x)+e_2$ and $\delta$ is the greatest element of $S(x,y)$; this uses `MarginHyp` and step 2. The condition is a first-order formula: [the projection lemma](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2) covers the quantifier over $\nu$, and [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6) allows polynomial terms in place of variables.
+=== ITEM ClassSep.OnesidedAux.level_data
+The level data are assembled from four published results; the facts `SAFacts` enter through the first, second and fourth.
+
+1. [Uniform monotonicity](p2m:theorem/65893b27-66bd-5cda-b049-f2645953c6f9) gives a ball $U_2\subseteq B(x_0,r_0)$ and $0<e_2\le e_0$ such that, for $x\in U_2$, $y\mapsto v(x,y)$ is continuous and strictly increasing on $(f(x),f(x)+e_2)$.
+2. [The uniform level](p2m:theorem/60dc4e75-0ab7-5f03-a19d-ed2e8e660294) gives a ball $U_3\subseteq U_2$ and $\delta_0>0$ such that every $x\in U_3$ has a $y$ in that interval with $v(x,y)>\delta_0$.
+3. [The level functions](p2m:theorem/bbca69dd-1fc4-5071-9f83-cda38b98569b) then exist on $U_3\times(0,\delta_0)$: they satisfy $v(x,f_\delta(x))=\delta$, converge pointwise to $f$, and form a semialgebraic map.
+4. [Corollary 3.2](p2m:theorem/383b93a9-cfe7-51b8-8f2d-28212d4d32ae), applied to $W(x,\delta)=f_\delta(x)$, $\varphi=f$ and $D=d$, gives a ball $V^{\ast}\subseteq U_3$ and $0<\delta_1\le\delta_0$ such that $f_\delta$ is of class $C^d$ on $V^{\ast}$ and $D^jf_\delta\to D^jf$ uniformly on $V^{\ast}$ for $j\le d$.
+
+The corollary concerns maps into $\mathbb R^{\kappa}$ and is used with a one-point $\kappa$. Its conclusions pass to real-valued functions through the continuous linear equivalence $\mathbb R^{\kappa}\cong\mathbb R$, which commutes with iterated derivatives and preserves uniform convergence.
+=== ITEM ClassSep.OnesidedAux.dense_good
+The point is found by density. The alternative is excluded: if $\partial v/\partial y$ vanished on a ball, $v$ would be constant on a vertical segment.
+
+1. The level data and $e_2\le e_0$ give $N\subseteq A$. Since $A\subseteq\overline{A^{\circ}}$, every nonempty open subset of $N$ meets $A^{\circ}$. Choose $\xi\in N\cap A^{\circ}$.
+2. As $v$ is of class $C^d$ at $\xi$, it is of class $C^d$ at every point of some ball $B(\xi,\rho)\subseteq N$.
+3. Suppose $\partial v/\partial y(\xi')\ne 0$ for some $\xi'\in B(\xi,\rho)$. Since $d\ge 1$, $\partial v/\partial y$ is continuous at $\xi'$, so it is nonzero on a ball around $\xi'$. By step 1 that ball contains the required point of $A^{\circ}$.
+4. Otherwise write $\xi=(x,y)$. By the chain rule $t\mapsto v(x,t)$ has derivative $0$ for $|t-y|<\rho$, and the mean value theorem gives $v(x,y+\rho/2)=v(x,y)$. Both points lie in $N$, so this contradicts the strict monotonicity in the level data.
+=== ITEM ClassSep.OnesidedAux.good_points
+The proof applies the density result to the open region between two level graphs over a small ball around $x^{\ast}$. Every point of that region lies on a level set whose level is between the two.
+
+1. Put $b=\min(\varepsilon,\delta_1)/2$, $a=b/2$ and $\varepsilon_1=\min(\varepsilon,r^{\ast})$, and let
+$$N=\lbrace (x,y):\ x\in B(x^{\ast},\varepsilon_1),\ f_a(x) < y < f_b(x)\rbrace .$$
+The set $N$ is open because $f_a$ and $f_b$ are continuous on $V^{\ast}$. It is nonempty: $v(x^{\ast},f_a(x^{\ast}))=a<b=v(x^{\ast},f_b(x^{\ast}))$ and strict monotonicity give $f_a(x^{\ast})<f_b(x^{\ast})$, so the midpoint above $x^{\ast}$ lies in $N$. By the level property, $f(x)<y<f(x)+e_2$ on $N$.
+2. [The density result](p2m:theorem/51d304d1-b772-59b6-937f-cc061659a5f4) gives $\xi_1=(x_1,y_1)\in N\cap A^{\circ}$ with $\partial v/\partial y(\xi_1)\ne 0$.
+3. Put $\delta=v(\xi_1)$. Monotonicity and $f_a(x_1)<y_1<f_b(x_1)$ give $a<\delta<b$, hence $0<\delta<\min(\varepsilon,\delta_1)$. Since $v(x_1,f_\delta(x_1))=\delta=v(x_1,y_1)$, injectivity gives $f_\delta(x_1)=y_1$, so $\xi_1=(x_1,f_\delta(x_1))$. Finally $\|x_1-x^{\ast}\|<\varepsilon_1\le\varepsilon$.
+=== ITEM ClassSep.OnesidedAux.taylor_level
+The identity is an instance of [Lemma 3.4 (b) for approximate solutions](p2m:theorem/b1502954-3fbe-5c4a-aa2d-60bd4abb52aa), which states that the Newton polynomial equals the Taylor polynomial of order $d$ of a $C^d$ map $\omega$, provided $A\cdot\partial_wE=I$ at the base point and $E(x,\omega(x))=o(\|x-x_1\|^d)$. It is applied with one unknown, $E=P-\delta$, $\omega=f_\delta$ and $A=(b)$. The level data make $f_\delta$ of class $C^d$ at $x_1$. Two hypotheses remain.
+
+1. **The Jacobian.** Here $\partial E/\partial y=\partial P/\partial y$, and [the derivative formula](p2m:theorem/a526b27a-028b-5cba-9a75-eba123a9762f) identifies $\partial P/\partial y(\xi_1)$ with $\partial v/\partial y(\xi_1)$, which is nonzero. Hence $b\cdot\partial E/\partial y(\xi_1)=1$.
+2. **The residual.** Near $x_1$ the level property gives $v(x,f_\delta(x))=\delta$, so
+$$E\bigl(x,f_\delta(x)\bigr)=-(v-P)\bigl(x,f_\delta(x)\bigr).$$
+By Taylor's theorem $v-P=o(\|\xi-\xi_1\|^d)$ at $\xi_1$. Since $d\ge 1$, $f_\delta$ is Lipschitz near $x_1$ with some constant $K$, so $\|(x,f_\delta(x))-\xi_1\|\le\max(1,K)\,\|x-x_1\|$. Composition gives $E(x,f_\delta(x))=o(\|x-x_1\|^d)$.
+=== ITEM ClassSep.OnesidedAux.core
+Two limits are combined, each with error $\eta/2$: the Taylor polynomial of $f_\delta$ tends to $f$, and the Newton polynomial depends continuously on $\Psi$.
+
+1. [The level data](p2m:theorem/32707f2a-63b9-5124-9349-11f931d65149) exist, by `SAFacts`.
+2. The value-function hypothesis is applied to $w=v$ on the set $A$ of §5.2, which is open, nonempty and semialgebraic (by [substitution](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6)); `MarginHyp` gives the greatest elements. This yields $A^{\circ}$.
+3. [The good points](p2m:theorem/acd85325-37c9-55ab-bf1c-9f7d08b7bc2d) give levels $\delta\to 0^+$ and points $x_1\to x^{\ast}$ in $V^{\ast}$.
+4. Uniform convergence gives $D^jf_\delta(x_1)\to D^jf(x^{\ast})$ for $j\le d$. By [continuity of Taylor coefficients](p2m:theorem/ea73d1f6-23c0-5442-8e1d-6f68688ab12d), the Taylor polynomial of $f_\delta$ at $x_1$ tends coefficientwise to that of $f$ at $x^{\ast}$, which is $f$ by [uniqueness](p2m:theorem/779f83b1-7b1c-596b-bd0d-49f8a5b0531c). Fix $(\delta,x_1)$ with error below $\eta/2$.
+5. By [the Newton formula](p2m:theorem/97dbba5f-b466-59e9-a9a8-e753b9015b53) this Taylor polynomial is $N_d(P;x_1,y_1,\delta,b)$, with $P$ the Taylor polynomial of $v$ at $\xi_1$, $y_1=f_\delta(x_1)$ and $b=(\partial P/\partial y(\xi_1))^{-1}$.
+6. Since $\xi_1\in A^{\circ}$, some $(\Gamma,o)\in\mathcal G$ has constants $a_n$ with $\Psi_{\Gamma,o,a_n}\to P$ coefficientwise. By [Lemma 3.4 (a)](p2m:theorem/62a0aeaf-294f-54a0-b53c-c1f270a386ea) the Newton polynomials converge; choose $n$ with error below $\eta/2$.
+
+Coefficients of degree above $d$ vanish on both sides, by [the degree bound](p2m:theorem/41276a31-a3c3-58f2-875c-024fe27d8c51).
+=== ITEM ClassSep.OnesidedAux.composite
+The graph $\Gamma_c$ comes from [Lemma 3.4 (a)](p2m:theorem/434c7e20-f71f-5fa6-add1-add24522f230), applied with one unknown to a program graph for $E=\Psi-\delta$; $K$ is the constant of that lemma.
+
+1. **A program for $E$.** $\Gamma$ is translated gate by gate into a program graph (`shapeProg`) with constant slots shifted by one, and one instruction is appended that subtracts slot $0$ from the value at position $o$. With $\delta$ in slot $0$ and $a$ in the later slots, the program has the same values as $\Gamma$, by induction on the gates, and its last instruction outputs $\Psi_{\Gamma,o,a}-\delta$. Its length is $|\Gamma|+1$.
+2. **The Newton circuit.** The lemma gives a graph $\Gamma'$ with
+$$|\Gamma'|\le K\bigl((d+1)^3(|\Gamma|+2)+(d+1)^2+n\bigr),$$
+an output position, and a map `enc` from the data to constants for which the output has the value $N_d(\Psi_{\Gamma,o,a};x_1,y_1,\delta,b)$.
+3. **The output gate.** $\Gamma_c$ is $\Gamma'$ with one more gate: the sum of the output and of a nonexistent position, which reads $0$. Its value is the Newton polynomial. This gate is the summand $1$ in the bound.
+=== ITEM ClassSep.OnesidedAux.size_bound
+The inequality is elementary arithmetic in $\mathbb N$. Put $X=d+1$ and $W=X^6\bigl((t+1)^2+n\bigr)$; the right side is $\bigl(C_c(68C_v+4)+1\bigr)W$.
+
+First, $X^3$, $X^2$, $n$ and $1$ are each at most $W$, because $X\ge 1$ and $(t+1)^2\ge 1$.
+
+Next, multiply the hypothesis by $X^3$ and bound the three terms:
+$$X^6(50t+12)\le 50W,\qquad X^5(4t+3)^2\le 16W,\qquad X^3(n+1)\le 2W .$$
+These follow from $50t+12\le 50(t+1)^2$, $(4t+3)^2\le 16(t+1)^2$ and $n+1\le 2\bigl((t+1)^2+n\bigr)$. Hence $X^3g\le 68\,C_vW$.
+
+Finally,
+$$C_c\bigl(X^3g+2X^3+X^2+n\bigr)+1\le C_c\bigl(68C_vW+2W+W+W\bigr)+W=\bigl(C_c(68C_v+4)+1\bigr)W .$$
+=== ITEM ClassSep.onesided
+The constant is $C=C_c(68C_v+4)+1$, with $C_v$ from [Proposition 4.5](p2m:theorem/d81d1c83-318c-5d22-b5e3-c18d72d9d320) and $C_c$ from [the composite circuit](p2m:theorem/85529d1e-e94c-5261-8a38-66f6ce778511). `SAFacts` enters in steps 2, 4 and 5.
+
+1. By [Lemma 2.6](p2m:theorem/1bd03a85-8024-59cb-99da-69b7ba56d39d) the marked inputs form a finite union of cells bounded in terms of $t$. By (ii), points just above the graph have certificates in these cells.
+2. [One cell](p2m:theorem/e87985e3-0b1e-55ce-b130-66c4a56b927d) $B$ serves all $(x,y)$ with $x\in B(x_0,r_0)\subseteq U$ and $f(x)<y<f(x)+e_0$. By (i), no point of the graph has a certificate in $B$.
+3. [Restriction](p2m:theorem/870eb5b0-ec74-5980-9894-db086440f3e9) leaves at most $2t$ certificate coordinates. [The margin program](p2m:theorem/f9531a50-73d7-5bf8-b445-fabe3dc52765) computes the margin polynomial $Q$ in at most $50t+11$ operations. $Q$ is a sum of squares; [Lemma 5.2 (b)](p2m:theorem/d7c4ebc5-359e-542b-a614-79011b472a4f) and [(c)](p2m:theorem/aee95053-ad65-545b-ae80-a72e4a6a4da7) give the rest of `MarginHyp`.
+4. Proposition 4.5 gives $\mathcal G$ and the value-function hypothesis, and [the analytic core](p2m:theorem/45ed5a55-407e-5fff-9196-f88c381db503) approximates $f$ coefficientwise by Newton polynomials of circuits in $\mathcal G$.
+5. The composite graphs $\Gamma_c$ compute these polynomials, and [the size bound](p2m:theorem/7728f4d0-0475-5f0c-9c1a-5710405ba298) gives $|\Gamma_c|\le C(d+1)^6((t+1)^2+n)$. [Lemma 3.3](p2m:theorem/79b7cd82-aded-5f97-b330-0f991a21db1f) converts the approximations into the bound on border complexity.
+=== ITEM ClassSep.onesided_universal_eq
+The result is [Theorem 5.1](p2m:theorem/b4822109-358a-5b83-a1d6-a81d78eb5dd7) with the same constant $C$ and with the set `rejecting` of marked outcomes. An outcome lies in `rejecting` exactly when the tree does not accept; this is checked on the three outcomes.
+
+Condition (i): for $x\in U$ the hypothesis at $y=f(x)$ says that $T$ accepts $(x,f(x),z)$ for every $z$, so no such triple is marked.
+
+Condition (ii) holds with $\rho=1$: if $y>f(x)$, then $y\ne f(x)$, so by the hypothesis $T$ does not accept $(x,y,z)$ for every $z$. Some $z$ therefore gives a marked triple.
+=== ITEM ClassSep.cor_conp_universal
+For each $m\ge 1$ the proof produces a tree $T'$ of depth at most $t_m+m+1$ that accepts $(X,\operatorname{per}_m(X),z)$ for every $z$ and, for every $Y>\operatorname{per}_m(X)$, does not accept $(X,Y,z)$ for some $z$.
+
+1. For $=$ and $\le$, $T'=T_m$. The point $(X,\operatorname{per}_m(X))$ lies in $L_m$, and a point with $Y>\operatorname{per}_m(X)$ does not; universal decision gives both properties.
+2. For $\ge$, $T'$ is `negRowY`, which by [its run lemma](p2m:theorem/f37ab4d0-c086-5a0b-857f-c9a09f021bf8) runs $T_m$ on $(X',-Y,z)$, where $X'$ is $X$ with the first row negated. Each term of the permanent has one factor from that row, so $\operatorname{per}_m(X')=-\operatorname{per}_m(X)$, and $T'$ decides $Y\le\operatorname{per}_m(X)$. The depth grows by $m+1$.
+3. [Theorem 5.1](p2m:theorem/b4822109-358a-5b83-a1d6-a81d78eb5dd7), which uses `SAFacts`, is applied with the rejecting outcomes marked, $U$ the whole space, $\rho=1$, $d=m\ge\deg\operatorname{per}_m$ and $n=m^2$. The border complexity of $\operatorname{per}_m$ is at most
+$$C(m+1)^6\bigl((t_m+m+2)^2+m^2\bigr)\le 5C\,(m+1)^8(t_m+1)^2 .$$
+4. [The asymptotic step](p2m:theorem/d3335f7d-7395-58ae-88d3-cf83b4dcf11e) combines this bound for all $m\ge 1$ with `PermLowerBound` and gives the lower bound on $t_m$.
+=== ITEM ClassSep.cor_conp_strict
+For each $m\ge 1$ the proof produces a tree $T'$ of depth at most $t_m+m+1$ that accepts no triple $(X,\operatorname{per}_m(X),z)$ and, for every $Y>\operatorname{per}_m(X)$, accepts $(X,Y,z)$ for some $z$.
+
+1. For $>$, $T'=T_m$: the point $(X,\operatorname{per}_m(X))$ is not in $L_m$, and every point with $Y>\operatorname{per}_m(X)$ is; existential decision gives both properties.
+2. For $<$, $T'$ is `negRowY`, which by [its run lemma](p2m:theorem/f37ab4d0-c086-5a0b-857f-c9a09f021bf8) runs $T_m$ on $(X',-Y,z)$, where $X'$ is $X$ with the first row negated. Since $\operatorname{per}_m(X')=-\operatorname{per}_m(X)$, the tree $T'$ decides $Y>\operatorname{per}_m(X)$ in the existential sense. The depth grows by $m+1$.
+3. [Theorem 5.1](p2m:theorem/b4822109-358a-5b83-a1d6-a81d78eb5dd7), which uses `SAFacts`, is applied with the accepting outcome marked, $U$ the whole space, $\rho=1$, $d=m$ and $n=m^2$. The border complexity of $\operatorname{per}_m$ is at most
+$$C(m+1)^6\bigl((t_m+m+2)^2+m^2\bigr)\le 5C\,(m+1)^8(t_m+1)^2 .$$
+4. [The asymptotic step](p2m:theorem/d3335f7d-7395-58ae-88d3-cf83b4dcf11e) combines this bound for all $m\ge 1$ with `PermLowerBound` and gives the lower bound on $t_m$.
+=== ITEM ClassSep.cor_conp_complex
+For $m\ge 1$, [Theorem 5.3](p2m:theorem/e7d75db1-c985-5e9b-b454-442a74ba3c33) is applied to $f=\operatorname{per}_m$, which has degree at most $m$, with $d=m$, $n=m^2$ and the tree $T_m$; the hypothesis of the corollary, in either case (a) or (b), is the hypothesis of that theorem. This is where `SAFacts` is used. The border complexity of $\operatorname{per}_m$ is therefore at most
+$$C(m+1)^6\bigl((t_m+1)^2+m^2\bigr)\le 5C\,(m+1)^8(t_m+1)^2 .$$
+[The asymptotic step](p2m:theorem/d3335f7d-7395-58ae-88d3-cf83b4dcf11e) combines this bound, valid for all $m\ge 1$, with `PermLowerBound` and gives $t_m\ge 2^{c(\log_2 m)^{4/3}}$ for large $m$.
+=== ITEM ClassSep.SecondAux.newtonPoly_eq_of_isLittleO
+The proof works in the variable $\chi=\xi-\xi_1$ and shows that the Newton iterates agree with $T_k(\chi)=\tau_k(\xi_1+\chi)$ to one more order at each step.
+
+1. $T_k$ has total degree at most $D$, by [the degree lemma](p2m:theorem/41276a31-a3c3-58f2-875c-024fe27d8c51), and constant term $\tau_k(\xi_1)=w_{1,k}$.
+2. The polynomial $E_l(\xi_1+\chi,T(\chi))$ is $o(\|\chi\|^D)$ as $\chi\to 0$; this is the third hypothesis after translation. By [the order lemma](p2m:theorem/54de3a40-3cbc-57ba-a0db-72f5228ce94b) it has no monomials of degree at most $D$.
+3. By induction on $n\le D$, the difference $\Omega^{(n)}_k-T_k$ has no monomials of degree at most $n$. For $n=0$ the constant terms agree. The induction step is [the Newton step lemma](p2m:theorem/7d11eef0-9201-5935-8ea2-c7abfe22be42), which uses $A\cdot\partial_wE(\xi_1,w_1)=I$ and steps 1 and 2.
+4. For $n=D$ the difference has total degree at most $D$, since the iterates are truncated, and no monomials of degree at most $D$. It is zero. Substituting $\chi=\xi-\xi_1$ in $\Omega^{(D)}_k=T_k$ gives $g_k=\tau_k$.
+=== ITEM ClassSep.SecondAux.sum_update_iteratedFDeriv
+By symmetry all $j+1$ terms on the left are equal, and one of them is computed from the recursive description of iterated derivatives.
+
+1. An analytic function is smooth at $\xi_1$, so $g^{(j+1)}(\xi_1)$ is symmetric in its arguments. Exchanging positions $m$ and $j$ shows that the $m$-th term equals $g^{(j+1)}(\xi_1)(h,\dots,h,v)$, with $v$ in the last position. The sum is $j+1$ times this value.
+2. Separating the last argument gives
+$$g^{(j+1)}(\xi_1)(h,\dots,h,v)=\bigl((g')^{(j)}(\xi_1)(h,\dots,h)\bigr)(v),$$
+where $g'$ is the derivative of $g$ as a map into linear forms.
+3. Evaluation at $v$ is a continuous linear map, and $g'$ is smooth at $\xi_1$. Composition with a continuous linear map commutes with iterated derivatives, so the right side equals $(\partial_vg)^{(j)}(\xi_1)(h,\dots,h)$.
+=== ITEM ClassSep.SecondAux.pderiv_taylorPoly
+Two real polynomials are equal if they have the same value at every point, so the proof compares both sides at an arbitrary $x$.
+
+1. The value at $x$ of the formal partial derivative $\partial p/\partial X_i$ is the Fréchet derivative of $y\mapsto p(y)$ at $x$ in the direction $e_i$. A supporting lemma proves this by induction on the polynomial.
+2. The Taylor polynomial of order $D+1$ has the values $\sum_{j\le D+1}\frac1{j!}\,g^{(j)}(\xi_1)(y-\xi_1,\dots,y-\xi_1)$. It is differentiated term by term: for a $j$-linear form $L$, the derivative of $y\mapsto L(y-\xi_1,\dots,y-\xi_1)$ at $x$ in the direction $e_i$ is the sum over the $j$ positions of $L$ with $e_i$ in that position and $x-\xi_1$ elsewhere.
+3. The term $j=0$ contributes nothing. For the term of index $j+1$, [the symmetry identity](p2m:theorem/5aecfe7b-d874-5b09-9193-6d94fb4fddf0), which uses that $g$ is analytic at $\xi_1$, turns the sum into $(j+1)\,(\partial_ig)^{(j)}(\xi_1)(x-\xi_1,\dots,x-\xi_1)$. Since $(j+1)/(j+1)!=1/j!$, the total is the value at $x$ of the Taylor polynomial of order $D$ of $\partial_ig$.
+=== ITEM ClassSep.SecondAux.tendsto_coeff_taylorPoly_base
+The coefficient is written as a finite sum of products of two factors, each continuous in $\xi$ at $\xi_1$. Unfolding the definition of the Taylor polynomial gives
+$$\operatorname{coeff}_{X^m}\bigl(T^{D}_{\xi}g\bigr)=\sum_{j=0}^{D}\frac1{j!}\sum_{i\in\iota^{j}}g^{(j)}(\xi)\bigl(e_{i_1},\dots,e_{i_j}\bigr)\cdot\operatorname{coeff}_{X^m}\prod_{k=1}^{j}\bigl(X_{i_k}-\xi_{i_k}\bigr).$$
+
+The first factor: $g$ is analytic at $\xi_1$, hence smooth there, so $\xi\mapsto g^{(j)}(\xi)$ is continuous at $\xi_1$, and so is its value at fixed vectors.
+
+The second factor: each coefficient of $X_{i_k}-\xi_{i_k}$ is continuous in $\xi$. Supporting lemmas show that coefficientwise convergence of polynomials is preserved by differences and by finite products, because a coefficient of a product is a finite sum of products of coefficients.
+
+Limits pass through the finite sums and products, which gives the claim.
+=== ITEM ClassSep.SecondAux.getD_vals_append
+The proof is by induction on $T$, removing its last instruction. The base case is empty. Write $T=T'\,\Vert\,[\mathrm{ins}]$. Appending one instruction to a program appends one value, computed from the values before it, so
+$$\operatorname{vals}_\gamma(P\,\Vert\,T)=\operatorname{vals}_\gamma(P\,\Vert\,T')\,\Vert\,[\text{value of ins}].$$
+
+If $j<|T'|$, the entry at position $|P|+j$ lies in the first part, and the induction hypothesis for $T'$ applies.
+
+If $j=|T'|$, the entry is the new value: the operation of $\mathrm{ins}$ applied to its two operands, read against $\operatorname{vals}_\gamma(P\,\Vert\,T')$. The list $\operatorname{vals}_\gamma(P)$ is a prefix of that list. By the validity hypothesis a reference in an operand of $\mathrm{ins}$ points to a position below $|P|$, and variables and constants do not depend on the list. Each operand therefore has the same value against $\operatorname{vals}_\gamma(P)$.
+=== ITEM ClassSep.SecondAux.progOutputs_eProg
+The program $P^{E}$ is $P'\,\Vert\,T$, where $P'$ is $P$ with shifted constant slots and $T$ is the layer of $|\kappa|$ subtractions. The proof evaluates $P'$, then the operands of $T$, and then applies [the append lemma](p2m:theorem/78a6c822-0e48-574f-8074-08b818193355).
+
+1. $P'$ with constants $\gamma^{E}$ has the same values as $P$ with constants $\gamma$, because $\gamma^{E}_{m+|\kappa|+1}=\gamma_m$.
+2. In the Lean definition the first operand of the $j$-th subtraction is $o_{c_k}$ in a normalized form (`nOp`): a constant slot is shifted by $|\kappa|+1$, and a reference to a position at or beyond $|P|$ is replaced by the slot $|\kappa|$, which holds $0$. Its value against the values of $P'$ equals the value of $o_{c_k}$ against the values of $P$; in the last case both are $0$. After normalization every reference in $T$ points below $|P|$, which is why no condition on the $o_v$ is needed.
+3. The append lemma gives the value at position $|P|+\epsilon(k)$: the value of $o_{c_k}$ minus $\gamma^{E}_{\epsilon(k)}=b_k$, that is, $[P;\gamma]_{o_{c_k}}-b_k$.

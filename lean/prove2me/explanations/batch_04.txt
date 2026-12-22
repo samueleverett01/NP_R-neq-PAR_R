@@ -1,0 +1,122 @@
+=== ITEM ClassSep.newton_circuit
+The bound holds with $C=10$. The circuit runs the Newton iteration in graded form: a polynomial in $\chi$ of degree at most $D$ is stored as a block of $D+1$ gates that hold its homogeneous components, written in $\xi-\xi_1$.
+
+1. The initial gates hold $0$, $-1$, the entries of $-A$, and the blocks of $\xi_1+\chi$ and $w_1$. [The lemma on the initial gates](p2m:theorem/28418d5a-e76e-5343-be0c-2ffc639e7790) gives their values and their number, $2+4\lvert\iota\rvert+\lvert\kappa\rvert+\lvert\kappa\rvert^2$.
+2. A Newton step evaluates the program on blocks: sums and differences componentwise, products by truncated convolution, built with [the partial-product lemma](p2m:theorem/05f2b83d-90a7-5d5b-8e2e-94cafcd3c818). It then forms $\Omega_k-\sum_l A_{kl}E_l$. A step costs at most $\ell\,(2+2(D+1)^2)+\lvert\kappa\rvert+2\lvert\kappa\rvert^2(D+1)$ gates. Induction gives blocks for $\Omega^{(D)}$.
+3. Summing each block takes $(D+1)\lvert\kappa\rvert$ additions. Since $\Omega^{(D)}_k$ has degree at most $D$, the sum is $\Omega^{(D)}_k(\xi-\xi_1)=g_k$.
+4. An arithmetic estimate bounds the total.
+
+Only $\mathrm{enc}$ depends on $c$, $\xi_1$, $w_1$, $A$.
+
+=== ITEM ClassSep.tendsto_coeff_newtonPoly
+Every operation in the definition of $g_k$ preserves coefficientwise convergence. Write $P^b\to p$ if each coefficient of $P^b$ tends to the same coefficient of $p$ along $l$.
+
+This relation is stable under sums, differences, products, powers and $\operatorname{trunc}_D$, because each coefficient of the result is a finite sum of products of coefficients of the arguments. It is stable under substitution, $P^b(F^b)\to p(f)$, when all $P^b$ and $p$ have their monomials in one finite set $S$: the substitution is then a sum over $S$ of coefficients times products of powers of the $F^b_i$.
+
+1. Induction on $n$ gives $\Omega^{(n),b}\to\Omega^{(n)}$. The base case is $w^b\to w_1$. In the step, the substitution into $E^b_l$ takes for $S$ the monomials of degree at most $B$; this is where the degree bound is used.
+2. The substitution $\chi=\xi-\xi^b$ is treated in the same way, with $S$ the monomials of degree at most $D$.
+
+=== ITEM ClassSep.bind1_expansion
+Both claims are proved together by induction on $p$: constants, sums, and products $p\,X_v$ with a variable. Write $\varphi(p)=p(a,T+\delta)$, $\psi(p)=p(a,T)$ and $L(p)=\sum_k\psi(\partial p/\partial w_k)\,\delta_k$. The proof uses that orders add under multiplication.
+
+For a constant, all three terms vanish. For sums, both expressions are additive. For $p\,X_v$, note that $\varphi(X_v)-\psi(X_v)$ is $0$ if $v$ is a variable $\xi_i$ and $\delta_k$ if $v=w_k$; it has order at least $j$ and equals $L(X_v)$. Then
+$$\varphi(pX_v)-\psi(pX_v)=\bigl(\varphi(p)-\psi(p)\bigr)\varphi(X_v)+\psi(p)\bigl(\varphi(X_v)-\psi(X_v)\bigr)$$
+has order at least $j$. By the product rule, $L(pX_v)=L(p)\,\psi(X_v)+\psi(p)\bigl(\varphi(X_v)-\psi(X_v)\bigr)$, so
+$$\varphi(pX_v)-\psi(pX_v)-L(pX_v)=\bigl(\varphi(p)-\psi(p)-L(p)\bigr)\psi(X_v)+\bigl(\varphi(p)-\psi(p)\bigr)\bigl(\varphi(X_v)-\psi(X_v)\bigr).$$
+The first term has order at least $2j$ by induction, and the second is a product of two factors of order at least $j$.
+
+=== ITEM ClassSep.newtonStep_highOrd
+Put $\delta=\Omega-T$, of order at least $j+1$. The idea is that $E(\xi_1+\chi,\Omega)$ agrees with $J\delta$ up to order $j+2$, so that multiplication by $A$ cancels $\delta$.
+
+1. By [the first-order expansion](p2m:theorem/02f99208-335a-5a66-bfb2-398d238c0fdc), $E_l(\xi_1+\chi,\Omega)-E_l(\xi_1+\chi,T)-\sum_{k'}\partial_{w_{k'}}E_l(\xi_1+\chi,T)\,\delta_{k'}$ has order at least $2j+2\ge j+2$.
+2. $E_l(\xi_1+\chi,T)$ has order at least $D+1\ge j+2$, by hypothesis and $j+1\le D$.
+3. $\partial_{w_{k'}}E_l(\xi_1+\chi,T)-J_{lk'}$ has constant term $0$, because $T(0)=w_1$. Its product with $\delta_{k'}$ has order at least $j+2$.
+
+Hence $E_l(\xi_1+\chi,\Omega)-\sum_{k'}J_{lk'}\delta_{k'}$ has order at least $j+2$. Since $AJ=1$, $\sum_lA_{kl}\sum_{k'}J_{lk'}\delta_{k'}=\delta_k$; since $\deg T_k\le D$, $T_k=\operatorname{trunc}_DT_k$. Therefore
+$$\mathcal N(\Omega)_k-T_k=\operatorname{trunc}_D\Bigl(-\sum_lA_{kl}\Bigl(E_l(\xi_1+\chi,\Omega)-\sum_{k'}J_{lk'}\delta_{k'}\Bigr)\Bigr),$$
+and truncation and multiplication by constants do not lower the order.
+
+=== ITEM ClassSep.isBigO_of_highOrd
+Each monomial of $Q$ is bounded separately. Write $Q(\chi)=\sum_{d}c_d\prod_i\chi_i^{d_i}$, the sum over the support of $Q$; by hypothesis every such $d$ has $\lvert d\rvert\ge n$. If $\lVert\chi\rVert\le1$, then
+$$\Bigl\lvert\prod_i\chi_i^{d_i}\Bigr\rvert\le\lVert\chi\rVert^{\lvert d\rvert}\le\lVert\chi\rVert^{n},$$
+the first step because $\lvert\chi_i\rvert\le\lVert\chi\rVert$, the second because $\lVert\chi\rVert\le1$ and $\lvert d\rvert\ge n$. So each term is $O(\lVert\chi\rVert^n)$ on the unit ball, and so is the finite sum.
+
+=== ITEM ClassSep.highOrd_of_isLittleO
+Split $P=\operatorname{trunc}_DP+Q$. The polynomial $Q$ has no monomials of degree at most $D$, so by [the big-$O$ bound](p2m:theorem/010ddf70-c889-58cf-aee7-cab57e71d8f7) it is $O(\lVert\chi\rVert^{D+1})$, hence $o(\lVert\chi\rVert^{D})$. Subtracting from the hypothesis gives
+$$\operatorname{trunc}_DP(\chi)=o\bigl(\lVert\chi\rVert^{D}\bigr).$$
+Both $\operatorname{trunc}_DP$ and $0$ have degree at most $D$ and differ by $o(\lVert\chi\rVert^D)$ at $0$, so [the uniqueness lemma](p2m:theorem/779f83b1-7b1c-596b-bd0d-49f8a5b0531c), with $\xi_1=0$, gives $\operatorname{trunc}_DP=0$. This is the claim.
+
+=== ITEM ClassSep.newtonPoly_eq_taylorPoly
+Let $\tau_k$ be the Taylor polynomial of order $D$ of $\omega_k$ at $\xi_1$ and $T_k(\chi)=\tau_k(\xi_1+\chi)$. The proof shows $\Omega^{(D)}=T$ by gaining one order per Newton step.
+
+1. $T_k$ has degree at most $D$, by [the degree bound for substitutions](p2m:theorem/41276a31-a3c3-58f2-875c-024fe27d8c51), and constant term $\omega_k(\xi_1)=w_{1,k}$.
+2. $E_l(\xi,\tau(\xi))=o(\lVert\xi-\xi_1\rVert^{D})$. Indeed $E_l$ is Lipschitz near $(\xi_1,w_1)$ and $E_l(\xi,\omega(\xi))=0$ near $\xi_1$, so $\lvert E_l(\xi,\tau(\xi))\rvert\le K\lVert\tau(\xi)-\omega(\xi)\rVert$, and $\tau-\omega=o(\lVert\xi-\xi_1\rVert^{D})$ by Taylor's theorem for a map of class $C^{D}$ at $\xi_1$.
+3. By [the little-$o$ criterion](p2m:theorem/54de3a40-3cbc-57ba-a0db-72f5228ce94b), $E_l(\xi_1+\chi,T)$ has order at least $D+1$.
+4. Induction on $n\le D$: $\Omega^{(n)}_k-T_k$ has order at least $n+1$. For $n=0$ the constant terms agree. The step is [the Newton-step lemma](p2m:theorem/7d11eef0-9201-5935-8ea2-c7abfe22be42), which uses $AJ=1$.
+5. $\Omega^{(D)}_k-T_k$ has degree at most $D$ and order at least $D+1$, so it is $0$. Substituting $\chi=\xi-\xi_1$ gives $g_k=\tau_k$.
+
+=== ITEM ClassSep.GraphAux.localHyp_of_iso
+The radii are chosen so small that, near $(x_0,w_0)$, a zero of $Q$ is a point of the cell $B$ that lies in $N$.
+
+1. Hypothesis 7 with $z=\zeta(x)$ shows, for $x\in U_3$: $(x,\zeta(x))\in F\cap N$ and $\zeta(x)=z_0$ on $I$. By hypothesis 5, $(x,f(x),\overline{\zeta(x)})$ lies in $B$; this is the point at which $Q(x,\varphi(x))$ evaluates the $p_i$.
+2. By continuity and openness of $N$, there is $\varepsilon>0$ such that, within $\varepsilon$ of $(x_0,w_0)$, all $q_j$ are positive and $(x,(a,u))\in N$. Continuity of $\varphi$ at $x_0$ gives $\delta$ with $\lvert\varphi(x)-w_0\rvert<\varepsilon/4$. Take $r_0=\varepsilon/2$ and $\rho=\min(\delta,\varepsilon,r_3)/2$.
+3. $Q\ge0$ as a sum of squares; $Q(x,\varphi(x))=0$ by step 1.
+4. Let $Q(x,w)=0$ with $w=(y,u)\ne\varphi(x)$. All $p_i$ vanish, so the point lies in $B\subseteq\mathrm{Acc}$, and hypothesis 3 gives $R(y,f(x))$. If $y=f(x)$, then $(x,(a,u))\in F\cap N$, and hypothesis 7 gives $(a,u)=\zeta(x)$, so $w=\varphi(x)$. Hence $y\ne f(x)$, and hypothesis 2 gives $\langle\lambda_y,y\rangle<\langle\lambda_y,f(x)\rangle$, which is the claim since $\lambda=(\lambda_y,0)$.
+
+=== ITEM ClassSep.graph_general
+The bound holds with $C=13(C_L+1)$, where $C_L$ is the constant of [the local theorem](p2m:theorem/c2d0f74f-78c7-5423-a6a0-3f6ee30badca). The proof passes to one cell of the tree, isolates a certificate there, and applies the local theorem to a map whose first components are the $f_i$. `SAFacts` enters only through the cited results.
+
+1. By [Lemma 2.6](p2m:theorem/1bd03a85-8024-59cb-99da-69b7ba56d39d) the accepted inputs form a finite union of cells $B$. Since $R(f(x),f(x))$ holds, the sets $A_B=\lbrace x:\exists z,\ (x,f(x),z)\in B\rbrace $ cover $U$. They are semialgebraic by [substitution](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6) and [projection](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2), so [some $A_B\cap U$](p2m:theorem/38bd82f6-8726-504e-acb5-88b151f6a0ac) contains a ball $U_1$.
+2. $B$ involves at most $2t$ coordinates; those of $z$ form $J$. [Lemma 4.1](p2m:theorem/799515cd-9cdd-521a-8101-0ed169a65dfa), applied to $F=\lbrace (x,z_J):x\in U_1,\ (x,f(x),\bar z_J)\in B\rbrace $, gives $x_0,z_0,N,I,\zeta$, and [the lemma on isolated certificates](p2m:theorem/34cdd73c-f649-5efd-ba9e-02152f34e87f) gives the hypotheses of the local theorem for $Q$ and $\varphi=(f,\zeta|_{J\setminus I})$. A program with at most $12t$ instructions computes $Q$.
+3. The local theorem gives a circuit graph of the stated size, a ball, and an exceptional set of dimension less than $\lvert\sigma\rvert$, which has [empty interior](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065). At a point $\xi_1$ of the ball outside this set, for each $\eta>0$ some constants bring an output of the circuit within $\eta$, coefficient by coefficient, of the Taylor polynomial of order $d$ of $f_i$ at $\xi_1$. This is $f_i$, because $\deg f_i\le d$ ([uniqueness](p2m:theorem/779f83b1-7b1c-596b-bd0d-49f8a5b0531c)).
+4. [Lemma 3.3](p2m:theorem/79b7cd82-aded-5f97-b330-0f991a21db1f) turns these approximations into the bound on border complexity.
+
+=== ITEM ClassSep.graph_theorem_vec
+This is [the general theorem](p2m:theorem/0718def5-2dee-5c7a-969d-cdb70a2c1469) with $\upsilon=\lbrace 1,\dots,\mu\rbrace $, the relation $R(y,v)\iff y=v$, and $\lambda_y=0$; the constant $C$ is the same. Equality is reflexive, and the condition on $\lambda_y$ holds vacuously, because $R(y,v)$ and $y\ne v$ exclude each other. With $\lvert\upsilon\rvert=\mu$ the bound is the one stated.
+
+=== ITEM ClassSep.graph_theorem
+This is [the general theorem](p2m:theorem/0718def5-2dee-5c7a-969d-cdb70a2c1469) with $\upsilon$ a one-point set, the family consisting of $f$ alone, the relation $R(y,v)\iff y=v$, and $\lambda_y=0$; the constant $C$ is the same. Equality is reflexive, and the condition on $\lambda_y$ holds vacuously. A vector $y\in\mathbb R^{\upsilon}$ equals $f(x)$ exactly when its one coordinate does, so the hypothesis on the tree carries over. With $\lvert\upsilon\rvert=1$, the term $\min(k,2t)+\lvert\upsilon\rvert+1$ becomes $\min(k,2t)+2$.
+
+=== ITEM ClassSep.threshold_theorem_le
+This is [the general theorem](p2m:theorem/0718def5-2dee-5c7a-969d-cdb70a2c1469) with $\upsilon$ a one-point set, the family consisting of $f$ alone, the relation $R(y,v)\iff y\le v$, and $\lambda_y=1$; the constant $C$ is the same. The relation is reflexive. If $y\le v$ and $y\ne v$, then $y<v$, which is $\langle\lambda_y,y\rangle<\langle\lambda_y,v\rangle$. With $\lvert\upsilon\rvert=1$, the term $\min(k,2t)+\lvert\upsilon\rvert+1$ becomes $\min(k,2t)+2$.
+
+=== ITEM ClassSep.threshold_theorem_ge
+This is [the general theorem](p2m:theorem/0718def5-2dee-5c7a-969d-cdb70a2c1469) with $\upsilon$ a one-point set, the family consisting of $f$ alone, the relation $R(y,v)\iff y\ge v$, and $\lambda_y=-1$; the constant $C$ is the same. The relation is reflexive. If $y\ge v$ and $y\ne v$, then $v<y$, so $-y<-v$, which is $\langle\lambda_y,y\rangle<\langle\lambda_y,v\rangle$. With $\lvert\upsilon\rvert=1$, the term $\min(k,2t)+\lvert\upsilon\rvert+1$ becomes $\min(k,2t)+2$.
+
+=== ITEM ClassSep.isSA_fiberOver
+The fiber $A_c$ is the preimage of $A$ under the polynomial map $x\mapsto(x,c)$, whose coordinates are the variables $X_g$, $g\in\gamma$, and the constants $c_d$, $d\in\delta$. Let a formula $\varphi$ define $A$. Substituting these polynomials for the variables of $\varphi$ gives a formula that holds at $x$ exactly when $\varphi$ holds at $(x,c)$, by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6). This formula defines $A_c$.
+
+=== ITEM ClassSep.isSA_subst_const
+The slice $F_c$ is the preimage of $F$ under the polynomial map $(x,z')\mapsto(x,c,z')$, whose coordinates are the variables for $x$ and $z'$ and the constant $c$ in the place of $y$. Let a formula $\varphi$ define $F$. Substituting these polynomials for the variables of $\varphi$ gives a formula that holds at $(x,z')$ exactly when $\varphi$ holds at $(x,c,z')$, by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6). This formula defines $F_c$.
+
+=== ITEM ClassSep.isSA_subst_fun
+The value $g(x)$ is replaced by a quantified variable $a$ that the graph of $g$ pins down:
+$$\lbrace (x,z'):\ \exists\,a\in\mathbb R,\ \ (x,a)\in\operatorname{graph}(g|_D)\ \text{ and }\ (x,a,z')\in F\rbrace .$$
+The graph of $g$ over $D$ is semialgebraic by hypothesis. In the coordinates $(a,x,z')$, the two conditions are the preimages of the graph and of $F$ under renamings of the variables, and these are semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6). Their intersection is defined by a conjunction, and the projection that removes $a$ by an existential quantifier. Since $(x,a)$ lies in the graph exactly when $x\in D$ and $a=g(x)$, this set is the one in the statement.
+
+=== ITEM ClassSep.box_or_finite_fibers
+The two cases are: $E$ has nonempty interior, or it does not. Reorder the coordinates so that $E\subseteq\mathbb R\times\mathbb R^{\alpha}$; this keeps $E$ semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+
+If $E$ contains a sup-norm ball about a point $(c,x_1)$ of radius $\varepsilon$, then $(x,c)\in E$ for all $x\in B(x_1,\varepsilon)$. This is case 1.
+
+Otherwise $\dim E<\lvert\alpha\rvert+1$ by [the interior criterion](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065).
+
+1. Let $S$ be the set of $x$ whose fiber has dimension at least $1$. It is semialgebraic by [definability of dimension](p2m:theorem/92ee0bb8-58d8-591b-9491-31d8649e46f9).
+2. $\dim S<\lvert\alpha\rvert$: otherwise (S4)(c) (`fiber_dim_le`) would give $\dim E\ge1+\lvert\alpha\rvert$.
+3. By (S4)(a) (`closure_dimLT`) the closure of $S$ has dimension less than $\lvert\alpha\rvert$, so its interior is empty and its complement is open and dense. Put $V'=V\setminus\overline S$; it is open and nonempty.
+4. For $x\in V'$ the fiber is [semialgebraic](p2m:theorem/db37ccb1-223b-556f-946c-55a2758e22de) of dimension less than $1$, hence [finite](p2m:theorem/07f85fc1-3eaa-5774-a22e-6e05e6098991).
+
+=== ITEM ClassSep.isoConcl_option_box
+The coordinate $y$ is fixed to $c$, and the induction hypothesis is applied to the slice $F_c=\lbrace (x,z'):(x,c,z')\in F\rbrace $ over the ball $B(x_1,\varepsilon)$.
+
+The slice is semialgebraic by [the lemma on substituting a constant](p2m:theorem/12835438-c0f3-53bd-afd3-c5df65acc7e6), and by hypothesis it has a point over every point of $B(x_1,\varepsilon)$. The induction hypothesis gives $x_0$, an open set $N'$, a set $I'$ of coordinates of $z'$, a radius $r_3$ and a map $\zeta'$, with $B(x_0,r_3)\subseteq B(x_1,\varepsilon)\subseteq B(x_c,r_c)$.
+
+Take $N=\lbrace (x,y,z'):(x,z')\in N'\rbrace $, which is open as the preimage of $N'$ under a continuous map; $I=I'\cup\lbrace y\rbrace $; and $\zeta(x)=(c,\zeta'(x))$, whose first coordinate is constant and so analytic. For $z=(y,z')$, the condition at the coordinate $y\in I$ says $y=c$. Given this, the remaining conditions say that $(x,z')\in F_c\cap N'$ and $z'$ agrees with $\zeta'(x_0)$ on $I'$, which holds exactly when $z'=\zeta'(x)$.
+
+=== ITEM ClassSep.isoConcl_option_graph
+The lowest function $\lambda_0$ is made analytic on a smaller ball, and the induction hypothesis is applied to the slice $y=\lambda_0(x)$.
+
+1. By (S8) (`nash`), $\lambda_0$ is analytic on $B_2$ outside a semialgebraic set $Z$ of dimension less than $\lvert\alpha\rvert$. By (S4)(a) and [the interior criterion](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065), $\overline Z$ has empty interior. So some ball $B_3\subseteq B_2$ avoids $\overline Z$, and $\lambda_0$ is analytic on it.
+2. The slice $F''=\lbrace (x,z'):x\in B_3,\ (x,\lambda_0(x),z')\in F\rbrace $ is semialgebraic by [the lemma on substituting a function](p2m:theorem/4cb41f71-7def-582b-acfe-e03d8fbf6a68); the restriction of $\lambda_0$ to $B_3$ stays semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6). It has a point over each $x\in B_3$. The induction hypothesis gives $x_0,N',I',r_3,\zeta'$.
+3. Take $\zeta(x)=(\lambda_0(x),\zeta'(x))$, $I=I'$, and $N=\lbrace (x,y,z'):(x,z')\in N',\ x\in B_2,\ y<\lambda_i(x)\ \text{for } i\ne0\rbrace $, open because the $\lambda_i$ are continuous on $B_2$.
+4. If $(x,y,z')\in F\cap N$, then $y=\lambda_i(x)$ for some $i$, and $y<\lambda_i(x)$ for $i\ne0$ forces $i=0$. Conversely, $\lambda_0(x)<\lambda_i(x)$ for $i\ne0$. The rest is the equivalence for $F''$.

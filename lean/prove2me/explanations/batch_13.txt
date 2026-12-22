@@ -1,0 +1,160 @@
+=== ITEM ClassSep.AMNPAux.leaves_spec
+The proof is a loop invariant indexed by the number $j$ of leaves processed; $A_j$ counts the accepting leaves among the first $j$.
+
+The invariant $\mathrm{Inv}(j)$ states: $I_{b+18}=K-A_j$; $I_{b+20}=1$ if $j<P$ and $0$ otherwise; $I_k=F(k)$ for the other $k\ge b$; the hypotheses on $I_k$, $k<b$, and on $R_{H+i}$ hold; and $R_{H+n+q+2}=\operatorname{tail}_\beta(p_j)$ for a position $p_j$ at which $\beta$ contains $\operatorname{enc}$ of `restAt LV j`.
+
+1. [The loop rule](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) is applied with $P$ iterations. Since $I_b=F(b)=0$, the test $I_{b+20}=I_b$ fails for $j<P$ and holds for $j=P$.
+2. In iteration $j$, [the leaf specification](p2m:theorem/07c5a4cc-b772-55a7-88fa-983bdf8a142f), applied to $\ell^{(j)}$, subtracts $1$ from $I_{b+18}$ exactly when $M$ accepts and moves the stream past $\operatorname{enc}(\ell^{(j)})$. Then [`clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262) resets $I_{b+20}$, and [the unary reader](p2m:theorem/3c0d6d2d-bff6-5df2-ad6c-b952ad438a36) reads the next marker, which [the concatenation lemma](p2m:theorem/a8b9360d-6ed8-512c-826f-e66e4b110bdd) separates from the rest of the stream. This is $\mathrm{Inv}(j+1)$.
+3. The body takes at most $\tau_{\mathrm{leaf}}+4+18$ steps; the loop rule adds $2$ per iteration and $1$ at the end. $\mathrm{Inv}(P)$ gives $I'_{b+18}=K-A$ and $I'_b=0$.
+
+=== ITEM ClassSep.AMNPAux.init_spec
+The program is a straight line of ten instructions, and the proof composes their specifications.
+
+Since $b\ge3$, the registers $I_k$ with $k\ge b$ differ from $I_0,I_1$ and are $0$ at the start; this supplies the side conditions of the lemmas used. [The copy lemma](p2m:theorem/47dc7c63-785c-5261-9c05-6bae48ef8108) covers the three copies between index registers. [The addition lemma](p2m:theorem/76a3feaf-52c7-5857-a04e-d39653defdf9) covers $I_{b+7}:=I_{b+7}+I_1$, with counter $I_{b+10}$ and zero register $I_b$. The three increments and the two constant instructions take one step each.
+
+Each specification gives the exact state after its instruction, so the sequence rule gives the final state as a chain of ten updates. Evaluating the chain yields $I_{b+7}=n+q+1$, $I_{b+6}=n+q+2$ and $I_{b+8}=n+q+3$; hence the constants $1$ and $\alpha$ are stored in $R_{n+q+1}$ and $R_{n+q+2}$. The step counts sum to $12n+13q+20\le20(n+q+2)$. A case distinction on $k$ gives the stated index registers.
+
+=== ITEM ClassSep.AMNPAux.skipBlock_spec
+The program reads the length $L=|l|$ and then reads and discards $L$ numbers; the proof follows it with a loop invariant.
+
+1. [The concatenation lemma](p2m:theorem/a8b9360d-6ed8-512c-826f-e66e4b110bdd) splits the stream at $p$ into the code of $L$ and $\operatorname{enc}(l)$. [The unary reader](p2m:theorem/3c0d6d2d-bff6-5df2-ad6c-b952ad438a36) puts $L$ into $I_{b+12}$ in at most $8L+10$ steps and leaves $R_a=\operatorname{tail}_\beta(p+L+1)$.
+2. [The loop rule](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) is applied with $L$ iterations and the invariant $\mathrm{Inv}(u)$: the index registers are the initial ones except $I_{b+12}=L-u$; $R_a=\operatorname{tail}_\beta\bigl(p+L+1+|\operatorname{enc}(l_0,\dots,l_{u-1})|\bigr)$; and $R_i$ is unchanged for $i\notin\lbrace a,t\rbrace$. The test $I_{b+12}=I_b$ holds exactly at $u=L$.
+3. The body reads $l_u$ into $I_{b+13}$, resets it with [`clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262), and decrements $I_{b+12}$. This takes at most $(8l_u+10)+(3l_u+1)+1\le11V+12$ steps and gives $\mathrm{Inv}(u+1)$.
+4. $\mathrm{Inv}(L)$ gives $I'=I$ and the position $p+|\operatorname{enc}(|l|,l)|$. The loop takes at most $L(11V+14)+1$ steps, and $L\le V$.
+
+=== ITEM ClassSep.AMNPAux.header_spec
+The program is a sequence of six reads and one clear, and the proof chains their specifications.
+
+A supporting lemma combines [the unary reader](p2m:theorem/3c0d6d2d-bff6-5df2-ad6c-b952ad438a36) with [the concatenation lemma](p2m:theorem/a8b9360d-6ed8-512c-826f-e66e4b110bdd) into one step: if $\beta$ contains $\operatorname{enc}(v,\rho')$ at $p$ and $R_a=\operatorname{tail}_\beta(p)$, then a read into $I_k$ adds $v$ to $I_k$ in at most $8v+10$ steps and leaves $R_a=\operatorname{tail}_\beta(p+v+1)$, where $\beta$ contains $\operatorname{enc}(\rho')$; only $R_a$ and $R_t$ change.
+
+1. The first read puts $L$ into $I_{b+13}$, and [`clearIdx`](p2m:theorem/742020fc-e989-5054-b096-19baa0d93262) removes it in $3L+1$ steps, so the index registers are again $I$.
+2. Five further reads put $H,s_1,s_2,N,K$ into $I_{b+14},\dots,I_{b+18}$. Each target is $0$ by hypothesis, so it receives the value read.
+3. Before each read the preconditions are checked again: $I_{b+6},\dots,I_{b+9}$ and $I_b$ are never targets, and $R_o=1$ persists because $o\notin\lbrace a,t\rbrace$.
+
+The position after the six codes is $p'$. Composing the six frame statements gives $R'_i=R_i$ for $i\notin\lbrace a,t\rbrace$.
+
+=== ITEM ClassSep.AMNPAux.reloc_spec
+The program is a straight line, and the proof composes the specifications of its parts; each gives the exact state after its part.
+
+1. [The copy lemma](p2m:theorem/47dc7c63-785c-5261-9c05-6bae48ef8108) sets $I_{b+26}=n+q+3$ in $3(n+q+3)+1$ steps, and one increment makes it $n+q+4$.
+2. [The range-copy lemma](p2m:theorem/cf028b7c-03bb-52c8-a82a-f4700a61ea74) copies $n+q+4$ real registers from address $I_b=0$ to address $I_{b+14}=H$, with the auxiliary registers $I_{b+23},I_{b+24},I_{b+25}$, which are $0$. The two ranges do not overlap because $n+q+4\le H$. The real registers become `copyR R 0 Hm (n+q+4)` in at most $15(n+q+4)+6H+6$ steps.
+3. [The addition lemma](p2m:theorem/76a3feaf-52c7-5857-a04e-d39653defdf9), applied three times with counter $I_{b+10}=0$, adds $H$ to $I_{b+6}$, $I_{b+7}$ and $I_{b+8}$ in $7H+2$ steps each.
+4. The copy lemma sets $I_{b+19}=H$ in $3H+1$ steps; it needs $I_{b+19}=0$.
+
+Simplifying the chain of updates gives the stated index registers.
+
+=== ITEM ClassSep.AMNPAux.gmain_spec
+The proof runs the seven phases of `gStmt M α` in order. Each phase has a specification, and the sequence rule adds the time bounds; their sum is `gTotal`.
+
+Two facts about the stream $\beta$ are used throughout. It has infinitely many zeros, and by [the block lemma](p2m:theorem/82b12af9-42f8-50e7-bf36-b1916183bacd) it contains block $m$ at the offset of block $m$, since no block is empty.
+
+1. [Initialization](p2m:theorem/61d7b5ad-7ed2-536e-8f8b-d72265abb9ca) gives the exact state: $R_{n+q+1}=1$, $R_{n+q+2}=\alpha=\operatorname{tail}_\beta(0)$, and the addresses in $I_{b+6},I_{b+7},I_{b+8}$.
+2. The skip loop is treated by [the loop rule](p2m:theorem/536c9b60-1c00-5d6b-83bf-55730cb9dfa3) with the invariant: $I_{b+11}=m$, and the stream register holds $\operatorname{tail}_\beta$ at the offset of block $m$. The body is [the block skip](p2m:theorem/41ac73e7-09b7-5aff-999c-bf7bd741f3ed) and an increment. The bound $V$ on the blocks $m<n$ enters here.
+3. [The header lemma](p2m:theorem/c4ff3dfc-5901-52f6-8a0b-92418b68638d), with $L=|\mathit{bl}(n)|$ and $\rho=$ `leafNums LV`, stores $H,s_1,s_2,N,K$.
+4. [Relocation](p2m:theorem/02460e4c-5243-5656-94bf-02ed66ef528e) moves the data above $H$; it uses $n+q+4\le H$.
+5. [The unary reader](p2m:theorem/3c0d6d2d-bff6-5df2-ad6c-b952ad438a36) and [the concatenation lemma](p2m:theorem/a8b9360d-6ed8-512c-826f-e66e4b110bdd) read the first marker $\mu$ into $I_{b+20}$ in at most $8\mu+10$ steps.
+6. The index registers now satisfy `FOk`, and $R_{H+i}=\operatorname{src}(i)$ for $i\le n+q+1$, because relocation copied the input, the register $R_{n+q}=0$ and the constant $1$. So [the leaf loop](p2m:theorem/adabefd2-ff15-563e-8a6e-e4a0194dee93) applies, with $N+T\le H$, and yields $I_{b+18}=K-A$ and $I_b=0$.
+7. The final test $I_{b+18}=I_b$ holds exactly when the truncated difference $K-A$ is $0$, that is, when $K\le A$. The program then halts and accepts; otherwise it halts and rejects. This takes $2$ steps.
+
+=== ITEM ClassSep.AMNPAux.gather_count
+The machine $N$ is the compiled program `gStmt M α`. The advice list $\mathit{bl}(n)$ for size $n$ is $(H,s_1,s_2,N_0,K)$ followed by `leafNums` of $\mathrm{leaves}(n)$, where $N_0=n+s_1(n)+s_2(n)$ and $H=N_0+T(n)+q(n)+4$.
+
+1. At each size $n$, [the one-size specification](p2m:theorem/227fa00d-9682-5af1-ab1e-139e3adc3b68) applies with $V(n)$ the total length of the blocks before block $n$. This $V(n)$ bounds the entries and the lengths of the lists $\mathit{bl}(m)$, $m<n$, because the unary code of $v$ has length $v+1$. The program halts within `gTotal` steps, and it accepts exactly when $K(n)$ is at most the number of accepting leaves.
+2. [Compiler soundness](p2m:theorem/b8055aa6-d21a-5d4c-9109-53d7bc349c30) carries this over to the machine: it halts within $p(n)=$ `gTotal` $+1$ steps with the same outcome.
+3. $p$ is polynomially bounded. The functions $N_0$, $H$ and $K\le|\mathrm{leaves}|$ are; so are the length and the entries of $\mathit{bl}(n)$, hence the block lengths and their sum $V(n)$. `gTotal` is formed from these by sums and products.
+
+=== ITEM ClassSep.not_superPolyLB
+Suppose $c>0$ and $2^{c(\log_2 m)^{4/3}}\le t(m)$ for all large $m$, and let $t(m)\le C(m+1)^e$. The proof compares exponents of $2$ at one large $m$.
+
+[The growth lemma](p2m:theorem/a79a309c-958b-58cb-8148-e016b299296d), applied with $c/2$, gives $C+e+1+e\log_2 m\le\tfrac c2(\log_2 m)^{4/3}$ for all large $m$. Choose $m\ge1$ for which this and the assumed lower bound hold, and put $L=\log_2 m\ge0$. From $C\le2^C$ and $m+1\le2\cdot2^L$ we get
+$$t(m)\le C(m+1)^e\le2^{\,C+(1+L)e}.$$
+Since $x\mapsto2^x$ is increasing, the lower bound gives $cL^{4/3}\le C+(1+L)e\le\tfrac c2L^{4/3}-1$. Hence $\tfrac c2L^{4/3}\le-1$, which contradicts $cL^{4/3}\ge0$.
+
+=== ITEM ClassSep.perLang_zero_trees
+Since $\operatorname{per}_0(X)=1$, the condition is $Y\mathrel{r}1$, which depends only on the sign of $Y-1$.
+
+The tree `zeroTree` computes $Y-1$, tests whether it is $0$, and otherwise tests whether it is $\ge0$; it has depth $4$, and its three leaves carry labels for the cases $Y<1$, $Y=1$, $Y>1$. A supporting lemma shows that it decides a condition on $Y$ when each label is the truth value of the condition in its case. The proof chooses the labels for each of the five relations; for $\le$, for example, the first two leaves accept.
+
+=== ITEM ClassSep.np_family
+The tree $T_m$ is the unrolling of the $\mathrm{NP}_{\mathbb R}$ machine at input size $m^2+1$ with its inputs renamed; for $m=0$ it is the tree of hypothesis 2.
+
+1. Let $M,p,q$ witness $L\in\mathrm{NP}_{\mathbb R}$. For each $n$, [unrolling](p2m:theorem/973cb506-e792-5e6a-90c2-786383e13fca) with block sizes $(n,q(n))$ and time $p(n)$ gives a tree $\tau$ of depth at most $p(n)+1$ whose outcome is that of $M$ whenever $M$ halts within $p(n)$ steps. Since $M$ halts on every $(x,z)$, we have $x\in L_n$ exactly when $\tau$ accepts $(x,z)$ for some $z$.
+2. For $m\ge1$, rename the inputs of $\tau$ at $n=m^2+1$ by `npMap`. Renaming keeps the depth, and the renamed tree runs on $(X,Y,z)$ as $\tau$ runs on $(\operatorname{permEnc}_m(X,Y),z)$. Hypothesis 1 turns membership in $L$ into $Q_m(X,Y)$.
+3. For $m=0$, hypothesis 2 gives $T_0$, and $z=0$ serves as the witness.
+
+Take $k(m)=q(m^2+1)$ and $t(m)=p(m^2+1)+5$. The function $t$ is polynomially bounded because $m^2+2\le2(m+1)^2$.
+
+=== ITEM ClassSep.sigma2_family
+The tree $T_m$ is the unrolling of the $\Sigma_2^{\mathbb R}$ machine at input size $m^2+1$ with its inputs renamed; for $m=0$ it is the tree of hypothesis 2.
+
+1. Let $M,p,q_1,q_2$ witness $L\in\Sigma_2^{\mathbb R}$. For each $n$, [unrolling](p2m:theorem/973cb506-e792-5e6a-90c2-786383e13fca) with block sizes $(n,q_1(n),q_2(n))$ and time $p(n)$ gives a tree $\tau$ of depth at most $p(n)+1$ whose outcome is that of $M$ whenever $M$ halts within $p(n)$ steps. Since $M$ halts on every $(x,z,u)$, we have $x\in L_n$ exactly when $\exists z\,\forall u$: $\tau$ accepts $(x,z,u)$.
+2. For $m\ge1$, rename the inputs of $\tau$ at $n=m^2+1$ by `s2Map`. Renaming keeps the depth, and the renamed tree runs on $(X,Y,z,u)$ as $\tau$ runs on $(\operatorname{permEnc}_m(X,Y),z,u)$. Hypothesis 1 turns membership in $L$ into $Q_m(X,Y)$.
+3. For $m=0$, hypothesis 2 gives a tree that decides $Q_0$ for every $(z,u)$; take $z=0$ in one direction and $u=0$ in the other.
+
+Take $t(m)=p(m^2+1)+5$, $k(m)=q_1(m^2+1)$ and $l(m)=q_2(m^2+1)$. Their sum is polynomially bounded because $m^2+2\le2(m+1)^2$.
+
+=== ITEM ClassSep.npc_perm_family
+The tree $T_m$ is the unrolling of the $\mathrm{NP}_{\mathbb C}$ machine at input size $m^2+1$ with its inputs renamed, and a three-node tree for $m=0$.
+
+1. Let $M,p,q$ witness the membership. For each $n$, the tree `cunrollAux` with $p(n)$ steps is started with symbolic registers "input $i$" for $i<n+q(n)$ and the constant $0$ otherwise. Its depth is at most $p(n)+1$, by induction on the number of steps. [The run lemma](p2m:theorem/2cf10513-e5fd-57cf-8815-7a54cad4ff55) shows that its outcome is that of $M$ whenever $M$ halts within $p(n)$ steps. Since $M$ always halts, $x\in L_n$ exactly when the tree accepts $(x,z)$ for some $z$.
+2. For $m\ge1$, rename the inputs at $n=m^2+1$ by `npMap`; the renamed tree runs on $(X,Y,z)$ as the original runs on $(\operatorname{permEnc}_m(X,Y),z)$. Unfolding the encoding, $\operatorname{permEnc}_m(X,Y)$ lies in `cpermLang` exactly when $Y=\operatorname{per}_m(X)$.
+3. For $m=0$, the tree `czeroTree` computes $Y-1$ and accepts exactly when it is $0$; this is correct because $\operatorname{per}_0=1$.
+
+Take $k(m)=q(m^2+1)$ and $t(m)=p(m^2+1)+5$.
+
+=== ITEM ClassSep.conpc_perm_family
+The tree $T_m$ is the complemented unrolling of the $\mathrm{NP}_{\mathbb C}$ machine for the complement of `cpermLang`.
+
+1. Let $M,p,q$ witness that the complement is in $\mathrm{NP}_{\mathbb C}$. The tree `cunrollAux` with $p(n)$ steps has depth at most $p(n)+1$, and by [the run lemma](p2m:theorem/2cf10513-e5fd-57cf-8815-7a54cad4ff55) it accepts $(x,z)$ for some $z$ exactly when $x\notin L_n$.
+2. `CTree.neg` exchanges the leaf labels and puts before each division a test that accepts when the divisor is $0$. Induction on the tree shows that the new tree accepts exactly when the old one does not, and that its depth is at most twice the old depth.
+3. Hence the new tree accepts $(x,z)$ for all $z$ exactly when $x\in L_n$. For $m\ge1$ the inputs are renamed by `npMap`, and $\operatorname{permEnc}_m(X,Y)\in$ `cpermLang` exactly when $Y=\operatorname{per}_m(X)$.
+4. For $m=0$, `czeroTree` accepts exactly when $Y=1=\operatorname{per}_0$ and does not read $z$.
+
+Take $k(m)=q(m^2+1)$ and $t(m)=2p(m^2+1)+5$.
+
+=== ITEM ClassSep.bip_perm_family
+The tree $V_m$ is the unrolled verifier at input size $m^2+1$ with its inputs renamed; the proof translates between real provers of the machine and Boolean provers of the tree.
+
+Let $M,p$ witness PERM $\in\mathrm{BIP}_{\mathbb R}$. For $m\ge1$, [the verifier unrolling](p2m:theorem/eb4c2ced-cafb-5fa4-b9c0-27cb950c4aeb) gives $V_0$ of depth at most $2p(m^2+1)+1$ on which a $\lbrace 0,1\rbrace$-valued prover of $M$ and its Boolean form have equal acceptance probabilities. Let $V_m$ be $V_0$ renamed by `bipMap`. Renaming keeps the depth and the acceptance probabilities, and $w\circ$ `bipMap` is in PERM exactly when $Y=\operatorname{per}_m(X)$.
+
+1. Completeness: the prover given by $\mathrm{BIP}_{\mathbb R}$ has probability at least $2/3$; its Boolean form has the same probability on $V_m$.
+2. Soundness: a Boolean prover $P$ is read as a real prover with values $0,1$. Its probability on $M$ is at most $1/3$, and its Boolean form is $P$ again.
+
+For $m=0$, the tree `vzeroTree` accepts exactly when $Y=1$, so every prover has probability $1$ or $0$. Take $t(m)=2p(m^2+1)+5$.
+
+=== ITEM ClassSep.ivUnroll_run
+The proof is an induction on $f$, for all $c,\varrho,\mathit{vals},s,o$; the case $f=0$ is vacuous, since the machine cannot halt within $0$ steps.
+
+In the step, the instruction at $\mathrm{pc}_c$ is examined; the tree was built by the same case distinction. In each case hypotheses 1–3 are shown for the data after one machine step, and the induction hypothesis applies.
+
+- Arithmetic: a computation node whose operands have the register values by hypothesis 1. A division by zero stops both runs. Otherwise the result is appended to $\mathit{vals}$ and the target register becomes `val` $|\mathit{vals}|$; hypothesis 2 keeps the other operands' values.
+- Constant, copy, index instructions: no node; only $\varrho$ or the concrete data change.
+- Jump on a real register: a test node with the same condition.
+- Coin: a coin node reads $r$ at the coin counter.
+- Send: a test for $0$, then a send node with that bit.
+- Receive: the reply is $0$ or $1$, so $P$ gives the same bit; the branch stores it as a constant.
+- Accept, reject, or no instruction: a leaf with the machine's outcome.
+
+=== ITEM ClassSep.IMachine.unroll_bool
+The tree is $V=$ `ivUnroll` with $T$ steps, started at program counter $0$ with symbolic registers "input $i$" for $i<n$ and the constant $0$ otherwise. Its depth is at most $2T+1$ by induction on the number of steps: a send instruction gives two nodes, any other at most one.
+
+1. For a coin tape $r$, $M$ halts within $T$ steps by hypothesis, and [the run lemma](p2m:theorem/5a1ab26c-7829-5943-8281-070c9f0fbcb0) gives $V$ the same outcome against $P'$. So $V$ accepts on $r$ exactly when $M$ does.
+2. The two probabilities use coin tapes of lengths $d=\operatorname{depth}(V)$ and $T$. The event "$V$ accepts on $r$" depends only on the first $\min(T,d)$ coins: the tree reads only the first $d$ coins, and the machine only the first $T$.
+3. For an event that depends on the first $a$ coins, the fraction of tapes of length $b\ge a$ on which it holds does not depend on $b$; this is proved by induction on $b$. Both probabilities therefore equal the fraction at length $\min(T,d)$.
+
+=== ITEM ClassSep.unrollAux_run
+The proof is an induction on $f$, for all $c,\varrho,\mathit{vals},o$; the case $f=0$ is vacuous, since the machine cannot halt within $0$ steps.
+
+In the step, the instruction at $\mathrm{pc}_c$ is examined; the tree was built by the same case distinction. In each case hypotheses 1–3 are shown for the data after one machine step, and the induction hypothesis applies.
+
+- Arithmetic: a computation node whose operands have the register values by hypothesis 2. A division by zero stops both runs. Otherwise the result is appended to $\mathit{vals}$ and the target register becomes `val` $|\mathit{vals}|$. The other operands keep their values by hypothesis 3: a reference $j<|\mathit{vals}|$ points to the same entry, and a reference $j\ge Z$ stays beyond the list, since $|\mathit{vals}|+f\le Z$.
+- Constant, copy, index instructions: no node; only $\varrho$ or the concrete data change.
+- Jump on a real register: a test node with the same condition.
+- Accept, reject, or no instruction: a leaf with the machine's outcome.
+
+=== ITEM ClassSep.Machine.unroll
+The tree is $\tau=$ `unrollAux` with $T$ steps, started at program counter $0$ with the index registers given by `sizes` and the symbolic registers $\varrho_0(i)=$ "input $i$" for $i<N$ and `val T` otherwise.
+
+1. Depth: by induction on the number of steps, the tree has depth at most $T+1$; each instruction adds at most one node.
+2. Constants: by induction on the number of steps, with the invariant that every constant in a symbolic register is a constant of $M$. The assignment $\varrho_0$ contains no constant, and a constant instruction introduces a constant of the program.
+3. Correctness: [the run lemma](p2m:theorem/0f791db3-cba9-57c4-8eb2-09e987e5de50) is applied with $Z=T$ and the empty list of values. Its hypotheses hold: $0+T\le Z$; `val T` evaluates to $0$, the initial value of the registers outside the input; and the only reference in $\varrho_0$ is $T\ge Z$.

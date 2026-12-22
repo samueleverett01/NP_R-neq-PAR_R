@@ -1,0 +1,165 @@
+=== ITEM ClassSep.fderiv_apply_eq_iff
+Both sides are statements about the function $\varphi(t)=g(x+tv)$ of one real variable. Since $D$ is open and contains $x$, the function $g$ is differentiable at $x$, and the chain rule gives $\varphi'(0)=Dg(x)\,v$.
+
+($\Rightarrow$) Let $L=\varphi'(0)$. By the definition of the derivative, for every $\varepsilon>0$ there is $\delta>0$ with $\lvert\varphi(h)-\varphi(0)-hL\rvert\le\varepsilon\lvert h\rvert$ for $\lvert h\rvert<\delta$. Restrict to $0<h<\delta$; the condition $x+hv\in D$ is not needed.
+
+($\Leftarrow$) Since $D$ is open, $x+tv\in D$ for all small $t$. The right-hand side therefore says that $\varphi$ has derivative $L$ at $0$ within $(0,\infty)$. It also has derivative $Dg(x)\,v$ there. A derivative at $0$ within $(0,\infty)$ is unique, so $Dg(x)\,v=L$.
+
+=== ITEM ClassSep.isSA_dimGE_fiber
+The proof writes the condition $\dim A_c\ge e$ as a first-order condition on $c$ and checks that each construction in it preserves semialgebraic sets.
+
+1. By the definition of an interior point in the sup metric of $\mathbb R^e$, $\dim A_c\ge e$ holds if and only if there are an injective choice $\sigma$ of coordinates $a_1,\dots,a_e$, a point $p\in\mathbb R^e$ and $r>0$ such that for every $q\in\mathbb R^e$ with $\lvert q_i-p_i\rvert<r$ for all $i$ there is $x\in\mathbb R^\alpha$ with $x_{a_i}=q_i$ for all $i$ and $(x,c)\in A$.
+2. The set of $c$ with this property is semialgebraic. The disjunction over $\sigma$ is finite, because $\alpha$ is finite, and the injectivity of $\sigma$ does not depend on $c$. The existential quantifiers over $p$, $r$ and $x$ are projections, which preserve semialgebraic sets by [the projection theorem](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2); the universal quantifier over $q$ is reduced to an existential one by complements. The conditions $0<r$, $\lvert q_i-p_i\rvert<r$ and $x_{a_i}=q_i$ are polynomial. The condition $(x,c)\in A$ is the preimage of $A$ under a coordinate map, semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+
+=== ITEM ClassSep.exists_ball_lower_bound
+The proof finds a point $x_0\in O$ at which $g$ is continuous and takes $c=g(x_0)/2$. Let $n$ be the number of coordinates.
+
+1. By the field `nash` of `SAFacts` (S8), there is a semialgebraic set $Z\subseteq O$ with $\dim Z<n$ such that $g$ is analytic at every point of $O\setminus Z$.
+2. By the field `closure_dimLT` (S4)(a), $\dim\overline Z<n$, so $\overline Z$ has empty interior by [the criterion for full dimension](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065). Hence $O'=O\setminus\overline Z$ is open, $O\subseteq\overline{O'}$, and $g$ is continuous on $O'$. (The supporting lemma `exists_open_dense_continuous` also records that $O'$ is semialgebraic, by [the closure theorem](p2m:theorem/0c2d6c46-5ac1-5e53-a5f3-3f53c5a5412b); this is not used here.)
+3. Since $O$ is nonempty, so is $O'$. Take $x_0\in O'$. Then $g(x_0)>0$ and $g$ is continuous at $x_0$, so there is $r>0$ such that $B(x_0,r)\subseteq O'\subseteq O$ and $g(x)>g(x_0)/2$ on $B(x_0,r)$.
+
+=== ITEM ClassSep.FO.isSA_dimLT_biUnion
+The proof is by induction on the finite set $T$.
+
+If $T$ is empty, the union is the empty set. It is semialgebraic, defined by the formula $0>0$, and none of its projections has an interior point, so its dimension is less than $d$.
+
+Suppose the claim holds for $T$, and add an index $a$. Then
+$$\bigcup_{i\in T\cup\lbrace a\rbrace}A_i=A_a\cup\bigcup_{i\in T}A_i .$$
+By the induction hypothesis the second set is semialgebraic and has dimension less than $d$. The union of two semialgebraic sets is semialgebraic, as the complement of the intersection of the complements. The field `union_dimLT` of `SAFacts` shows that the union has dimension less than $d$.
+
+=== ITEM ClassSep.exists_interior_of_finite_cover
+The proof is by contradiction; it compares dimensions in a ball inside $O$. Let $n$ be the number of coordinates.
+
+1. Take $x\in O$ and $r>0$ with $B=B(x,r)\subseteq O$.
+2. Suppose that $A_i\cap O$ has empty interior for every $i\in T$. Then $A_i\cap B$ has empty interior, so $\dim(A_i\cap B)<n$ by [the criterion for full dimension](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065). The set $A_i\cap B$ is semialgebraic, because the ball in the sup norm is defined by the inequalities $\lvert y_j-x_j\rvert<r$.
+3. By [the lemma on finite unions](p2m:theorem/8ba0095c-3c6e-51a5-8a9c-66315f014b34), where `SAFacts` enters, $\dim\bigcup_{i\in T}(A_i\cap B)<n$. By the same criterion this union has empty interior.
+4. Since $O\subseteq\bigcup_{i\in T}A_i$, the open ball $B$ is contained in $\bigcup_{i\in T}(A_i\cap B)$. So $x$ is an interior point of that union, a contradiction.
+
+=== ITEM ClassSep.FO.dimGE_one_iff
+The proof identifies $\mathbb R^1$, the functions on a one-element index set, with $\mathbb R$ by the homeomorphism $e\colon q\mapsto q_1$.
+
+For a map $\sigma$ from the one-element set to $\alpha$ with value $a$, the projection of $A$ along $\sigma$ is the preimage under $e$ of $\lbrace x_a : x\in A\rbrace$. A homeomorphism commutes with taking interiors and, being surjective, has a nonempty preimage exactly for nonempty sets. So one of the two sets has nonempty interior if and only if the other has. Given $\sigma$, take $a$ to be its value; given $a$, take $\sigma$ constant with value $a$, which is injective because its domain has one element.
+
+=== ITEM ClassSep.dimLT_one_iff_finite
+By [the description of dimension $\ge 1$](p2m:theorem/e38c66bc-6929-5c89-9ba5-0d0362252bed), $\dim A<1$ says that every coordinate projection $P_a=\lbrace x_a : x\in A\rbrace$ has empty interior in $\mathbb R$.
+
+($\Rightarrow$) Each $P_a$ is semialgebraic: it is defined by $\exists x\,(x\in A\wedge x_a=t)$, where the condition $x\in A$ in the enlarged set of variables is handled by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6) and the quantifier by [the projection theorem](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2). By the field `finite_union_intervals` of `SAFacts` (S3), $P_a$ is the union of a finite set $F$ and finitely many open intervals. A point of $P_a$ outside $F$ would lie in one of these intervals, which is open and contained in $P_a$; it would be an interior point. Hence $P_a\subseteq F$ is finite. Then $A$ is contained in the product of the sets $P_a$, a finite product of finite sets, so $A$ is finite.
+
+($\Leftarrow$) If $A$ is finite, every $P_a$ is finite. A nonempty open subset of $\mathbb R$ is infinite, so $P_a$ has empty interior.
+
+=== ITEM ClassSep.FO.exists_pos_forall_notMem_Ioo
+The proof is by induction on the finite set $F$. For the empty set, $e=1$ works.
+
+Suppose $e>0$ works for $F$, and add a point $f$. If $f\le a$, then $f\notin(a,a+e)$ and the same $e$ works. If $f>a$, take $e'=\min(e,\,f-a)>0$. Then $a+e'\le f$, so $f\notin(a,a+e')$, and $(a,a+e')\subseteq(a,a+e)$, so the points of $F$ stay outside.
+
+=== ITEM ClassSep.germ_right
+The proof chooses $e$ so that $(a,a+e)$ contains no isolated point and no endpoint of a decomposition of $A$; membership in $A$ is then constant on $(a,a+e)$.
+
+1. By the field `finite_union_intervals` of `SAFacts` (S3), $A=P\cup\bigcup_{(l,u)\in I}(l,u)$ with $P\subseteq\mathbb R$ finite and $I$ a finite set of pairs in $[-\infty,\infty]$.
+2. Apply [the lemma on finite sets](p2m:theorem/9c7967d2-fc48-5518-bb0f-79db54a5fd0f) to $P$ together with the endpoints $l,u$ taken as real numbers (an infinite endpoint contributes $0$, which does no harm). It gives $e>0$ such that none of these numbers lies in $(a,a+e)$.
+3. Let $(l,u)\in I$ and $s,t\in(a,a+e)$ with $t\in(l,u)$. Then $s\in(l,u)$: if $l\ge s$, then $l$ is finite and $s\le l<t$, so $l\in(a,a+e)$, which is excluded; the case $u\le s$ is symmetric.
+4. If some $t\in(a,a+e)$ lies in $A$, then $t\notin P$, so $t$ lies in an interval $(l,u)$ of $I$, which by step 3 contains $(a,a+e)$; thus $(a,a+e)\subseteq A$. Otherwise $(a,a+e)\cap A=\varnothing$.
+
+=== ITEM ClassSep.exists_tendsto_of_bdd
+The proof applies the monotonicity theorem and uses that a bounded monotone function has a one-sided limit.
+
+By the field `monotonicity` of `SAFacts` (S3), there is $\delta'\in(0,\delta]$ such that on $(0,\delta')$ the function $g$ is constant, strictly increasing or strictly decreasing. On this interval $-M\le g\le M$.
+
+- If $g=c$ on $(0,\delta')$, then $g(x)\to c$ as $x\to0^+$.
+- If $g$ is increasing on $(0,\delta')$, it is bounded below there, and $g(x)$ tends to $\inf g\bigl((0,\delta')\bigr)$ as $x\to0^+$.
+- If $g$ is decreasing on $(0,\delta')$, it is bounded above there, and $g(x)$ tends to $\sup g\bigl((0,\delta')\bigr)$.
+
+The continuity that the monotonicity theorem also provides is not used.
+
+=== ITEM ClassSep.BaurStrassen.stepCore_spec
+The state `stepCore g op a b S` is built from $S$ by two kinds of moves. Supporting lemmas give the effect of each on $\Phi_k$, and the proof combines them for each operation. Values are taken in $V_S$.
+
+- `push` appends an instruction and keeps the adjoints. It leaves $\Phi_k$ unchanged (`Φ_push`): the value of an operand that is valid for the old length does not change when the program is extended.
+- `accum` replaces the adjoint of an operand $x$ by itself $\pm$ an operand $y$, with one new instruction. If $x$ is valid for $k$, this adds $\pm[y]\cdot d(x)$ to $\Phi_k$ (`Φ_accum`): for an instruction $j<k$ only the $j$-th term changes; for an input $x_i$ the last term changes if $i=i_0$, and $d(x_i)=0$ otherwise; a slot has no adjoint and $d=0$.
+
+Both moves preserve well-formedness and extend the program, which gives the first two claims. For the third:
+
+1. For $+$ and $-$, two `accum` moves with $y=g$ add $[g]\,(d(a)\pm d(b))$; validity of $g$ keeps its value fixed after the first move.
+2. For $\times$: push $g\cdot b$, add it to the adjoint of $a$, push $g\cdot a$, add it to the adjoint of $b$. This adds $[g][b]\,d(a)+[g][a]\,d(b)$; validity of $g$ and $a$ for $\lvert S.p\rvert$ ensures that the later product has the value $[g][a]$.
+
+By the hypotheses on $d(a)$ and $d(b)$ and the sum and product rules, the amount added is $[g]\cdot\partial([a]\ \mathrm{op}\ [b])/\partial x_{i_0}$.
+
+=== ITEM ClassSep.BaurStrassen.back_spec
+The proof is by induction on `rest`, for all `pre` and $S$. If `rest` is empty, `back` returns $S$ and the claim is the hypothesis.
+
+Let `rest` consist of an instruction $a\ \mathrm{op}\ b$ followed by `rest'`, and let $k=\lvert\mathrm{pre}\rvert$. Then $S'$ is obtained by processing instruction $k$ in the state $S_1$ = `back (k+1) rest' S`.
+
+1. The induction hypothesis, applied to `pre` extended by the instruction and to `rest'`, shows that $S_1$ is well formed, that `fwd prog` is an initial segment of $S_1.p$, and that $\Phi_{k+1}(S_1)=T$.
+2. The program `fwd prog` with constants `cmap c` has the same values as `prog` with constants $c$. So the values of $S_1.p$ begin with $v_0,v_1,\dots$ Hence the normalized operands of instruction $k$ are valid for $k$, have in $S_1.p$ the values $[a]$ and $[b]$ of the original operands (a forward reference reads $0$ in both), and satisfy the hypothesis on derivatives.
+3. [The one-step lemma](p2m:theorem/41dcbd2d-9ce2-540a-8789-e7a2578d5f88) with $g=\operatorname{adjP}_k$ gives well-formedness, the initial segment, and
+$$\Phi_k(S')=\Phi_k(S_1)+A_k(S_1)\,\frac{\partial}{\partial x_{i_0}}\bigl([a]\ \mathrm{op}\ [b]\bigr)=\Phi_k(S_1)+A_k(S_1)\,\frac{\partial v_k}{\partial x_{i_0}}=\Phi_{k+1}(S_1)=T .$$
+
+=== ITEM ClassSep.baur_strassen
+The constant is $C=5$, and the proof is reverse-mode differentiation. The initial state consists of the copy `fwd Π` of $\Pi$ and of adjoints that are all slot $0$, except that the adjoint of $o$, if $o$ is an instruction or an input, is slot $1$. The reverse pass `back` processes the instructions of $\Pi$ from the last to the first. Let $\Pi'$ be the program of the final state, $o_i$ the final adjoint of $x_i$, $o_0$ the operand $o$ adapted to $\Pi'$ (`normOp`), and $\kappa$ = `cmap`, which puts $0$ in slot $0$, $1$ in slot $1$ and $c(m)$ in slot $m+2$.
+
+1. Length: `fwd Π` has $\lvert\Pi\rvert$ instructions, and processing one instruction appends at most $4$. So $\lvert\Pi'\rvert\le5\lvert\Pi\rvert$.
+2. Output: `fwd Π` is an initial segment of $\Pi'$, and with constants $\kappa(c)$ it has the same values as $\Pi$ with $c$. So $o_0$ denotes $\operatorname{out}(\Pi,c,o)$.
+3. Derivatives: fix $i$ and take $i_0=i$. The initial state is well formed, and by the choice of the seeds its value $\Phi_{\lvert\Pi\rvert}$ is $\partial\operatorname{out}(\Pi,c,o)/\partial x_i$ (`Φ_init`). By [the invariant of the reverse pass](p2m:theorem/4fad1076-0c62-5b2b-b968-b1cf7681ce17) with `pre` empty, $\Phi_0$ of the final state has the same value. The sum in $\Phi_0$ is empty, so $\Phi_0$ is the value of the adjoint $o_i$, that is, $\operatorname{out}(\Pi',\kappa(c),o_i)$.
+
+=== ITEM ClassSep.baur_strassen_prime
+The constant $C$ is that of [the uniform version](p2m:theorem/93f31ac3-a896-58b7-9848-4aba6ac1c42d). The proof turns a program into a program graph, applies the uniform version, and puts the constants back.
+
+Let $P$ be a program of length at most $\ell$ and $o$ an operand with value $q$.
+
+1. Let $L$ be the list of the real constants that occur in $P$ and in $o$. Replace each constant by the slot given by its position in $L$. This gives a program graph $\Pi$ of the same length and an operand $o'$. Under the assignment $c_L$ that sends $m$ to the $m$-th entry of $L$, $\Pi$ becomes $P$ and $o'$ becomes $o$; hence $\operatorname{out}(\Pi,c_L,o')=q$.
+2. The uniform version for $\Pi$ and $o'$ gives $\Pi'$, $o_0$, $o_i$ and $\kappa$. Let $P'$ be $\Pi'$ with constants $\kappa(c_L)$. Then $\lvert P'\rvert=\lvert\Pi'\rvert\le C(\lvert P\rvert+1)\le C(\ell+1)$, the operand $o_0$ has value $q$, and $o_i$ has value $\partial q/\partial x_i$. So $P'$ computes $q$ and all its first partial derivatives.
+
+=== ITEM ClassSep.exists_forall_of_list
+The proof is by induction on the list $T$. The empty list contradicts the second hypothesis at $\eta=1$.
+
+Let $T$ consist of $q$ followed by $T'$. If $S_q(\eta)$ holds for all $\eta>0$, take $p=q$. Otherwise there is $\eta_1>0$ for which $S_q(\eta_1)$ fails; since $S_q$ is upward closed, $S_q(\eta)$ fails for every $\eta\le\eta_1$. Then $T'$ satisfies the second hypothesis: given $\eta>0$, the hypothesis for $T$ at $\min(\eta,\eta_1)$ gives $p$ in $T$ with $S_p(\min(\eta,\eta_1))$; this $p$ is not $q$, so it is in $T'$, and $S_p(\eta)$ holds because $S_p$ is upward closed. The induction hypothesis gives a member of $T'$ that works for all $\eta>0$.
+
+=== ITEM ClassSep.HasPSExp.tendsto_div
+The proof shows that
+$$\frac{g(s)}{s^i}-F_i=O(s)\qquad(s\to0^+).$$
+
+1. The definition of the expansion with $n=i+1$ gives a polynomial $p$ that agrees with $F$ in degrees at most $i$ and satisfies $g(s)-p(s)=O(s^{i+1})$.
+2. The polynomial $p(s)-F_is^i$ has no terms of degree at most $i$: below $i$ because $F_j=0$ for $j<i$, and at $i$ by the subtraction. It is $s^{i+1}$ times a polynomial, and a polynomial is bounded near $0$, so $p(s)-F_is^i=O(s^{i+1})$.
+3. Adding the two estimates gives $g(s)-F_is^i=O(s^{i+1})$. Division by $s^i>0$ gives the displayed estimate, and $s\to0$.
+
+=== ITEM ClassSep.HasExp.coeff_of_tendsto
+Write $A=\varepsilon^{-K}F$, where $s^Ku(s)$ has $F$ as asymptotic expansion. Then $A_j=F_{j+K}$ for $j\ge-K$ and $A_j=0$ for $j<-K$. So it suffices to show $F_i=0$ for $i<K$ and $F_K=L$.
+
+The idea is to compute a limit in two ways. For $i\le K$,
+$$\frac{s^Ku(s)}{s^i}=s^{K-i}u(s)\longrightarrow 0^{K-i}L\qquad(s\to0^+),$$
+which is $0$ for $i<K$ and $L$ for $i=K$.
+
+1. By strong induction on $i<K$: if $F_j=0$ for all $j<i$, then [the lemma on the leading coefficient](p2m:theorem/c49502d1-9d08-5b8d-bd66-0469f491af9c) gives $s^Ku(s)/s^i\to F_i$. Limits are unique, so $F_i=0$.
+2. The same lemma with $i=K$ gives $s^Ku(s)/s^K\to F_K$, so $F_K=L$.
+
+=== ITEM ClassSep.hasExp_of_puiseux
+The proof substitutes $s^N$ for $s$ in the hypothesis and multiplies by $s^K$ with $K=N\lvert j_0\rvert$, which removes the negative exponents. Let $d=K+Nj_0\ge0$. For $s>0$ and $e\in\mathbb N$,
+$$s^K\,(s^N)^{j_0+e}=s^{d+Ne}.$$
+
+1. Let $P_J(X)=\sum_{i<J}c_iX^{d+Ni}$. Since $N\ge1$, the exponent $d+Ni$ is at least $i$, so the coefficient of $X^m$ in $P_J$ is the same for all $J>m$. Let $F$ be the power series with these coefficients, and $A=\varepsilon^{-K}F$.
+2. Let $n\in\mathbb N$. The polynomial $P_n$ agrees with $F$ in degrees less than $n$. As $s\to0^+$ also $s^N\to0^+$, so the hypothesis with $J=n$ may be applied at $s^N$. Multiplied by $s^K$, it reads
+$$s^K\,a(s^{MN})-P_n(s)=O\bigl(s^{d+Nn}\bigr).$$
+3. Since $d+Nn\ge n$ and $0<s<1$, the right-hand side is $O(s^n)$.
+
+So $s\mapsto s^Ka(s^{MN})$ has $F$ as asymptotic expansion, and $s\mapsto a(s^{MN})$ has $A$.
+
+=== ITEM ClassSep.isSAFun11_coord
+The proof writes the interval and the graph of the coordinate function by first-order conditions.
+
+The interval $(0,1)$ is defined by $\eta>0$ and $1-\eta>0$. The graph of $\eta\mapsto g(\eta)_k$ over $(0,1)$ is the set of $(\eta,y)\in\mathbb R^2$ such that
+$$0<\eta<1\quad\text{and}\quad\exists\,z\in\mathbb R^\beta:\ (\eta,z)\in\operatorname{graph}(g)\ \text{and}\ y=z_k ,$$
+because the only such $z$ is $g(\eta)$. This set is semialgebraic:
+
+- the condition $(\eta,z)\in\operatorname{graph}(g)$ on $(\eta,y,z)$ is the preimage of the graph of $g$, semialgebraic by hypothesis, under a renaming of variables; it is semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6);
+- $y=z_k$ is a polynomial equation;
+- the quantifier over $z\in\mathbb R^\beta$ is a projection, covered by [the projection theorem](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2), which needs $\beta$ finite;
+- intersections of semialgebraic sets are semialgebraic.
+
+=== ITEM ClassSep.closure_core
+The proof chooses the constants as semialgebraic functions $a_k(\eta)$, expands them as Laurent series in $s$ with $\eta=s^{M_t}$, and takes these series for $c$.
+
+1. Let $\mathcal A$ be the finite set of monomials that occur in $G$ or in $f$, and $V$ the finite set of indices $k$ such that $t_k$ occurs in some $G_m$, $m\in\mathcal A$. For $m\notin\mathcal A$, $G_m=0$ and $f_m=0$, and the claim holds for every $c$.
+2. The set $E$ of pairs $(\eta,a)\in\mathbb R\times\mathbb R^V$ with $0<\eta<1$ and $\lvert G_m(a)-f_m\rvert<\eta$ for all $m\in\mathcal A$ is semialgebraic, as a finite conjunction of polynomial inequalities. By hypothesis its fiber over every $\eta\in(0,1)$ is nonempty. Definable choice, the field `choice` of `SAFacts` (S2), gives a semialgebraic map $\eta\mapsto a(\eta)$ with $(\eta,a(\eta))\in E$ for $0<\eta<1$.
+3. By [the coordinate lemma](p2m:theorem/bd9a2922-3ff2-5d42-b243-71569d0ccffb), each $a_k$ is semialgebraic on $(0,1)$. The field `puiseux` (S7) gives it a Puiseux expansion with some denominator $M_k\ge1$. Let $M_t=\prod_{k\in V}M_k$. By [the conversion lemma](p2m:theorem/decf8b2b-6668-57dd-8c4a-804458edf543) with $N=M_t/M_k$, the function $s\mapsto a_k(s^{M_t})$ has a Laurent series $c_k$ as asymptotic expansion. Put $c_k=0$ for $k\notin V$.
+4. Asymptotic expansions are compatible with real constants, sums and products (the supporting lemma `hasExp_eval`). So $s\mapsto G_m(a(s^{M_t}))$ has the expansion $G_m(c)$.
+5. For $m\in\mathcal A$ and $0<s<1$, step 2 gives $\lvert G_m(a(s^{M_t}))-f_m\rvert<s^{M_t}$, so this function tends to $f_m$ as $s\to0^+$. By [the lemma on expansions of functions with a limit](p2m:theorem/352d5a2e-9633-568a-85ac-ad84ba34eae0), $G_m(c)$ has constant term $f_m$ and no terms of negative order.

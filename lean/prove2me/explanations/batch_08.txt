@@ -1,0 +1,90 @@
+=== ITEM ClassSep.SLData.Good.minimizer_family
+The map $W(x,\vartheta)$ is a semialgebraic choice of minimizers over $\bar B$ of the tilted objective $c\mapsto e(x;c)-\vartheta\langle\hat a,c\rangle$. The idea is that a minimizer has a small value of $e$, so the hypothesis on $\mu$ forces it close to $\varphi(x)$. Put $L=2r_0\sum_k|\hat a_k|+1$.
+
+1. Let $x\in K$. [Lemma 6.4](p2m:theorem/fa50d661-f58d-5e68-9a8d-ca30966b7bd6) applies to the atoms over $x$, which form a [compact set](p2m:theorem/9c672eef-1e11-5442-8f54-0c3d1f222c86). So $e(x;\cdot)$ is $C^1$, and the objective has a minimizer $c$ on the compact ball $\bar B$. Also $e(x;\varphi(x))=0$, by parts (b) and (c) of the lemma, the [attainment of $v$](p2m:theorem/ce302abd-59c8-518e-8441-722ac3d46cf1) and the hypothesis $v(x,w)^N\le a\,|w-\varphi(x)|^2$.
+2. Comparison with $\varphi(x)$ gives $e(x;c)\le\vartheta\langle\hat a,c-\varphi(x)\rangle\le\vartheta(L-1)$ for $\vartheta\ge0$. Hence, if $\mu$ is the bound of the hypothesis for $\eta$ and $0 < \vartheta\le\mu/L$, then $|c-\varphi(x)|^2 < \eta$.
+3. Take $\mu_0$ for $\eta=(r_0/2)^2$ and $\vartheta_2=\min(\vartheta_1,\mu_0/L)$. For $x\in V$ and $\vartheta\in(0,\vartheta_2)$, step 2 and $|\varphi(x)-w_0|\le r_0/2$ put every minimizer in the open ball. There each partial derivative of the objective vanishes, which is $\nabla_ce=\vartheta\hat a$.
+4. The set of $(x,\vartheta,c)$ with $x\in V$, $\vartheta\in(0,\vartheta_2)$ and $c$ a minimizer is semialgebraic: its formula uses the [graph of the envelope](p2m:theorem/5c195288-22bf-5783-818d-efb6f9af46f2), [renaming of variables](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6), [quantifiers](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2) and [weak inequalities](p2m:theorem/e49b04b5-ffa6-5fc9-95a1-fc15bd1f703f). Fact (S2) of `SAFacts` gives a semialgebraic section $W$; by step 1 its values are minimizers. Restriction to $V\times(0,\vartheta_2)$ gives (1), and step 3 gives (2).
+5. For (3), apply step 2 with $\eta=(\varepsilon/2)^2$: then $|W(x,\vartheta)-\varphi(x)|^2 < (\varepsilon/2)^2$ for all small $\vartheta$.
+
+=== ITEM ClassSep.SLData.tendsto_taylor_W
+The proof reduces the claim to the convergence at $x_1$ of the derivatives of order at most $d$.
+
+Since $f$ has total degree at most $d$, it is its own Taylor polynomial: $T^{d}_{x_1}f=f$. This follows from Taylor's theorem and the [uniqueness of polynomial approximations](p2m:theorem/779f83b1-7b1c-596b-bd0d-49f8a5b0531c). By the [continuity of Taylor coefficients in the derivatives](p2m:theorem/b0841819-1ab8-591f-825b-4ecde105c361), it remains to show that for each $j\le d$ the $j$-th derivative of $W(\cdot,\varepsilon)_{\mathrm{yc}}$ at $x_1$ converges to that of $f$.
+
+Because $U$ is open, $f=\varphi_{\mathrm{yc}}$ near $x_1$, so the two functions have the same derivatives at $x_1$. For a map of class $C^d$ and $j\le d$, the $j$-th derivative of the coordinate $\mathrm{yc}$ is the $j$-th derivative of the map followed by the coordinate projection. This applies to $\varphi$ and to $W(\cdot,\varepsilon)$ for $\varepsilon\in(0,\varepsilon')$. Uniform convergence on $U$ gives convergence at $x_1$, and the projection is continuous.
+
+=== ITEM ClassSep.SLData.taylor_residual
+Write $g=\partial_{c_l}e$, $T=T^{d}_{\xi_1}g$, $\gamma(x)=(x,W(x))$ and $\gamma_\tau(x)=(x,\tau(x))$. The proof compares $T(\gamma_\tau(x))$ with $g(\gamma(x))$, which equals $b_l$ near $x_1$. All estimates are for $x\to x_1$, and Taylor's theorem is used with remainder $o(\|\cdot\|^d)$ (supporting lemma `taylorPoly_isLittleO`).
+
+1. The function $g$ is analytic at $\xi_1$, so $g(\xi)-T(\xi)=o(\|\xi-\xi_1\|^d)$. Since $d\ge1$, $\gamma$ is differentiable at $x_1$, so $\|\gamma(x)-\xi_1\|=O(\|x-x_1\|)$, and therefore
+$$g(\gamma(x))-T(\gamma(x))=o(\|x-x_1\|^d).$$
+2. Taylor's theorem for each $W_k$ gives $\tau(x)-W(x)=o(\|x-x_1\|^d)$.
+3. The polynomial $T$ is Lipschitz near $\xi_1$, and both $\gamma(x)$ and $\gamma_\tau(x)$ tend to $\xi_1$, because $\tau(x_1)=W(x_1)$. Hence $T(\gamma_\tau(x))-T(\gamma(x))=O(\|\tau(x)-W(x)\|)$.
+
+Together these give $T(\gamma_\tau(x))-g(\gamma(x))=o(\|x-x_1\|^d)$. Near $x_1$ the left side is $T(\gamma_\tau(x))-b_l=G_l(x,\tau(x))$.
+
+=== ITEM ClassSep.sl_conclude_proof
+The constants are $e=9$ and $C=C_N(64C_BC_6+C_B+4)+1$, with $C_6$, $C_B$, $C_N$ from [Lemma 6.6](p2m:theorem/6cb02c77-85dc-51ee-a310-b781996396c0), [Baur–Strassen](p2m:theorem/93f31ac3-a896-58b7-9848-4aba6ac1c42d) and the [Newton circuit](p2m:theorem/434c7e20-f71f-5fa6-add1-add24522f230). By [Lemma 3.3](p2m:theorem/79b7cd82-aded-5f97-b330-0f991a21db1f) it suffices to give finitely many circuit graphs of size at most $CS^9$, $S$ the base of the bound, that compute polynomials with coefficients arbitrarily close to those of $f$. `SAFacts` enters only through the cited results.
+
+1. [Lemma 6.5](p2m:theorem/f0c1564c-d51f-5730-a08d-a51f64febc48) gives $K'$, [Lemma 6.7](p2m:theorem/14cde7d1-9d7d-5ece-8d11-a4c573639896) gives $\hat a$, $V$, $\vartheta_1$, and the [family of minimizers](p2m:theorem/d0887115-d72f-5fc8-83af-e2207f514bc0) gives $W$. By [Corollary 3.2](p2m:theorem/383b93a9-cfe7-51b8-8f2d-28212d4d32ae), near some $x_1\in V$ and for small $\vartheta$ the maps $W(\cdot,\vartheta)$ are $C^d$, with derivatives converging to those of $\varphi$.
+2. Lemma 6.6 for order $d+1$ gives graphs of size at most $C_6(S+1)^6$ whose outputs $\Psi$ approximate the Taylor polynomials $T^{d+1}_{\xi}e$ for a dense set of $\xi$. Each is extended by Baur–Strassen, the [program for $E_k=\partial_{c_k}\Psi-\vartheta\hat a_k$](p2m:theorem/cd5cd3b1-d37c-5aeb-b0e2-f5c3a8345e89) and the Newton circuit; `sl_size_arith` bounds the size.
+3. Given $\eta$, [choose $\vartheta$](p2m:theorem/de000508-e881-5bb7-bcf1-1ba6ac364440) so that $\tau=T^{d}_{x_1}W(\cdot,\vartheta)$ has $\tau_{\mathrm{yc}}$ within $\eta/2$ of $f$. At $\xi_1=(x_1,W(x_1,\vartheta))$, $e$ is analytic with invertible Hessian in $c$ (Lemma 6.7). Let $P=T^{d+1}_{\xi_1}e$ and $E=\nabla_cP-\vartheta\hat a$. Since [$\partial_{c_k}P=T^{d}_{\xi_1}(\partial_{c_k}e)$](p2m:theorem/8a4a1ca1-098a-5382-8de5-9f26df46cad5) and the [gradient consists of these partial derivatives](p2m:theorem/c8420a15-f9c3-5254-88a2-0e9b327bc12d), the [residual estimate](p2m:theorem/e4d798b6-c00c-5c10-8d33-59eb2214f050) applies, and [Newton iteration for $E$ returns $\tau$](p2m:theorem/251c8505-4f18-548a-bbc8-6d18aa76c788).
+4. By [continuity of Taylor coefficients in the base point](p2m:theorem/4ed65cb4-9a52-530b-b1bf-2e9db58de805), density and [pigeonhole](p2m:theorem/fea6fe04-a006-57ae-a4bc-17d183d1ba78), one graph has outputs $\Psi_j\to P$. Newton polynomials [depend continuously on the coefficients](p2m:theorem/62a0aeaf-294f-54a0-b53c-c1f270a386ea) and have degree at most $d$ (by a [degree bound for substitutions](p2m:theorem/41276a31-a3c3-58f2-875c-024fe27d8c51)). So for large $j$ the extended graph computes a polynomial within $\eta$ of $f$.
+
+=== ITEM ClassSep.SLData.exists_Bo_near
+The point is obtained by moving $c$ toward the centre: $c'=c+t\,(w_0-c)$ with $t=\min\bigl(\tfrac12,\ \delta/(2r_0)\bigr)$, so that $0 < t\le\tfrac12$ and $t\,r_0\le\delta/2$.
+
+A coordinatewise computation gives
+$$|c'-w_0|^2=(1-t)^2\,|c-w_0|^2,\qquad|c'-c|^2=t^2\,|c-w_0|^2 .$$
+Since $|c-w_0|^2\le r_0^2$, $(1-t)^2 < 1$ and $r_0>0$, the first quantity is less than $r_0^2$, so $c'\in\operatorname{int}\bar B$. The second is at most $(t\,r_0)^2\le(\delta/2)^2 < \delta^2$.
+
+=== ITEM ClassSep.SLData.Good.env_continuity
+The ball $K'$ is chosen away from the points $x$ over which the set where $e$ fails to be analytic has a fiber with interior. Continuity then follows from the Lipschitz bound in $c$.
+
+1. The [graph of the envelope](p2m:theorem/5c195288-22bf-5783-818d-efb6f9af46f2) over $K$ is semialgebraic, and so is its restriction to $O=\operatorname{int}K\times\mathbb R^{\kappa}$ ([renaming of variables](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6), [weak inequalities](p2m:theorem/e49b04b5-ffa6-5fc9-95a1-fc15bd1f703f)). Fact (S8) of `SAFacts` gives a semialgebraic $Z\subseteq O$ of dimension less than $|\sigma|+|\kappa|$ such that $e$ is analytic on $O\setminus Z$.
+2. Let $X'$ be the set of $x$ whose fiber $Z_x$ has [nonempty interior](p2m:theorem/8df5c8ed-2475-5fe0-b939-5a559f0c3065). It is [semialgebraic](p2m:theorem/92ee0bb8-58d8-591b-9491-31d8649e46f9). By (S4)(c), $\dim X' < |\sigma|$, since otherwise $Z$ would have full dimension; by (S4)(a) the closure of $X'$ has empty interior. Choose $K'\subseteq\operatorname{int}K$ disjoint from this closure.
+3. Suppose $e$, restricted to $K'\times\bar B$, is discontinuous at $(x^\circ,c^\circ)$ with gap $\eta$. Let $L=8ar_0$, the Lipschitz constant of $e(x;\cdot)$ on $\bar B$ from [Lemma 6.4](p2m:theorem/fa50d661-f58d-5e68-9a8d-ca30966b7bd6) (the atoms are [compact](p2m:theorem/9c672eef-1e11-5442-8f54-0c3d1f222c86)), and $\delta_0=\eta/(4(L+1))$. If $e$ were continuous at $(x^\circ,c)$ for some $c\in\bar B$ with $|c-c^\circ| < \delta_0$, then for $(x,c_1)$ near $(x^\circ,c^\circ)$ the differences $e(x;c_1)-e(x;c)$, $e(x;c)-e(x^\circ;c)$ and $e(x^\circ;c)-e(x^\circ;c^\circ)$ would sum to less than $\eta$. So all such $(x^\circ,c)$ lie in $Z$, and by [the lemma on interior points](p2m:theorem/66980fa1-0cbd-5bc9-8436-4de5dd0ef92f) $Z_{x^\circ}$ has nonempty interior: $x^\circ\in X'$, a contradiction.
+4. The set of $(x,c)\in K'\times\bar B$ with $|c-\varphi(x)|^2\ge\eta$ is compact. If it is empty, take $\mu=1$. Otherwise $\mu$ is the minimum of $e$ on it, positive because $e(x;c)\ge v(x,c)^N$ ([attainment of $v$](p2m:theorem/ce302abd-59c8-518e-8441-722ac3d46cf1)) and $v(x,c)>0$ for $c\ne\varphi(x)$.
+
+=== ITEM ClassSep.SLData.Good.isCompact_At
+If $x\notin K$, the set is empty. For $x\in K$ the proof shows that the fiber
+$$Y_x=\lbrace (w,\nu,s):(x,w,\nu,s)\in\mathcal Y\rbrace \subseteq\mathbb R^{\kappa}\times\mathbb R^{M}\times\mathbb R$$
+is closed and bounded, hence compact; $\mathrm{At}(x)$ is its image under the continuous projection $(w,\nu,s)\mapsto(w,s)$.
+
+- *Closed.* $Y_x$ is the intersection of three closed sets: the preimage of the closed ball $\bar B$, the half-space $s\ge0$, and the finite union over $b$ of the zero sets of the continuous functions $(w,\nu,s)\mapsto Q_b(x,w,\nu,s)$.
+- *Bounded.* On $Y_x$, $|w-w_0|^2\le r_0^2$ gives $|w_k-(w_0)_k|\le r_0$ for every $k$; $s\ge0$ holds by definition; and the goodness hypothesis gives $|\nu_i|\le R$ and $s\le1$.
+
+=== ITEM ClassSep.SLData.Good.v_mem
+The set $S=\lbrace s:(x,w,\nu,s)\in\mathcal Y\text{ for some }\nu\rbrace $, whose supremum is $v(x,w)$, is closed, nonempty and bounded above, so it contains its supremum.
+
+It is closed because it is the preimage of $\mathrm{At}(x)$ under the continuous map $s\mapsto(w,s)$, and $\mathrm{At}(x)$ is [compact](p2m:theorem/9c672eef-1e11-5442-8f54-0c3d1f222c86), hence closed. It is nonempty by the goodness hypothesis that some $(x,w,\nu,s)$ lies in $\mathcal Y$ when $x\in K$ and $w\in\bar B$, and it is bounded above by $1$ by the hypothesis $s\le1$ on $\mathcal Y$.
+
+=== ITEM ClassSep.SLData.Good.envJ_le_one
+The three terms of $J$ are bounded separately. Every atom $(\omega_i,s_i)$ has $s_i\ge0$ by the definition of $\mathcal Y$ and $s_i\le1$ by goodness, so $s_i^{N}\le1$. With $\lambda_i\ge0$ and $\sum_i\lambda_i=1$ this gives
+$$\sum_i\lambda_is_i^{N}\le\sum_i\lambda_i=1 .$$
+The two subtracted terms are nonnegative, because $a>0$, $\lambda_i\ge0$ and squared distances are nonnegative. Hence $J(\lambda,\omega,s;c)\le1$.
+
+=== ITEM ClassSep.SLData.Good.env_eq_iff
+Both directions rest on one fact: for $x\in K$, $e(x;c)$ is the largest value of $J(\cdot\,;c)$ on admissible choices of $r$ atoms over $x$ (supporting lemma `Good.isGreatest_env`).
+
+The fact has two parts. The value $e(x;c)$ is attained, by [Lemma 6.4](p2m:theorem/fa50d661-f58d-5e68-9a8d-ca30966b7bd6); the lemma applies because the atoms over $x$ form a [compact](p2m:theorem/9c672eef-1e11-5442-8f54-0c3d1f222c86), nonempty set with $\omega\in\bar B$ and $0\le s\le1$. And $e(x;c)$, a supremum, bounds every value, because the values are [bounded above by $1$](p2m:theorem/64c9ec99-7f2f-528c-bdf3-9791ee826c82).
+
+Admissible choices $(\lambda,\omega,s)$ are exactly the triples that come from admissible configurations $z$: for atoms $(\omega_i,s_i)$ one chooses witnesses $\nu_i$ (`mem_envAdm_iff`). So if $e(x;c)=t$, then $t$ is a value $J(z;c)$ and bounds all values. Conversely, if $t=J(z;c)$ bounds all values, then $t\le e(x;c)$, and $e(x;c)\le t$ because $e(x;c)$ is itself a value.
+
+=== ITEM ClassSep.SLData.isSA_InY
+Membership in $\mathcal Y$ is a conjunction of four conditions. The proof shows that each defines a semialgebraic set of points $u$; a conjunction is an intersection.
+
+1. $u\circ f_x\in K$. The closed sup-norm ball is the set $\lbrace y:|y_i-(x_0)_i|\le\rho\text{ for all }i\rbrace $, or empty if $\rho < 0$; it is defined by [weak polynomial inequalities](p2m:theorem/e49b04b5-ffa6-5fc9-95a1-fc15bd1f703f). Its preimage under the renaming $u\mapsto u\circ f_x$ is semialgebraic by [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+2. $|u\circ f_w-w_0|^2\le r_0^2$ and $0\le u_{f_s}$. These are again weak inequalities between polynomial functions of $u$.
+3. $Q_b=0$ for some $b$. Substituting the coordinates $u_{f_x(i)}$, $u_{f_w(k)}$, $u_{f_\nu(m)}$, $u_{f_s}$ into $Q_b$ gives a polynomial in $u$, and its zero set is semialgebraic. The finite union over $b$ is semialgebraic, by finite intersections and complements.
+
+=== ITEM ClassSep.SLData.Good.isSA_env_eq
+By [the first-order description of the envelope](p2m:theorem/a85bd426-d95c-533d-98e3-0133a3a4e58e), which holds for $x\in K$, the set consists of the $u$ with $x=u\circ g_x\in K$, $c=u\circ g_c$, $t=u_{g_t}$ such that
+$$\exists z\,\bigl(z\text{ admissible over }x\ \wedge\ J(z;c)=t\bigr)\ \wedge\ \forall z\,\bigl(z\text{ admissible over }x\Rightarrow J(z;c)\le t\bigr).$$
+The proof shows that each part is semialgebraic.
+
+- $K$ is a closed sup-norm ball, defined by [weak polynomial inequalities](p2m:theorem/e49b04b5-ffa6-5fc9-95a1-fc15bd1f703f), and [renaming of variables](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6) preserves semialgebraic sets.
+- Admissibility of $z$ over $x$ is semialgebraic in $(u,z)$ (supporting lemma `isSA_cfgOK`): it consists of $\lambda_i\ge0$, $\sum_i\lambda_i=1$ and $(x,\omega_i,\nu_i,s_i)\in\mathcal Y$ for each $i$, the last by [the result for $\mathcal Y$](p2m:theorem/e19aaa73-c499-5c47-bde8-a671a54602f2).
+- $J(z;c)$ is a polynomial function of $(z,c)$, so $J(z;c)=t$ and $J(z;c)\le t$ are semialgebraic conditions.
+- The quantifier $\exists z$ ranges over finitely many real variables and is handled by [the projection lemma](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2); $\forall z$ is obtained from it by complements.

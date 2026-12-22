@@ -1,0 +1,93 @@
+=== ITEM ClassSep.Margin.exists_margin
+The program for $Q$ has two parts: a homogenized copy of the program of $B$, then the operations that form the sum of squares. The idea is to carry every value of the program of $B$ as a pair (numerator, power of $u_0$), so that the substitution $z=\tilde u/u_0$ needs no division.
+
+1. Homogenization (supporting lemma `homogenization`). The input $z_i$ becomes the pair $(\tilde u_i,u_0)$; other inputs and constants get denominator $1$. An instruction on pairs $(P_1,R_1)$, $(P_2,R_2)$ becomes $(P_1R_2\pm P_2R_1,\ R_1R_2)$ or $(P_1P_2,\ R_1R_2)$, at most four operations. By induction on the program, each numerator equals $u_0^{a}\,p(\xi,\tilde u/u_0)$ for $u_0\ne 0$, and at most $4L$ operations result.
+2. The program of $B$ computes every $p_i$ and $q_j$; let $p_i^\sharp$ and $q_j^\sharp$ be the corresponding numerators. This gives `IsHomog`.
+3. Rename the inputs into the variables of $Q$; the length does not change.
+4. Append the compiled expression for $Q$ (`marginExpr`). It has exactly $2|\zeta|+2r+5m+11$ operations and its value is `marginPoly`.
+
+=== ITEM ClassSep.OnesidedAux.one_cell
+For each $x\in U$ one cell covers an initial interval above $f(x)$; the proof then makes the cell and the length of the interval uniform on a ball.
+
+1. Pointwise. Fix $x\in U$. For each $B\in L$ the set $\lbrace y:\exists z,\ (x,y,z)\in B\rbrace$ is semialgebraic, so by [the right-germ lemma](p2m:theorem/752ac77c-746e-5a81-a700-4c314fc16d17) it contains or misses an interval $(f(x),f(x)+e_B)$. If every cell missed one, a point $y$ above $f(x)$ by less than $\rho$ and every $e_B$ would contradict the hypothesis.
+2. One cell. Let $S_B$ be the set of $x$ for which $B$ contains such an interval. These sets cover $U$ and are semialgebraic, by closure under Boolean operations and quantifiers ([substitution](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6), [projection](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2)). By [the finite-cover lemma](p2m:theorem/38bd82f6-8726-504e-acb5-88b151f6a0ac), some $S_B\cap U$ contains a ball.
+3. Uniform length. Definable choice (S2), from `SAFacts`, gives a semialgebraic $e(x)>0$ on that ball that works for $B$. [The lower-bound lemma](p2m:theorem/85803aee-3b4b-5a8a-b694-ffc0ecab9676) gives a ball $B(x_0,r_0)$ inside it and $e_0>0$ with $e_0\le e(x)$ there.
+
+=== ITEM ClassSep.OnesidedAux.restrict_cell
+The cell $B'$ is $B$ with $0$ substituted for the certificate coordinates outside $I$, the set of at most $2t$ coordinates given by `Cell.Bounded`.
+
+Let $\zeta$ be the set of $j$ with $z_j\in I$. The substitution keeps $x$ and $y$, sends $z_j$ to $z'_j$ if $j\in\zeta$ and to the constant $0$ otherwise. It is applied to the operands of the program and to the polynomials of $B$.
+
+1. $|\zeta|\le|I|\le 2t$, because $j\mapsto z_j$ maps $\zeta$ injectively into $I$.
+2. The substitution replaces operands only, so the program length and the numbers of equations and positivity conditions are those of $B$. The values of the new program are the substituted values of the old one, so it computes every polynomial of $B'$.
+3. A point $(x,y,z')$ lies in $B'$ if and only if $(x,y,\bar z')\in B$, where $\bar z'$ extends $z'$ by $0$. This gives the implication from right to left. For the other, restrict a given $z$ to $\zeta$ and extend by $0$: the new point agrees with $(x,y,z)$ on $I$, which contains all variables of each $p_i$ and $q_j$, so these polynomials take the same values at both.
+
+=== ITEM ClassSep.OnesidedAux.lemma_5_2_b
+For $x\in U_1$ and $f(x) < y < f(x)+e_0$ the hypothesis gives $z$ with $(x,y,z)\in B$, so [attainment of the margin](p2m:theorem/e074e680-1f9b-522c-b720-02b4f250b78c) applies: there is $v_0\in(0,1]$ that is the greatest element of $S(x,y)$. A greatest element of a set of reals is its supremum, so $v(x,y)=\sup S(x,y)=v_0$, and the three claims hold for $v(x,y)$.
+
+=== ITEM ClassSep.OnesidedAux.lemma_5_2_c
+Fix $x\in B(x_0,r_0)$, put $a=f(x)$, and let $\varepsilon>0$. The proof shows $0 < v(x,y) < \varepsilon$ for all $y>a$ close to $a$.
+
+The idea is that the parameters admitting a solution of system (6) with $s\ge\varepsilon$ form a closed set that does not contain $(x,a)$.
+
+1. The segment $K=\lbrace (x,y): a\le y\le a+e_0/2\rbrace$ is compact. By [the compactness lemma](p2m:theorem/39e41fea-ea20-5c1d-90c8-d02c509b3cbd), the solutions $(\xi,s,\nu)$ with $\xi\in K$ and $s\ge\varepsilon$ form a compact set. Its projection $C_\varepsilon$ to $\xi$ is compact, hence closed.
+2. $(x,a)\notin C_\varepsilon$: a solution with $s\ge\varepsilon>0$ would give, by [Lemma 5.2 (a)](p2m:theorem/b6fa9fe7-00b7-53b7-b31d-2c109c65adfc), a point $z$ with $(x,a,z)\in B$, against assumption 2.
+3. Since $y\mapsto(x,y)$ is continuous, $(x,y)\notin C_\varepsilon$ for $y$ near $a$. For such $y$ in $(a,a+e_0/2)$, [Lemma 5.2 (b)](p2m:theorem/d7c4ebc5-359e-542b-a614-79011b472a4f), which uses assumption 1, says that $v(x,y)>0$ and that the system has a solution with $s=v(x,y)$. If $v(x,y)\ge\varepsilon$, then $(x,y)\in C_\varepsilon$, a contradiction.
+
+=== ITEM ClassSep.OnesidedAux.hasDerivAt_eval_line
+The proof is by induction on $p$, over constants, sums, and products $p\cdot X_j$.
+
+1. For a constant, the function is constant and both sides are $0$.
+2. For a sum, both sides are additive.
+3. For $p\cdot X_j$, the factor $t\mapsto \xi_j+t\,(e_i)_j$ has derivative $(e_i)_j$ at $0$. The product rule and the induction hypothesis give the derivative
+$$\frac{\partial p}{\partial X_i}(\xi)\,\xi_j+p(\xi)\,(e_i)_j .$$
+The Leibniz rule for `pderiv`, with $\partial X_j/\partial X_i$ equal to $1$ if $i=j$ and $0$ otherwise, shows that this is $\partial(pX_j)/\partial X_i$ evaluated at $\xi$. The two cases $i=j$ and $i\ne j$ are closed by `simp` and `ring`.
+
+=== ITEM ClassSep.OnesidedAux.eval_pderiv_taylorPoly
+Write $P=T_Dg$. The idea is to restrict $g$ and $P$ to the line $t\mapsto\xi_1+te_i$ and to compare derivatives at $t=0$: the two restrictions differ by $o(t)$.
+
+1. By [the derivative along a coordinate line](p2m:theorem/f9701b08-764c-5a69-97d5-d3c1c0c20e61), $t\mapsto P(\xi_1+te_i)$ has derivative $\partial P/\partial X_i(\xi_1)$ at $0$.
+2. Since $D\ge 1$, $g$ is differentiable at $\xi_1$, and the chain rule gives $t\mapsto g(\xi_1+te_i)$ the derivative $Dg(\xi_1)(e_i)$ at $0$.
+3. Taylor's theorem in little-$o$ form (supporting lemma `taylorPoly_isLittleO`, proved by induction on $D$ with the mean value inequality) gives $g(\xi)-P(\xi)=o(\|\xi-\xi_1\|^D)$. On the line $\|\xi-\xi_1\|=|t|$, and $|t|^D\le|t|$ for $|t|<1$ because $D\ge 1$. Also $P(\xi_1)=g(\xi_1)$. So the difference of the two restrictions has derivative $0$ at $0$.
+4. By uniqueness of the derivative, the derivatives in steps 1 and 2 are equal.
+
+=== ITEM ClassSep.OnesidedAux.tendsto_coeff_taylorPoly_var
+The coefficient is a finite sum of products of two factors, and each factor converges.
+
+Unfolding the definition of the Taylor polynomial gives, for any $g$ and $\xi_1$,
+$$\operatorname{coeff}_m T_D[g,\xi_1]=\sum_{j=0}^{D}\frac{1}{j!}\sum_{i_1,\dots,i_j\in\iota}D^jg(\xi_1)(e_{i_1},\dots,e_{i_j})\cdot\operatorname{coeff}_m\prod_{k=1}^{j}\bigl(X_{i_k}-\xi_{1,i_k}\bigr).$$
+Limits pass through finite sums and products, so it suffices to treat the two factors.
+
+The first factor converges by hypothesis 2, because evaluation of a continuous multilinear form at a fixed tuple of vectors is continuous in the form.
+
+For the second factor the proof uses coefficientwise convergence of polynomials. It is preserved by differences and by finite products, since a coefficient of a product is a finite sum of products of coefficients. The constants $\xi_{b,i}$ converge to $\xi_{1,i}$ by hypothesis 1, so $X_i-\xi_{b,i}$ converges coefficientwise to $X_i-\xi_{1,i}$, and so does the product.
+
+=== ITEM ClassSep.OnesidedAux.newtonPoly_eq_taylorPoly_prime
+Work in $\chi=\xi-\xi_1$, and let $T_k(\chi)$ be the Taylor polynomial of order $D$ of $\omega_k$ in this variable. The idea is that each Newton step makes the iterate agree with $T$ to one more order.
+
+1. $T_k$ has total degree at most $D$, by [the degree lemma](p2m:theorem/41276a31-a3c3-58f2-875c-024fe27d8c51), and constant term $w_{1,k}$, since $\omega(\xi_1)=w_1$.
+2. $E_l(\xi_1+\chi,T(\chi))$ has no monomials of degree at most $D$. Taylor's theorem gives $T-\omega=o(\|\chi\|^D)$; $E_l$ is Lipschitz near $(\xi_1,w_1)$; with hypothesis 3 this gives $E_l(\xi_1+\chi,T(\chi))=o(\|\chi\|^D)$. Then [the little-$o$ lemma](p2m:theorem/54de3a40-3cbc-57ba-a0db-72f5228ce94b) applies.
+3. By induction on $n\le D$, $\Omega^{(n)}_k-T_k$ has no monomials of degree at most $n$. For $n=0$ the constant terms agree. The step is [the Newton step lemma](p2m:theorem/7d11eef0-9201-5935-8ea2-c7abfe22be42), which uses hypothesis 1 and steps 1 and 2.
+4. $\Omega^{(D)}_k-T_k$ has degree at most $D$ and no monomials of degree at most $D$, so it is $0$. Substituting $\chi=\xi-\xi_1$ gives $g_k$ equal to the Taylor polynomial.
+
+=== ITEM ClassSep.OnesidedAux.mono_germ
+Fix $x\in B(x_0,r_0)$, put $a=f(x)$, and consider $g(h)=v(x,a+h)$ on $(0,e_0)$. The proof applies the monotonicity theorem to $g$ and excludes two of its three cases.
+
+1. $g$ is semialgebraic on $(0,e_0)$. Its graph is given by the condition "$s$ is the greatest element of $S(x,a+h)$", which is first-order; the quantifier over $\nu$ is handled by [the projection lemma](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2). By `MarginHyp` that greatest element is $v(x,a+h)$.
+2. The monotonicity theorem (S3), a field of `SAFacts`, gives $\delta'\in(0,e_0]$ such that $g$ is continuous on $(0,\delta')$ and is constant, strictly increasing, or strictly decreasing there.
+3. By `MarginHyp`, $g>0$ on $(0,e_0)$ and $g(h)\to 0$ as $h\to 0^+$. A constant value would equal the limit $0$, against positivity. If $g$ were strictly decreasing, then $g(h)\ge g(\delta'/2)$ for $h<\delta'/2$, and the limit would give $0\ge g(\delta'/2)>0$. So $g$ is strictly increasing.
+4. The substitution $y=a+h$ gives the claim with $e=\delta'$.
+
+=== ITEM ClassSep.OnesidedAux.uniform_mono
+The idea is to choose the length $e(x)$ of an interval of monotonicity as a semialgebraic function of $x$ and to bound it below on a ball.
+
+1. The property "$0 < e\le e_0$, and $v(x,\cdot)$ is continuous and strictly increasing on $(f(x),f(x)+e)$" is written as a first-order condition `GoodP` on $(x,e)$, with $v$ replaced by "the greatest element of $S$". So the set $E$ of such pairs is semialgebraic; the quantifier over $\nu$ is handled by [the projection lemma](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2). For $x\in B(x_0,r_0)$, `MarginHyp` makes `GoodP` equivalent to the stated property.
+2. By [the pointwise result](p2m:theorem/77df29ff-f5f6-51f3-a141-43818b0ee82b), every $x\in B(x_0,r_0)$ has some $e$ with $(x,e)\in E$. Definable choice (S2), from `SAFacts`, gives a semialgebraic $e(x)$ with $(x,e(x))\in E$ on the ball; its restriction to the ball uses [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+3. Since $e(x)>0$, [the lower-bound lemma](p2m:theorem/85803aee-3b4b-5a8a-b694-ffc0ecab9676) gives a ball $B(x_2,r_2)\subseteq B(x_0,r_0)$ and $e_2>0$ with $e_2\le e(x)$ on it. Then $e_2\le e(x_2)\le e_0$, and continuity and monotonicity pass to the shorter interval.
+
+=== ITEM ClassSep.OnesidedAux.uniform_level
+The idea is to choose a level below the values of $v(x,\cdot)$ as a semialgebraic function of $x$ and to bound it below on a ball.
+
+1. Let $E$ be the set of pairs $(x,\delta)$ with $\delta>0$ for which there are $y\in(f(x),f(x)+e_2)$ and $s>\delta$ such that $s$ is the greatest element of $S(x,y)$. This is a first-order condition, so $E$ is semialgebraic; the quantifier over $\nu$ is handled by [the projection lemma](p2m:theorem/2c3a7d59-8305-5721-99b2-67c152bb7be2).
+2. For $x\in B(x_2,r_2)$ take $y=f(x)+e_2/2$. By `MarginHyp`, $v(x,y)$ is positive and is the greatest element of $S(x,y)$, so $(x,v(x,y)/2)\in E$. Definable choice (S2), from `SAFacts`, gives a semialgebraic $\delta(x)$ with $(x,\delta(x))\in E$ on the ball; its restriction to the ball uses [the substitution lemma](p2m:theorem/298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6).
+3. Since $\delta(x)>0$, [the lower-bound lemma](p2m:theorem/85803aee-3b4b-5a8a-b694-ffc0ecab9676) gives a ball $B(x_3,r_3)\subseteq B(x_2,r_2)$ and $\delta_0>0$ with $\delta_0\le\delta(x)$ on it. For $x$ in this ball, the pair $(x,\delta(x))\in E$ supplies $y$ and $s$; by `MarginHyp`, since $e_2\le e_0$, $s=v(x,y)$, so $v(x,y)>\delta(x)\ge\delta_0$.
