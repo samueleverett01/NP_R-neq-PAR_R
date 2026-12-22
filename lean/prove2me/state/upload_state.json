@@ -1,0 +1,3736 @@
+{
+ "visibility": "private",
+ "defs": {
+  "ClassSep_Analysis_Taylor": {
+   "status": "PUBLISHED",
+   "id": "2d49b94b-5362-4440-b717-640479c267a9",
+   "tries": 1,
+   "definition_id": "46fa3618-11a4-533b-9bd4-81f97031f5df"
+  },
+  "ClassSep_Basic_Circuits": {
+   "status": "PUBLISHED",
+   "id": "696a0aac-3bc3-4d8d-bbc8-ab299825fe25",
+   "tries": 1,
+   "definition_id": "379f7695-94e6-5e5c-8e1b-86afceacad9d"
+  },
+  "ClassSep_Interaction_Cited": {
+   "status": "PUBLISHED",
+   "id": "6d51afb0-2d3a-4d30-85cb-7aa3c39dbb22",
+   "tries": 1,
+   "definition_id": "8e2db97f-7cb6-56e1-a804-9ae87d1eb824"
+  },
+  "ClassSep_SA_Formula": {
+   "status": "PUBLISHED",
+   "id": "77c6cfe2-455c-4acb-8267-97a8057700dd",
+   "tries": 1,
+   "definition_id": "d4353e46-17f9-5d71-bb6a-aebb6236dda0"
+  },
+  "ClassSep_Second_Envelope": {
+   "status": "PUBLISHED",
+   "id": "8a009fe4-6347-45db-bf71-4efe4e427716",
+   "tries": 1,
+   "definition_id": "2eae2a33-b5da-5003-9ebd-4dbb062e02a4"
+  },
+  "ClassSep_Basic_Tree": {
+   "status": "PUBLISHED",
+   "id": "bf956f08-8782-4247-b684-840f488d7c41",
+   "tries": 1,
+   "definition_id": "b186a724-9367-53ea-a5a9-ec328cb02a26"
+  },
+  "ClassSep_Cited": {
+   "status": "PUBLISHED",
+   "id": "213dafc9-e654-4496-810d-f29285356ded",
+   "tries": 1,
+   "definition_id": "aa215c8b-b9af-52fd-a12a-727af44b492a"
+  },
+  "ClassSep_Core_BaurStrassen": {
+   "status": "PUBLISHED",
+   "id": "a1956f5a-0309-46ce-a937-9a2add9ae9f0",
+   "tries": 1,
+   "definition_id": "a96e9a50-c1b6-5506-abb4-2685801cb7b0"
+  },
+  "ClassSep_Core_Newton": {
+   "status": "PUBLISHED",
+   "id": "0b9978b5-8464-4ddb-9c05-1edd6a303fc5",
+   "tries": 1,
+   "definition_id": "7c772379-100c-5000-a6d8-c5eab71520fe"
+  },
+  "ClassSep_SA_Complexity": {
+   "status": "PUBLISHED",
+   "id": "c04bf14a-e62c-48b0-84e5-08fc18073ee8",
+   "tries": 1,
+   "definition_id": "b4726459-b9ee-5fae-9e54-040fddd65492"
+  },
+  "ClassSep_SA_Dim": {
+   "status": "PUBLISHED",
+   "id": "be2f00f7-4746-4995-bd5e-45aa5542ae1a",
+   "tries": 1,
+   "definition_id": "c0819357-3e16-5702-98d7-d306fad2a9a2"
+  },
+  "ClassSep_Basic_Cells": {
+   "status": "PUBLISHED",
+   "id": "88b75370-c49e-4156-8a0b-5e16e8d3a7cf",
+   "tries": 1,
+   "definition_id": "f895ee9f-c24c-5dcb-ab23-0a0674d7bd12"
+  },
+  "ClassSep_Basic_TreeOps": {
+   "status": "PUBLISHED",
+   "id": "c51f8333-aef1-4ccb-a838-e9397509a7c4",
+   "tries": 1,
+   "definition_id": "132d319d-e1d3-5593-a6f8-68d44926c1e3"
+  },
+  "ClassSep_Machines_Machine": {
+   "status": "PUBLISHED",
+   "id": "08b52eab-8470-4d1c-af2f-ccc8d5dca551",
+   "tries": 1,
+   "definition_id": "ec41aed0-f0a1-5d73-aacf-f91e8411e460"
+  },
+  "ClassSep_Second_Cited": {
+   "status": "PUBLISHED",
+   "id": "2f04ce08-6bcf-4868-b14f-d041aa583b18",
+   "tries": 1,
+   "definition_id": "1b605532-e0b1-53f8-9d45-1d35916f0ae5"
+  },
+  "ClassSep_Second_ExProg": {
+   "status": "PUBLISHED",
+   "id": "84855834-9bc8-4604-8372-0a29609608d7",
+   "tries": 1,
+   "definition_id": "f401f3ac-654d-58ef-a23d-d96c563a3951"
+  },
+  "ClassSep_Second_Formula": {
+   "status": "PUBLISHED",
+   "id": "1c556342-358d-4296-af8e-d3e05bdde278",
+   "tries": 1,
+   "definition_id": "2bb30a41-b90c-579d-a537-a2e7a8a2e890"
+  },
+  "ClassSep_SA_Facts": {
+   "status": "PUBLISHED",
+   "id": "7e145a6d-17f5-4b33-8bc5-658136ee0413",
+   "tries": 1,
+   "definition_id": "9226ccf6-a75e-5eb3-9c75-733e70cb7740"
+  },
+  "ClassSep_Machines_Classes": {
+   "status": "PUBLISHED",
+   "id": "ddf5ef99-7f2d-40da-a842-93bf20de90fe",
+   "tries": 1,
+   "definition_id": "78b47ef7-30f5-5a2a-8850-46870ae98588"
+  },
+  "ClassSep_Universal_Margin": {
+   "status": "PUBLISHED",
+   "id": "ba28b5aa-2fcd-4c4c-b825-c4e38fdc41b0",
+   "tries": 1,
+   "definition_id": "bd1ca531-aa79-5bd8-a555-9417ce59a789"
+  },
+  "ClassSep_SA_Lemmas": {
+   "status": "PUBLISHED",
+   "id": "2f35a0e5-49b1-4ec8-be88-d3867989dbd0",
+   "tries": 1,
+   "definition_id": "3a1ffa63-db34-589b-bbd5-ece963c5edfb"
+  },
+  "ClassSep_Cert_Isolate": {
+   "status": "PUBLISHED",
+   "id": "4bc05056-ac2b-4ec6-9410-1e18316b713b",
+   "tries": 1,
+   "definition_id": "b4dde296-033e-5a53-8d65-517421487089"
+  },
+  "ClassSep_Core_Derivatives": {
+   "status": "PUBLISHED",
+   "id": "b4971926-d062-41f4-a9a9-b3c43559902a",
+   "tries": 1,
+   "definition_id": "57233eed-2ff4-5424-9bd3-eb07130972f9"
+  },
+  "ClassSep_Machines_Program": {
+   "status": "PUBLISHED",
+   "id": "cc532af2-4338-4a11-a165-61fff91c006d",
+   "tries": 1,
+   "definition_id": "14173ab0-46e2-5bdc-996a-d0e651279ece"
+  },
+  "ClassSep_Machines_RyserCircuit": {
+   "status": "PUBLISHED",
+   "id": "07562e82-487b-45fc-96a7-b472cd31e8ee",
+   "tries": 1,
+   "definition_id": "bf717519-7647-5876-8c0d-708e93bf8137"
+  },
+  "ClassSep_Core_Closure": {
+   "status": "PUBLISHED",
+   "id": "91a6f130-829e-4849-bb6b-e23bf0e495ff",
+   "tries": 1,
+   "definition_id": "c9e0fd68-006a-571b-b65f-9e176a546a73"
+  },
+  "ClassSep_Second_Exponent": {
+   "status": "PUBLISHED",
+   "id": "3559c70f-f3e0-48f5-87c7-7bdac39dba02",
+   "tries": 1,
+   "definition_id": "e6d2411d-fdcc-510b-aa2a-f2ec4541d951"
+  },
+  "ClassSep_Second_Data": {
+   "status": "PUBLISHED",
+   "id": "4a03a944-f7f2-4507-8f5f-a5c11703842e",
+   "tries": 1,
+   "definition_id": "79991389-4865-550b-b2d8-655354dca0fa"
+  },
+  "ClassSep_Core_Local": {
+   "status": "PUBLISHED",
+   "id": "d4cccad9-c248-4beb-94a6-190aa00519bf",
+   "tries": 1,
+   "definition_id": "6206cfdf-6f5a-51cb-b928-8abad9c5d16a"
+  },
+  "ClassSep_Machines_Simulate": {
+   "status": "PUBLISHED",
+   "id": "d799227b-bd36-4d2b-b489-7fece8664bc2",
+   "tries": 1,
+   "definition_id": "7fd5632a-e524-594c-8af3-5825207d41ff"
+  },
+  "ClassSep_Machines_RyserMachine": {
+   "status": "PUBLISHED",
+   "id": "347201c5-435c-4867-b102-cd956b4c92ae",
+   "tries": 1,
+   "definition_id": "e948854e-419f-5302-960e-03f6e9d54541"
+  },
+  "ClassSep_Second_EnvBasic": {
+   "status": "PUBLISHED",
+   "id": "b5232123-3866-4ca4-8421-6774756ebefd",
+   "tries": 1,
+   "definition_id": "e710094a-21ff-52bf-9407-423cb352e352"
+  },
+  "ClassSep_Second_Goodz": {
+   "status": "PUBLISHED",
+   "id": "44c8ee9d-4df7-4d42-906c-888946594b20",
+   "tries": 1,
+   "definition_id": "f09ca36a-25f6-5a03-827b-38d5648f373b"
+  },
+  "ClassSep_Second_Flatten": {
+   "status": "PUBLISHED",
+   "id": "83a8161c-06fd-46ad-b5f2-7de28a3e579f",
+   "tries": 1,
+   "definition_id": "a5dabdc0-1435-5095-9215-adab4bbfd86c"
+  },
+  "ClassSep_Cert_Value": {
+   "status": "PUBLISHED",
+   "id": "9b420e9a-cfeb-4dab-a37f-0d9d9e356e70",
+   "tries": 1,
+   "definition_id": "b9263a61-5d86-568a-a4c2-77062be0cbe0"
+  },
+  "ClassSep_Cert_Graph": {
+   "status": "PUBLISHED",
+   "id": "382f574d-1dc6-43d5-b281-7e920c193275",
+   "tries": 1,
+   "definition_id": "7c367cf6-dd57-5784-b0be-d9187f1d9bbc"
+  },
+  "ClassSep_Machines_Advice": {
+   "status": "PUBLISHED",
+   "id": "eae4d916-cd69-4e8e-ac40-0172d299d36e",
+   "tries": 1,
+   "definition_id": "2fe5b80d-d329-5699-adf2-13c1ba28b110"
+  },
+  "ClassSep_Second_FlattenD": {
+   "status": "PUBLISHED",
+   "id": "365c19a0-b26e-4660-a5c2-8e4f2a348bc2",
+   "tries": 1,
+   "definition_id": "f020fe8a-57d8-508f-bb53-ffaccb3e6195"
+  },
+  "ClassSep_Second_EnvValue": {
+   "status": "PUBLISHED",
+   "id": "04a6c67c-af68-45c6-8107-4339699e3d5c",
+   "tries": 1,
+   "definition_id": "bf024dab-5eaa-514a-9551-21da43f94a2f"
+  },
+  "ClassSep_Machines_Gather": {
+   "status": "PUBLISHED",
+   "id": "0005f085-813b-4dae-b064-fa81f9684c9d",
+   "tries": 1,
+   "definition_id": "955b0399-9ba8-5e83-a51b-928ae1ba8ddd"
+  },
+  "ClassSep_Second_MarginData": {
+   "status": "PUBLISHED",
+   "id": "f4f98be9-0ad3-4d4a-93a2-8fe2392f0524",
+   "tries": 1,
+   "definition_id": "baf8dada-1511-5170-89cf-c36b4efcea6e"
+  },
+  "ClassSep_Cert_Permanent": {
+   "status": "PUBLISHED",
+   "id": "699ef5cb-b40f-45c0-a4ba-0b9a0c056801",
+   "tries": 1,
+   "definition_id": "87380d52-6cac-5719-80be-1bde2f78bb09"
+  },
+  "ClassSep_Second_Conclude": {
+   "status": "PUBLISHED",
+   "id": "ba5d85bf-29e1-4ed4-89a5-b4ce7d1b04f9",
+   "tries": 1,
+   "definition_id": "380c7316-af92-5e4f-b5ca-77014aa5e5d6"
+  },
+  "ClassSep_Interaction_Boolean": {
+   "status": "PUBLISHED",
+   "id": "fc0211d5-9c99-4d5a-a6ec-2df82fd22b21",
+   "tries": 1,
+   "definition_id": "6b993be4-ddd6-5f83-9d6f-9bdee8962cfa"
+  },
+  "ClassSep_Universal_Onesided": {
+   "status": "PUBLISHED",
+   "id": "e78397fc-eee3-4cee-8d76-23415910ae2d",
+   "tries": 1,
+   "definition_id": "50af13b4-1beb-548d-9eee-02da06e143b3"
+  },
+  "ClassSep_Interaction_Remark74": {
+   "status": "PUBLISHED",
+   "id": "eff9baca-1628-47c5-bc43-7e0e79794c11",
+   "tries": 1,
+   "definition_id": "aa33024b-1519-54db-9386-26cb5c797093"
+  },
+  "ClassSep_Interaction_AM": {
+   "status": "PUBLISHED",
+   "id": "be03a859-539e-41f9-bb11-016ab8e74747",
+   "tries": 1,
+   "definition_id": "7f4748e2-5d88-5b4b-bb74-a850df6cceee"
+  },
+  "ClassSep_Universal_Complex": {
+   "status": "PUBLISHED",
+   "id": "061877a8-62fa-4cc0-a04b-916af15cc87a",
+   "tries": 1,
+   "definition_id": "92b3fc7f-7450-5786-8d6e-d35c7e561eb0"
+  },
+  "ClassSep_Second_Main": {
+   "status": "PUBLISHED",
+   "id": "e24b6f9e-407a-471a-b6c0-c24d1e6c11d6",
+   "tries": 1,
+   "definition_id": "56d26210-b2c7-59a2-837b-de0036e34ffa"
+  },
+  "ClassSep_Universal_Separations": {
+   "status": "PUBLISHED",
+   "id": "737e32ff-5c19-4075-a686-c309c8decafa",
+   "tries": 1,
+   "definition_id": "6e5ae66c-de70-5b22-a709-2fadc67bfc6d"
+  },
+  "ClassSep_Machines_Complex": {
+   "status": "PUBLISHED",
+   "id": "efd3f28d-cd4b-4950-b686-b1e197ad6166",
+   "tries": 1,
+   "definition_id": "39e8053e-914b-5416-ac6f-652e4bb27481"
+  },
+  "ClassSep_Machines_Interactive": {
+   "status": "PUBLISHED",
+   "id": "222e3d96-5e56-4647-ab3e-a2e6617626a8",
+   "tries": 1,
+   "definition_id": "81422e5d-9412-524f-914a-86ac8c038c2d"
+  },
+  "ClassSep_Machines_ProgramComplex": {
+   "status": "PUBLISHED",
+   "id": "c6f4c9c6-e5f3-4b42-a8d0-831c396e57ea",
+   "tries": 1,
+   "definition_id": "f27f5556-fe61-5d70-aed7-d514dcc64bd2"
+  },
+  "ClassSep_Machines_RyserEval": {
+   "status": "PUBLISHED",
+   "id": "49b1aa68-30c9-4abc-9c28-643860461a77",
+   "tries": 1,
+   "definition_id": "77bc9bb6-06c0-5c97-bc90-5be35cd5b104"
+  },
+  "ClassSep_Machines_NPtoAM": {
+   "status": "PUBLISHED",
+   "id": "0f28270d-f73b-425f-8346-01cea4a0e5f0",
+   "tries": 1,
+   "definition_id": "e2556d97-cb6d-52b8-8529-aaae14adb39d"
+  },
+  "ClassSep_Machines_Cited": {
+   "status": "PUBLISHED",
+   "id": "2dfcb2ab-940a-457b-92b1-d6ab03f232e7",
+   "tries": 1,
+   "definition_id": "fcb36326-a408-58bc-8959-369405d05e44"
+  },
+  "ClassSep_Machines_AMtoNP": {
+   "status": "PUBLISHED",
+   "id": "d72531f8-c92d-421e-a482-e2f016fdcbb9",
+   "tries": 1,
+   "definition_id": "cc7ec47d-27e6-58db-9ac6-d82fc671ec0f"
+  },
+  "ClassSep_Machines_RyserPAR": {
+   "status": "PUBLISHED",
+   "id": "0e921d8a-31b3-4571-8f84-908730fbe665",
+   "tries": 1,
+   "definition_id": "caa416bc-0563-5d20-b369-1ca7aec5035c"
+  },
+  "ClassSep_Machines_Perm": {
+   "status": "PUBLISHED",
+   "id": "7f874ee3-eb70-460d-8857-84afa7630a39",
+   "tries": 1,
+   "definition_id": "3f04c4f7-72b8-5a9f-b5f5-d88d1bffbde7"
+  },
+  "ClassSep_Machines_Glue": {
+   "status": "PUBLISHED",
+   "id": "598ee225-43ed-446b-9a8c-d7903272902c",
+   "tries": 1,
+   "definition_id": "39193822-2f57-5106-aa6e-52459263d381"
+  }
+ },
+ "thms": {
+  "ClassSep.natDegree_aeval_le": {
+   "status": "PUBLISHED",
+   "id": "f3c106d6-f74c-4455-a211-c3560f0e108b",
+   "tries": 1,
+   "theorem_id": "fa1456b5-2471-5e42-97d0-f0c8df5434e0"
+  },
+  "ClassSep.eq_of_isLittleO": {
+   "status": "PUBLISHED",
+   "id": "833f3f10-f756-4936-9bf9-9fc124d8099c",
+   "tries": 1,
+   "theorem_id": "779f83b1-7b1c-596b-bd0d-49f8a5b0531c"
+  },
+  "ClassSep.tendsto_coeff_taylorPoly": {
+   "status": "PUBLISHED",
+   "id": "2660deba-a4ef-45af-a74a-8b5e6ec03f7e",
+   "tries": 1,
+   "theorem_id": "b0841819-1ab8-591f-825b-4ecde105c361"
+  },
+  "ClassSep.isSA_nonneg": {
+   "status": "PUBLISHED",
+   "id": "1f17afd4-81e6-48d0-8546-0b1dab92557b",
+   "tries": 1,
+   "theorem_id": "e49b04b5-ffa6-5fc9-95a1-fc15bd1f703f"
+  },
+  "ClassSep.Fml.holds_subst": {
+   "status": "PUBLISHED",
+   "id": "091195ab-ecd6-40a1-bff7-a9795eb8ba72",
+   "tries": 1,
+   "theorem_id": "298bf1c6-b2d2-5ea5-be23-d3e032a1c2b6"
+  },
+  "ClassSep.IsSA.exists_sum": {
+   "status": "PUBLISHED",
+   "id": "94910c9f-ce1c-4185-803a-b675382340f0",
+   "tries": 1,
+   "theorem_id": "2c3a7d59-8305-5721-99b2-67c152bb7be2"
+  },
+  "ClassSep.EnvAux.exists_adm_of_mem_convexHull": {
+   "status": "PUBLISHED",
+   "id": "358d7f28-30d2-44ad-817c-4d4ea9c72347",
+   "tries": 1,
+   "theorem_id": "dd8beddf-9b1f-5934-9f3f-f6f553a106aa"
+  },
+  "ClassSep.EnvAux.isCompact_envAdm": {
+   "status": "PUBLISHED",
+   "id": "acf79d6d-31c7-4461-beec-00e2480d0c39",
+   "tries": 1,
+   "theorem_id": "03e28104-fcf3-55a4-87a6-0dd099cf5c8f"
+  },
+  "ClassSep.EnvAux.lip_one": {
+   "status": "PUBLISHED",
+   "id": "90c1f163-3564-4697-bc6b-f15fd0dae79c",
+   "tries": 1,
+   "theorem_id": "9199435b-0160-5030-897a-c6f39b8bc28f"
+  },
+  "ClassSep.envelope_props_of_nonneg": {
+   "status": "PUBLISHED",
+   "id": "777ea6e7-3811-4cb0-af8f-f405c0660698",
+   "tries": 1,
+   "theorem_id": "d349b16c-8fa0-53df-9f63-4fcc16f5af75"
+  },
+  "ClassSep.envelope_props": {
+   "status": "PUBLISHED",
+   "id": "c5d17491-f1a3-4a50-ab97-3e82175c3ba1",
+   "tries": 1,
+   "theorem_id": "fa50d661-f58d-5e68-9a8d-ca30966b7bd6"
+  },
+  "ClassSep.BaurStrassen.stepCore_spec": {
+   "status": "PUBLISHED",
+   "id": "e200a1c1-c7d1-4cf9-932c-4863d7dd1b12",
+   "tries": 1,
+   "theorem_id": "41dcbd2d-9ce2-540a-8789-e7a2578d5f88"
+  },
+  "ClassSep.BaurStrassen.back_spec": {
+   "status": "PUBLISHED",
+   "id": "96bb0e60-d0c9-464f-8067-78eda1a6500f",
+   "tries": 1,
+   "theorem_id": "4fad1076-0c62-5b2b-b968-b1cf7681ce17"
+  },
+  "ClassSep.baur_strassen": {
+   "status": "PUBLISHED",
+   "id": "a29bcb75-4ac1-424a-b07d-12780df3d8b0",
+   "tries": 1,
+   "theorem_id": "93f31ac3-a896-58b7-9848-4aba6ac1c42d"
+  },
+  "ClassSep.baur_strassen_prime": {
+   "status": "PUBLISHED",
+   "id": "c6753d91-8e71-44ca-bc38-9283c14b84cf",
+   "tries": 1,
+   "theorem_id": "a6898b12-b106-5d40-8fd0-649178e2a968"
+  },
+  "ClassSep.dimGE_card_iff": {
+   "status": "PUBLISHED",
+   "id": "db02eef3-adac-4a84-932e-ea23de91324b",
+   "tries": 1,
+   "theorem_id": "8df5c8ed-2475-5fe0-b939-5a559f0c3065"
+  },
+  "ClassSep.eventually_add_mul_logb_le": {
+   "status": "PUBLISHED",
+   "id": "9796db6c-7a6f-4584-b41d-cba62bfc3245",
+   "tries": 1,
+   "theorem_id": "a79a309c-958b-58cb-8148-e016b299296d"
+  },
+  "ClassSep.superPoly_of_borderLE": {
+   "status": "PUBLISHED",
+   "id": "06feced3-6689-41ea-8c13-d04eb4586533",
+   "tries": 1,
+   "theorem_id": "d3335f7d-7395-58ae-88d3-cf83b4dcf11e"
+  },
+  "ClassSep.CellsAux.totalDegree_eval_le": {
+   "status": "PUBLISHED",
+   "id": "395e18bd-574c-4861-b795-3cb10bf998c2",
+   "tries": 1,
+   "theorem_id": "d709f22d-d0c5-5ea7-a738-18e24ce710d8"
+  },
+  "ClassSep.CellsAux.totalDegree_vfrom": {
+   "status": "PUBLISHED",
+   "id": "dc9619a0-e0e6-432c-b583-26d89723033d",
+   "tries": 1,
+   "theorem_id": "86eab9d5-8f92-5db0-ae2a-72aad02bd2dd"
+  },
+  "ClassSep.cells": {
+   "status": "PUBLISHED",
+   "id": "ef7d1386-ab0e-46ee-9e06-0e55e6ee1a8e",
+   "tries": 1,
+   "theorem_id": "1bd03a85-8024-59cb-99da-69b7ba56d39d"
+  },
+  "ClassSep.Tree.depth_andThen_le": {
+   "status": "PUBLISHED",
+   "id": "f6ef84ed-73e1-49d7-8776-8e42682b5791",
+   "tries": 1,
+   "theorem_id": "582baaf4-c8a2-5fae-ba82-314c6d868d2d"
+  },
+  "ClassSep.Tree.run_negRowY": {
+   "status": "PUBLISHED",
+   "id": "85ab1bf1-0bd2-4c91-bfe0-be870d979365",
+   "tries": 1,
+   "theorem_id": "f37ab4d0-c086-5a0b-857f-c9a09f021bf8"
+  },
+  "ClassSep.exists_forall_append_iff": {
+   "status": "PUBLISHED",
+   "id": "ecb1df99-efb9-4bdd-a231-7b711c63270c",
+   "tries": 1,
+   "theorem_id": "e490cd83-7199-5050-8764-72098dee4750"
+  },
+  "ClassSep.totalDegree_bind1_le": {
+   "status": "PUBLISHED",
+   "id": "e2bc2b7f-b1e0-4a69-af09-762a6b4156fd",
+   "tries": 1,
+   "theorem_id": "41276a31-a3c3-58f2-875c-024fe27d8c51"
+  },
+  "ClassSep.mulAux_spec": {
+   "status": "PUBLISHED",
+   "id": "546304c9-3aff-4743-a2ad-259884981a5a",
+   "tries": 1,
+   "theorem_id": "05f2b83d-90a7-5d5b-8e2e-94cafcd3c818"
+  },
+  "ClassSep.init_spec": {
+   "status": "PUBLISHED",
+   "id": "e5d051eb-a55d-4c38-a271-f3e586cce83e",
+   "tries": 1,
+   "theorem_id": "28418d5a-e76e-5343-be0c-2ffc639e7790"
+  },
+  "ClassSep.newton_circuit": {
+   "status": "PUBLISHED",
+   "id": "43f806cc-028d-4472-9e5b-74ca8a1b80f1",
+   "tries": 1,
+   "theorem_id": "434c7e20-f71f-5fa6-add1-add24522f230"
+  },
+  "ClassSep.tendsto_coeff_newtonPoly": {
+   "status": "PUBLISHED",
+   "id": "e8ccf2e0-0a78-4e48-a5a5-da04ad110b8f",
+   "tries": 1,
+   "theorem_id": "62a0aeaf-294f-54a0-b53c-c1f270a386ea"
+  },
+  "ClassSep.bind1_expansion": {
+   "status": "PUBLISHED",
+   "id": "cf8a665f-de79-4559-89b7-7f01918cfca3",
+   "tries": 1,
+   "theorem_id": "02f99208-335a-5a66-bfb2-398d238c0fdc"
+  },
+  "ClassSep.newtonStep_highOrd": {
+   "status": "PUBLISHED",
+   "id": "b12dd103-0c3c-418b-bc37-43a6299c0e28",
+   "tries": 1,
+   "theorem_id": "7d11eef0-9201-5935-8ea2-c7abfe22be42"
+  },
+  "ClassSep.isBigO_of_highOrd": {
+   "status": "PUBLISHED",
+   "id": "7fc2e617-a186-4490-81f6-fbd0e4cae6cc",
+   "tries": 1,
+   "theorem_id": "010ddf70-c889-58cf-aee7-cab57e71d8f7"
+  },
+  "ClassSep.highOrd_of_isLittleO": {
+   "status": "PUBLISHED",
+   "id": "d0490a6c-d10f-4795-9871-238d563756ef",
+   "tries": 1,
+   "theorem_id": "54de3a40-3cbc-57ba-a0db-72f5228ce94b"
+  },
+  "ClassSep.newtonPoly_eq_taylorPoly": {
+   "status": "PUBLISHED",
+   "id": "a1436074-36dc-431c-941a-2d8d5684eb0d",
+   "tries": 1,
+   "theorem_id": "12867399-a6ba-5908-9475-bf26198f8e29"
+  },
+  "ClassSep.unrollAux_run": {
+   "status": "PUBLISHED",
+   "id": "d99c4c55-f786-4497-90d0-7b8d3bcc8386",
+   "tries": 1,
+   "theorem_id": "0f791db3-cba9-57c4-8eb2-09e987e5de50"
+  },
+  "ClassSep.Machine.unroll": {
+   "status": "PUBLISHED",
+   "id": "8e68c378-0e31-442d-962f-f995d5474ac2",
+   "tries": 1,
+   "theorem_id": "973cb506-e792-5e6a-90c2-786383e13fca"
+  },
+  "ClassSep.SecondAux.powLen_le": {
+   "status": "PUBLISHED",
+   "id": "ec666608-4781-4bbe-b931-c89868706b7e",
+   "tries": 1,
+   "theorem_id": "32a1ffbc-fc1a-58b4-b409-b00a72c05a11"
+  },
+  "ClassSep.SecondAux.pw_spec": {
+   "status": "PUBLISHED",
+   "id": "13d925c7-8d5e-4925-9c10-bb21177e5e37",
+   "tries": 1,
+   "theorem_id": "874c3231-eb73-5235-bcf1-6f6051c70138"
+  },
+  "ClassSep.SecondAux.vals_reloc": {
+   "status": "PUBLISHED",
+   "id": "9bfe49bb-fd44-481d-806d-03cc48ec7108",
+   "tries": 1,
+   "theorem_id": "5d1fb9ae-d667-5fc1-85f4-ad02f2d6a8af"
+  },
+  "ClassSep.IsSAFunOn.isSA_comp": {
+   "status": "PUBLISHED",
+   "id": "87b17da8-5d61-4cd2-b052-6df5a46e3a43",
+   "tries": 1,
+   "theorem_id": "8bd70664-d488-52d6-823c-6c5a1ab37043"
+  },
+  "ClassSep.IsSAFunOn.image": {
+   "status": "PUBLISHED",
+   "id": "22613870-9524-4599-a1cf-9909db1837bd",
+   "tries": 1,
+   "theorem_id": "4b6c35a7-085a-50e1-80bb-fb99b47fa509"
+  },
+  "ClassSep.IsSA.closure": {
+   "status": "PUBLISHED",
+   "id": "125d49a3-5592-43ef-9d2c-18d5f4c2033f",
+   "tries": 1,
+   "theorem_id": "0c2d6c46-5ac1-5e53-a5f3-3f53c5a5412b"
+  },
+  "ClassSep.IsSAFunOn.comp": {
+   "status": "PUBLISHED",
+   "id": "d896cc5d-d2ad-4023-a070-28360bbf7ad2",
+   "tries": 1,
+   "theorem_id": "2383cccc-b178-5b22-be70-293733a2f7e2"
+  },
+  "ClassSep.isSAFunOn_iff_coord": {
+   "status": "PUBLISHED",
+   "id": "52df5b31-d809-4471-bc03-a967979557aa",
+   "tries": 1,
+   "theorem_id": "45ad7500-6f03-56e1-a0d0-50c511bc1cab"
+  },
+  "ClassSep.fderiv_apply_eq_iff": {
+   "status": "PUBLISHED",
+   "id": "067faee6-0438-47c7-b318-841f292e71c5",
+   "tries": 1,
+   "theorem_id": "4f8451b5-3f31-5ca5-828c-569f39fe890e"
+  },
+  "ClassSep.isSA_dimGE_fiber": {
+   "status": "PUBLISHED",
+   "id": "5ed84c8f-1a68-40d3-b121-d53f1a9112d7",
+   "tries": 1,
+   "theorem_id": "92ee0bb8-58d8-591b-9491-31d8649e46f9"
+  },
+  "ClassSep.exists_ball_lower_bound": {
+   "status": "PUBLISHED",
+   "id": "34e6c9e3-6d72-40cc-b1fa-fc803c8b4177",
+   "tries": 1,
+   "theorem_id": "85803aee-3b4b-5a8a-b694-ffc0ecab9676"
+  },
+  "ClassSep.FO.isSA_dimLT_biUnion": {
+   "status": "PUBLISHED",
+   "id": "641a41f4-988d-4cd1-9f90-38a3671ca1e5",
+   "tries": 1,
+   "theorem_id": "8ba0095c-3c6e-51a5-8a9c-66315f014b34"
+  },
+  "ClassSep.exists_interior_of_finite_cover": {
+   "status": "PUBLISHED",
+   "id": "7d25bea3-d9a5-41eb-94a9-7a042cb035e8",
+   "tries": 1,
+   "theorem_id": "38bd82f6-8726-504e-acb5-88b151f6a0ac"
+  },
+  "ClassSep.FO.dimGE_one_iff": {
+   "status": "PUBLISHED",
+   "id": "ae291b0c-86b7-4639-8801-d40f166fbd6e",
+   "tries": 1,
+   "theorem_id": "e38c66bc-6929-5c89-9ba5-0d0362252bed"
+  },
+  "ClassSep.dimLT_one_iff_finite": {
+   "status": "PUBLISHED",
+   "id": "8af0db2d-e88c-4f49-8af5-38648c1c8bc2",
+   "tries": 1,
+   "theorem_id": "07f85fc1-3eaa-5774-a22e-6e05e6098991"
+  },
+  "ClassSep.FO.exists_pos_forall_notMem_Ioo": {
+   "status": "PUBLISHED",
+   "id": "703b6c49-1ce1-45f5-9769-988ac34f5ffc",
+   "tries": 1,
+   "theorem_id": "9c7967d2-fc48-5518-bb0f-79db54a5fd0f"
+  },
+  "ClassSep.germ_right": {
+   "status": "PUBLISHED",
+   "id": "e4f31600-8c8a-401a-be3c-3fee436edef6",
+   "tries": 1,
+   "theorem_id": "752ac77c-746e-5a81-a700-4c314fc16d17"
+  },
+  "ClassSep.exists_tendsto_of_bdd": {
+   "status": "PUBLISHED",
+   "id": "e98ecf7f-220a-43f2-9e96-6d02eced3429",
+   "tries": 1,
+   "theorem_id": "99d03233-449f-5ccb-8b86-7f2f9bbfcca1"
+  },
+  "ClassSep.isSA_fiberOver": {
+   "status": "PUBLISHED",
+   "id": "6a79116e-7ced-42d9-a270-8611debf71fa",
+   "tries": 1,
+   "theorem_id": "db37ccb1-223b-556f-946c-55a2758e22de"
+  },
+  "ClassSep.isSA_subst_const": {
+   "status": "PUBLISHED",
+   "id": "f853161e-6a13-48b8-adc2-45f26b723e74",
+   "tries": 1,
+   "theorem_id": "12835438-c0f3-53bd-afd3-c5df65acc7e6"
+  },
+  "ClassSep.isSA_subst_fun": {
+   "status": "PUBLISHED",
+   "id": "4be50aa2-9d76-4a86-8b09-8228e8a2cd88",
+   "tries": 1,
+   "theorem_id": "4cb41f71-7def-582b-acfe-e03d8fbf6a68"
+  },
+  "ClassSep.box_or_finite_fibers": {
+   "status": "PUBLISHED",
+   "id": "b50717e6-4e3f-4e77-b13c-8c1ed5294d72",
+   "tries": 1,
+   "theorem_id": "7479fd93-0646-5e9d-b093-ff43f3ce1ab0"
+  },
+  "ClassSep.isoConcl_option_box": {
+   "status": "PUBLISHED",
+   "id": "c97ee220-2d61-400d-9351-2b57254ba646",
+   "tries": 1,
+   "theorem_id": "3d69ea67-31de-5f4a-bac8-9a7237ca3a48"
+  },
+  "ClassSep.isoConcl_option_graph": {
+   "status": "PUBLISHED",
+   "id": "dc123e11-8f4a-4d6f-a036-3da1a9199540",
+   "tries": 1,
+   "theorem_id": "85b00d56-48ea-58f9-b76f-d689dd3031ee"
+  },
+  "ClassSep.isolate": {
+   "status": "PUBLISHED",
+   "id": "c2054451-f53c-469f-b92f-31ede8800504",
+   "tries": 1,
+   "theorem_id": "799515cd-9cdd-521a-8101-0ed169a65dfa"
+  },
+  "ClassSep.Deriv.isSAFunOn1_slice": {
+   "status": "PUBLISHED",
+   "id": "f1580bab-f69f-46e9-8648-f2b51fce7f96",
+   "tries": 1,
+   "theorem_id": "b0fe98f8-1170-5702-97c9-8e2a645875de"
+  },
+  "ClassSep.Deriv.exists_closed_finite_fibers": {
+   "status": "PUBLISHED",
+   "id": "dc90035d-d53b-4197-a669-2d22874f3236",
+   "tries": 1,
+   "theorem_id": "2b1f47ea-6453-57b5-8866-f80c3b8ffc17"
+  },
+  "ClassSep.Deriv.iterate_boxes": {
+   "status": "PUBLISHED",
+   "id": "c3b04875-bd51-4bd0-a581-536c505d324c",
+   "tries": 1,
+   "theorem_id": "5cb9f30c-2b7a-5e8b-ba29-10533069ae23"
+  },
+  "ClassSep.Deriv.exists_box_analytic": {
+   "status": "PUBLISHED",
+   "id": "2bcc1d1b-64e2-4dbf-b841-ad8b3a84a1cf",
+   "tries": 1,
+   "theorem_id": "8d109bf1-cfd8-55ba-a144-cfb45cadecfb"
+  },
+  "ClassSep.Deriv.closure_graphSet_le": {
+   "status": "PUBLISHED",
+   "id": "0b0fdbd6-ca38-449a-b172-15bf42dc6719",
+   "tries": 1,
+   "theorem_id": "df43719e-fc38-5a0b-93b2-86de4661964d"
+  },
+  "ClassSep.Deriv.exists_ball_eventually_le_or_ge": {
+   "status": "PUBLISHED",
+   "id": "c9aa2342-75a7-4ae3-ac46-259ce32eac10",
+   "tries": 1,
+   "theorem_id": "ae47b3b3-04ac-5025-b01a-00ba7b7bfb21"
+  },
+  "ClassSep.Deriv.tendstoUniformlyOn_of_closure_graph": {
+   "status": "PUBLISHED",
+   "id": "c2465905-9c6f-4857-b2a5-2cbe1ef936c5",
+   "tries": 1,
+   "theorem_id": "51c03b70-b389-5c28-8fb0-b682be0716f9"
+  },
+  "ClassSep.Deriv.exists_ball_tendstoUniformlyOn": {
+   "status": "PUBLISHED",
+   "id": "0aa912e7-8e18-4e02-88ec-c4aac0e67af5",
+   "tries": 1,
+   "theorem_id": "48c6cae2-9c40-5768-b9ea-3b9fcd5d9faa"
+  },
+  "ClassSep.Deriv.norm_le_sum_single": {
+   "status": "PUBLISHED",
+   "id": "00cd2b85-ab89-4e79-afbf-8677dd04d93d",
+   "tries": 1,
+   "theorem_id": "a11f8bdb-bdc9-5d90-9007-993c5b6959a9"
+  },
+  "ClassSep.Deriv.false_of_deriv_ge": {
+   "status": "PUBLISHED",
+   "id": "7d870a66-574f-4638-af39-a8081bd5b1e2",
+   "tries": 1,
+   "theorem_id": "6ede71c6-c5c9-534b-92d0-2aaa5749a5a1"
+  },
+  "ClassSep.Deriv.exists_ball_partial": {
+   "status": "PUBLISHED",
+   "id": "d6ac23c8-6b09-41a3-8b28-54cfcfc0453b",
+   "tries": 1,
+   "theorem_id": "0e33002e-9647-5c77-bad1-d504739e9b4a"
+  },
+  "ClassSep.Deriv.exists_ball_C1_limit": {
+   "status": "PUBLISHED",
+   "id": "2c3edb91-439a-42e6-8fb9-46c37c3a0e98",
+   "tries": 1,
+   "theorem_id": "091cfba2-9ede-5705-ba08-a2a126ae8885"
+  },
+  "ClassSep.Deriv.cor_step": {
+   "status": "PUBLISHED",
+   "id": "3845438f-21e7-46f1-b8af-c359b2f08aee",
+   "tries": 1,
+   "theorem_id": "8ed60870-f2c5-521e-a4dc-4987f37f28a7"
+  },
+  "ClassSep.derivatives": {
+   "status": "PUBLISHED",
+   "id": "1ac86cbc-82e5-4e9e-881f-59dd9e7171ba",
+   "tries": 1,
+   "theorem_id": "fedeef4c-11bf-5011-b22e-3cacefd9c4cd"
+  },
+  "ClassSep.derivatives_cor": {
+   "status": "PUBLISHED",
+   "id": "bb1ff703-c29d-4210-8d21-29797f097b42",
+   "tries": 1,
+   "theorem_id": "383b93a9-cfe7-51b8-8f2d-28212d4d32ae"
+  },
+  "ClassSep.Prog.Exec.sound": {
+   "status": "PUBLISHED",
+   "id": "776fb6fc-b173-48b8-b2eb-c2bec68e0bb6",
+   "tries": 1,
+   "theorem_id": "b8055aa6-d21a-5d4c-9109-53d7bc349c30"
+  },
+  "ClassSep.Prog.Spec.loop": {
+   "status": "PUBLISHED",
+   "id": "4f3db680-5e35-46ea-9214-8cb37b3932a5",
+   "tries": 1,
+   "theorem_id": "536c9b60-1c00-5d6b-83bf-55730cb9dfa3"
+  },
+  "ClassSep.Prog.Spec.rep": {
+   "status": "PUBLISHED",
+   "id": "f00f854f-8bdc-44f6-a9f7-b12a68c2e860",
+   "tries": 1,
+   "theorem_id": "9d7f3f0d-8c29-59cf-b8a2-1a680e785adf"
+  },
+  "ClassSep.Prog.loadIdx_spec": {
+   "status": "PUBLISHED",
+   "id": "8ff31d37-3842-42f7-b2fa-104b263a6fa1",
+   "tries": 1,
+   "theorem_id": "47dc7c63-785c-5261-9c05-6bae48ef8108"
+  },
+  "ClassSep.Prog.clearIdx_spec": {
+   "status": "PUBLISHED",
+   "id": "b53354b1-8a85-44bd-896f-0e70015e1397",
+   "tries": 1,
+   "theorem_id": "742020fc-e989-5054-b096-19baa0d93262"
+  },
+  "ClassSep.Prog.addConsts_spec": {
+   "status": "PUBLISHED",
+   "id": "3e26e94d-9dd2-406a-ac4a-c43bdd89ed75",
+   "tries": 1,
+   "theorem_id": "a142bdf0-3edb-5288-ae28-d10da5fa8226"
+  },
+  "ClassSep.Prog.copyRange_spec": {
+   "status": "PUBLISHED",
+   "id": "7b4184d9-1144-434f-ad4c-2be37f8c8aa3",
+   "tries": 1,
+   "theorem_id": "cf028b7c-03bb-52c8-a82a-f4700a61ea74"
+  },
+  "ClassSep.Prog.fillRange_spec": {
+   "status": "PUBLISHED",
+   "id": "9ea1a8f5-0c38-435b-80ab-e1622dd0ec7a",
+   "tries": 1,
+   "theorem_id": "fa181eee-40d1-5094-9823-b90079b44fa9"
+  },
+  "ClassSep.Prog.forScan_spec": {
+   "status": "PUBLISHED",
+   "id": "f7a80087-26b6-41b1-9f9b-74b276f7b723",
+   "tries": 1,
+   "theorem_id": "d8e69f5f-bcf4-5a68-9c5c-5044165ced3b"
+  },
+  "ClassSep.Prog.testBit_succ_of_trailing": {
+   "status": "PUBLISHED",
+   "id": "3064acea-a696-470a-aa2e-ee293a9e29fb",
+   "tries": 1,
+   "theorem_id": "28470a11-a6f7-5b02-97e3-f4d5baf4460e"
+  },
+  "ClassSep.Prog.binInc_spec": {
+   "status": "PUBLISHED",
+   "id": "b3c319fc-a586-4fea-a75a-3e9bb65f1ec3",
+   "tries": 1,
+   "theorem_id": "64c8b843-95bd-568f-be85-15c185a5b000"
+  },
+  "ClassSep.Prog.FOp.prog_spec": {
+   "status": "PUBLISHED",
+   "id": "312b58dd-3dc9-4c30-a1b3-7bcdea01ff18",
+   "tries": 1,
+   "theorem_id": "8bf1763d-2b27-54ce-af31-0271f9b14bf4"
+  },
+  "ClassSep.Ryser.idx_lt_of_F": {
+   "status": "PUBLISHED",
+   "id": "0c801c85-240d-4b17-b870-2cdb7da5ea3e",
+   "tries": 1,
+   "theorem_id": "358f0d2c-2425-5347-9bbf-f648ca32e18d"
+  },
+  "ClassSep.Ryser.idx_lt_of_tag": {
+   "status": "PUBLISHED",
+   "id": "82ed66b5-703f-4cce-a736-77cfa5b90b5d",
+   "tries": 1,
+   "theorem_id": "64457a2e-b289-5c23-9c59-44266ffa7c1e"
+  },
+  "ClassSep.Ryser.idx_testBit": {
+   "status": "PUBLISHED",
+   "id": "b84dd50d-6acc-4d3b-9055-057d23e30f15",
+   "tries": 1,
+   "theorem_id": "3bfe28a6-e7a6-54e2-8627-e6515699fb05"
+  },
+  "ClassSep.exists_forall_of_list": {
+   "status": "PUBLISHED",
+   "id": "a3ed9a2e-956d-4e9e-b3f9-78d81c683168",
+   "tries": 1,
+   "theorem_id": "fea6fe04-a006-57ae-a4bc-17d183d1ba78"
+  },
+  "ClassSep.HasPSExp.tendsto_div": {
+   "status": "PUBLISHED",
+   "id": "3b147736-04a1-4a08-9207-d07d95a1aec5",
+   "tries": 1,
+   "theorem_id": "c49502d1-9d08-5b8d-bd66-0469f491af9c"
+  },
+  "ClassSep.HasExp.coeff_of_tendsto": {
+   "status": "PUBLISHED",
+   "id": "f9b6471f-f9fb-493c-95d5-6d7a356271d8",
+   "tries": 1,
+   "theorem_id": "352d5a2e-9633-568a-85ac-ad84ba34eae0"
+  },
+  "ClassSep.hasExp_of_puiseux": {
+   "status": "PUBLISHED",
+   "id": "dbb49d6f-ecfb-4f34-a6ce-ef507e4cf7d5",
+   "tries": 1,
+   "theorem_id": "decf8b2b-6668-57dd-8c4a-804458edf543"
+  },
+  "ClassSep.isSAFun11_coord": {
+   "status": "PUBLISHED",
+   "id": "1c382710-c441-4e9a-8868-fbae6a9b3ca1",
+   "tries": 1,
+   "theorem_id": "bd9a2922-3ff2-5d42-b243-71569d0ccffb"
+  },
+  "ClassSep.closure_core": {
+   "status": "PUBLISHED",
+   "id": "f480db26-0428-4a5d-b52b-3328c0f51563",
+   "tries": 1,
+   "theorem_id": "60a9b583-39a9-594d-b637-e39c73b53da2"
+  },
+  "ClassSep.closure_lemma": {
+   "status": "PUBLISHED",
+   "id": "11efb3df-e57a-43b6-8826-604ad7a9515d",
+   "tries": 1,
+   "theorem_id": "e19a79da-627e-5c43-83f9-397dae6f05b9"
+  },
+  "ClassSep.borderLE_of_approx": {
+   "status": "PUBLISHED",
+   "id": "8a7b303d-df0e-4b99-a1b4-ee35f543325e",
+   "tries": 1,
+   "theorem_id": "79b7cd82-aded-5f97-b330-0f991a21db1f"
+  },
+  "ClassSep.AMNPAux.stepInstr_spec": {
+   "status": "PUBLISHED",
+   "id": "21d70118-a2d5-45ac-9c8e-68a415aae2b4",
+   "tries": 1,
+   "theorem_id": "064f9c8b-01e0-522b-b5c4-ab6a007e1d22"
+  },
+  "ClassSep.AMNPAux.sim_spec": {
+   "status": "PUBLISHED",
+   "id": "66f57a4c-25b9-40c9-959a-dcc7bb894c6c",
+   "tries": 1,
+   "theorem_id": "48d3ab58-72c8-5e1d-9798-f226baec4bc9"
+  },
+  "ClassSep.AMNPAux.addIdx_spec": {
+   "status": "PUBLISHED",
+   "id": "68966014-2636-4b6a-a7c6-9931a0e0b6b8",
+   "tries": 1,
+   "theorem_id": "76a3feaf-52c7-5857-a04e-d39653defdf9"
+  },
+  "ClassSep.AMNPAux.divIdx_spec": {
+   "status": "PUBLISHED",
+   "id": "29a509a9-be82-47f5-9674-0880ba9baf10",
+   "tries": 1,
+   "theorem_id": "44fef53d-531d-53c1-84e8-4e1f7a6317e2"
+  },
+  "ClassSep.Margin.margin_bounded": {
+   "status": "PUBLISHED",
+   "id": "6ec79ed5-cd7b-4812-a444-c34ee15de9a6",
+   "tries": 1,
+   "theorem_id": "98b53afe-563f-56b1-9d2b-ade6ce236eb7"
+  },
+  "ClassSep.Margin.margin_isCompact": {
+   "status": "PUBLISHED",
+   "id": "aefab393-2688-42ef-aef3-e98174bc0f7b",
+   "tries": 1,
+   "theorem_id": "39e41fea-ea20-5c1d-90c8-d02c509b3cbd"
+  },
+  "ClassSep.Margin.margin_cert_iff": {
+   "status": "PUBLISHED",
+   "id": "40fd477c-3346-4a48-a31e-17b4e072d92a",
+   "tries": 1,
+   "theorem_id": "b6fa9fe7-00b7-53b7-b31d-2c109c65adfc"
+  },
+  "ClassSep.Margin.margin_attains": {
+   "status": "PUBLISHED",
+   "id": "1ff4f58d-b12f-4be4-b250-10ff0fe39372",
+   "tries": 1,
+   "theorem_id": "e074e680-1f9b-522c-b720-02b4f250b78c"
+  },
+  "ClassSep.Margin.exists_margin": {
+   "status": "PUBLISHED",
+   "id": "7436581d-3c8b-4ac4-b4a3-e44866bb9a73",
+   "tries": 1,
+   "theorem_id": "f9531a50-73d7-5bf8-b445-fabe3dc52765"
+  },
+  "ClassSep.AMNPAux.Has.append": {
+   "status": "PUBLISHED",
+   "id": "789005a5-b887-4d4b-bcdd-9902d5c2041d",
+   "tries": 1,
+   "theorem_id": "a8b9360d-6ed8-512c-826f-e66e4b110bdd"
+  },
+  "ClassSep.AMNPAux.streamOf_has": {
+   "status": "PUBLISHED",
+   "id": "05b623ce-57b5-4f11-ac32-ce1f6408a5e6",
+   "tries": 1,
+   "theorem_id": "82b12af9-42f8-50e7-bf36-b1916183bacd"
+  },
+  "ClassSep.AMNPAux.readNum_spec": {
+   "status": "PUBLISHED",
+   "id": "beb6cc8b-2955-47aa-97f3-2983eaec9aa4",
+   "tries": 1,
+   "theorem_id": "3c0d6d2d-bff6-5df2-ad6c-b952ad438a36"
+  },
+  "ClassSep.Ryser.setup_spec": {
+   "status": "PUBLISHED",
+   "id": "522dafb6-e6e3-4458-80f4-4b91a1830ee2",
+   "tries": 1,
+   "theorem_id": "a6018719-79e3-52b2-a52f-725fe5122edf"
+  },
+  "ClassSep.Ryser.descOK_of": {
+   "status": "PUBLISHED",
+   "id": "ef0a5daa-90df-4445-a7aa-4f654217c8ec",
+   "tries": 1,
+   "theorem_id": "81dae22d-8b46-56ac-8fd5-9d3b6444c72b"
+  },
+  "ClassSep.Ryser.bits_idx": {
+   "status": "PUBLISHED",
+   "id": "307e8b85-10f6-4703-aaeb-86d901b2c04e",
+   "tries": 1,
+   "theorem_id": "c5927068-843c-5543-893a-f962a6e8a672"
+  },
+  "ClassSep.Ryser.countUp_spec": {
+   "status": "PUBLISHED",
+   "id": "9af96725-beb9-488f-9f26-352eab727504",
+   "tries": 1,
+   "theorem_id": "a9bb3554-8aa7-53b1-8a02-7367a3292fc8"
+  },
+  "ClassSep.Ryser.leafAA_spec": {
+   "status": "PUBLISHED",
+   "id": "9dae2a7c-18da-442e-91ff-bad52ff512c2",
+   "tries": 1,
+   "theorem_id": "0bd1f850-4d60-550e-9bbd-caa3a5cf06dc"
+  },
+  "ClassSep.Ryser.descProg_spec0": {
+   "status": "PUBLISHED",
+   "id": "e3858fb5-f437-4359-9ac7-a88242634985",
+   "tries": 1,
+   "theorem_id": "cf238226-92ed-518b-9608-fa858845e5ce"
+  },
+  "ClassSep.ExpAux.holds_congr": {
+   "status": "PUBLISHED",
+   "id": "ffd0ad6c-a875-4a08-a146-ed158bf742cd",
+   "tries": 1,
+   "theorem_id": "22265bd1-eda5-5b04-a667-1c1f9af3daf9"
+  },
+  "ClassSep.ExpAux.eventually_holds_iff": {
+   "status": "PUBLISHED",
+   "id": "85ce7c1f-e690-49dc-ac96-2c25a39d1a1f",
+   "tries": 1,
+   "theorem_id": "5ddbe9f1-b457-540c-8045-0ef3ad08093f"
+  },
+  "ClassSep.ExpAux.exists_atom_zero": {
+   "status": "PUBLISHED",
+   "id": "e0a9c472-3aec-4370-94ec-459082b10147",
+   "tries": 1,
+   "theorem_id": "df5db3a2-c89a-5e39-b19b-c6eae8257d9b"
+  },
+  "ClassSep.ExpAux.exists_poly": {
+   "status": "PUBLISHED",
+   "id": "19a00a0f-2148-4d28-91a4-7be298b229f0",
+   "tries": 1,
+   "theorem_id": "a0f6fe4a-1a0d-5720-8b55-fdda030a7ba0"
+  },
+  "ClassSep.ExpAux.newton": {
+   "status": "PUBLISHED",
+   "id": "6e111d06-664e-4710-915e-ea49336a8429",
+   "tries": 1,
+   "theorem_id": "01497b3c-9fd9-521c-9fbc-413233f1068c"
+  },
+  "ClassSep.ExpAux.puiseux_bound": {
+   "status": "PUBLISHED",
+   "id": "339fd3ec-733e-490c-b0be-881f1ae0b58c",
+   "tries": 1,
+   "theorem_id": "ae56b481-d845-5e17-b4ce-ae7d6a1f4f8b"
+  },
+  "ClassSep.exponent_bound": {
+   "status": "PUBLISHED",
+   "id": "aef7092d-ad19-4088-93c4-f8adeb64ae28",
+   "tries": 1,
+   "theorem_id": "017ccba7-088e-56b2-8d93-2968a2f1d0b2"
+  },
+  "ClassSep.AMNPAux.gather_spec": {
+   "status": "PUBLISHED",
+   "id": "05fe46b2-f818-4ce9-b292-2f942c015127",
+   "tries": 1,
+   "theorem_id": "a038c142-ef71-5b80-8bc0-1d45cfd6992e"
+  },
+  "ClassSep.AMNPAux.leaf_spec": {
+   "status": "PUBLISHED",
+   "id": "c4b50a4e-4aa1-429b-80fa-0ccea99bc8e2",
+   "tries": 1,
+   "theorem_id": "07c5a4cc-b772-55a7-88fa-983bdf8a142f"
+  },
+  "ClassSep.AMNPAux.leaves_spec": {
+   "status": "PUBLISHED",
+   "id": "04a6c92a-075b-4c58-a050-a1a608256121",
+   "tries": 1,
+   "theorem_id": "adabefd2-ff15-563e-8a6e-e4a0194dee93"
+  },
+  "ClassSep.AMNPAux.init_spec": {
+   "status": "PUBLISHED",
+   "id": "664e0b6e-33d7-4142-9437-fc2e8b8f54d8",
+   "tries": 1,
+   "theorem_id": "61d7b5ad-7ed2-536e-8f8b-d72265abb9ca"
+  },
+  "ClassSep.AMNPAux.skipBlock_spec": {
+   "status": "PUBLISHED",
+   "id": "150761ae-564a-4c67-b9da-e40dabb03406",
+   "tries": 1,
+   "theorem_id": "41ac73e7-09b7-5aff-999c-bf7bd741f3ed"
+  },
+  "ClassSep.AMNPAux.header_spec": {
+   "status": "PUBLISHED",
+   "id": "6b8c3620-48fb-412c-8841-bcdfd4ab8522",
+   "tries": 1,
+   "theorem_id": "c4ff3dfc-5901-52f6-8a0b-92418b68638d"
+  },
+  "ClassSep.AMNPAux.reloc_spec": {
+   "status": "PUBLISHED",
+   "id": "1f8c4a29-ffa3-4fd9-9cc2-eb3924925eeb",
+   "tries": 1,
+   "theorem_id": "02460e4c-5243-5656-94bf-02ed66ef528e"
+  },
+  "ClassSep.AMNPAux.gmain_spec": {
+   "status": "PUBLISHED",
+   "id": "834dea49-4a02-462c-9cbd-91663cf3810b",
+   "tries": 1,
+   "theorem_id": "227fa00d-9682-5af1-ab1e-139e3adc3b68"
+  },
+  "ClassSep.AMNPAux.gather_count": {
+   "status": "PUBLISHED",
+   "id": "bd372c1f-83e3-4fe5-9dff-d98f4d0342a8",
+   "tries": 1,
+   "theorem_id": "1f121fa5-5c44-57c9-b965-d13c684843c4"
+  },
+  "ClassSep.SLData.Good.isCompact_At": {
+   "status": "PUBLISHED",
+   "id": "b830dda7-6ef2-4c93-8691-b0263341a6da",
+   "tries": 1,
+   "theorem_id": "9c672eef-1e11-5442-8f54-0c3d1f222c86"
+  },
+  "ClassSep.SLData.Good.v_mem": {
+   "status": "PUBLISHED",
+   "id": "456e40d6-1b2d-4a64-a64a-1ef1afda969b",
+   "tries": 1,
+   "theorem_id": "ce302abd-59c8-518e-8441-722ac3d46cf1"
+  },
+  "ClassSep.SLData.Good.envJ_le_one": {
+   "status": "PUBLISHED",
+   "id": "192c3905-6bee-48da-b948-8e14d89afa87",
+   "tries": 1,
+   "theorem_id": "64c9ec99-7f2f-528c-bdf3-9791ee826c82"
+  },
+  "ClassSep.SLData.Good.env_eq_iff": {
+   "status": "PUBLISHED",
+   "id": "898a16bb-ea84-44c1-937e-152b264972d1",
+   "tries": 1,
+   "theorem_id": "a85bd426-d95c-533d-98e3-0133a3a4e58e"
+  },
+  "ClassSep.SLData.isSA_InY": {
+   "status": "PUBLISHED",
+   "id": "7937146c-965d-4276-8f88-d6010e820c49",
+   "tries": 1,
+   "theorem_id": "e19aaa73-c499-5c47-bde8-a671a54602f2"
+  },
+  "ClassSep.SLData.Good.isSA_env_eq": {
+   "status": "PUBLISHED",
+   "id": "2818a27a-6253-4085-98b0-e8522e10110a",
+   "tries": 1,
+   "theorem_id": "5c195288-22bf-5783-818d-efb6f9af46f2"
+  },
+  "ClassSep.SLData.Good.isSAFunOn_grad": {
+   "status": "PUBLISHED",
+   "id": "dee3d97b-5122-4acd-bc7a-79bed77e8482",
+   "tries": 1,
+   "theorem_id": "a61b1d25-6267-5cae-bc8b-2b9baa6c4f6f"
+  },
+  "ClassSep.SLData.Good.grad_eq_pd": {
+   "status": "PUBLISHED",
+   "id": "7b6a42db-7b23-470b-8e65-59cc5fe7a3f5",
+   "tries": 1,
+   "theorem_id": "c8420a15-f9c3-5254-88a2-0e9b327bc12d"
+  },
+  "ClassSep.isSA_badSet": {
+   "status": "PUBLISHED",
+   "id": "13170fda-0f92-4afa-a8e6-e334d9763ec7",
+   "tries": 1,
+   "theorem_id": "ec729dd8-d450-571a-8694-e36eed775f52"
+  },
+  "ClassSep.LocalProg.not_localHyp_of_indep": {
+   "status": "PUBLISHED",
+   "id": "29ec92db-d2fe-41d1-b524-0a543f292e15",
+   "tries": 1,
+   "theorem_id": "c7cd3df0-eadd-54fb-9a5a-9bbe8fe573bb"
+  },
+  "ClassSep.LocalProg.progOutput_qProg": {
+   "status": "PUBLISHED",
+   "id": "84f15317-47fe-4b0f-b7ea-0daf264f2e64",
+   "tries": 1,
+   "theorem_id": "4bca7fc7-f6ab-55e4-9531-70bfcb60a0bb"
+  },
+  "ClassSep.hasDerivAt_eval_line": {
+   "status": "PUBLISHED",
+   "id": "a696099d-a643-492e-abe5-b93191c7c566",
+   "tries": 1,
+   "theorem_id": "322b4e6a-882a-5b00-a2d6-8661059f948d"
+  },
+  "ClassSep.analyticOnNhd_PhiMap": {
+   "status": "PUBLISHED",
+   "id": "3061310d-4435-459a-9f3e-a35b6b68393c",
+   "tries": 1,
+   "theorem_id": "9c738668-b13f-5d43-8a3c-ca42566c6a8b"
+  },
+  "ClassSep.badSet_subset_critical": {
+   "status": "PUBLISHED",
+   "id": "72876a56-4775-4742-8739-d43e4540342b",
+   "tries": 1,
+   "theorem_id": "f6df8dfd-57b4-566d-86df-0b654e05579a"
+  },
+  "ClassSep.hasDerivAt_regG_line": {
+   "status": "PUBLISHED",
+   "id": "284eb95b-956e-4b0d-bdf6-2d279bf2c297",
+   "tries": 1,
+   "theorem_id": "66fe5c0f-eea5-5fd2-aebe-de1b13c99af3"
+  },
+  "ClassSep.criticalEq_of_isLocalMin": {
+   "status": "PUBLISHED",
+   "id": "6c5aa8f5-03df-43ab-884a-a079df9bc95b",
+   "tries": 1,
+   "theorem_id": "e48a2dea-eb9b-5213-bb50-a0491f5ec7ea"
+  },
+  "ClassSep.minimiser_bounds": {
+   "status": "PUBLISHED",
+   "id": "d7cb0c4c-7a52-4625-a01b-50e988007311",
+   "tries": 1,
+   "theorem_id": "7cfffcf1-3977-592e-b1c0-2912c7f558b2"
+  },
+  "ClassSep.minimiser_conv": {
+   "status": "PUBLISHED",
+   "id": "d6a8a0f9-dfc7-4173-8f4a-066f7af59e7e",
+   "tries": 1,
+   "theorem_id": "077ef68b-68e7-596c-b8c1-c657029bad03"
+  },
+  "ClassSep.minimisers": {
+   "status": "PUBLISHED",
+   "id": "ce90ea83-6f1d-4d1a-934a-b26bb1afb590",
+   "tries": 1,
+   "theorem_id": "ebdb6253-9a80-5374-b2ca-261395fd3100"
+  },
+  "ClassSep.genericCentre": {
+   "status": "PUBLISHED",
+   "id": "85de81b3-e5d7-4e9d-842b-5affe2764251",
+   "tries": 1,
+   "theorem_id": "5ee0239d-09f3-5f3d-8218-67021452c83d"
+  },
+  "ClassSep.isSA_minData": {
+   "status": "PUBLISHED",
+   "id": "cb5ee9bb-1080-406d-b1ab-51eb60e71c4d",
+   "tries": 1,
+   "theorem_id": "e07bae4f-6d23-5f20-8cf4-26194d389d82"
+  },
+  "ClassSep.isSA_germSet": {
+   "status": "PUBLISHED",
+   "id": "ed0d0842-ede3-4d6a-87d4-d7866d8d7212",
+   "tries": 1,
+   "theorem_id": "0ba50c86-9b9f-5342-afe2-55299c7827f8"
+  },
+  "ClassSep.dimLT_germSet": {
+   "status": "PUBLISHED",
+   "id": "5c8d8f36-f3e4-4af1-a96d-160aade88b66",
+   "tries": 1,
+   "theorem_id": "e053b88f-a9d2-5adb-a91d-a97fe01dccda"
+  },
+  "ClassSep.local_data": {
+   "status": "PUBLISHED",
+   "id": "585f8bde-85a9-43cb-b407-08baab7d830f",
+   "tries": 1,
+   "theorem_id": "32ac4ad6-a40a-58da-a0a5-b42529bb29bd"
+  },
+  "ClassSep.local_theorem": {
+   "status": "PUBLISHED",
+   "id": "dcaaa25e-dfae-4a60-8768-b4ebe01f4431",
+   "tries": 1,
+   "theorem_id": "c2d0f74f-78c7-5423-a6a0-3f6ee30badca"
+  },
+  "ClassSep.SLData.exists_Bo_near": {
+   "status": "PUBLISHED",
+   "id": "9ef131b1-81b0-4ac0-8a8d-5069a06ab249",
+   "tries": 1,
+   "theorem_id": "66980fa1-0cbd-5bc9-8436-4de5dd0ef92f"
+  },
+  "ClassSep.SLData.Good.env_continuity": {
+   "status": "PUBLISHED",
+   "id": "464f6b4f-a114-4365-8fda-df542cca765b",
+   "tries": 1,
+   "theorem_id": "f0c1564c-d51f-5730-a08d-a51f64febc48"
+  },
+  "ClassSep.SecondAux.exists_box": {
+   "status": "PUBLISHED",
+   "id": "57b2de46-ab7b-49c9-abd3-d144436cacac",
+   "tries": 1,
+   "theorem_id": "5fb088a6-9dea-5f2f-8df1-37ef1f0ead4e"
+  },
+  "ClassSep.SLData.Good.tilt": {
+   "status": "PUBLISHED",
+   "id": "8e5cd80b-0878-4df5-acf9-52b23062f3d0",
+   "tries": 1,
+   "theorem_id": "14cde7d1-9d7d-5ece-8d11-a4c573639896"
+  },
+  "ClassSep.isSA_graph_value": {
+   "status": "PUBLISHED",
+   "id": "382ae670-96ac-46b1-b36d-d39f53f71ffc",
+   "tries": 1,
+   "theorem_id": "0fcaf807-f33e-5d4b-b8ac-681e8e17b5fa"
+  },
+  "ClassSep.isSA_taylorGraph": {
+   "status": "PUBLISHED",
+   "id": "1eab51b5-429a-496e-a60a-2311ed08199f",
+   "tries": 1,
+   "theorem_id": "2d824ede-f962-56b3-ab8d-02cf6f9b0dbd"
+  },
+  "ClassSep.Shape.values_map_val": {
+   "status": "PUBLISHED",
+   "id": "79c57e5e-71f0-45d6-826c-4e524e45f059",
+   "tries": 1,
+   "theorem_id": "e5f52d09-227b-5683-9240-3e7334052cb3"
+  },
+  "ClassSep.exists_good_point": {
+   "status": "PUBLISHED",
+   "id": "a42b6a70-fecd-41e4-b272-0bbfc5de8c53",
+   "tries": 1,
+   "theorem_id": "8093d0e3-3d97-5a6b-a4d5-a031e54e1036"
+  },
+  "ClassSep.value_functions": {
+   "status": "PUBLISHED",
+   "id": "4725a960-15cf-4150-a9e4-e288538c2f46",
+   "tries": 1,
+   "theorem_id": "d81d1c83-318c-5d22-b5e3-c18d72d9d320"
+  },
+  "ClassSep.SetupAux.isSA_Fset": {
+   "status": "PUBLISHED",
+   "id": "a4893e85-7029-455f-bddb-205820a7d0c1",
+   "tries": 1,
+   "theorem_id": "5a038b06-a01d-591e-af0b-535ce429ab06"
+  },
+  "ClassSep.SetupAux.lemma_6_2": {
+   "status": "PUBLISHED",
+   "id": "1a961810-cdf6-4c6d-9c50-163e7cf93df4",
+   "tries": 1,
+   "theorem_id": "a044a3d1-74d4-5cbf-b97a-f979a8f74e49"
+  },
+  "ClassSep.SetupAux.isClosed_Ysol": {
+   "status": "PUBLISHED",
+   "id": "315a3f30-591a-4573-92a4-e737e591bba7",
+   "tries": 1,
+   "theorem_id": "fc74bb4f-67cb-5fef-8d6b-a4bbad03fadf"
+  },
+  "ClassSep.SetupAux.Pre.isCompact_Ysol": {
+   "status": "PUBLISHED",
+   "id": "e7ef58da-f5fe-4434-ac30-e29a2cdaf7da",
+   "tries": 1,
+   "theorem_id": "d5a5e515-d25d-5280-a278-2d9a043af3ff"
+  },
+  "ClassSep.SetupAux.Pre.isClosed_proj": {
+   "status": "PUBLISHED",
+   "id": "fe7de69e-d32c-431a-8d0f-a9577e662e55",
+   "tries": 1,
+   "theorem_id": "98ac1c7d-7353-5261-be3e-88fa792694d0"
+  },
+  "ClassSep.SetupAux.Pre.fiber_ne": {
+   "status": "PUBLISHED",
+   "id": "6d550968-3a6e-4752-9585-f805690c13b4",
+   "tries": 1,
+   "theorem_id": "33466d66-748a-5607-a44f-7651f936c5f5"
+  },
+  "ClassSep.SetupAux.Pre.zero_iff": {
+   "status": "PUBLISHED",
+   "id": "7e5ca58b-0658-4590-aa19-4318deae2641",
+   "tries": 1,
+   "theorem_id": "756f2cc1-296d-5a07-866c-269fd0795428"
+  },
+  "ClassSep.SetupAux.lemma_6_3_a": {
+   "status": "PUBLISHED",
+   "id": "2c768d55-735c-47d6-8a7a-ba7ea7c3f1a6",
+   "tries": 1,
+   "theorem_id": "1de8d54d-55f9-5bbb-932f-f66210e7c499"
+  },
+  "ClassSep.SetupAux.lemma_6_3_b": {
+   "status": "PUBLISHED",
+   "id": "6407a759-b7e5-47ea-9b49-56b482c9063b",
+   "tries": 1,
+   "theorem_id": "fc0716ee-d745-5d95-803e-e474ecb1e56f"
+  },
+  "ClassSep.SetupAux.Pre.gfun_tendsto": {
+   "status": "PUBLISHED",
+   "id": "b7d5cb39-79da-4f17-9c3c-44ef8ec4b1f5",
+   "tries": 1,
+   "theorem_id": "87024dbf-ad3f-56b1-99e6-2aa10d5f9ed1"
+  },
+  "ClassSep.SetupAux.Pre.flat_of_rate": {
+   "status": "PUBLISHED",
+   "id": "4a3c388c-b2fc-4851-84a9-c63a94c03293",
+   "tries": 1,
+   "theorem_id": "1dba8088-b107-5df4-b503-a17dc35d71b7"
+  },
+  "ClassSep.SetupAux.lemma_6_3_c": {
+   "status": "PUBLISHED",
+   "id": "f58b9c10-e57b-4e47-8654-fc35af8bbd90",
+   "tries": 1,
+   "theorem_id": "19c5e4a2-b1d0-5f95-af39-fc4a404cee46"
+  },
+  "ClassSep.SetupAux.margin_data": {
+   "status": "PUBLISHED",
+   "id": "9d19dded-12ff-4708-92d4-a1ddd1ef3be7",
+   "tries": 1,
+   "theorem_id": "93bc852f-0cc4-5ba9-bfe7-c9b67834e9b1"
+  },
+  "ClassSep.SetupAux.cell_data": {
+   "status": "PUBLISHED",
+   "id": "e3d29446-727b-4706-88cb-2f06e15c0356",
+   "tries": 1,
+   "theorem_id": "54f47b63-0be3-5e4b-9a55-6aecfda8c56a"
+  },
+  "ClassSep.GraphAux.localHyp_of_iso": {
+   "status": "PUBLISHED",
+   "id": "6171bf24-7fdf-488d-a2ce-facd96fc19d8",
+   "tries": 1,
+   "theorem_id": "34cdd73c-f649-5efd-ba9e-02152f34e87f"
+  },
+  "ClassSep.graph_general": {
+   "status": "PUBLISHED",
+   "id": "1f0e4911-f1bf-4a93-8b7e-957860ec65fe",
+   "tries": 1,
+   "theorem_id": "0718def5-2dee-5c7a-969d-cdb70a2c1469"
+  },
+  "ClassSep.graph_theorem_vec": {
+   "status": "PUBLISHED",
+   "id": "1b847a30-1c6d-4bfd-9d03-c726e594daff",
+   "tries": 1,
+   "theorem_id": "0a65838c-e094-5d77-a940-088ebe5627a0"
+  },
+  "ClassSep.graph_theorem": {
+   "status": "PUBLISHED",
+   "id": "01a5f82c-c133-4083-8667-a52b18ad7808",
+   "tries": 1,
+   "theorem_id": "ffea9a17-6833-5a68-880e-7c4d51e6ef86"
+  },
+  "ClassSep.threshold_theorem_le": {
+   "status": "PUBLISHED",
+   "id": "0675a70f-9555-4f59-b3e2-55fdb35b2518",
+   "tries": 1,
+   "theorem_id": "a31d5a81-2a36-574c-a6ef-c1538e7e99ed"
+  },
+  "ClassSep.threshold_theorem_ge": {
+   "status": "PUBLISHED",
+   "id": "d940b7c0-71aa-45dd-8cfc-e78813b93d31",
+   "tries": 1,
+   "theorem_id": "b6e08ab7-b082-5e9e-9f4c-383ecf2ebf4a"
+  },
+  "ClassSep.SetupAux.Pre.graph_iff": {
+   "status": "PUBLISHED",
+   "id": "7dcde925-d4bb-4334-8166-6b8449c7c37a",
+   "tries": 1,
+   "theorem_id": "4aea5be3-d0d3-5a6f-9e5a-bb6e52b485c4"
+  },
+  "ClassSep.SetupAux.lemma_6_3_d": {
+   "status": "PUBLISHED",
+   "id": "c45b3a15-a42d-4c2a-a338-da20eb1c9c10",
+   "tries": 1,
+   "theorem_id": "6d74bc71-5472-51ea-844a-3526c5472cbb"
+  },
+  "ClassSep.SLData.eval_QE": {
+   "status": "PUBLISHED",
+   "id": "4f7193e1-d26e-4d68-a24a-9b6b17b87f9d",
+   "tries": 1,
+   "theorem_id": "25ead775-1e16-58c6-ab3f-93fc1f6e06ed"
+  },
+  "ClassSep.SLData.size_QE_le": {
+   "status": "PUBLISHED",
+   "id": "8c03ec49-42dd-40eb-9aa0-0236b1437f59",
+   "tries": 1,
+   "theorem_id": "14817292-57bc-50ec-8fe2-f5ac35be358b"
+  },
+  "ClassSep.SLData.Good.Qval_eq_zero_iff": {
+   "status": "PUBLISHED",
+   "id": "48190f88-df50-43e0-8ccc-c13887736cfa",
+   "tries": 1,
+   "theorem_id": "5b9a293d-f0e7-551d-9db3-8b87eabb3616"
+  },
+  "ClassSep.SLData.Good.exists_unk": {
+   "status": "PUBLISHED",
+   "id": "b2ffe022-ff22-4e25-b2ad-4c34103433ac",
+   "tries": 1,
+   "theorem_id": "a06c672d-b06e-57cd-897d-d44d6cf3cc6e"
+  },
+  "ClassSep.SLData.ev_size_arith": {
+   "status": "PUBLISHED",
+   "id": "cac16adf-8bcd-48d3-bca9-c9b2e290b336",
+   "tries": 1,
+   "theorem_id": "5f712ced-53fb-517e-a534-c98df1dbe1ed"
+  },
+  "ClassSep.SLData.env_value": {
+   "status": "PUBLISHED",
+   "id": "381cff04-c65e-4b8d-90c4-81bcb1566ef3",
+   "tries": 1,
+   "theorem_id": "6cb02c77-85dc-51ee-a310-b781996396c0"
+  },
+  "ClassSep.sum_superset_neg_one_pow": {
+   "status": "PUBLISHED",
+   "id": "02e016b3-b767-4725-8ed0-1b43289fd545",
+   "tries": 1,
+   "theorem_id": "e607b2c8-990c-5d11-ab05-77e89688a6db"
+  },
+  "ClassSep.ryser": {
+   "status": "PUBLISHED",
+   "id": "a49d3d3e-d362-427f-9dfd-e84d35c8cb71",
+   "tries": 1,
+   "theorem_id": "0612b98d-bc22-5777-96c1-cf1d76603e8b"
+  },
+  "ClassSep.cor_np": {
+   "status": "PUBLISHED",
+   "id": "b1721c71-ff42-44e2-85f4-ffed861be2ff",
+   "tries": 1,
+   "theorem_id": "dc29b310-ff78-5a40-9668-219b0052c4c1"
+  },
+  "ClassSep.BIP.computes_good": {
+   "status": "PUBLISHED",
+   "id": "b5467f66-593c-4ce4-8de2-846ec5a53961",
+   "tries": 1,
+   "theorem_id": "37b12772-2c0d-5e91-b91c-a133cbe0f772"
+  },
+  "ClassSep.BIP.comp_step": {
+   "status": "PUBLISHED",
+   "id": "f622cbcc-08e2-457b-88e7-81eef6f8871e",
+   "tries": 1,
+   "theorem_id": "cbd123e6-231c-5d26-80be-3d8fbb3b9852"
+  },
+  "ClassSep.BIP.tnums_slp": {
+   "status": "PUBLISHED",
+   "id": "b33b4968-2f07-4aa3-9054-c85130fbc1d1",
+   "tries": 1,
+   "theorem_id": "69f17b21-ff9e-570d-8a6a-9bda513c9354"
+  },
+  "ClassSep.BIP.test_loc": {
+   "status": "PUBLISHED",
+   "id": "26c50ba6-1f15-4aa8-8609-931b16ebe255",
+   "tries": 1,
+   "theorem_id": "57bdf564-5773-56ed-9ec6-8d16104746cd"
+  },
+  "ClassSep.BIP.loc": {
+   "status": "PUBLISHED",
+   "id": "db792155-db01-4952-8387-13048d8b8c50",
+   "tries": 1,
+   "theorem_id": "b60ca22f-c4d8-530c-8288-8dc2ab13449d"
+  },
+  "ClassSep.boundary_test": {
+   "status": "PUBLISHED",
+   "id": "676bd1f0-a396-411d-9311-41e96567b68a",
+   "tries": 1,
+   "theorem_id": "38d6ac20-e1d9-5754-b223-7751aa9b0a97"
+  },
+  "ClassSep.bip_lower": {
+   "status": "PUBLISHED",
+   "id": "ded81485-a9e6-4cf5-9426-2836c939a206",
+   "tries": 1,
+   "theorem_id": "c5be62e9-3f0a-52eb-ac36-bd19c1077e47"
+  },
+  "ClassSep.MBIP.tnums_slp": {
+   "status": "PUBLISHED",
+   "id": "1f3c1c19-6ada-41b3-9657-ba961c149797",
+   "tries": 1,
+   "theorem_id": "5f8cbf8b-9d45-54c5-a5a0-f79a325d04c3"
+  },
+  "ClassSep.MBIP.loc": {
+   "status": "PUBLISHED",
+   "id": "ec6528bc-414a-4450-8bb4-6b8582a0af2a",
+   "tries": 1,
+   "theorem_id": "2c565e6b-f14f-578b-a4dd-fcc37bfabf5b"
+  },
+  "ClassSep.boundary_test_countable": {
+   "status": "PUBLISHED",
+   "id": "10b9baaf-36ff-43ac-adef-36c8ac955042",
+   "tries": 1,
+   "theorem_id": "249d6e37-1557-59e9-9b46-eef0c1327ecf"
+  },
+  "ClassSep.SecondAux.newtonPoly_eq_of_isLittleO": {
+   "status": "PUBLISHED",
+   "id": "22571363-d57f-4746-a81f-3b19a38a8e3a",
+   "tries": 1,
+   "theorem_id": "251c8505-4f18-548a-bbc8-6d18aa76c788"
+  },
+  "ClassSep.SecondAux.sum_update_iteratedFDeriv": {
+   "status": "PUBLISHED",
+   "id": "e1db4f79-1ecb-4ea3-b403-44afc6d9407a",
+   "tries": 1,
+   "theorem_id": "5aecfe7b-d874-5b09-9193-6d94fb4fddf0"
+  },
+  "ClassSep.SecondAux.pderiv_taylorPoly": {
+   "status": "PUBLISHED",
+   "id": "e6210883-54ea-44e9-b5d7-ea6a8b5e4a56",
+   "tries": 1,
+   "theorem_id": "8a4a1ca1-098a-5382-8de5-9f26df46cad5"
+  },
+  "ClassSep.SecondAux.tendsto_coeff_taylorPoly_base": {
+   "status": "PUBLISHED",
+   "id": "37bc359d-083f-423b-8629-2b4cf2f43c69",
+   "tries": 1,
+   "theorem_id": "4ed65cb4-9a52-530b-b1bf-2e9db58de805"
+  },
+  "ClassSep.SecondAux.getD_vals_append": {
+   "status": "PUBLISHED",
+   "id": "b48ccbc4-8659-4410-bf2a-f8711722923c",
+   "tries": 1,
+   "theorem_id": "78a6c822-0e48-574f-8074-08b818193355"
+  },
+  "ClassSep.SecondAux.progOutputs_eProg": {
+   "status": "PUBLISHED",
+   "id": "5f583acd-cdfb-4e1f-ba51-aad01e853a7a",
+   "tries": 1,
+   "theorem_id": "cd5cd3b1-d37c-5aeb-b0e2-f5c3a8345e89"
+  },
+  "ClassSep.SLData.Good.minimizer_family": {
+   "status": "PUBLISHED",
+   "id": "029de263-e0b2-423f-ba14-45c71cc0d84f",
+   "tries": 1,
+   "theorem_id": "d0887115-d72f-5fc8-83af-e2207f514bc0"
+  },
+  "ClassSep.SLData.tendsto_taylor_W": {
+   "status": "PUBLISHED",
+   "id": "86e09314-f1e2-42ed-80e3-9ff053276eb6",
+   "tries": 1,
+   "theorem_id": "de000508-e881-5bb7-bcf1-1ba6ac364440"
+  },
+  "ClassSep.SLData.taylor_residual": {
+   "status": "PUBLISHED",
+   "id": "eb584498-8187-4de5-b24d-7e6c5ff0f027",
+   "tries": 1,
+   "theorem_id": "e4d798b6-c00c-5c10-8d33-59eb2214f050"
+  },
+  "ClassSep.sl_conclude_proof": {
+   "status": "PUBLISHED",
+   "id": "752d5281-e2c6-41c3-a9ac-e2f2c883a760",
+   "tries": 1,
+   "theorem_id": "886d5b70-03dc-5ab4-a78d-5e94a0cc85b9"
+  },
+  "ClassSep.OnesidedAux.one_cell": {
+   "status": "PUBLISHED",
+   "id": "86aa0f39-5e02-477b-9b39-31292733bfcc",
+   "tries": 1,
+   "theorem_id": "e87985e3-0b1e-55ce-b130-66c4a56b927d"
+  },
+  "ClassSep.OnesidedAux.restrict_cell": {
+   "status": "PUBLISHED",
+   "id": "387bc8af-9ebb-43f2-99ac-7ff924149d9f",
+   "tries": 1,
+   "theorem_id": "870eb5b0-ec74-5980-9894-db086440f3e9"
+  },
+  "ClassSep.OnesidedAux.lemma_5_2_b": {
+   "status": "PUBLISHED",
+   "id": "e820f7de-046f-4db2-94b3-e16d7ab8d89e",
+   "tries": 1,
+   "theorem_id": "d7c4ebc5-359e-542b-a614-79011b472a4f"
+  },
+  "ClassSep.OnesidedAux.lemma_5_2_c": {
+   "status": "PUBLISHED",
+   "id": "db31c7c6-a975-46c9-9ceb-885d8a3aec95",
+   "tries": 1,
+   "theorem_id": "aee95053-ad65-545b-ae80-a72e4a6a4da7"
+  },
+  "ClassSep.OnesidedAux.hasDerivAt_eval_line": {
+   "status": "PUBLISHED",
+   "id": "1d47ef59-ead8-45c7-adcb-49fa6692add7",
+   "tries": 1,
+   "theorem_id": "f9701b08-764c-5a69-97d5-d3c1c0c20e61"
+  },
+  "ClassSep.OnesidedAux.eval_pderiv_taylorPoly": {
+   "status": "PUBLISHED",
+   "id": "32c04f72-f5bf-410c-bd35-b811b7d884e0",
+   "tries": 1,
+   "theorem_id": "a526b27a-028b-5cba-9a75-eba123a9762f"
+  },
+  "ClassSep.OnesidedAux.tendsto_coeff_taylorPoly_var": {
+   "status": "PUBLISHED",
+   "id": "f3f98322-dc77-43cb-9b20-553c455c11b4",
+   "tries": 1,
+   "theorem_id": "ea73d1f6-23c0-5442-8e1d-6f68688ab12d"
+  },
+  "ClassSep.OnesidedAux.newtonPoly_eq_taylorPoly_prime": {
+   "status": "PUBLISHED",
+   "id": "6fd9dcdc-1980-45fa-ac0f-43cb799926d9",
+   "tries": 1,
+   "theorem_id": "b1502954-3fbe-5c4a-aa2d-60bd4abb52aa"
+  },
+  "ClassSep.OnesidedAux.mono_germ": {
+   "status": "PUBLISHED",
+   "id": "0c989d0e-734e-43e0-9ea5-a94a219032b0",
+   "tries": 1,
+   "theorem_id": "77df29ff-f5f6-51f3-a141-43818b0ee82b"
+  },
+  "ClassSep.OnesidedAux.uniform_mono": {
+   "status": "PUBLISHED",
+   "id": "c2ba4607-68ce-48c7-9419-9c265409d352",
+   "tries": 1,
+   "theorem_id": "65893b27-66bd-5cda-b049-f2645953c6f9"
+  },
+  "ClassSep.OnesidedAux.uniform_level": {
+   "status": "PUBLISHED",
+   "id": "3e7a69a1-2633-4dbc-89c8-dc03902b10d9",
+   "tries": 1,
+   "theorem_id": "60dc4e75-0ab7-5f03-a19d-ed2e8e660294"
+  },
+  "ClassSep.OnesidedAux.level_fun": {
+   "status": "PUBLISHED",
+   "id": "a749301b-490f-4ffb-a82f-47e527c8a0f6",
+   "tries": 1,
+   "theorem_id": "bbca69dd-1fc4-5071-9f83-cda38b98569b"
+  },
+  "ClassSep.OnesidedAux.level_data": {
+   "status": "PUBLISHED",
+   "id": "09c3d759-2da8-4ef7-810c-bb228d6cbcfe",
+   "tries": 1,
+   "theorem_id": "32707f2a-63b9-5124-9349-11f931d65149"
+  },
+  "ClassSep.OnesidedAux.dense_good": {
+   "status": "PUBLISHED",
+   "id": "05ba9677-3cd5-4b99-aecd-5e40042d0a3c",
+   "tries": 1,
+   "theorem_id": "51d304d1-b772-59b6-937f-cc061659a5f4"
+  },
+  "ClassSep.OnesidedAux.good_points": {
+   "status": "PUBLISHED",
+   "id": "28cb9d91-b6b7-4291-92be-be2dfe3405b4",
+   "tries": 1,
+   "theorem_id": "acd85325-37c9-55ab-bf1c-9f7d08b7bc2d"
+  },
+  "ClassSep.OnesidedAux.taylor_level": {
+   "status": "PUBLISHED",
+   "id": "ce376a97-8679-4d8d-94a8-608ab48d917e",
+   "tries": 1,
+   "theorem_id": "97dbba5f-b466-59e9-a9a8-e753b9015b53"
+  },
+  "ClassSep.OnesidedAux.core": {
+   "status": "PUBLISHED",
+   "id": "c7de6357-4f62-4a04-be3d-b82fe559cc10",
+   "tries": 1,
+   "theorem_id": "45ed5a55-407e-5fff-9196-f88c381db503"
+  },
+  "ClassSep.OnesidedAux.composite": {
+   "status": "PUBLISHED",
+   "id": "bafdb47f-e2f3-45a7-8338-9490d51587be",
+   "tries": 1,
+   "theorem_id": "85529d1e-e94c-5261-8a38-66f6ce778511"
+  },
+  "ClassSep.OnesidedAux.size_bound": {
+   "status": "PUBLISHED",
+   "id": "3bbcf473-ffc1-4fba-ae67-8748458def82",
+   "tries": 1,
+   "theorem_id": "7728f4d0-0475-5f0c-9c1a-5710405ba298"
+  },
+  "ClassSep.onesided": {
+   "status": "PUBLISHED",
+   "id": "d4b79a52-3065-4a2e-81bc-0430f3d48af6",
+   "tries": 1,
+   "theorem_id": "b4822109-358a-5b83-a1d6-a81d78eb5dd7"
+  },
+  "ClassSep.onesided_universal_eq": {
+   "status": "PUBLISHED",
+   "id": "ead6d434-6bb5-484a-b997-b84e9667fc69",
+   "tries": 1,
+   "theorem_id": "5340682d-e1cd-5771-a6f8-570ac96c9c82"
+  },
+  "ClassSep.AMAux.exists_eq_ciSup": {
+   "status": "PUBLISHED",
+   "id": "ba5250db-24a3-447f-b545-7843902b52b1",
+   "tries": 1,
+   "theorem_id": "8e886fff-a8ba-577f-b947-d96ace88d16f"
+  },
+  "ClassSep.AMAux.hoeffding_lemma_fin": {
+   "status": "PUBLISHED",
+   "id": "8d4edf27-42b7-4b7c-9493-75571bf501f7",
+   "tries": 1,
+   "theorem_id": "5e483d70-7717-5998-972a-2e01fe4bda67"
+  },
+  "ClassSep.AMAux.hoeffding_count": {
+   "status": "PUBLISHED",
+   "id": "0fa13757-01bc-4aee-88b3-4022cfe99145",
+   "tries": 1,
+   "theorem_id": "677247b0-dde0-5b8c-871e-3612dc6843f7"
+  },
+  "ClassSep.AMAux.exists_good_sample": {
+   "status": "PUBLISHED",
+   "id": "2926968c-6cbb-4d33-8a57-dbb30bdd4c51",
+   "tries": 1,
+   "theorem_id": "1ca7665b-3271-55ed-9114-74af5c6facc9"
+  },
+  "ClassSep.AMAux.X_bound": {
+   "status": "PUBLISHED",
+   "id": "640d9ad5-aba3-4127-8b71-f86a02dedc31",
+   "tries": 1,
+   "theorem_id": "59131304-0a7c-5ba6-98c0-225c9dd22346"
+  },
+  "ClassSep.AMAux.union_bound_arith": {
+   "status": "PUBLISHED",
+   "id": "c067db75-7ea2-49d6-a9d4-2b44bdc9e425",
+   "tries": 1,
+   "theorem_id": "802a47a8-b431-5dea-9c22-373d26e28456"
+  },
+  "ClassSep.AMAux.counting_bound_prime": {
+   "status": "PUBLISHED",
+   "id": "32ae3a7e-7506-48a1-b7fc-9946e101de86",
+   "tries": 1,
+   "theorem_id": "3b71227c-07b7-5f26-a458-b3d1e05710c6"
+  },
+  "ClassSep.AMAux.run_treeAt_iff": {
+   "status": "PUBLISHED",
+   "id": "55e15205-b489-4881-ba27-8ada744a5e75",
+   "tries": 1,
+   "theorem_id": "e3509dd6-3e7f-5856-b22a-80f9b316a692"
+  },
+  "ClassSep.AMAux.gFun_isGreatest": {
+   "status": "PUBLISHED",
+   "id": "e2bd7e01-da8f-48e2-a9bd-6b5cd0f008e6",
+   "tries": 1,
+   "theorem_id": "013af18b-00cf-5ab0-b7bb-d5438d9f304a"
+  },
+  "ClassSep.AMAux.family_bound": {
+   "status": "PUBLISHED",
+   "id": "df7c8afc-1067-41b8-bec9-b4863d05b0c5",
+   "tries": 1,
+   "theorem_id": "e1629828-f2f7-5a29-a9c0-0d69b3c2a5d6"
+  },
+  "ClassSep.fixing_coins": {
+   "status": "PUBLISHED",
+   "id": "e6b33d9d-cf5c-401b-9fcd-0c35527b0344",
+   "tries": 1,
+   "theorem_id": "605e7d60-e56c-536c-8de0-b2bab88480c7"
+  },
+  "ClassSep.strategy_tree": {
+   "status": "PUBLISHED",
+   "id": "e36d29e8-5030-4c13-ac14-ce182475f82d",
+   "tries": 1,
+   "theorem_id": "230a08b9-576e-54b3-8614-f89416aac596"
+  },
+  "ClassSep.AMAux.A_bound": {
+   "status": "PUBLISHED",
+   "id": "91915010-976c-453b-a72f-d4dc3b0ca865",
+   "tries": 1,
+   "theorem_id": "568b98d5-0a3b-53f7-8577-877365f6b04b"
+  },
+  "ClassSep.AMAux.graph_bound": {
+   "status": "PUBLISHED",
+   "id": "4446233d-a72e-40d5-8250-388c10998c42",
+   "tries": 1,
+   "theorem_id": "2ed30236-9834-5b75-abc5-127f4a749df0"
+  },
+  "ClassSep.am_rounds": {
+   "status": "PUBLISHED",
+   "id": "cc74857b-ef85-4c50-9f30-47af0ba90774",
+   "tries": 1,
+   "theorem_id": "c734af79-e3c0-5519-96c1-c1e8017612c3"
+  },
+  "ClassSep.sl_setup": {
+   "status": "PUBLISHED",
+   "id": "872ba83d-2aaa-42b2-ad44-3d33c340bdac",
+   "tries": 1,
+   "theorem_id": "92c9fee3-15d2-56cc-b218-5499758b1f90"
+  },
+  "ClassSep.CTree.depth_toReal": {
+   "status": "PUBLISHED",
+   "id": "050cbe0a-20c4-4526-8a69-db47cb2b0e40",
+   "tries": 1,
+   "theorem_id": "3d255336-4883-5994-ba83-5bb7d32c720c"
+  },
+  "ClassSep.CTree.runFrom_block": {
+   "status": "PUBLISHED",
+   "id": "d9b57e86-2023-417e-9177-1ef81ca6a214",
+   "tries": 1,
+   "theorem_id": "a0acff16-4a6d-5885-834b-4fa9ee7dde2f"
+  },
+  "ClassSep.CTree.runFrom_toReal": {
+   "status": "PUBLISHED",
+   "id": "4d76ec94-f54b-49c1-94e7-f44b98bdb6c5",
+   "tries": 1,
+   "theorem_id": "2d2eea75-e87a-5e79-84eb-850e5f9c7771"
+  },
+  "ClassSep.complex_field": {
+   "status": "PUBLISHED",
+   "id": "1e83354f-0b70-419c-9e8b-cddeedebc0e3",
+   "tries": 1,
+   "theorem_id": "e7d75db1-c985-5e9b-b454-442a74ba3c33"
+  },
+  "ClassSep.complex_coeff": {
+   "status": "PUBLISHED",
+   "id": "c128a315-6871-4e20-9b30-d4b197e24362",
+   "tries": 1,
+   "theorem_id": "0c33e2d2-577a-5f9f-a485-78225f307715"
+  },
+  "ClassSep.cor_conp_universal": {
+   "status": "PUBLISHED",
+   "id": "0f1e4b69-a5f7-4e0d-b20d-78847aa0a2e0",
+   "tries": 1,
+   "theorem_id": "e87446c3-5ff5-53ee-adb0-1b33e309d07d"
+  },
+  "ClassSep.cor_conp_strict": {
+   "status": "PUBLISHED",
+   "id": "0213d603-e924-418b-8d5b-c208ed15935d",
+   "tries": 1,
+   "theorem_id": "fda9cd51-1c93-52c2-948f-164990c7e7ab"
+  },
+  "ClassSep.cor_conp_complex": {
+   "status": "PUBLISHED",
+   "id": "69774e66-0db5-4978-be90-a6d2e193406d",
+   "tries": 1,
+   "theorem_id": "fd36323f-1483-5ea2-b950-f1f6b67bfa7d"
+  },
+  "ClassSep.cunrollAux_run": {
+   "status": "PUBLISHED",
+   "id": "5cca6b0a-5634-41cd-8ca8-d5d16d4e8df9",
+   "tries": 1,
+   "theorem_id": "2cf10513-e5fd-57cf-8815-7a54cad4ff55"
+  },
+  "ClassSep.ivUnroll_run": {
+   "status": "PUBLISHED",
+   "id": "2e0664c3-28e8-433f-80ad-d6ff2f23579a",
+   "tries": 1,
+   "theorem_id": "5a1ab26c-7829-5943-8281-070c9f0fbcb0"
+  },
+  "ClassSep.IMachine.unroll_bool": {
+   "status": "PUBLISHED",
+   "id": "18fb4e49-458e-44d6-aed0-c9e598f80e9b",
+   "tries": 1,
+   "theorem_id": "eb4c2ced-cafb-5fa4-b9c0-27cb950c4aeb"
+  },
+  "ClassSep.ACircuit.values_range": {
+   "status": "PUBLISHED",
+   "id": "389e7bab-cca4-42ee-bd7f-8a62180166f7",
+   "tries": 1,
+   "theorem_id": "c7b4796f-c585-5911-90ab-38cb9a201e5b"
+  },
+  "ClassSep.CCircuit.values_range": {
+   "status": "PUBLISHED",
+   "id": "57361f7b-01e7-4417-827d-6945e5f1ed57",
+   "tries": 1,
+   "theorem_id": "289e314a-a232-54b9-ab41-fef200e75b05"
+  },
+  "ClassSep.Ryser.gate_valid": {
+   "status": "PUBLISHED",
+   "id": "a3b25d90-ea73-4111-bd99-165aefe1c2d2",
+   "tries": 1,
+   "theorem_id": "8a6f083b-9326-59f1-af12-766d72a240e0"
+  },
+  "ClassSep.Ryser.dp_le": {
+   "status": "PUBLISHED",
+   "id": "7bc6e918-7223-421e-a658-8de2ed7e7455",
+   "tries": 1,
+   "theorem_id": "4e4d3fe0-bb5c-5f64-a37e-ad1daa7129a0"
+  },
+  "ClassSep.Ryser.V_A": {
+   "status": "PUBLISHED",
+   "id": "1ec8d5e2-2b03-4903-b897-9d1109c8351b",
+   "tries": 1,
+   "theorem_id": "ee0b033c-babd-5044-9e41-97a38925a464"
+  },
+  "ClassSep.Ryser.V_P": {
+   "status": "PUBLISHED",
+   "id": "8952bf34-9539-467c-8a19-b5d718857faf",
+   "tries": 1,
+   "theorem_id": "2f6ea009-bfe2-5981-b3e5-25d99100988f"
+  },
+  "ClassSep.Ryser.V_T": {
+   "status": "PUBLISHED",
+   "id": "1ac0c721-54dc-4b63-9084-7a12ab10ba59",
+   "tries": 1,
+   "theorem_id": "b7c09c6d-2ac8-5649-9ccf-d8c567f7fa8c"
+  },
+  "ClassSep.Ryser.ryser_sum": {
+   "status": "PUBLISHED",
+   "id": "e2826466-89b6-4eb2-b59e-f47e0c6aee88",
+   "tries": 1,
+   "theorem_id": "ec80a6ae-3273-57ff-9c10-ded9af3db741"
+  },
+  "ClassSep.Ryser.V_root_eq": {
+   "status": "PUBLISHED",
+   "id": "6eedcddc-79a4-45c2-8f59-9c8cd37e8ec2",
+   "tries": 1,
+   "theorem_id": "69e83910-9754-5a73-af58-e82656860cd5"
+  },
+  "ClassSep.AMNPAux.vecReg_append": {
+   "status": "PUBLISHED",
+   "id": "ecf705ad-9dff-463c-8d31-79784b8b4897",
+   "tries": 1,
+   "theorem_id": "8d573ecc-52cc-5497-abbd-3dc3bc74651d"
+  },
+  "ClassSep.AMNPAux.vecReg_amVec_noCoins": {
+   "status": "PUBLISHED",
+   "id": "3e940389-2b39-44b6-886e-06be4f84a0ab",
+   "tries": 1,
+   "theorem_id": "e41734c7-6945-5db6-aca5-914ba790f279"
+  },
+  "ClassSep.AMNPAux.npAM_spec": {
+   "status": "PUBLISHED",
+   "id": "26d1c724-386b-49e7-8a69-3bd43508cc06",
+   "tries": 1,
+   "theorem_id": "e3a49867-0824-5fa1-9fc2-aa0c59f67b9d"
+  },
+  "ClassSep.AMNPAux.amValFrom_first_later": {
+   "status": "PUBLISHED",
+   "id": "8d65dbd6-7f89-419d-b143-83b7d1e9bf57",
+   "tries": 1,
+   "theorem_id": "107eb57d-7f8b-5979-beba-6f6f78c76da0"
+  },
+  "ClassSep.AMNPAux.amValFrom_first": {
+   "status": "PUBLISHED",
+   "id": "70119394-3767-4177-b745-939de2808f8a",
+   "tries": 1,
+   "theorem_id": "2bdd685d-73b9-53c0-a0eb-76fd6d3f632d"
+  },
+  "ClassSep.AMNPAux.np_sub_am": {
+   "status": "PUBLISHED",
+   "id": "88a06439-191a-4b0a-80d6-80bcfe705a76",
+   "tries": 1,
+   "theorem_id": "3b10513a-28fd-5534-8732-93667b303f06"
+  },
+  "ClassSep.AMNPAux.am_sub_np": {
+   "status": "PUBLISHED",
+   "id": "c83a8334-891d-46ee-84ca-0c692ed587c1",
+   "tries": 1,
+   "theorem_id": "39357d2b-e1a3-5557-b267-661c68e4e3f8"
+  },
+  "ClassSep.Ryser.gate_ops_lt": {
+   "status": "PUBLISHED",
+   "id": "2e6f5526-3f89-409a-be6a-10a8473fe3e2",
+   "tries": 1,
+   "theorem_id": "a0ab4a71-256a-5f52-bb4f-cbb180fd0e2a"
+  },
+  "ClassSep.Ryser.describer_describes": {
+   "status": "PUBLISHED",
+   "id": "340bd56c-2e51-4052-bc73-85e56a2997a9",
+   "tries": 1,
+   "theorem_id": "7fafa8de-7d6d-5079-a524-f116146f7c7c"
+  },
+  "ClassSep.Ryser.family_last_real": {
+   "status": "PUBLISHED",
+   "id": "80fcabb8-e37c-4f51-b3da-b45ef4323ac9",
+   "tries": 1,
+   "theorem_id": "e97818c3-84c9-58a1-ac71-54dc8f769a81"
+  },
+  "ClassSep.Ryser.describerC_describes": {
+   "status": "PUBLISHED",
+   "id": "3a6b98a5-286a-4053-ac35-774d41923898",
+   "tries": 1,
+   "theorem_id": "f0dc8aa3-f402-5c48-b137-87c251a5af83"
+  },
+  "ClassSep.Ryser.familyC_last": {
+   "status": "PUBLISHED",
+   "id": "fb9626ee-817b-4f2b-a203-1e8710eaf406",
+   "tries": 1,
+   "theorem_id": "bb429f52-6b2d-547b-8aa8-6d0b8a23424d"
+  },
+  "ClassSep.permLang_mem_PAR": {
+   "status": "PUBLISHED",
+   "id": "c53c0e8b-69cf-49db-a7c0-069664ce11d4",
+   "tries": 1,
+   "theorem_id": "2e8952ad-dd13-5988-86e6-fec42aa2e395"
+  },
+  "ClassSep.cpermLang_mem_PAR": {
+   "status": "PUBLISHED",
+   "id": "1b9964dd-3522-418f-b084-d92603fd38ae",
+   "tries": 1,
+   "theorem_id": "6095b22a-998e-5d12-9678-e7fb77dddfa4"
+  },
+  "ClassSep.am_eq_np": {
+   "status": "PUBLISHED",
+   "id": "6b1eb2c8-7c37-411e-8fcd-6ca257d854b4",
+   "tries": 1,
+   "theorem_id": "784ac8d2-f96a-5aff-8179-7e2b8fc50d74"
+  },
+  "ClassSep.am_const_eq_np": {
+   "status": "PUBLISHED",
+   "id": "5c20165a-c9a0-4b63-9943-32326b7f1065",
+   "tries": 1,
+   "theorem_id": "4f49d5b9-0fb2-59ae-ae4c-c72ef74ad6a5"
+  },
+  "ClassSep.second_level": {
+   "status": "PUBLISHED",
+   "id": "319a45de-7317-4c64-8471-ffe3496ae957",
+   "tries": 1,
+   "theorem_id": "52c55a1f-c37f-536a-8d04-300ab5f6317a"
+  },
+  "ClassSep.cor_second": {
+   "status": "PUBLISHED",
+   "id": "2dde459f-e40e-4dc2-8b1e-97c1b44dc0e1",
+   "tries": 1,
+   "theorem_id": "859ff5e2-1ecc-5f72-92cd-aabb0fdc1c35"
+  },
+  "ClassSep.not_superPolyLB": {
+   "status": "PUBLISHED",
+   "id": "11a4436f-8764-4a01-a092-02c65a8d4419",
+   "tries": 1,
+   "theorem_id": "21081fd9-b6bd-58e8-948c-26e1b77630cf"
+  },
+  "ClassSep.perLang_zero_trees": {
+   "status": "PUBLISHED",
+   "id": "ce4111a4-ce20-4c72-aa27-a943c7232790",
+   "tries": 1,
+   "theorem_id": "26417d57-87ca-5ff4-9246-e787615a9045"
+  },
+  "ClassSep.np_family": {
+   "status": "PUBLISHED",
+   "id": "b111784f-ab78-4aa0-bec2-ba4d1520b6f1",
+   "tries": 1,
+   "theorem_id": "274b0fa2-8019-5e9a-bb03-aeaa8db63499"
+  },
+  "ClassSep.sigma2_family": {
+   "status": "PUBLISHED",
+   "id": "db4fe5cc-496c-4b5e-8a85-4748fe4a5bb0",
+   "tries": 1,
+   "theorem_id": "8ae50dd3-4451-5366-bfa1-155bf752c518"
+  },
+  "ClassSep.npc_perm_family": {
+   "status": "PUBLISHED",
+   "id": "cb774927-e686-4084-a8c8-9c345754b100",
+   "tries": 1,
+   "theorem_id": "43e096fd-b66b-5fbd-ab0d-040912c06679"
+  },
+  "ClassSep.conpc_perm_family": {
+   "status": "PUBLISHED",
+   "id": "27efa5a2-8c65-4aeb-86c8-8d737fdb447d",
+   "tries": 1,
+   "theorem_id": "9f9cba1a-3e3a-50f2-909e-3ea74bfc92e7"
+  },
+  "ClassSep.bip_perm_family": {
+   "status": "PUBLISHED",
+   "id": "c4fa5481-e5dd-4336-8a11-670b072ccda9",
+   "tries": 1,
+   "theorem_id": "facd539e-e88a-56b7-a5bd-dfe0ade58cbd"
+  },
+  "ClassSep.theorem_A": {
+   "status": "PUBLISHED",
+   "id": "237c9e51-7161-4492-9eb0-2da7354d48a3",
+   "tries": 1,
+   "theorem_id": "0eb929d7-1250-5651-865c-ab10e386a2ce"
+  },
+  "ClassSep.theorem_B": {
+   "status": "PUBLISHED",
+   "id": "8a7cbb09-ee2d-4d23-877d-57f7e94d3413",
+   "tries": 1,
+   "theorem_id": "56e3c1cc-d40e-5aa6-8285-7793087f6374"
+  },
+  "ClassSep.theorem_C": {
+   "status": "PUBLISHED",
+   "id": "c090e991-f4d6-4b5a-9989-43415fb64e2d",
+   "tries": 1,
+   "theorem_id": "73214aeb-ad4d-52b9-b7c8-c0b3a14ff963"
+  },
+  "ClassSep.theorem_D": {
+   "status": "PUBLISHED",
+   "id": "613e562e-00ce-4eb3-b984-8073d9b922b8",
+   "tries": 1,
+   "theorem_id": "650459ca-b79f-5433-aacc-e169bdb989ba"
+  },
+  "ClassSep.theorem_E": {
+   "status": "PUBLISHED",
+   "id": "ee6461d1-6f95-41f9-8f5f-30f67cd3b644",
+   "tries": 1,
+   "theorem_id": "3ae5d905-a90a-5fcc-ad02-92f6a67d6a88"
+  },
+  "ClassSep.theorem_F": {
+   "status": "PUBLISHED",
+   "id": "dd6ad414-e419-4f7d-8ff5-5f1c0bcd7a83",
+   "tries": 1,
+   "theorem_id": "92a96cae-f80e-5ebd-87c8-1e49ae4c3b30"
+  }
+ },
+ "sols": {
+  "ClassSep.natDegree_aeval_le": {
+   "status": "ACCEPTED",
+   "id": "92d585d8-0c66-4232-a9b9-febb6a0c034d",
+   "tries": 1
+  },
+  "ClassSep.tendsto_coeff_taylorPoly": {
+   "status": "ACCEPTED",
+   "id": "74c928e7-b3f7-4ad4-a905-867ccabe0c60",
+   "tries": 1
+  },
+  "ClassSep.isSA_nonneg": {
+   "status": "ACCEPTED",
+   "id": "4234eb78-5b44-44be-b430-45ada4d6c0a9",
+   "tries": 1
+  },
+  "ClassSep.Fml.holds_subst": {
+   "status": "ACCEPTED",
+   "id": "52d56054-327c-46ab-bfa5-e8b1e11daa9a",
+   "tries": 1
+  },
+  "ClassSep.EnvAux.exists_adm_of_mem_convexHull": {
+   "status": "ACCEPTED",
+   "id": "adeb4d28-cfd6-4f36-b663-ae6b00aa9ba0",
+   "tries": 1
+  },
+  "ClassSep.EnvAux.isCompact_envAdm": {
+   "status": "ACCEPTED",
+   "id": "98e2066c-b9e1-42dc-a9c3-2954dfbd8031",
+   "tries": 1
+  },
+  "ClassSep.BaurStrassen.stepCore_spec": {
+   "status": "ACCEPTED",
+   "id": "d36d216a-9fc8-4925-813f-6d200005d0be",
+   "tries": 1
+  },
+  "ClassSep.dimGE_card_iff": {
+   "status": "ACCEPTED",
+   "id": "55725c4a-17f3-4b42-87bc-2b866e8e1b28",
+   "tries": 1
+  },
+  "ClassSep.eventually_add_mul_logb_le": {
+   "status": "ACCEPTED",
+   "id": "e098305c-9a7c-4e00-a66c-dad293ae9a58",
+   "tries": 1
+  },
+  "ClassSep.CellsAux.totalDegree_eval_le": {
+   "status": "ACCEPTED",
+   "id": "af44960d-7a67-4e9d-a2da-79aee0ef6d1e",
+   "tries": 1
+  },
+  "ClassSep.cells": {
+   "status": "ACCEPTED",
+   "id": "7d01c26c-e34e-448b-b9af-113acb880402",
+   "tries": 1
+  },
+  "ClassSep.Tree.depth_andThen_le": {
+   "status": "ACCEPTED",
+   "id": "3eee77d0-2dc7-4343-9861-5df36bfc6c9f",
+   "tries": 1
+  },
+  "ClassSep.Tree.run_negRowY": {
+   "status": "ACCEPTED",
+   "id": "66a07f3f-d50f-4412-ab11-aaf4c562950e",
+   "tries": 1
+  },
+  "ClassSep.exists_forall_append_iff": {
+   "status": "ACCEPTED",
+   "id": "f942d1bb-29fb-4f2c-890d-e2a2c021becf",
+   "tries": 1
+  },
+  "ClassSep.totalDegree_bind1_le": {
+   "status": "ACCEPTED",
+   "id": "0439eb57-6c9a-430a-829d-1e4fb5c0fc9d",
+   "tries": 1
+  },
+  "ClassSep.mulAux_spec": {
+   "status": "ACCEPTED",
+   "id": "5652f0c8-79ba-44b8-b50c-49d7b193aa48",
+   "tries": 1
+  },
+  "ClassSep.init_spec": {
+   "status": "ACCEPTED",
+   "id": "f15525bd-9205-43c4-82cc-b9b993a61b40",
+   "tries": 1
+  },
+  "ClassSep.tendsto_coeff_newtonPoly": {
+   "status": "ACCEPTED",
+   "id": "f5ec4ba4-927d-4138-a082-c07d849f13c1",
+   "tries": 1
+  },
+  "ClassSep.bind1_expansion": {
+   "status": "ACCEPTED",
+   "id": "e4cea472-cd6c-4050-9d8c-c2cdd4055e33",
+   "tries": 1
+  },
+  "ClassSep.isBigO_of_highOrd": {
+   "status": "ACCEPTED",
+   "id": "8e253465-866b-4ffe-9869-312a80f1e529",
+   "tries": 1
+  },
+  "ClassSep.unrollAux_run": {
+   "status": "ACCEPTED",
+   "id": "45229353-28a6-4047-a655-f7ac771bb230",
+   "tries": 1
+  },
+  "ClassSep.SecondAux.powLen_le": {
+   "status": "ACCEPTED",
+   "id": "7d823eec-3e10-4e01-8a4b-9a2808a7de93",
+   "tries": 1
+  },
+  "ClassSep.SecondAux.pw_spec": {
+   "status": "ACCEPTED",
+   "id": "3bcf6f2b-8651-4362-aef2-6a30c170977c",
+   "tries": 1
+  },
+  "ClassSep.SecondAux.vals_reloc": {
+   "status": "ACCEPTED",
+   "id": "0ef254cf-9aa5-4f14-9b79-d5734489d08a",
+   "tries": 1
+  },
+  "ClassSep.fderiv_apply_eq_iff": {
+   "status": "ACCEPTED",
+   "id": "b3627d6c-16d9-414d-a154-f27dceeb91cc",
+   "tries": 1
+  },
+  "ClassSep.FO.isSA_dimLT_biUnion": {
+   "status": "ACCEPTED",
+   "id": "cac1a46f-0383-4702-90af-a158a5869e66",
+   "tries": 1
+  },
+  "ClassSep.FO.dimGE_one_iff": {
+   "status": "ACCEPTED",
+   "id": "2e1567bf-4d66-4726-a732-4e423abe4664",
+   "tries": 1
+  },
+  "ClassSep.FO.exists_pos_forall_notMem_Ioo": {
+   "status": "ACCEPTED",
+   "id": "eaedc399-679b-4b3a-bf85-5d7dd5182533",
+   "tries": 1
+  },
+  "ClassSep.exists_tendsto_of_bdd": {
+   "status": "ACCEPTED",
+   "id": "dd22a14d-5c5b-42f2-b948-5cd81a8b0e80",
+   "tries": 1
+  },
+  "ClassSep.Deriv.iterate_boxes": {
+   "status": "ACCEPTED",
+   "id": "2150a062-0316-4735-8d29-82e40d4e1816",
+   "tries": 1
+  },
+  "ClassSep.Deriv.closure_graphSet_le": {
+   "status": "ACCEPTED",
+   "id": "1a379009-b193-4614-a834-12e30f384637",
+   "tries": 1
+  },
+  "ClassSep.Deriv.exists_ball_eventually_le_or_ge": {
+   "status": "ACCEPTED",
+   "id": "e4a534e4-17af-4ddc-9873-bcbe05c6ac79",
+   "tries": 1
+  },
+  "ClassSep.Deriv.tendstoUniformlyOn_of_closure_graph": {
+   "status": "ACCEPTED",
+   "id": "fb7fbf4d-dede-428a-8e82-5005ea448409",
+   "tries": 1
+  },
+  "ClassSep.Deriv.norm_le_sum_single": {
+   "status": "ACCEPTED",
+   "id": "afe074bb-5a26-4799-87f7-432aaa7a654e",
+   "tries": 1
+  },
+  "ClassSep.Deriv.false_of_deriv_ge": {
+   "status": "ACCEPTED",
+   "id": "f701903d-f901-4041-b787-7fc77f024362",
+   "tries": 1
+  },
+  "ClassSep.Prog.Exec.sound": {
+   "status": "ACCEPTED",
+   "id": "cf2b6b23-2dee-49b9-aae8-c0f1628d2741",
+   "tries": 1
+  },
+  "ClassSep.Prog.Spec.loop": {
+   "status": "ACCEPTED",
+   "id": "6f0ef389-b926-4612-8a9a-464a7049a6e8",
+   "tries": 1
+  },
+  "ClassSep.Prog.Spec.rep": {
+   "status": "ACCEPTED",
+   "id": "ba4a16e9-1fbf-4c17-b06a-231a4f3b9f2b",
+   "tries": 1
+  },
+  "ClassSep.Prog.testBit_succ_of_trailing": {
+   "status": "ACCEPTED",
+   "id": "6abbf980-7781-49c8-82d5-cd26b555a458",
+   "tries": 1
+  },
+  "ClassSep.Ryser.idx_lt_of_F": {
+   "status": "ACCEPTED",
+   "id": "5a5cf894-b078-4c1f-b80c-a14e8ff6d669",
+   "tries": 1
+  },
+  "ClassSep.Ryser.idx_lt_of_tag": {
+   "status": "ACCEPTED",
+   "id": "36ee1f70-dcfe-44d1-b79b-25fadee1e686",
+   "tries": 1
+  },
+  "ClassSep.eq_of_isLittleO": {
+   "status": "ACCEPTED",
+   "id": "f4dccae9-e365-4183-a512-29fcf0ae5968",
+   "tries": 1
+  },
+  "ClassSep.IsSA.exists_sum": {
+   "status": "ACCEPTED",
+   "id": "7e3700b3-52b7-49d5-959b-718e50b570d5",
+   "tries": 1
+  },
+  "ClassSep.EnvAux.lip_one": {
+   "status": "ACCEPTED",
+   "id": "7d4f9cc1-e636-4de3-8904-24d13e2be470",
+   "tries": 1
+  },
+  "ClassSep.BaurStrassen.back_spec": {
+   "status": "ACCEPTED",
+   "id": "1b21526f-d155-4230-9b79-260da2699056",
+   "tries": 1
+  },
+  "ClassSep.superPoly_of_borderLE": {
+   "status": "ACCEPTED",
+   "id": "9ddc8c85-e194-4f1a-ad58-19738577588a",
+   "tries": 1
+  },
+  "ClassSep.CellsAux.totalDegree_vfrom": {
+   "status": "ACCEPTED",
+   "id": "5f5db907-f369-4c90-9332-e1d2ab9866d7",
+   "tries": 1
+  },
+  "ClassSep.newton_circuit": {
+   "status": "ACCEPTED",
+   "id": "f137ae87-be8b-4f3a-a8b8-2ed7067e14be",
+   "tries": 1
+  },
+  "ClassSep.newtonStep_highOrd": {
+   "status": "ACCEPTED",
+   "id": "db9730f2-c9fc-4e75-be81-36052645d1ae",
+   "tries": 1
+  },
+  "ClassSep.Machine.unroll": {
+   "status": "ACCEPTED",
+   "id": "87964f3b-8c73-46fb-b046-a6a2b992fd4b",
+   "tries": 1
+  },
+  "ClassSep.germ_right": {
+   "status": "ACCEPTED",
+   "id": "4b06ef21-db36-4e75-ab9f-24fe874369c8",
+   "tries": 1
+  },
+  "ClassSep.isSA_fiberOver": {
+   "status": "ACCEPTED",
+   "id": "c4d6ebcf-81ea-4e8d-b330-1d45b6764bf2",
+   "tries": 1
+  },
+  "ClassSep.isSA_subst_const": {
+   "status": "ACCEPTED",
+   "id": "5f47c535-7850-451a-8c34-7946f841e65f",
+   "tries": 1
+  },
+  "ClassSep.isSA_subst_fun": {
+   "status": "ACCEPTED",
+   "id": "10f83c62-2a56-41d4-9599-a43270cc1862",
+   "tries": 1
+  },
+  "ClassSep.Deriv.isSAFunOn1_slice": {
+   "status": "ACCEPTED",
+   "id": "ab6f7f12-2d84-4440-b2cd-5d7b2bee2a97",
+   "tries": 1
+  },
+  "ClassSep.Prog.loadIdx_spec": {
+   "status": "ACCEPTED",
+   "id": "eb8e6cb9-e5ae-4325-b008-9c72524096f0",
+   "tries": 1
+  },
+  "ClassSep.Prog.clearIdx_spec": {
+   "status": "ACCEPTED",
+   "id": "deea00d4-7e9e-485d-bccc-2c7dc0bb67f6",
+   "tries": 1
+  },
+  "ClassSep.Ryser.idx_testBit": {
+   "status": "ACCEPTED",
+   "id": "788c4878-452c-4964-b8a8-165e4676b945",
+   "tries": 1
+  },
+  "ClassSep.exists_forall_of_list": {
+   "status": "ACCEPTED",
+   "id": "5c0f6a33-4e84-4f04-ac4f-22d88e7a569a",
+   "tries": 1
+  },
+  "ClassSep.HasPSExp.tendsto_div": {
+   "status": "ACCEPTED",
+   "id": "58bd201c-e9d6-4ac0-a211-ce1fe67fb971",
+   "tries": 1
+  },
+  "ClassSep.hasExp_of_puiseux": {
+   "status": "ACCEPTED",
+   "id": "45d102b1-04e6-4929-8599-59f06f3fc23a",
+   "tries": 1
+  },
+  "ClassSep.Margin.margin_bounded": {
+   "status": "ACCEPTED",
+   "id": "f7514528-fd47-40e5-a5db-8843f2a50ce5",
+   "tries": 1
+  },
+  "ClassSep.Margin.margin_cert_iff": {
+   "status": "ACCEPTED",
+   "id": "404f0287-7afd-4d8f-a6db-6bf2b05417da",
+   "tries": 1
+  },
+  "ClassSep.Margin.exists_margin": {
+   "status": "ACCEPTED",
+   "id": "46534ce0-7ced-4b78-9d7a-622e7c531a31",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.Has.append": {
+   "status": "ACCEPTED",
+   "id": "6668e02c-670e-4686-9c45-9cef4d4946ec",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.streamOf_has": {
+   "status": "ACCEPTED",
+   "id": "1b266667-b699-40df-b06f-dacf65d1df11",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.readNum_spec": {
+   "status": "ACCEPTED",
+   "id": "23a13393-f5f9-4455-ab08-05f227904515",
+   "tries": 1
+  },
+  "ClassSep.Ryser.descOK_of": {
+   "status": "ACCEPTED",
+   "id": "2d58f486-7080-48c2-bec3-5f28641b4640",
+   "tries": 1
+  },
+  "ClassSep.Ryser.descProg_spec0": {
+   "status": "ACCEPTED",
+   "id": "efd62deb-469d-457d-bc72-ca1a70ec07f3",
+   "tries": 1
+  },
+  "ClassSep.ExpAux.holds_congr": {
+   "status": "ACCEPTED",
+   "id": "c5d89f3a-a926-41b6-80ad-551972d4cb85",
+   "tries": 1
+  },
+  "ClassSep.ExpAux.newton": {
+   "status": "ACCEPTED",
+   "id": "72b2f2e5-61cc-41f1-811c-15d84961c383",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.isCompact_At": {
+   "status": "ACCEPTED",
+   "id": "79831f03-2ce5-485e-9c78-13f7d8e77f44",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.envJ_le_one": {
+   "status": "ACCEPTED",
+   "id": "9c27aeb7-0532-4721-bc3a-f018064543f3",
+   "tries": 1
+  },
+  "ClassSep.LocalProg.not_localHyp_of_indep": {
+   "status": "ACCEPTED",
+   "id": "1f173d56-af5a-4951-9d8d-1ce5b6557325",
+   "tries": 1
+  },
+  "ClassSep.LocalProg.progOutput_qProg": {
+   "status": "ACCEPTED",
+   "id": "b390144c-1efc-4c4f-8839-655571d2f7c8",
+   "tries": 1
+  },
+  "ClassSep.hasDerivAt_eval_line": {
+   "status": "ACCEPTED",
+   "id": "c5d06a2e-8faa-4149-ad00-2bb0b3bf5936",
+   "tries": 1
+  },
+  "ClassSep.IsSAFunOn.isSA_comp": {
+   "status": "ACCEPTED",
+   "id": "d5513d81-e414-40c4-9242-1d8d0ff03466",
+   "tries": 1
+  },
+  "ClassSep.Prog.addConsts_spec": {
+   "status": "ACCEPTED",
+   "id": "8e524705-0f6a-448e-959e-d73a8a7b509e",
+   "tries": 1
+  },
+  "ClassSep.envelope_props_of_nonneg": {
+   "status": "ACCEPTED",
+   "id": "65eb4297-c355-4074-b015-e4508603c494",
+   "tries": 1
+  },
+  "ClassSep.baur_strassen": {
+   "status": "ACCEPTED",
+   "id": "a6ead04a-f681-4f81-b5d5-7bcb8db93864",
+   "tries": 1
+  },
+  "ClassSep.highOrd_of_isLittleO": {
+   "status": "ACCEPTED",
+   "id": "42aa93f3-9f41-4f1e-8eb6-1f3142364a65",
+   "tries": 1
+  },
+  "ClassSep.isoConcl_option_box": {
+   "status": "ACCEPTED",
+   "id": "03f52f6c-6c88-4109-b8e4-adf206d4c7b5",
+   "tries": 1
+  },
+  "ClassSep.HasExp.coeff_of_tendsto": {
+   "status": "ACCEPTED",
+   "id": "4ad67d64-b9e9-425c-a662-df068fa58fc0",
+   "tries": 1
+  },
+  "ClassSep.isSAFun11_coord": {
+   "status": "ACCEPTED",
+   "id": "55d86204-8761-44ed-8af9-fb1112ba2e19",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.stepInstr_spec": {
+   "status": "ACCEPTED",
+   "id": "e45e518a-a229-4df3-8267-ec92b1b1f67a",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.addIdx_spec": {
+   "status": "ACCEPTED",
+   "id": "0e19857f-53f1-4f5f-b2d9-f6982bbae012",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.divIdx_spec": {
+   "status": "ACCEPTED",
+   "id": "bf897f58-41a0-41a1-9b4c-ee6206a06489",
+   "tries": 1
+  },
+  "ClassSep.Margin.margin_isCompact": {
+   "status": "ACCEPTED",
+   "id": "524333e8-d1b8-41fe-96f7-217763fb99b3",
+   "tries": 1
+  },
+  "ClassSep.Ryser.bits_idx": {
+   "status": "ACCEPTED",
+   "id": "6ca16de3-f822-46ac-bc2e-1f7d512bf442",
+   "tries": 1
+  },
+  "ClassSep.ExpAux.eventually_holds_iff": {
+   "status": "ACCEPTED",
+   "id": "0affede3-1cdb-4ca5-abe1-8c77ecb2a9ce",
+   "tries": 1
+  },
+  "ClassSep.ExpAux.puiseux_bound": {
+   "status": "ACCEPTED",
+   "id": "97eef9ec-2cca-4159-aa9b-c35f3f69a928",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.skipBlock_spec": {
+   "status": "ACCEPTED",
+   "id": "13b571e9-633b-455f-9af5-d96da7b776ca",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.header_spec": {
+   "status": "ACCEPTED",
+   "id": "9c354b40-b1c1-4218-809e-53ec659689ea",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.v_mem": {
+   "status": "ACCEPTED",
+   "id": "343c3ac0-9cd7-4c2a-a962-c1974b590cbf",
+   "tries": 1
+  },
+  "ClassSep.isSA_badSet": {
+   "status": "ACCEPTED",
+   "id": "7e5067d5-f246-40b9-bc99-023bafe52fda",
+   "tries": 1
+  },
+  "ClassSep.analyticOnNhd_PhiMap": {
+   "status": "ACCEPTED",
+   "id": "f5fc3d05-97b6-4393-937a-020f25c72416",
+   "tries": 1
+  },
+  "ClassSep.hasDerivAt_regG_line": {
+   "status": "ACCEPTED",
+   "id": "2582dff1-5967-440a-bae5-c4b2189c8449",
+   "tries": 1
+  },
+  "ClassSep.minimiser_bounds": {
+   "status": "ACCEPTED",
+   "id": "8b416003-c9b2-4ed2-b1d7-e9c9fce1ceec",
+   "tries": 1
+  },
+  "ClassSep.minimiser_conv": {
+   "status": "ACCEPTED",
+   "id": "38d8c630-505d-4038-87e2-3cd924190564",
+   "tries": 1
+  },
+  "ClassSep.isSA_germSet": {
+   "status": "ACCEPTED",
+   "id": "c36abb2b-952b-4819-91b1-4abd12bf6632",
+   "tries": 1
+  },
+  "ClassSep.dimLT_germSet": {
+   "status": "ACCEPTED",
+   "id": "fd686df7-b51b-4da7-8908-b62e9b239dfd",
+   "tries": 1
+  },
+  "ClassSep.SLData.exists_Bo_near": {
+   "status": "ACCEPTED",
+   "id": "4ed9c492-6dbd-4139-abea-ecd994f4e39b",
+   "tries": 1
+  },
+  "ClassSep.isSA_graph_value": {
+   "status": "ACCEPTED",
+   "id": "78f9e16f-e81d-4bde-b007-75a8677a94ba",
+   "tries": 1
+  },
+  "ClassSep.isSA_taylorGraph": {
+   "status": "ACCEPTED",
+   "id": "78bd10a7-486d-4800-8e92-3968f4d121e4",
+   "tries": 1
+  },
+  "ClassSep.Shape.values_map_val": {
+   "status": "ACCEPTED",
+   "id": "1b999110-7ddd-4d60-83f1-69e4343d89db",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.lemma_6_2": {
+   "status": "ACCEPTED",
+   "id": "13192a31-a6fe-4b46-b09d-0bd8543f1671",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.isClosed_Ysol": {
+   "status": "ACCEPTED",
+   "id": "66754810-a7cb-4e03-b521-ece2b7479f32",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.margin_data": {
+   "status": "ACCEPTED",
+   "id": "85a40b59-abbd-4aa3-9a95-2a08ddc0d659",
+   "tries": 1
+  },
+  "ClassSep.GraphAux.localHyp_of_iso": {
+   "status": "ACCEPTED",
+   "id": "682b0446-c7ba-4f71-8fdc-90fe4006a39e",
+   "tries": 1
+  },
+  "ClassSep.SLData.eval_QE": {
+   "status": "ACCEPTED",
+   "id": "d3c2e525-b3f2-4191-9af0-59be34a66166",
+   "tries": 1
+  },
+  "ClassSep.SLData.size_QE_le": {
+   "status": "ACCEPTED",
+   "id": "013d9164-e345-4213-a2fe-5f0c7cae1e3a",
+   "tries": 1
+  },
+  "ClassSep.Prog.copyRange_spec": {
+   "status": "ACCEPTED",
+   "id": "688c85f3-6e34-4363-97c2-35cd9a6289b9",
+   "tries": 1
+  },
+  "ClassSep.Prog.fillRange_spec": {
+   "status": "ACCEPTED",
+   "id": "09d443fc-3cd8-4094-9bcf-9ab746ef5199",
+   "tries": 1
+  },
+  "ClassSep.Prog.forScan_spec": {
+   "status": "ACCEPTED",
+   "id": "c0ad2bb0-b420-4209-8216-a9a3c4849ad0",
+   "tries": 1
+  },
+  "ClassSep.Prog.binInc_spec": {
+   "status": "ACCEPTED",
+   "id": "e8c0da51-6708-4d9e-9705-63c4613954aa",
+   "tries": 1
+  },
+  "ClassSep.Ryser.setup_spec": {
+   "status": "ACCEPTED",
+   "id": "7686fd32-09cc-437d-99f0-233811adce14",
+   "tries": 1
+  },
+  "ClassSep.baur_strassen_prime": {
+   "status": "ACCEPTED",
+   "id": "3525b940-1aab-4fc3-aa00-26a5388f59eb",
+   "tries": 1
+  },
+  "ClassSep.newtonPoly_eq_taylorPoly": {
+   "status": "ACCEPTED",
+   "id": "64623398-b997-4ede-8e67-c0fbb4405ae9",
+   "tries": 1
+  },
+  "ClassSep.closure_core": {
+   "status": "ACCEPTED",
+   "id": "e481e4e2-ba36-4a1f-b1eb-0077afde8891",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.sim_spec": {
+   "status": "ACCEPTED",
+   "id": "628183f0-f6a3-4c13-9077-9f34f9c6905c",
+   "tries": 1
+  },
+  "ClassSep.ExpAux.exists_atom_zero": {
+   "status": "ACCEPTED",
+   "id": "d316da79-e124-4405-b17a-7b4efcbc25cf",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.gather_spec": {
+   "status": "ACCEPTED",
+   "id": "4b7c7b79-7b34-4b3f-8e0a-1ea9403bfcf0",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.init_spec": {
+   "status": "ACCEPTED",
+   "id": "37c03163-cbcb-4400-b932-1cb3bae85697",
+   "tries": 1
+  },
+  "ClassSep.badSet_subset_critical": {
+   "status": "ACCEPTED",
+   "id": "d1d66fdd-5152-4ac3-b000-eaba4f3c1aec",
+   "tries": 1
+  },
+  "ClassSep.criticalEq_of_isLocalMin": {
+   "status": "ACCEPTED",
+   "id": "f54dc9cf-2354-4038-b5bf-6d72534e8571",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.Pre.isCompact_Ysol": {
+   "status": "ACCEPTED",
+   "id": "a9b7b181-0899-4269-8cb7-9cf5e84c63b9",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.Qval_eq_zero_iff": {
+   "status": "ACCEPTED",
+   "id": "bf5c98a3-8f0e-4cd8-b1f7-e0fc2bee4a36",
+   "tries": 1
+  },
+  "ClassSep.SLData.ev_size_arith": {
+   "status": "ACCEPTED",
+   "id": "680d9305-5f58-4078-8376-61a6bd37a80f",
+   "tries": 1
+  },
+  "ClassSep.sum_superset_neg_one_pow": {
+   "status": "ACCEPTED",
+   "id": "0fc24831-ce5a-4520-96a1-c009648035a4",
+   "tries": 1
+  },
+  "ClassSep.BIP.computes_good": {
+   "status": "ACCEPTED",
+   "id": "f0e50435-ba69-46a4-909a-aa137fa293de",
+   "tries": 1
+  },
+  "ClassSep.BIP.test_loc": {
+   "status": "ACCEPTED",
+   "id": "6c91bf77-5944-486c-80d5-8afc22da1cbb",
+   "tries": 1
+  },
+  "ClassSep.SecondAux.newtonPoly_eq_of_isLittleO": {
+   "status": "ACCEPTED",
+   "id": "f08bd6ae-995e-4cea-85df-ac5673a2063e",
+   "tries": 1
+  },
+  "ClassSep.SecondAux.sum_update_iteratedFDeriv": {
+   "status": "ACCEPTED",
+   "id": "5e5ae066-cc43-4552-ae3f-264889eb7d32",
+   "tries": 1
+  },
+  "ClassSep.SecondAux.tendsto_coeff_taylorPoly_base": {
+   "status": "ACCEPTED",
+   "id": "0f145cbd-6c41-4e5f-a338-510c0b4ca622",
+   "tries": 1
+  },
+  "ClassSep.SecondAux.getD_vals_append": {
+   "status": "ACCEPTED",
+   "id": "fa834d6d-9015-4b09-bece-72b4d6ff225e",
+   "tries": 1
+  },
+  "ClassSep.SLData.tendsto_taylor_W": {
+   "status": "ACCEPTED",
+   "id": "c7f8cf51-a696-4a0b-a226-0b54c2661b03",
+   "tries": 1
+  },
+  "ClassSep.SLData.taylor_residual": {
+   "status": "ACCEPTED",
+   "id": "e2067425-8768-4ca2-bea4-d7219543590c",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.restrict_cell": {
+   "status": "ACCEPTED",
+   "id": "30a467f5-d6df-445d-953e-d239a58a6b07",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.hasDerivAt_eval_line": {
+   "status": "ACCEPTED",
+   "id": "710c9902-c0d3-44fa-9ffd-ec4570820637",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.tendsto_coeff_taylorPoly_var": {
+   "status": "ACCEPTED",
+   "id": "b0623a5e-61ae-4e12-9348-cefb510c5928",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.newtonPoly_eq_taylorPoly_prime": {
+   "status": "ACCEPTED",
+   "id": "9c610fc8-1422-4a45-bbba-d01418db4225",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.mono_germ": {
+   "status": "ACCEPTED",
+   "id": "cce9ad36-a32d-4e88-9528-e247905d10fa",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.dense_good": {
+   "status": "ACCEPTED",
+   "id": "75ba9305-c576-41a0-bb13-abb7f5dfd6a5",
+   "tries": 1
+  },
+  "ClassSep.envelope_props": {
+   "status": "ACCEPTED",
+   "id": "971e48a0-9ffc-43ea-a901-b988eb8529ac",
+   "tries": 1
+  },
+  "ClassSep.Margin.margin_attains": {
+   "status": "ACCEPTED",
+   "id": "59d542f4-d094-4951-b268-99d07fe67a27",
+   "tries": 1
+  },
+  "ClassSep.Ryser.countUp_spec": {
+   "status": "ACCEPTED",
+   "id": "051e10ce-87af-4da7-b5cd-cdc01aea653f",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.cell_data": {
+   "status": "ACCEPTED",
+   "id": "a305e605-fabd-4567-b1e1-ed3b0a3c774b",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.composite": {
+   "status": "ACCEPTED",
+   "id": "c2a8a866-e8db-46d5-a0ea-08dd07090f70",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.size_bound": {
+   "status": "ACCEPTED",
+   "id": "7d0c3156-ce3c-40bc-a8c7-1d0e0cb079ae",
+   "tries": 1
+  },
+  "ClassSep.AMAux.exists_eq_ciSup": {
+   "status": "ACCEPTED",
+   "id": "a4817757-e8e7-46e9-b15b-28f580bf0636",
+   "tries": 1
+  },
+  "ClassSep.AMAux.hoeffding_lemma_fin": {
+   "status": "ACCEPTED",
+   "id": "c23fd250-9810-4faf-af24-37090cf9bd48",
+   "tries": 1
+  },
+  "ClassSep.AMAux.X_bound": {
+   "status": "ACCEPTED",
+   "id": "7962a972-28df-462c-b00e-81c217fa4120",
+   "tries": 1
+  },
+  "ClassSep.AMAux.counting_bound_prime": {
+   "status": "ACCEPTED",
+   "id": "2ae2295c-bf21-47fa-ba95-94b6efe94de1",
+   "tries": 1
+  },
+  "ClassSep.AMAux.run_treeAt_iff": {
+   "status": "ACCEPTED",
+   "id": "934679b2-7e7a-4f81-a84f-04b3fdb96c21",
+   "tries": 1
+  },
+  "ClassSep.AMAux.A_bound": {
+   "status": "ACCEPTED",
+   "id": "9580e4a0-6807-4b75-b244-a1cfe0c0aa9e",
+   "tries": 1
+  },
+  "ClassSep.Prog.FOp.prog_spec": {
+   "status": "ACCEPTED",
+   "id": "237b399a-8afa-410a-a6c3-822a1751011e",
+   "tries": 1
+  },
+  "ClassSep.closure_lemma": {
+   "status": "ACCEPTED",
+   "id": "d0c0538a-ab6f-40ea-acc7-c51ad89598a8",
+   "tries": 1
+  },
+  "ClassSep.ExpAux.exists_poly": {
+   "status": "ACCEPTED",
+   "id": "3b537482-bbd6-4972-93de-64c8653f18df",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.leaf_spec": {
+   "status": "ACCEPTED",
+   "id": "c444988c-7371-403e-a98b-e8c34a291c4f",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.reloc_spec": {
+   "status": "ACCEPTED",
+   "id": "5a934fab-c27b-4aa8-98f9-91128e810d6f",
+   "tries": 1
+  },
+  "ClassSep.minimisers": {
+   "status": "ACCEPTED",
+   "id": "5c53684a-5ebc-49d6-93a5-aab04ba61296",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.Pre.isClosed_proj": {
+   "status": "ACCEPTED",
+   "id": "dc8f986b-2906-4ac0-93e9-2b236e23d7b6",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.exists_unk": {
+   "status": "ACCEPTED",
+   "id": "d198e79e-735b-49d4-a11a-c8c1389de721",
+   "tries": 1
+  },
+  "ClassSep.ryser": {
+   "status": "ACCEPTED",
+   "id": "9ff64d9f-65bc-44cc-a874-a5c69ea385c8",
+   "tries": 1
+  },
+  "ClassSep.BIP.comp_step": {
+   "status": "ACCEPTED",
+   "id": "e4298a43-8641-4539-90e4-bf65567e8edb",
+   "tries": 1
+  },
+  "ClassSep.BIP.loc": {
+   "status": "ACCEPTED",
+   "id": "736b9c41-b0ef-40c3-95a6-708b54ce1db0",
+   "tries": 1
+  },
+  "ClassSep.MBIP.loc": {
+   "status": "ACCEPTED",
+   "id": "a9a01a90-5d2d-48f7-891a-282c6a19ccdd",
+   "tries": 1
+  },
+  "ClassSep.SecondAux.pderiv_taylorPoly": {
+   "status": "ACCEPTED",
+   "id": "94916685-a3e4-4cee-b2bc-9db9da88b353",
+   "tries": 1
+  },
+  "ClassSep.SecondAux.progOutputs_eProg": {
+   "status": "ACCEPTED",
+   "id": "279c62f3-db6b-457b-ba36-1613b23e18d3",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.eval_pderiv_taylorPoly": {
+   "status": "ACCEPTED",
+   "id": "9f9fd6a4-6058-470c-95f7-dcfedeb80dd0",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.good_points": {
+   "status": "ACCEPTED",
+   "id": "1c4a2bf6-a580-425d-a336-1767b9f6f892",
+   "tries": 1
+  },
+  "ClassSep.AMAux.graph_bound": {
+   "status": "ACCEPTED",
+   "id": "17f1ccaa-8edd-44ef-98f5-7ffab10783a6",
+   "tries": 1
+  },
+  "ClassSep.CTree.depth_toReal": {
+   "status": "ACCEPTED",
+   "id": "91e344f0-491d-4920-83a2-ce37830d1135",
+   "tries": 1
+  },
+  "ClassSep.CTree.runFrom_block": {
+   "status": "ACCEPTED",
+   "id": "9458a80b-2156-4363-9c48-9fca57fb39ec",
+   "tries": 1
+  },
+  "ClassSep.cunrollAux_run": {
+   "status": "ACCEPTED",
+   "id": "6b44035d-44b7-47ac-9197-0328eaabf3b3",
+   "tries": 1
+  },
+  "ClassSep.ivUnroll_run": {
+   "status": "ACCEPTED",
+   "id": "9ccb1cc0-1069-4dd8-9fda-3261a5346e5c",
+   "tries": 1
+  },
+  "ClassSep.ACircuit.values_range": {
+   "status": "ACCEPTED",
+   "id": "ba6ab09b-79af-45b3-885e-1442cfbb24bb",
+   "tries": 1
+  },
+  "ClassSep.CCircuit.values_range": {
+   "status": "ACCEPTED",
+   "id": "d6370ca6-64ca-45ef-9b71-de9681d484e4",
+   "tries": 1
+  },
+  "ClassSep.Ryser.gate_valid": {
+   "status": "ACCEPTED",
+   "id": "18809134-e1bb-44a5-82cf-65470c70b832",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.env_eq_iff": {
+   "status": "ACCEPTED",
+   "id": "b8884993-29f4-4992-98d6-53780dbf6e59",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.grad_eq_pd": {
+   "status": "ACCEPTED",
+   "id": "4d104f53-68d9-48c9-b41f-38fcaf22c4d1",
+   "tries": 1
+  },
+  "ClassSep.genericCentre": {
+   "status": "ACCEPTED",
+   "id": "9a6a8bee-5f67-40ee-93cd-9fa081133550",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.lemma_5_2_b": {
+   "status": "ACCEPTED",
+   "id": "f17e387d-3f99-4eeb-b7a9-3958ac80aa4c",
+   "tries": 1
+  },
+  "ClassSep.AMAux.hoeffding_count": {
+   "status": "ACCEPTED",
+   "id": "0461e653-0cda-4edd-9233-044d9719455b",
+   "tries": 1
+  },
+  "ClassSep.AMAux.union_bound_arith": {
+   "status": "ACCEPTED",
+   "id": "035970dc-5ea7-406e-8c80-3a542264eee8",
+   "tries": 1
+  },
+  "ClassSep.AMAux.gFun_isGreatest": {
+   "status": "ACCEPTED",
+   "id": "0a7f2f54-799d-429e-9be8-393f95332597",
+   "tries": 1
+  },
+  "ClassSep.strategy_tree": {
+   "status": "ACCEPTED",
+   "id": "cd86ce60-027d-4d1c-a876-1be7891e1386",
+   "tries": 1
+  },
+  "ClassSep.Ryser.dp_le": {
+   "status": "ACCEPTED",
+   "id": "28f053ce-b966-4057-8625-4d16162b29db",
+   "tries": 1
+  },
+  "ClassSep.Ryser.V_A": {
+   "status": "ACCEPTED",
+   "id": "ecc05166-7686-4cbf-8d9e-c6d7c6791fd8",
+   "tries": 1
+  },
+  "ClassSep.Ryser.ryser_sum": {
+   "status": "ACCEPTED",
+   "id": "9367a0a4-d5b6-4ba3-85d5-292b0723d244",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.vecReg_append": {
+   "status": "ACCEPTED",
+   "id": "5293a9fd-f39f-4bc7-a2e0-43d781011e16",
+   "tries": 1
+  },
+  "ClassSep.borderLE_of_approx": {
+   "status": "ACCEPTED",
+   "id": "11b2a2ed-fd64-4ed8-a87f-ebd62daa3428",
+   "tries": 1
+  },
+  "ClassSep.exponent_bound": {
+   "status": "ACCEPTED",
+   "id": "4a0c71b3-0f93-4b38-adc9-a4b56c49febc",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.Pre.fiber_ne": {
+   "status": "ACCEPTED",
+   "id": "ccd33e3b-9ba6-4de0-8730-9083d0922ac0",
+   "tries": 1
+  },
+  "ClassSep.CTree.runFrom_toReal": {
+   "status": "ACCEPTED",
+   "id": "74ad11bb-0169-41e5-8739-bb91e25162a3",
+   "tries": 1
+  },
+  "ClassSep.IMachine.unroll_bool": {
+   "status": "ACCEPTED",
+   "id": "1065708f-ca3b-4843-b35f-a56aa331dc00",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.amValFrom_first_later": {
+   "status": "ACCEPTED",
+   "id": "f05e64e8-8f3d-4972-85c8-6a92a5a3e966",
+   "tries": 1
+  },
+  "ClassSep.not_superPolyLB": {
+   "status": "ACCEPTED",
+   "id": "86f13e8b-a7c7-4f2b-88c3-7bfed706d0f2",
+   "tries": 1
+  },
+  "ClassSep.perLang_zero_trees": {
+   "status": "ACCEPTED",
+   "id": "2081da9d-6a59-4cff-b795-d0512ab74b98",
+   "tries": 1
+  },
+  "ClassSep.np_family": {
+   "status": "ACCEPTED",
+   "id": "4febb9fb-75be-4192-a5e1-01042b2a0bd7",
+   "tries": 1
+  },
+  "ClassSep.sigma2_family": {
+   "status": "ACCEPTED",
+   "id": "325e709e-5e2a-41bd-871b-43f3ab838037",
+   "tries": 1
+  },
+  "ClassSep.npc_perm_family": {
+   "status": "ACCEPTED",
+   "id": "f2aa1548-f1a0-4b3a-9169-e32a0ce58718",
+   "tries": 1
+  },
+  "ClassSep.conpc_perm_family": {
+   "status": "ACCEPTED",
+   "id": "543d273a-8afd-4a8e-81bb-bf9ef783b7fc",
+   "tries": 1
+  },
+  "ClassSep.Ryser.leafAA_spec": {
+   "status": "ACCEPTED",
+   "id": "94bf5cbf-2df0-4fe7-a750-06162fdbd04d",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.leaves_spec": {
+   "status": "ACCEPTED",
+   "id": "10cd11d8-2bf8-49c8-877f-8d4637f868c7",
+   "tries": 1
+  },
+  "ClassSep.BIP.tnums_slp": {
+   "status": "ACCEPTED",
+   "id": "c689e75e-31ee-45e5-843e-a5d03dad2f92",
+   "tries": 1
+  },
+  "ClassSep.MBIP.tnums_slp": {
+   "status": "ACCEPTED",
+   "id": "6e07356b-0025-4d75-a1d4-e0c40eb95d70",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.lemma_5_2_c": {
+   "status": "ACCEPTED",
+   "id": "b07347ed-4c21-4790-abe2-efbf073e4051",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.taylor_level": {
+   "status": "ACCEPTED",
+   "id": "f77f2a6f-876c-40b1-9821-c09ba2d5d367",
+   "tries": 1
+  },
+  "ClassSep.AMAux.exists_good_sample": {
+   "status": "ACCEPTED",
+   "id": "5bf7f762-c419-4db5-8a23-0c6878d03228",
+   "tries": 1
+  },
+  "ClassSep.Ryser.V_P": {
+   "status": "ACCEPTED",
+   "id": "21586418-e3ad-4202-baf7-4cc57f3568bd",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.vecReg_amVec_noCoins": {
+   "status": "ACCEPTED",
+   "id": "82694128-1f66-4f77-b575-c35e45b3115c",
+   "tries": 1
+  },
+  "ClassSep.Ryser.gate_ops_lt": {
+   "status": "ACCEPTED",
+   "id": "54d8276b-58f4-476e-abba-f08accbd4e9f",
+   "tries": 1
+  },
+  "ClassSep.AMAux.family_bound": {
+   "status": "ACCEPTED",
+   "id": "36f2217a-1180-45fa-942f-fc726ed180b6",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.amValFrom_first": {
+   "status": "ACCEPTED",
+   "id": "0ba692a1-9991-4e48-bd99-b9a54addc03b",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.Pre.zero_iff": {
+   "status": "ACCEPTED",
+   "id": "ea7090c8-470a-4a65-8973-ec9a4c9278d1",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.lemma_6_3_b": {
+   "status": "ACCEPTED",
+   "id": "7df8ca2e-e1cd-4af4-855a-d27114a1d363",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.Pre.gfun_tendsto": {
+   "status": "ACCEPTED",
+   "id": "24d2e7ce-43fc-4158-97d2-f1a93ee2d6b5",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.Pre.graph_iff": {
+   "status": "ACCEPTED",
+   "id": "cb9f36b2-cc84-4713-9293-efa198393555",
+   "tries": 1,
+   "error": ""
+  },
+  "ClassSep.bip_perm_family": {
+   "status": "ACCEPTED",
+   "id": "a8dcd448-126e-4894-aa80-af306afbca3e",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.gmain_spec": {
+   "status": "ACCEPTED",
+   "id": "4ecb5d3d-23c5-4268-b5ba-c8b329aa9d84",
+   "tries": 1
+  },
+  "ClassSep.boundary_test": {
+   "status": "ACCEPTED",
+   "id": "64062744-71de-48fd-abc5-dc6d5b10a1a2",
+   "tries": 1
+  },
+  "ClassSep.boundary_test_countable": {
+   "status": "ACCEPTED",
+   "id": "b7037095-d256-4a52-b3b2-74a6429320c1",
+   "tries": 1
+  },
+  "ClassSep.Ryser.V_T": {
+   "status": "ACCEPTED",
+   "id": "d8947988-39b9-4585-976d-d1059f08de8a",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.npAM_spec": {
+   "status": "ACCEPTED",
+   "id": "993ba27e-0017-458d-beac-3d57390b83bd",
+   "tries": 1
+  },
+  "ClassSep.fixing_coins": {
+   "status": "ACCEPTED",
+   "id": "0f89d97f-6837-4b71-bed1-3bb6c286af71",
+   "tries": 1
+  },
+  "ClassSep.Ryser.describer_describes": {
+   "status": "ACCEPTED",
+   "id": "7e16ba78-6813-48db-9050-7dc6d6126270",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.lemma_6_3_a": {
+   "status": "ACCEPTED",
+   "id": "4bd86427-9d3d-47ae-96c6-1663faa11aa6",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.Pre.flat_of_rate": {
+   "status": "ACCEPTED",
+   "id": "d08ea445-62e0-483a-bda9-6a1890e3eebd",
+   "tries": 1
+  },
+  "ClassSep.bip_lower": {
+   "status": "ACCEPTED",
+   "id": "eda7180e-297d-46c3-8a5e-4d9b96f9594d",
+   "tries": 1
+  },
+  "ClassSep.Ryser.V_root_eq": {
+   "status": "ACCEPTED",
+   "id": "7b2f3c6a-ac32-4030-baac-3c7839a19bb4",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.np_sub_am": {
+   "status": "ACCEPTED",
+   "id": "f1016cf2-c1db-4c84-bb74-195a5e3800d5",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.gather_count": {
+   "status": "ACCEPTED",
+   "id": "645a95ad-f3b7-4ec9-8f0d-953475742a1d",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.lemma_6_3_c": {
+   "status": "ACCEPTED",
+   "id": "fefed209-8423-4fb1-a9fb-51dc76452197",
+   "tries": 1
+  },
+  "ClassSep.Ryser.family_last_real": {
+   "status": "ACCEPTED",
+   "id": "a2364a10-5e3e-46c1-8369-dc43a9a7632f",
+   "tries": 1
+  },
+  "ClassSep.Ryser.describerC_describes": {
+   "status": "ACCEPTED",
+   "id": "e1c014f7-1e6c-4746-9fcf-733261623961",
+   "tries": 1
+  },
+  "ClassSep.Ryser.familyC_last": {
+   "status": "ACCEPTED",
+   "id": "cc89a52e-11d3-485c-a42e-e556f7988005",
+   "tries": 1
+  },
+  "ClassSep.AMNPAux.am_sub_np": {
+   "status": "ACCEPTED",
+   "id": "2312c181-e885-428b-8536-112d631e9257",
+   "tries": 1
+  },
+  "ClassSep.cpermLang_mem_PAR": {
+   "status": "ACCEPTED",
+   "id": "c928cb9f-67e0-421c-8a65-ce0fcdda0dad",
+   "tries": 1
+  },
+  "ClassSep.permLang_mem_PAR": {
+   "status": "ACCEPTED",
+   "id": "2b70916a-eabf-45e2-8003-5f5e860b5324",
+   "tries": 1
+  },
+  "ClassSep.am_eq_np": {
+   "status": "ACCEPTED",
+   "id": "06a6339a-f183-49ec-a800-6503feacb475",
+   "tries": 1
+  },
+  "ClassSep.theorem_D": {
+   "status": "ACCEPTED",
+   "id": "67e0c65f-ea6e-4e8b-a6d0-576aae0c5bea",
+   "tries": 1
+  },
+  "ClassSep.am_const_eq_np": {
+   "status": "ACCEPTED",
+   "id": "e3da52bf-8c5d-405e-9710-a64e67e61402",
+   "tries": 1
+  },
+  "ClassSep.IsSAFunOn.image": {
+   "status": "ACCEPTED",
+   "id": "0b3c98c7-642a-4026-827d-b2d8dc1a3387",
+   "tries": 1
+  },
+  "ClassSep.IsSA.closure": {
+   "status": "ACCEPTED",
+   "id": "3be00734-c936-4c5f-b0bf-a63ff25ff0bb",
+   "tries": 1
+  },
+  "ClassSep.IsSAFunOn.comp": {
+   "status": "ACCEPTED",
+   "id": "732432d2-331a-40f0-b347-ca64a348ee1c",
+   "tries": 1
+  },
+  "ClassSep.isSAFunOn_iff_coord": {
+   "status": "ACCEPTED",
+   "id": "021b123d-0eae-461a-a83c-2d8eebfeee27",
+   "tries": 1
+  },
+  "ClassSep.isSA_dimGE_fiber": {
+   "status": "ACCEPTED",
+   "id": "ff5040ad-c606-4587-8159-6dbd9540589c",
+   "tries": 1
+  },
+  "ClassSep.exists_interior_of_finite_cover": {
+   "status": "ACCEPTED",
+   "id": "dd63f3ec-4a8e-4a4d-be26-32d527502f07",
+   "tries": 1
+  },
+  "ClassSep.dimLT_one_iff_finite": {
+   "status": "ACCEPTED",
+   "id": "2720bd94-6a7a-4870-92f4-64fab39626a2",
+   "tries": 1
+  },
+  "ClassSep.isoConcl_option_graph": {
+   "status": "ACCEPTED",
+   "id": "c8281f42-4f0a-4cfa-9bcd-40143ab73f17",
+   "tries": 1
+  },
+  "ClassSep.SLData.isSA_InY": {
+   "status": "ACCEPTED",
+   "id": "72d59bc5-1a34-47cf-9590-de02f4ef5c6d",
+   "tries": 1
+  },
+  "ClassSep.isSA_minData": {
+   "status": "ACCEPTED",
+   "id": "682bb9cc-954f-40d5-af45-5d2dd3bf683a",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.isSA_Fset": {
+   "status": "ACCEPTED",
+   "id": "b69905ac-ccbb-4587-98be-75e1eaf22baa",
+   "tries": 1
+  },
+  "ClassSep.SetupAux.lemma_6_3_d": {
+   "status": "ACCEPTED",
+   "id": "82306a88-87a1-4364-84b0-6ca8b15b9ee9",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.level_fun": {
+   "status": "ACCEPTED",
+   "id": "7705094e-7d6e-49d6-a6dd-13ad6867c9cb",
+   "tries": 1
+  },
+  "ClassSep.exists_ball_lower_bound": {
+   "status": "ACCEPTED",
+   "id": "e10a137d-f6af-4aaa-82de-83bd2a44b007",
+   "tries": 1
+  },
+  "ClassSep.box_or_finite_fibers": {
+   "status": "ACCEPTED",
+   "id": "d6f7bdd1-3d5f-4dd3-acfe-63b39e7b1fe9",
+   "tries": 1
+  },
+  "ClassSep.Deriv.exists_closed_finite_fibers": {
+   "status": "ACCEPTED",
+   "id": "66d67534-e331-4fe4-89d5-1bf7ac74d07d",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.isSA_env_eq": {
+   "status": "ACCEPTED",
+   "id": "835bafe3-f83d-4862-bae0-4ff628296aa1",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.isSAFunOn_grad": {
+   "status": "ACCEPTED",
+   "id": "0d4f5a16-500b-48bb-93ad-20e21d09f6f5",
+   "tries": 1
+  },
+  "ClassSep.Deriv.exists_box_analytic": {
+   "status": "ACCEPTED",
+   "id": "542798de-f113-4fdc-b79e-b4c4e406a7a2",
+   "tries": 1
+  },
+  "ClassSep.Deriv.exists_ball_tendstoUniformlyOn": {
+   "status": "ACCEPTED",
+   "id": "3e75784d-c5f4-4a77-9ae2-a0e20f5199b6",
+   "tries": 1
+  },
+  "ClassSep.SecondAux.exists_box": {
+   "status": "ACCEPTED",
+   "id": "f9ed00b6-d1c4-4d54-808b-6df2e75ca31c",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.one_cell": {
+   "status": "ACCEPTED",
+   "id": "da7b6719-ce2d-4603-b124-e4d8f83cf62e",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.uniform_mono": {
+   "status": "ACCEPTED",
+   "id": "bb2bdd91-4ddd-4caa-a18f-06527d9fbf69",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.uniform_level": {
+   "status": "ACCEPTED",
+   "id": "ae4645bc-b9c8-42fb-9348-cce6561c3a86",
+   "tries": 1
+  },
+  "ClassSep.isolate": {
+   "status": "ACCEPTED",
+   "id": "8fc63d8b-8953-49a5-ace7-3005ae733245",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.env_continuity": {
+   "status": "ACCEPTED",
+   "id": "6e7878c3-fadf-4d83-9c52-254019a2f208",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.minimizer_family": {
+   "status": "ACCEPTED",
+   "id": "8af7045e-1840-4759-a8a3-2cf3724f357e",
+   "tries": 1
+  },
+  "ClassSep.Deriv.exists_ball_partial": {
+   "status": "ACCEPTED",
+   "id": "6fcab5c2-45f7-4346-b40f-68a27d4ee77e",
+   "tries": 1
+  },
+  "ClassSep.SLData.Good.tilt": {
+   "status": "ACCEPTED",
+   "id": "5e8472b4-c183-41f4-8a46-f7e026ed579e",
+   "tries": 1
+  },
+  "ClassSep.exists_good_point": {
+   "status": "ACCEPTED",
+   "id": "639f9b7a-3c4e-4730-a7ac-d169d13a5eb4",
+   "tries": 1
+  },
+  "ClassSep.sl_setup": {
+   "status": "ACCEPTED",
+   "id": "a479a6c3-1462-4394-953d-7a0cce389bb3",
+   "tries": 1
+  },
+  "ClassSep.Deriv.exists_ball_C1_limit": {
+   "status": "ACCEPTED",
+   "id": "97e572a3-c1b0-40f4-9ba3-e1ef0aa05202",
+   "tries": 1
+  },
+  "ClassSep.Deriv.cor_step": {
+   "status": "ACCEPTED",
+   "id": "38182e8f-fc8b-495d-aa92-7603dfa0ba3e",
+   "tries": 1
+  },
+  "ClassSep.derivatives": {
+   "status": "ACCEPTED",
+   "id": "68c170ba-c781-465a-82a8-38ab3abedd43",
+   "tries": 1
+  },
+  "ClassSep.derivatives_cor": {
+   "status": "ACCEPTED",
+   "id": "9f24d2bb-12b9-450a-8ca2-f78aa7429fa6",
+   "tries": 1
+  },
+  "ClassSep.local_data": {
+   "status": "ACCEPTED",
+   "id": "4ff5977c-94da-40aa-be55-e3c8b41e1d10",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.level_data": {
+   "status": "ACCEPTED",
+   "id": "0965efa2-2025-4a80-9a2a-e1fa6de968c5",
+   "tries": 1
+  },
+  "ClassSep.OnesidedAux.core": {
+   "status": "ACCEPTED",
+   "id": "aaa6afb6-45b5-4a56-bdca-78034c5a16bb",
+   "tries": 1
+  },
+  "ClassSep.local_theorem": {
+   "status": "ACCEPTED",
+   "id": "055c451e-41a8-4759-b099-8864dbade615",
+   "tries": 1
+  },
+  "ClassSep.value_functions": {
+   "status": "ACCEPTED",
+   "id": "692a3f97-9cfa-4db6-bc28-a6dc5cbe2b65",
+   "tries": 1
+  },
+  "ClassSep.graph_general": {
+   "status": "ACCEPTED",
+   "id": "4906d6d4-5837-4c34-90b1-3668b6a38485",
+   "tries": 1
+  },
+  "ClassSep.SLData.env_value": {
+   "status": "ACCEPTED",
+   "id": "d59b1b4f-723a-45ce-b9bc-a132fcc62b5e",
+   "tries": 1
+  },
+  "ClassSep.onesided": {
+   "status": "ACCEPTED",
+   "id": "4560e4f8-00da-4a89-9291-55f6446a74fe",
+   "tries": 1
+  },
+  "ClassSep.graph_theorem_vec": {
+   "status": "ACCEPTED",
+   "id": "faf9bd0a-0666-4493-9ba3-b31e9ed81315",
+   "tries": 1
+  },
+  "ClassSep.graph_theorem": {
+   "status": "ACCEPTED",
+   "id": "dcf9255f-1490-456b-a467-181d93fdd736",
+   "tries": 1
+  },
+  "ClassSep.threshold_theorem_le": {
+   "status": "ACCEPTED",
+   "id": "95cda9a8-9dc2-4cbf-8171-677960ae1df3",
+   "tries": 1
+  },
+  "ClassSep.threshold_theorem_ge": {
+   "status": "ACCEPTED",
+   "id": "217a3866-e93c-44f5-8219-827ab2d30b0f",
+   "tries": 1
+  },
+  "ClassSep.onesided_universal_eq": {
+   "status": "ACCEPTED",
+   "id": "a7249451-faa9-425f-83cf-44b832c75076",
+   "tries": 1
+  },
+  "ClassSep.cor_conp_universal": {
+   "status": "ACCEPTED",
+   "id": "5c59956a-3f74-46f5-a444-bc5dba06595f",
+   "tries": 1
+  },
+  "ClassSep.cor_conp_strict": {
+   "status": "ACCEPTED",
+   "id": "0b969621-4359-4456-b701-f8dbce34bbc3",
+   "tries": 1
+  },
+  "ClassSep.cor_np": {
+   "status": "ACCEPTED",
+   "id": "ed539c32-51ad-44e8-bc79-0f81fb22c563",
+   "tries": 1
+  },
+  "ClassSep.sl_conclude_proof": {
+   "status": "ACCEPTED",
+   "id": "68122f5f-3627-4deb-95f6-866bcce44ff2",
+   "tries": 1
+  },
+  "ClassSep.am_rounds": {
+   "status": "ACCEPTED",
+   "id": "35f60424-8db4-4ff5-8dfd-6a6859ec443c",
+   "tries": 1
+  },
+  "ClassSep.complex_field": {
+   "status": "ACCEPTED",
+   "id": "c105a1ab-7385-4635-ab09-a709c62aeea6",
+   "tries": 1
+  },
+  "ClassSep.complex_coeff": {
+   "status": "ACCEPTED",
+   "id": "48b4a569-ba9d-4723-8f83-a8b05e52ec07",
+   "tries": 1
+  },
+  "ClassSep.theorem_A": {
+   "status": "ACCEPTED",
+   "id": "6406daa0-536c-4446-bfb3-0eef1fd61ea5",
+   "tries": 1
+  },
+  "ClassSep.second_level": {
+   "status": "ACCEPTED",
+   "id": "9925e38a-6241-4a12-b01b-f238144edae4",
+   "tries": 1
+  },
+  "ClassSep.cor_conp_complex": {
+   "status": "ACCEPTED",
+   "id": "104b8b5b-cfa9-4e55-bed4-018b9bafdcb4",
+   "tries": 1
+  },
+  "ClassSep.theorem_E": {
+   "status": "ACCEPTED",
+   "id": "48b98e20-bc5a-492f-88ce-ce04885b1ace",
+   "tries": 1
+  },
+  "ClassSep.theorem_C": {
+   "status": "ACCEPTED",
+   "id": "a08f70ef-8061-456e-8231-3c2684713a8a",
+   "tries": 1
+  },
+  "ClassSep.cor_second": {
+   "status": "ACCEPTED",
+   "id": "546129ac-f3c1-4ae4-b2de-eabc21c5bf03",
+   "tries": 1
+  },
+  "ClassSep.theorem_F": {
+   "status": "ACCEPTED",
+   "id": "60b1c575-fb77-4ef4-bd15-eaf5527c1f3e",
+   "tries": 1
+  },
+  "ClassSep.theorem_B": {
+   "status": "ACCEPTED",
+   "id": "909e995f-86cd-4183-870c-33c770a002fd",
+   "tries": 1
+  }
+ }
+}
