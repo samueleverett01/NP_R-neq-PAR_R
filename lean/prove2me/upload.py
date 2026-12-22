@@ -20,6 +20,8 @@ BASE = "https://prove2.me/api/v1"
 CRED = os.path.join(WS, "credentials.json")
 STATE = os.path.join(MIG, "upload_state.json")
 MAX_PENDING = 40
+# statuses after which the server does no more work on a job or submission
+TERMINAL = {"FAILED", "ERROR", "CE", "WA", "SORRY", "FAILED_FINAL", "REJECTED", "SKETCH_ACCEPTED"}
 POLL = 8
 
 
@@ -109,20 +111,20 @@ class Uploader:
         while True:
             for n in names:
                 rec = table.get(n)
-                if rec and rec.get("id") and rec["status"] not in done_status and rec["status"] not in ("FAILED_FINAL",):
+                if rec and rec.get("id") and rec["status"] not in done_status and rec["status"] not in TERMINAL:
                     st = poll(n, rec)
                     if st != rec["status"]:
                         rec["status"] = st
                         self.save()
                         print("%s %-60s %s" % (label, n, st), flush=True)
-            inflight = sum(1 for n in names if table.get(n, {}).get("status") in ("PENDING", "COMPILING", "SUBMITTING"))
+            inflight = sum(1 for n in names if table.get(n, {}).get("status") not in TERMINAL | done_status | {None})
             progressed = False
             for n in names:
                 if inflight >= MAX_PENDING:
                     break
                 rec = table.get(n)
-                if rec and rec["status"] in done_status | {"PENDING", "COMPILING", "FAILED_FINAL"}:
-                    continue
+                if rec and rec["status"] not in TERMINAL and rec["status"] not in ("SUBMITTING", "REJECTED"):
+                    continue    # done, final, or still in flight (any non-terminal server status)
                 if rec and rec["status"] == "SUBMITTING":
                     # a previous run died between writing the intent and recording the id
                     if not self.recover(label, n, rec):
@@ -149,7 +151,7 @@ class Uploader:
                     table[n] = {"status": "REJECTED", "error": err, "tries": tries}
                     print("%s %-60s REJECTED %s" % (label, n, str(err)[:300]), flush=True)
                 self.save()
-            inflight = sum(1 for n in names if table.get(n, {}).get("status") in ("PENDING", "COMPILING"))
+            inflight = sum(1 for n in names if table.get(n, {}).get("status") not in TERMINAL | done_status | {None, "SUBMITTING"})
             if inflight == 0 and not progressed:
                 break
             if not self.dry:

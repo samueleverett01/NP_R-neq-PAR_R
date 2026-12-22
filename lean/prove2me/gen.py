@@ -92,6 +92,41 @@ class Mod:
         return out
 
 
+# words of the tactic language that occur in the project's macros and are never constants
+TACTIC_WORDS = {"apply", "exact", "refine", "intro", "first", "simp", "only", "done", "omega", "congr", "rcases",
+                "with", "try", "assumption", "repeat'", "repeat", "rfl", "interval_cases", "decide", "disch",
+                "tactic", "macro", "at", "by", "fun", "have", "show", "from", "rw", "constructor", "all_goals"}
+
+
+def comment_spans(text):
+    """Spans of comments and string literals in Lean source text."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        two = text[i:i + 2]
+        if two == "--":
+            j = text.find("\n", i)
+            j = n if j < 0 else j
+            out.append((i, j)); i = j
+        elif two == "/-":
+            depth, j = 1, i + 2
+            while j < n and depth:
+                if text[j:j + 2] == "/-":
+                    depth += 1; j += 2
+                elif text[j:j + 2] == "-/":
+                    depth -= 1; j += 2
+                else:
+                    j += 1
+            out.append((i, j)); i = j
+        elif text[i] == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == "\\" else 1
+            out.append((i, j + 1)); i = j + 1
+        else:
+            i += 1
+    return out
+
+
 class Gen:
     def __init__(self):
         self.D = load()
@@ -159,7 +194,8 @@ class Gen:
                         cands = {by_user[n].id for n in by_user if n.endswith("." + tok)}
                         if len(cands) == 1 and "." not in tok and len(tok) > 3:
                             deps |= cands
-                self.macros[(m, i)] = dict(name=name, deps=deps, text=txt, mod=m, idx=i)
+                self.macros[(m, i)] = dict(name=name, deps=deps, text=txt, mod=m, idx=i,
+                                           body=self.macro_body(txt, ns, by_user))
         pat = {k: re.compile(r"(?<![%s])%s(?![%s])" % (IDENT_CH, re.escape(v["name"]), IDENT_CH))
                for k, v in self.macros.items()}
         for k, v in self.macros.items():
@@ -173,6 +209,88 @@ class Gen:
                 if (self.rank[k[0]], self.macros[k]["idx"]) < (self.rank[u.mod], M.cmd_idx_of_unit[u.id]) \
                         and k[0] in self.closure[u.mod] and pat[k].search(txt):
                     self.unit_macros[u.id].add(k)
+
+    def macro_body(self, txt, ns, by_user):
+        """The tactic block of a `macro "name" : tactic => `(tactic| …)` command, as lines
+        that keep their relative columns, with project constants written in full.
+
+        The platform rejects `macro` commands in submissions, so every use of a tactic
+        macro in a solution is replaced by this block in parentheses (`expand_macros`).
+        A quotation resolves global names where the macro is declared; writing them in
+        full gives the same meaning at every place of use."""
+        a = txt.index("`(tactic|") + len("`(tactic|")
+        b = txt.rindex(")")
+        col = a - (txt.rfind("\n", 0, a) + 1)
+
+        def full(m):
+            tok = m.group(0)
+            if txt[m.start() - 1] in ".`" or tok in TACTIC_WORDS:
+                return tok
+            for k in range(len(ns), -1, -1):
+                cand = ".".join(ns[:k] + [tok])
+                if cand in by_user:
+                    break
+            else:
+                cands = [n for n in by_user if n.endswith("." + tok)]
+                if not (len(cands) == 1 and "." not in tok and len(tok) > 3):
+                    return tok
+                cand = cands[0]
+            if by_user[cand].is_private:
+                return tok
+            return RENAMES.get(cand, cand)
+
+        body = re.sub(r"[A-Za-z_][%s]*" % IDENT_CH, lambda m: full(m) if a <= m.start() < b else m.group(0), txt)
+        # the substitutions changed offsets: cut again by the markers
+        a2 = body.index("`(tactic|") + len("`(tactic|")
+        lines = (" " * col + body[a2:body.rindex(")")]).split("\n")
+        lines = [l.rstrip() for l in lines]
+        while lines and not lines[0].strip():
+            lines.pop(0)
+        while lines and not lines[-1].strip():
+            lines.pop()
+        ind = min(len(l) - len(l.lstrip()) for l in lines if l.strip())
+        return [l[ind:] for l in lines]
+
+    @staticmethod
+    def macro_block(lines, col):
+        """A macro body as one parenthesized tactic on a single line.
+
+        A use can sit inside a `by` block on one line, where continuation lines would
+        violate the column rules, so the body is joined. A line at the body's base
+        indentation that starts with a word begins a new step of a tactic sequence. Each
+        step is put in parentheses and the steps are joined with `;`, so that a step such
+        as `try t` keeps its scope (`try t; u` would read as `try (t; u)`)."""
+        ind = lambda l: len(l) - len(l.lstrip())
+        body = [l for l in lines if l.strip()]
+        if len(body) > 2 and body[0].strip() == "(" and body[-1].rstrip().endswith(")"):
+            body = body[1:-1] + [body[-1].rstrip()[:-1]]
+            body = [l for l in body if l.strip()]
+        base = min(ind(l) for l in body[1:]) if len(body) > 1 else 0
+        steps = [[body[0].strip()]]
+        for l in body[1:]:
+            t = l.strip()
+            if ind(l) == base and re.match(r"[A-Za-z_]", t) and not steps[-1][-1].endswith(("(", "|", ",", "[")):
+                steps.append([t])
+            else:
+                steps[-1].append(t)
+        if len(steps) == 1:
+            return "(" + " ".join(steps[0]) + ")"
+        return "(" + "; ".join("(" + " ".join(st) + ")" for st in steps) + ")"
+
+    def expand_macros(self, text):
+        """Replace every use of a tactic macro in `text` by its block in parentheses."""
+        names = {v["name"]: v["body"] for v in self.macros.values()}
+        pat = re.compile(r"(?<![%s`])(%s)(?![%s])" % (
+            IDENT_CH, "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)), IDENT_CH))
+        for _ in range(8):
+            skip = comment_spans(text)
+            hits = [m for m in pat.finditer(text) if not any(x <= m.start() < y for x, y in skip)]
+            if not hits:
+                return text
+            for m in reversed(hits):
+                col = m.start() - (text.rfind("\n", 0, m.start()) + 1)
+                text = text[:m.start()] + self.macro_block(names[m.group(1)], col) + text[m.end():]
+        raise RuntimeError("macro expansion does not terminate")
 
     def macro_closure(self, ms):
         out, work = set(), list(ms)
@@ -366,10 +484,9 @@ class Gen:
                 continue
             if k == "declaration":
                 if i in kept_idx:
-                    parts.append(self.unit_text(M.unit_at[c["start"]["offset"]]))
+                    parts.append(self.expand_macros(self.unit_text(M.unit_at[c["start"]["offset"]])))
             elif k == "macro":
-                if i in kept_idx:
-                    parts.append(M.text(c))
+                pass    # uses are expanded in place
             elif k in ("namespace", "section"):
                 open_stack.append(i)
                 if i in live:
@@ -389,19 +506,18 @@ class Gen:
 
     def sol_text(self, u):
         helpers, imports, macros = self.sol_closure(u.id)
-        mods = {self.by_id[h].mod for h in helpers} | {k[0] for k in macros}
+        mods = {self.by_id[h].mod for h in helpers}
         lines = self.bundles_for(u.mod)
         lines += ["Theorems.Thm_" + self.slug(self.by_id[i]) for i in sorted(imports, key=lambda i: self.slug(self.by_id[i]))]
         lines += self.ext_for(u.mod)
         out = [self.imports_block(lines)]
         for m in sorted(mods, key=self.rank.get):
-            out.append(self.chunk(m, {h for h in helpers if self.by_id[h].mod == m},
-                                  {k for k in macros if k[0] == m}))
+            out.append(self.chunk(m, {h for h in helpers if self.by_id[h].mod == m}, set()))
         out.append("\n".join(self.ctx_block(u)))
         M = self.mods[u.mod]
         c = M.cmds[M.cmd_idx_of_unit[u.id]]
         wrap = M.b[c["start"]["offset"]: c["innerStart"]["offset"]].decode()
-        out.append(wrap + "theorem solution" + self.sig(u, qualify=True) + self.body(u, qualify=True))
+        out.append(self.expand_macros(wrap + "theorem solution" + self.sig(u, qualify=True) + self.body(u, qualify=True)))
         return squeeze("\n\n".join(out)), helpers, imports
 
     def run(self):
